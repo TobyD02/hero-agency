@@ -18,15 +18,18 @@ setmetatable(Sprite, { __index = Node })
 ---@generic TSprite : Sprite
 ---@param self TSprite
 ---@param region TextureRegion
+---@param position Vec2|nil
 ---@return TSprite
-function Sprite:new(region)
+function Sprite:new(region, position)
 	-- Call super
-	local obj = Node.new(self)
+	local obj = Node.new(self, position)
 
 	obj._region = region
 	obj._scale = Vec2.ONE
-	obj._originOffset = Vec2.ZERO
 	obj._rotation = 0
+
+	local _, _, width, height = region._quad:getViewport()
+	obj._originOffset = Vec2:new(width / 2, height / 2)
 	setmetatable(obj, self)
 
 	return obj

@@ -37,4 +37,10 @@ function SceneManager:draw(dt)
 	end
 end
 
+function SceneManager:wheelmoved(x, y)
+	if self._current then
+		self._current:wheelmoved(x, y)
+	end
+end
+
 return SceneManager

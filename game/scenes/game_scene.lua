@@ -30,35 +30,7 @@ function GameScene:onEnter()
 	self._target:setScale(Vec2.ONE * 2)
 
 	self._encounter = Encounter:new()
-
-	-- Floor 1: 3 rooms
-	self._encounter:addEncounterRoom(Vec2:new(-100, 0), EncounterRoom:new(1, "battle", { 4, 5 }))
-	self._encounter:addEncounterRoom(Vec2:new(0, 0), EncounterRoom:new(2, "rescue", { 4, 5, 6 }))
-	self._encounter:addEncounterRoom(Vec2:new(100, 0), EncounterRoom:new(3, "battle", { 5, 6 }))
-
-	-- Floor 2: 2 rooms
-	self._encounter:addEncounterRoom(Vec2:new(-50, -100), EncounterRoom:new(4, "battle", { 7, 8 }))
-	self._encounter:addEncounterRoom(Vec2:new(75, -100), EncounterRoom:new(5, "shop", { 8, 9 }))
-
-	-- Floor 3: 4 rooms
-	self._encounter:addEncounterRoom(Vec2:new(-150, -200), EncounterRoom:new(6, "battle", { 10 }))
-	self._encounter:addEncounterRoom(Vec2:new(-50, -200), EncounterRoom:new(7, "rescue", { 10, 11 }))
-	self._encounter:addEncounterRoom(Vec2:new(50, -200), EncounterRoom:new(8, "battle", { 11, 12 }))
-	self._encounter:addEncounterRoom(Vec2:new(150, -200), EncounterRoom:new(9, "battle", { 12 }))
-
-	-- Floor 4: 1 room
-	self._encounter:addEncounterRoom(Vec2:new(0, -300), EncounterRoom:new(10, "battle", { 13, 14 }))
-
-	-- Floor 5: 3 rooms
-	self._encounter:addEncounterRoom(Vec2:new(-100, -400), EncounterRoom:new(11, "battle", { 13 }))
-	self._encounter:addEncounterRoom(Vec2:new(0, -400), EncounterRoom:new(12, "shop", { 14 }))
-
-	-- Floor 6: 1 room
-	self._encounter:addEncounterRoom(Vec2:new(0, -500), EncounterRoom:new(13, "rescue", { 15 }))
-	self._encounter:addEncounterRoom(Vec2:new(50, -500), EncounterRoom:new(14, "rescue", { 15 }))
-
-	-- Floor 7: Boss
-	self._encounter:addEncounterRoom(Vec2:new(0, -600), EncounterRoom:new(15, "rescue", {}))
+	self._encounter:generate(20)
 
 	self._camera = Camera:new(200 * Constants.TILE_SIZE, 200 * Constants.TILE_SIZE, self._target)
 end
@@ -86,9 +58,26 @@ function GameScene:update(dt)
 		self._target:move(0, 5)
 	end
 
+	if love.keyboard.isDown("z") then
+		self._camera:setScale(self._camera._scale + 0.001)
+	elseif love.keyboard.isDown("x") then
+		self._camera:setScale(self._camera._scale - 0.001)
+	end
+
 	print(self._target._position:xy(), self._camera._scale)
 
 	self._camera:update(dt)
+end
+
+---@param self GameScene
+---@param x number
+---@param y number
+function GameScene:wheelmoved(x, y)
+	if y > 0 then
+		self._camera:setScale(self._camera._scale + 0.1)
+	elseif y < 0 then
+		self._camera:setScale(self._camera._scale - 0.1)
+	end
 end
 
 return GameScene

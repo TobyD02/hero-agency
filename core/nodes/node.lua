@@ -29,4 +29,10 @@ function Node:move(x, y)
 	self._position:move(x, y)
 end
 
+---@param self Node
+---@param position Vec2
+function Node:setPosition(position)
+	self._position = position
+end
+
 return Node

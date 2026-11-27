@@ -19,3 +19,7 @@ end
 function love.update(dt)
 	sceneManager:update(dt)
 end
+
+function love.wheelmoved(x, y)
+	sceneManager:wheelmoved(x, y)
+end

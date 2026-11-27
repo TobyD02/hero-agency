@@ -33,4 +33,11 @@ function Scene:draw()
 	-- Called when the scene drawn
 end
 
+---@param self Scene
+---@param x number
+---@param y number
+function Scene:wheelmoved(x, y)
+	-- Called when the wheel is moved
+end
+
 return Scene
