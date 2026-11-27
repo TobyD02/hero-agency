@@ -23,7 +23,7 @@ function Camera:new(worldWidth, worldHeight, target)
 	end
 
 	local obj = {
-		_gamera = gamera.new(0, 0, worldWidth, worldHeight),
+		_gamera = gamera.new(-worldWidth / 2, -worldHeight / 2, worldWidth, worldHeight),
 		_target = target,
 	}
 

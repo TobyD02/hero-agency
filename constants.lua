@@ -1,7 +1,7 @@
 local Constants = {
 	TILE_SIZE = 64,
-	WINDOW_WIDTH = 640,
-	WINDOW_HEIGHT = 480,
+	WINDOW_WIDTH = 1280,
+	WINDOW_HEIGHT = 720,
 
 	ASSETS_PATH = "assets/",
 }
