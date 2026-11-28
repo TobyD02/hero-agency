@@ -1,6 +1,6 @@
 local Node = require("core.nodes.node")
 local Vec2 = require("core.math.vec2")
-local EncounterRoom = require("game.encounter.encounter_room")
+local EncounterRoom = require("game.encounter_map.encounter_map_room")
 local SpriteSheet = require("core.graphics.sprite_sheet")
 local Sprite = require("core.nodes.sprite")
 

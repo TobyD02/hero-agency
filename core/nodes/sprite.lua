@@ -1,9 +1,5 @@
----TODO: Add sprite regions/rects
-
 local Vec2 = require("core.math.vec2")
 local Node = require("core.nodes.node")
-local TextureRegion = require("core.graphics.texture_region")
-local Constants = require("constants")
 
 ---@class Sprite : Node
 ---@field _scale Vec2

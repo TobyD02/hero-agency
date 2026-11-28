@@ -1,4 +1,5 @@
 local Node = require("core.nodes.node")
+
 ---@class Scene : Node
 local Scene = {}
 Scene.__index = Scene
