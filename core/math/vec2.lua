@@ -44,6 +44,18 @@ function Vec2.__mul(a, b)
 	return Vec2:new(a._x * b._x, a._y * b._y)
 end
 
+---@param a Vec2
+---@param b Vec2
+function Vec2.__add(a, b)
+	return Vec2:new(a._x + b._x, a._y + b._y)
+end
+
+---@param a Vec2
+---@param b Vec2
+function Vec2.__sub(a, b)
+	return Vec2:new(a._x - b._x, a._y - b._y)
+end
+
 --- Constants
 Vec2.ZERO = Vec2:new(0, 0)
 Vec2.ONE = Vec2:new(1, 1)

@@ -1,7 +1,7 @@
 local Constants = require("constants")
 local SceneManager = require("core.scene_manager")
 local EncounterMapScene = require("game.scenes.encounter_map_scene")
-local EncounterRoomScene = require("game.scenes.encounter_room_scene")
+local EncounterRoomScene = require("game.scenes.encounter_stage_scene")
 
 ---@type SceneManager
 local sceneManager = SceneManager:new()
