@@ -33,6 +33,12 @@ function Vec2:move(x, y)
 	self._y = self._y + y
 end
 
+---@param self Vec2
+---@return Vec2
+function Vec2:opposite()
+	return Vec2:new(self._x * -1, self._y * -1)
+end
+
 --- Overloads
 --- @param a Vec2
 --- @param b Vec2|number
@@ -54,6 +60,12 @@ end
 ---@param b Vec2
 function Vec2.__sub(a, b)
 	return Vec2:new(a._x - b._x, a._y - b._y)
+end
+
+---@param a Vec2
+---@param b Vec2
+Vec2.__eq = function(a, b)
+	return a._x == b._x and a._y == b._y
 end
 
 --- Constants

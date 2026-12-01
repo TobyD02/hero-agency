@@ -31,9 +31,9 @@ function SceneManager:update(dt)
 	end
 end
 
-function SceneManager:draw(dt)
+function SceneManager:draw()
 	if self._current then
-		self._current:draw(dt)
+		self._current:draw()
 	end
 end
 
