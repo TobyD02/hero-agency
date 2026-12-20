@@ -11,7 +11,7 @@ function love.load(args)
 	love.graphics.setDefaultFilter("nearest", "nearest", 0) -- Set filter to nearest neighbors
 
 	sceneManager:load(EncounterMapScene:new())
-	sceneManager:load(EncounterRoomScene:new())
+	-- sceneManager:load(EncounterRoomScene:new())
 end
 
 function love.draw()
