@@ -38,4 +38,4 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 - Milestone 5 (combat, drag select) is in the `feat/combat` PR (#9).
 - Next, once it is merged: milestone 6, health and resupply (`docs/ROADMAP.md`, `docs/DESIGN.md`).
-- Then milestone 7, modes: settle the proposed details in `docs/DESIGN.md` with the user first.
+- Then milestone 7, actions: settle the proposed details in `docs/DESIGN.md` with the user first.

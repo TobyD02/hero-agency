@@ -60,31 +60,37 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   abilities to pass.
 - Performance is scored.
 
-## Character modes
+## Character actions
 
-Each hero is in one mode, which stays until the player changes it. Clicking a hero who is already
-selected shows the choice. It is the same for every hero at first.
+A hero is always doing one action, which stays until the player changes it. Clicking a hero who is
+already selected shows the choice. Every hero has the same three at first.
 
-| Mode | What the hero does |
+| Action | Effect |
 | --- | --- |
-| **Attack** (the default) | Goes after villains and hits them, as now. |
+| **Attack** (the default) | Goes after villains and damages them, as now. |
 | **Block** | Does not attack, and takes less damage. |
-| **Heal** | Targets a friendly hero and restores their health instead of damaging. |
+| **Heal** | Restores health to a friendly hero, which can be themselves. |
+
+An action is something a character does, not a role they have: there are no "healers" or
+"blockers". This may change.
+
+- Heal picks its own target for now: the most damaged hero within sight, or the nearest of those
+  equally damaged.
 
 Proposed details, to settle when it is planned:
 
-- With several heroes selected, the chosen mode applies to all of them.
-- Move orders work in every mode. Ordering an attack puts the hero back in attack mode.
-- A healer picks the most hurt hero within sight, including themselves. Picking the target by hand
-  may come later, since clicking a hero currently selects them.
-- A blocker stands their ground instead of chasing villains.
+- With several heroes selected, the chosen action applies to all of them.
+- Move orders work with every action. Ordering an attack switches back to attack.
+- A blocking hero stands their ground instead of chasing villains.
 - Healing does not revive a downed hero; that needs a resupply.
 - Villains only attack.
 
 ### Later
 
-- Each character has their own abilities in place of the shared three. Some may be all offence,
-  others all defence.
+- More UI for controlling what characters do.
+- Directing any action at any recipient, including damaging allies or civilians. This opens up
+  villainous behaviour, which would tie into morality.
+- Characters have their own abilities. Some may be all offence, others all defence.
 
 ## Consequences (later)
 
