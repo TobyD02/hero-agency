@@ -1,7 +1,8 @@
 # Hero Agency
 
 A hero agency management and tactics game in Lua (LuaJIT) on LÖVE 11.5.
-The design is still being worked out: `docs/IDEAS.md` holds rough notes, not decisions.
+Read `docs/DESIGN.md` before building a feature and `docs/ROADMAP.md` for what comes next.
+`docs/IDEAS.md` holds the original rough notes.
 
 ## Commands
 
@@ -25,6 +26,18 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 - Run `scripts/check.sh` before saying work is done. It must print `check: ok`.
 - There are no tests yet. For anything visible, run the game, or say that you haven't.
 - Update `docs/ARCHITECTURE.md` in the same change when structure or behaviour it describes changes.
+
+## Sessions
+
+- Suggest `/clear` when a task is finished (merged or handed over) or the next one is unrelated.
+  First make sure anything worth keeping is in the docs or committed.
+
+## Technical debt
+
+- When planning or coding you spot a problem that is out of scope, add one very brief line to
+  `docs/TECHNICAL_DEBT.md` and mention it. Don't fix it in the current change.
+- Problems your own change introduces are fixed, not logged. Features and ideas don't go there.
+- Work through the list only when the user asks for a cleanup session.
 
 ## Git
 
