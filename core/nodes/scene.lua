@@ -28,4 +28,23 @@ function Scene:draw() end
 ---@param _y number
 function Scene:wheelmoved(_x, _y) end
 
+--- Called when a mouse button is pressed, in screen coordinates
+---@param _x number
+---@param _y number
+---@param _button number
+function Scene:mousepressed(_x, _y, _button) end
+
+--- Called when a mouse button is released, in screen coordinates
+---@param _x number
+---@param _y number
+---@param _button number
+function Scene:mousereleased(_x, _y, _button) end
+
+--- Called when the mouse is moved, in screen coordinates
+---@param _x number
+---@param _y number
+---@param _dx number
+---@param _dy number
+function Scene:mousemoved(_x, _y, _dx, _dy) end
+
 return Scene

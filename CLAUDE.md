@@ -34,6 +34,9 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 - Suggest `/clear` when a task is finished (merged or handed over) or the next one is unrelated.
   First make sure anything worth keeping is in the docs or committed.
+- Before suggesting `/clear`, or when the user says they are about to, rewrite `## Now` for `/next`.
+  Replace it, keeping only what still matters: at most 5 lines, pointing to docs rather than
+  repeating them. Commit it with the branch's work if there is any.
 
 ## Technical debt
 
@@ -47,3 +50,8 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 - Work on a branch named `feat/`, `fix/` or `chore/` plus a short name.
 - Branch only from an up-to-date `main`, never from another branch, unless the user allows it.
 - Usually push and open a PR with `gh`. Merge or commit to `main` locally only when the user says to.
+
+## Now
+
+- Milestone 1 (Groundwork) and the `/next` command are in PR #5.
+- Next, once it is merged: milestone 2, the mission map (`docs/ROADMAP.md`).

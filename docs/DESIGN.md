@@ -26,8 +26,8 @@ semi-automatic action), Football Manager (running the business through rosters a
 | Layer | What the player does | Name in code now | Name |
 | --- | --- | --- | --- |
 | Management | Run the agency | (not built) | **Agency** |
-| Route | Plan a path through a mission | encounter map | **Mission map** |
-| Action | Play out one stop on the path | encounter stage | **Incident** |
+| Route | Plan a path through a mission | mission map | **Mission map** |
+| Action | Play out one stop on the path | incident | **Incident** |
 
 A **mission** is a map of **incidents**. An incident is played on a layout made of **rooms**
 ("room" means any area, not necessarily indoors).
@@ -39,7 +39,7 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Each stop has a type with its own character, such as:
   - **Combat**: fight villains.
   - **Rescue**: get civilians out of danger (a fire, or villains).
-  - **Supply**: restock (the current `shop`).
+  - **Supply**: restock.
   - **Recovery**: idea only, not yet defined.
 
 ## Incident (short-term focus)
@@ -102,6 +102,5 @@ These keep the short-term work open to the later systems.
 
 ## Open questions
 
-- How should incident layouts be made: designed by hand, assembled from pieces, or generated? The
-  current room shape generation is to be scrapped.
+- How should incident layouts be made: designed by hand, assembled from pieces, or generated?
 - Can villains be captured as well as killed in the first version? *Proposed:* defeat only.

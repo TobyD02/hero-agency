@@ -18,19 +18,20 @@ Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
 ## Core
 
 - `class.lua`: creates class tables with single inheritance.
-- `scene_manager.lua`: switches scenes and forwards `update`, `draw`, `wheelmoved`.
+- `scene_manager.lua`: switches scenes and forwards `update`, `draw` and mouse input
+  (`wheelmoved`, `mousepressed`, `mousereleased`, `mousemoved`). Mouse positions are in screen
+  coordinates.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`.
 - `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
 - `math/`: `Vec2`, `Rect`.
 
-A new LÖVE callback (such as `mousepressed`) needs three additions: `main.lua`, `SceneManager` and `Scene`.
+A new LÖVE callback (such as `keypressed`) needs three additions: `main.lua`, `SceneManager` and `Scene`.
 
 ## Game
 
 - `scenes/`: one file per scene. A scene owns its camera and world objects.
-- `encounter_map/`: a generated map of connected stages, arranged in floors.
-- `encounter_stage/`: a stage made of rooms on a tile grid. The box and circle room shapes are
-  placeholders, to be replaced by designed prefabs.
+- `mission_map/`: a generated map of connected stops, arranged in floors.
+- `incident/`: what is played at a stop. For now a hero moving over an empty floor, with no layout.
 
 ## Tests
 
