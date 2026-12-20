@@ -9,15 +9,20 @@ local SceneManager = require("core.scene_manager")
 local MissionMap = require("game.mission_map.mission_map")
 local MissionFlow = require("game.mission_flow")
 local Squad = require("game.squad")
+local Scorer = require("game.scorer")
 
 local sceneManager = SceneManager.new(Input.new(bindings, love.keyboard.isDown))
+
+local function startMission()
+	local map = MissionMap.new(config.mapFloors, love.math.random)
+	MissionFlow.new(sceneManager, map, Squad.new(config.squadSize), Scorer.new(), startMission):showMap()
+end
 
 function love.load()
 	love.window.setMode(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT)
 	love.graphics.setDefaultFilter("nearest", "nearest", 0) -- Set filter to nearest neighbors
 
-	local map = MissionMap.new(config.mapFloors, love.math.random)
-	MissionFlow.new(sceneManager, map, Squad.new(config.squadSize)):showMap()
+	startMission()
 end
 
 function love.draw()

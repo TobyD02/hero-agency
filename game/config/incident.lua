@@ -1,7 +1,3 @@
----@class RescueRating
----@field share number The least share saved that earns it
----@field label string
-
 --- How incidents play, apart from the characters in them
 return {
 	--- Health a healing unit restores each second
@@ -18,13 +14,6 @@ return {
 	rescueTimeLimit = 60,
 	--- Share of the civilians that must be saved for a rescue to be won
 	rescuePassShare = 0.5,
-	--- What a rescue is called by the share of civilians saved: the first one reached, best first
-	---@type RescueRating[]
-	rescueRatings = {
-		{ share = 1, label = "Perfect" },
-		{ share = 0.75, label = "Great" },
-		{ share = 0.5, label = "Fair" },
-		{ share = 0.25, label = "Poor" },
-		{ share = 0, label = "Disaster" },
-	},
+	--- Ordinary villains alongside the boss
+	bossEscorts = 3,
 }

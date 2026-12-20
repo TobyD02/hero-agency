@@ -10,6 +10,7 @@ local Vec2 = require("core.math.vec2")
 ---@field _incident Incident
 ---@field _heroSprite Sprite Shared by all heroes, moved before each draw
 ---@field _villainSprite Sprite Shared by all villains, moved before each draw
+---@field _bossSprite Sprite
 ---@field _civilianSprite Sprite Shared by all civilians, moved before each draw
 ---@field _left number Screen position of the layout's top left corner
 ---@field _top number
@@ -19,6 +20,8 @@ local TILE = Constants.TILE_SIZE
 local HEALTH_BAR_HEIGHT = 4
 local UNIT_SCALE = 2
 local VILLAIN_SPRITE = 11
+local BOSS_SPRITE = 14
+local BOSS_SCALE = 3
 local CIVILIAN_SPRITE = 2
 local SAVE_RING_RADIUS = TILE * 0.7
 local SAVE_RING_WIDTH = 4
@@ -54,6 +57,9 @@ function IncidentView.new(incident)
 	local villainSprite = Sprite.new(spriteSheet:getRegion(VILLAIN_SPRITE))
 	villainSprite:setScale(Vec2.ONE * UNIT_SCALE)
 
+	local bossSprite = Sprite.new(spriteSheet:getRegion(BOSS_SPRITE))
+	bossSprite:setScale(Vec2.ONE * BOSS_SCALE)
+
 	local civilianSprite = Sprite.new(spriteSheet:getRegion(CIVILIAN_SPRITE))
 	civilianSprite:setScale(Vec2.ONE * UNIT_SCALE)
 
@@ -62,6 +68,7 @@ function IncidentView.new(incident)
 		_incident = incident,
 		_heroSprite = heroSprite,
 		_villainSprite = villainSprite,
+		_bossSprite = bossSprite,
 		_civilianSprite = civilianSprite,
 		_left = math.floor((Constants.WINDOW_WIDTH - width * TILE) / 2),
 		_top = math.floor((Constants.WINDOW_HEIGHT - height * TILE) / 2),
@@ -209,7 +216,8 @@ function IncidentView:draw()
 
 	for _, villain in ipairs(self._incident:getVillains()) do
 		if villain:isAlive() then
-			self:_drawUnit(villain, self._villainSprite)
+			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprite
+			self:_drawUnit(villain, sprite)
 		end
 	end
 
