@@ -31,3 +31,8 @@ A new LÖVE callback (such as `mousepressed`) needs three additions: `main.lua`,
 - `encounter_map/`: a generated map of connected stages, arranged in floors.
 - `encounter_stage/`: a stage made of rooms on a tile grid. The box and circle room shapes are
   placeholders, to be replaced by designed prefabs.
+
+## Tests
+
+`spec/` holds busted tests, run by plain LuaJIT without LÖVE. They can require any module that does
+not call `love.*` when loaded or in the code under test.

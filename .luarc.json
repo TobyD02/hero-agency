@@ -1,6 +1,12 @@
 {
   "runtime.version": "LuaJIT",
-  "workspace.library": ["./lib", "~/.local/share/love2d-library/library"],
+  "workspace.library": [
+    "./lib",
+    "~/.local/share/love2d-library/library",
+    "~/.local/share/luacats-busted/library",
+    "~/.local/share/luacats-luassert/library"
+  ],
+  "workspace.ignoreDir": ["lua_modules"],
   "workspace.checkThirdParty": false,
   "type.checkTableShape": true,
   "type.weakNilCheck": false,

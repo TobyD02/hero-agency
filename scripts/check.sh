@@ -24,7 +24,7 @@ problems=$(jq -r --arg root "$PWD/" '
 	| "\($file):\(.range.start.line + 1): [\(.code)] \(.message | split("\n")[0])"
 ' "$tmp/out.json") || exit 1
 
-missing=$(find . -name '*.lua' -not -path './lib/*' -exec awk -f scripts/annotations.awk {} + | sed 's|^\./||') || exit 1
+missing=$(find . -name '*.lua' -not -path './lib/*' -not -path './lua_modules/*' -exec awk -f scripts/annotations.awk {} + | sed 's|^\./||') || exit 1
 problems=$(printf '%s\n%s\n' "$problems" "$missing" | sed '/^$/d')
 
 if [ -z "$problems" ]; then
