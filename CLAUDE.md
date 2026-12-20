@@ -8,7 +8,7 @@ Read `docs/DESIGN.md` before building a feature and `docs/ROADMAP.md` for what c
 
 - Run the game: `love .`
 - Run tests: `luarocks --lua-version=5.1 --tree=lua_modules test` (first time, add `--prepare` to install).
-- Check types and annotations: `scripts/check.sh` (needs `lua-language-server` and `jq`).
+- Check types, annotations and that this file has all its sections: `scripts/check.sh` (needs `lua-language-server` and `jq`).
   `README.md` lists the type stubs it expects.
 
 ## Layout
@@ -34,7 +34,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 - Suggest `/clear` when a task is finished (merged or handed over) or the next one is unrelated.
   First make sure anything worth keeping is in the docs or committed.
-- Before suggesting `/clear`, or when the user says they are about to, rewrite `## Now` for `/next`.
+- Before suggesting `/clear`, or when the user says they are about to, rewrite the Now section for `/next`.
   Replace it, keeping only what still matters: at most 5 lines, pointing to docs rather than
   repeating them. Commit it with the branch's work if there is any.
 
