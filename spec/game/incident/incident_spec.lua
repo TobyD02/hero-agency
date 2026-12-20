@@ -1,14 +1,23 @@
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 local warehouse = require("game.incident.layouts.warehouse")
+local Squad = require("game.squad")
 local Pathfinding = require("core.math.pathfinding")
 local Vec2 = require("core.math.vec2")
+
+--- An incident with a fresh squad filling every hero starting tile
+---@param rows string[]
+---@return Incident
+local function newIncident(rows)
+	local layout = Layout.new(rows)
+	return Incident.new(layout, Squad.new(#layout:getStarts()))
+end
 
 describe("Incident", function()
 	local incident, first, second
 
 	before_each(function()
-		incident = Incident.new(Layout.new({ "@.....", "......", "@....#" }))
+		incident = newIncident({ "@.....", "......", "@....#" })
 		first, second = incident:getHeroes()[1], incident:getHeroes()[2]
 	end)
 
@@ -75,7 +84,7 @@ describe("Incident combat", function()
 	end
 
 	it("has units close in and fight until one side is down", function()
-		local incident = Incident.new(Layout.new({ "@...v" }))
+		local incident = newIncident({ "@...v" })
 		assert.is_nil(incident:getOutcome())
 
 		run(incident, 10)
@@ -85,7 +94,7 @@ describe("Incident combat", function()
 	end)
 
 	it("is lost once every hero is down", function()
-		local incident = Incident.new(Layout.new({ "vvv", "v@v", "vvv" }))
+		local incident = newIncident({ "vvv", "v@v", "vvv" })
 
 		run(incident, 20)
 
@@ -94,7 +103,7 @@ describe("Incident combat", function()
 	end)
 
 	it("leaves enemies alone when they are too far to walk to", function()
-		local incident = Incident.new(Layout.new({ "@#v", ".#.", ".#.", ".#.", ".#.", "..." }))
+		local incident = newIncident({ "@#v", ".#.", ".#.", ".#.", ".#.", "..." })
 
 		run(incident, 2)
 
@@ -103,7 +112,7 @@ describe("Incident combat", function()
 	end)
 
 	it("does not let an attack cut past a wall corner", function()
-		local incident = Incident.new(Layout.new({ "@#", ".v" }))
+		local incident = newIncident({ "@#", ".v" })
 
 		incident:update(0.01)
 
@@ -111,7 +120,7 @@ describe("Incident combat", function()
 	end)
 
 	it("does no harm while paused", function()
-		local incident = Incident.new(Layout.new({ "@v" }))
+		local incident = newIncident({ "@v" })
 		incident:togglePause()
 
 		run(incident, 2)
@@ -121,7 +130,7 @@ describe("Incident combat", function()
 	end)
 
 	it("sends a hero after the ordered villain rather than the nearest", function()
-		local incident = Incident.new(Layout.new({ "v@..........v" }))
+		local incident = newIncident({ "v@..........v" })
 		local near, far = incident:getVillains()[1], incident:getVillains()[2]
 		incident:orderAttack(far)
 
@@ -132,7 +141,7 @@ describe("Incident combat", function()
 	end)
 
 	it("does not fight while under a move order", function()
-		local incident = Incident.new(Layout.new({ "v@....." }))
+		local incident = newIncident({ "v@....." })
 		incident:orderMove(Vec2.new(7, 1))
 
 		incident:update(0.5)
@@ -142,7 +151,7 @@ describe("Incident combat", function()
 	end)
 
 	it("keeps attackers on tiles of their own", function()
-		local incident = Incident.new(Layout.new({ "@..", "...", "v.v" }))
+		local incident = newIncident({ "@..", "...", "v.v" })
 		run(incident, 3)
 
 		local first, second = incident:getVillains()[1], incident:getVillains()[2]
@@ -154,7 +163,7 @@ describe("Incident group orders", function()
 	local incident, first, second
 
 	before_each(function()
-		incident = Incident.new(Layout.new({ "@.....", "@.....", "......" }))
+		incident = newIncident({ "@.....", "@.....", "......" })
 		first, second = incident:getHeroes()[1], incident:getHeroes()[2]
 	end)
 
@@ -180,7 +189,7 @@ describe("Incident group orders", function()
 	end)
 
 	it("sets every selected hero on the same villain", function()
-		incident = Incident.new(Layout.new({ "@....v", "@....." }))
+		incident = newIncident({ "@....v", "@....." })
 		incident:selectWithin(0, 0, 2, 3)
 		local villain = incident:getVillains()[1]
 
@@ -212,5 +221,34 @@ describe("Warehouse layout", function()
 				end
 			end
 		end
+	end)
+end)
+
+describe("Incident squad health", function()
+	local layout = Layout.new({ "@...v", "@....", "....." })
+
+	it("starts each hero with the health the squad carries, leaving the downed down", function()
+		local squad = Squad.new(2)
+		squad:getMembers()[1].health = 0
+		squad:getMembers()[2].health = 40
+
+		local incident = Incident.new(layout, squad)
+		local first, second = incident:getHeroes()[1], incident:getHeroes()[2]
+
+		assert.is_false(first:isAlive())
+		assert.are.equal(40, second:getHealth())
+		assert.are.same({ second }, incident:getSelected())
+	end)
+
+	it("stores the heroes' health in the squad", function()
+		local squad = Squad.new(2)
+		local incident = Incident.new(layout, squad)
+		incident:getHeroes()[1]:takeDamage(30)
+		incident:getHeroes()[2]:takeDamage(200)
+
+		incident:storeHealth()
+
+		assert.are.equal(70, squad:getMembers()[1].health)
+		assert.are.equal(0, squad:getMembers()[2].health)
 	end)
 end)

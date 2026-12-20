@@ -1,0 +1,51 @@
+local characters = require("game.incident.characters")
+local class = require("core.class")
+
+---@class SquadMember
+---@field health number None left means down
+
+--- The heroes on a mission and the health they carry between incidents
+---@class Squad
+---@field _members SquadMember[]
+local Squad = class()
+
+---@param size integer
+---@return Squad
+function Squad.new(size)
+	local members = {}
+	for index = 1, size do
+		members[index] = { health = characters.hero.health }
+	end
+
+	local self = setmetatable({ _members = members }, Squad)
+	return self --[[@as Squad]]
+end
+
+---@param self Squad
+---@return SquadMember[]
+function Squad:getMembers()
+	return self._members
+end
+
+--- Gives every member full health, reviving those that are down
+---@param self Squad
+function Squad:restore()
+	for _, member in ipairs(self._members) do
+		member.health = characters.hero.health
+	end
+end
+
+--- Whether every member is down
+---@param self Squad
+---@return boolean
+function Squad:isDown()
+	for _, member in ipairs(self._members) do
+		if member.health > 0 then
+			return false
+		end
+	end
+
+	return true
+end
+
+return Squad

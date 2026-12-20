@@ -3,20 +3,24 @@ local MissionMap = require("game.mission_map.mission_map")
 local MissionMapScene = require("game.scenes.mission_map_scene")
 local IncidentScene = require("game.scenes.incident_scene")
 local SceneManager = require("core.scene_manager")
+local Squad = require("game.squad")
+local MissionStop = require("game.mission_map.mission_stop")
 
 describe("MissionFlow", function()
-	local enterStop, finishIncident, shownMap
+	local enterStop, finishIncident, shownMap, incidentCount
 	local stubs
 
 	before_each(function()
+		incidentCount = 0
 		-- The real scenes need LÖVE once entered, so only their callbacks are kept
 		stubs = {
 			stub(SceneManager, "load"),
-			stub(MissionMapScene, "new", function(map, onStopEntered)
+			stub(MissionMapScene, "new", function(map, _, onStopEntered)
 				shownMap, enterStop = map, onStopEntered
 			end),
-			stub(IncidentScene, "new", function(_, onFinished)
+			stub(IncidentScene, "new", function(_, _, onFinished)
 				finishIncident = onFinished
+				incidentCount = incidentCount + 1
 			end),
 		}
 	end)
@@ -30,13 +34,15 @@ describe("MissionFlow", function()
 	it("returns from an incident to the same map with the outcome recorded", function()
 		math.randomseed(1)
 		local map = MissionMap.new(8, math.random)
-		MissionFlow.new(SceneManager.new(), map):showMap()
+		MissionFlow.new(SceneManager.new(), map, Squad.new(2)):showMap()
 
 		for _, outcome in ipairs({ "won", "lost" }) do
 			local nextId = map:getCurrentStop().connections[1]
 			assert.is_true(map:moveTo(nextId))
 			local stop = map:getStop(nextId)
 
+			-- A supply stop would have no incident
+			stop.type = "combat"
 			enterStop(stop)
 			finishIncident(outcome)
 
@@ -44,5 +50,17 @@ describe("MissionFlow", function()
 			assert.are.equal(map, shownMap)
 			assert.are.equal(stop, map:getCurrentStop())
 		end
+	end)
+
+	it("restores the squad at a supply stop without starting an incident", function()
+		local squad = Squad.new(1)
+		squad:getMembers()[1].health = 0
+		math.randomseed(1)
+		MissionFlow.new(SceneManager.new(), MissionMap.new(8, math.random), squad):showMap()
+
+		enterStop(MissionStop.new(1, "supply", {}))
+
+		assert.are.equal(100, squad:getMembers()[1].health)
+		assert.are.equal(0, incidentCount)
 	end)
 end)

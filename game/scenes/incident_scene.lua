@@ -11,6 +11,7 @@ local Rect = require("core.math.rect")
 
 ---@class IncidentScene : Scene
 ---@field _stopType MissionStopType
+---@field _squad Squad
 ---@field _onFinished fun(outcome: IncidentOutcome)
 ---@field _continueButton Button Shown once the incident is decided
 ---@field _mouseX number
@@ -41,11 +42,13 @@ local function isDrag(pressX, pressY, x, y)
 end
 
 ---@param stopType MissionStopType
----@param onFinished fun(outcome: IncidentOutcome)
+---@param squad Squad
+---@param onFinished fun(outcome: IncidentOutcome) Called once the squad's health is stored
 ---@return IncidentScene
-function IncidentScene.new(stopType, onFinished)
+function IncidentScene.new(stopType, squad, onFinished)
 	local self = setmetatable(Scene.new(), IncidentScene) --[[@as IncidentScene]]
 	self._stopType = stopType
+	self._squad = squad
 	self._onFinished = onFinished
 
 	local left = (Constants.WINDOW_WIDTH - BUTTON_WIDTH) / 2
@@ -57,7 +60,7 @@ function IncidentScene.new(stopType, onFinished)
 end
 
 function IncidentScene:onEnter()
-	self._incident = Incident.new(Layout.new(warehouse))
+	self._incident = Incident.new(Layout.new(warehouse), self._squad)
 	self._view = IncidentView.new(self._incident)
 end
 
@@ -97,6 +100,7 @@ function IncidentScene:mousepressed(x, y, button)
 	local outcome = self._incident:getOutcome()
 	if outcome then
 		if self._continueButton:contains(x, y) then
+			self._incident:storeHealth()
 			self._onFinished(outcome)
 		end
 		return

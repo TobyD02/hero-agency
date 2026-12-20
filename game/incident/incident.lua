@@ -8,6 +8,7 @@ local Vec2 = require("core.math.vec2")
 --- nothing.
 ---@class Incident
 ---@field _layout Layout
+---@field _squad Squad
 ---@field _heroes Unit[]
 ---@field _villains Unit[]
 ---@field _selected Unit[] The heroes that orders go to
@@ -55,20 +56,40 @@ local function anyAlive(units)
 	return false
 end
 
----@param layout Layout Must have at least one hero starting tile
+--- The squad's members take the starting tiles in order. Those that are down stay down.
+---@param layout Layout Must have a hero starting tile for each member of the squad
+---@param squad Squad Must have a member who is still up
 ---@return Incident
-function Incident.new(layout)
-	local heroes = unitsAt(layout:getStarts(), characters.hero)
+function Incident.new(layout, squad)
+	local starts = layout:getStarts()
+	local members = squad:getMembers()
+	assert(#members <= #starts, "layout has too few hero starting tiles")
+
+	local heroes = {}
+	for index, member in ipairs(members) do
+		heroes[index] = Unit.new(starts[index], characters.hero, member.health)
+	end
 
 	local self = setmetatable({
 		_layout = layout,
+		_squad = squad,
 		_heroes = heroes,
 		_villains = unitsAt(layout:getVillainStarts(), characters.villain),
-		_selected = { heroes[1] },
+		_selected = {},
 		_paused = false,
 		_slowed = false,
 	}, Incident)
+	self:_dropDownedFromSelection()
+
 	return self --[[@as Incident]]
+end
+
+--- Writes the heroes' health back to the squad, to carry into the next incident
+---@param self Incident
+function Incident:storeHealth()
+	for index, member in ipairs(self._squad:getMembers()) do
+		member.health = self._heroes[index]:getHealth()
+	end
 end
 
 ---@param self Incident

@@ -16,6 +16,11 @@ local FLOOR_SPACING = 90
 local STOP_SPACING = 180
 local STOP_RADIUS = 30
 local HERO_OFFSET = 40
+local LABEL_WIDTH = 80
+local LABEL_GAP = 8
+
+---@type table<MissionStopType, string>
+local STOP_NAMES = { start = "Start", combat = "Combat", rescue = "Rescue", supply = "Supply", boss = "Boss" }
 
 ---@param spriteSheet SpriteSheet
 ---@param index integer
@@ -76,7 +81,8 @@ end
 
 ---@param self MissionMapView
 ---@param hovered MissionStop?
-function MissionMapView:draw(hovered)
+---@param over boolean Whether the mission is over, so that no stop is shown as open to move to
+function MissionMapView:draw(hovered, over)
 	local current = self._map:getCurrentStop()
 
 	love.graphics.setLineWidth(2)
@@ -86,7 +92,7 @@ function MissionMapView:draw(hovered)
 			local stopX, stopY = position:xy()
 			local connectedX, connectedY = self._positions[connectedId]:xy()
 
-			if id == current.id then
+			if id == current.id and not over then
 				love.graphics.setColor(1, 0.85, 0.3)
 			else
 				love.graphics.setColor(0.35, 0.35, 0.35)
@@ -99,7 +105,7 @@ function MissionMapView:draw(hovered)
 	for id, position in pairs(self._positions) do
 		local stop = self._map:getStop(id)
 		local x, y = position:xy()
-		local reachable = self._map:isReachable(id)
+		local reachable = not over and self._map:isReachable(id)
 
 		-- Cover the line ends so they don't run behind the sprite
 		if reachable and hovered == stop then
@@ -130,6 +136,14 @@ function MissionMapView:draw(hovered)
 	local currentX, currentY = self._positions[current.id]:xy()
 	self._hero:setPosition(Vec2.new(currentX + HERO_OFFSET, currentY))
 	self._hero:draw()
+
+	-- On the left, clear of the hero
+	if hovered then
+		local x, y = self._positions[hovered.id]:xy()
+		local textHeight = love.graphics.getFont():getHeight()
+		love.graphics.setColor(1, 1, 1)
+		love.graphics.printf(STOP_NAMES[hovered.type], x - STOP_RADIUS - LABEL_GAP - LABEL_WIDTH, y - textHeight / 2, LABEL_WIDTH, "right")
+	end
 end
 
 return MissionMapView
