@@ -83,7 +83,7 @@ function Incident.new(layout, squad)
 		_paused = false,
 		_slowed = false,
 	}, Incident)
-	self:_dropDownedFromSelection()
+	self:_selectFirstStanding()
 
 	return self --[[@as Incident]]
 end
@@ -144,6 +144,27 @@ end
 ---@param hero Unit
 function Incident:select(hero)
 	self._selected = { hero }
+end
+
+---@param self Incident
+function Incident:clearSelection()
+	self._selected = {}
+end
+
+--- Adds a hero who is still up to the selection, or takes them out of it
+---@param self Incident
+---@param hero Unit
+function Incident:toggleSelected(hero)
+	for index, selected in ipairs(self._selected) do
+		if selected == hero then
+			table.remove(self._selected, index)
+			return
+		end
+	end
+
+	if hero:isAlive() then
+		table.insert(self._selected, hero)
+	end
 end
 
 --- Selects the heroes still up inside a box, given in tiles by two opposite corners. A box with
@@ -580,18 +601,27 @@ function Incident:getTimeScale()
 	return self._slowed and SLOW_TIME_SCALE or 1
 end
 
---- Takes heroes that are down out of the selection, moving it to another if none are left
+--- Takes heroes that are down out of the selection, moving it to another if that leaves none.
+--- A selection the player cleared stays empty.
 ---@param self Incident
 function Incident:_dropDownedFromSelection()
+	local count = #self._selected
+
 	for index = #self._selected, 1, -1 do
 		if not self._selected[index]:isAlive() then
 			table.remove(self._selected, index)
 		end
 	end
 
-	if #self._selected > 0 then
+	if #self._selected == count or #self._selected > 0 then
 		return
 	end
+
+	self:_selectFirstStanding()
+end
+
+---@param self Incident
+function Incident:_selectFirstStanding()
 
 	for _, hero in ipairs(self._heroes) do
 		if hero:isAlive() then

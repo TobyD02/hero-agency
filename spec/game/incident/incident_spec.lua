@@ -179,6 +179,29 @@ describe("Incident group orders", function()
 		assert.are.same({ first }, incident:getSelected())
 	end)
 
+	it("adds and removes single heroes", function()
+		incident:toggleSelected(second)
+		assert.are.same({ first, second }, incident:getSelected())
+
+		incident:toggleSelected(first)
+		assert.are.same({ second }, incident:getSelected())
+	end)
+
+	it("stays with nothing selected once cleared", function()
+		incident:clearSelection()
+		incident:update(0.1)
+
+		assert.are.same({}, incident:getSelected())
+		assert.is_false(incident:orderMove(Vec2.new(5, 1)))
+	end)
+
+	it("moves the selection on when the only selected hero goes down", function()
+		first:takeDamage(200)
+		incident:update(0.1)
+
+		assert.are.same({ second }, incident:getSelected())
+	end)
+
 	it("sends the selected heroes to neighbouring tiles of their own", function()
 		incident:selectWithin(0, 0, 2, 3)
 
