@@ -42,6 +42,12 @@ end
 
 ---@param self Unit
 ---@return number
+function Unit:getSight()
+	return self._character.sight
+end
+
+---@param self Unit
+---@return number
 function Unit:getMaxHealth()
 	return self._character.health
 end

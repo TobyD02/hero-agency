@@ -60,6 +60,32 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   abilities to pass.
 - Performance is scored.
 
+## Character modes
+
+Each hero is in one mode, which stays until the player changes it. Clicking a hero who is already
+selected shows the choice. It is the same for every hero at first.
+
+| Mode | What the hero does |
+| --- | --- |
+| **Attack** (the default) | Goes after villains and hits them, as now. |
+| **Block** | Does not attack, and takes less damage. |
+| **Heal** | Targets a friendly hero and restores their health instead of damaging. |
+
+Proposed details, to settle when it is planned:
+
+- With several heroes selected, the chosen mode applies to all of them.
+- Move orders work in every mode. Ordering an attack puts the hero back in attack mode.
+- A healer picks the most hurt hero within sight, including themselves. Picking the target by hand
+  may come later, since clicking a hero currently selects them.
+- A blocker stands their ground instead of chasing villains.
+- Healing does not revive a downed hero; that needs a resupply.
+- Villains only attack.
+
+### Later
+
+- Each character has their own abilities in place of the shared three. Some may be all offence,
+  others all defence.
+
 ## Consequences (later)
 
 The score starts as a single number. It is intended to grow to cover:
@@ -106,3 +132,6 @@ These keep the short-term work open to the later systems.
 
 - How should incident layouts be made: designed by hand, assembled from pieces, or generated?
 - Can villains be captured as well as killed in the first version? *Proposed:* defeat only.
+- How far should a hero look for villains by themselves? Now 7 tiles of walking
+  (`game/incident/characters.lua`). Not settled: they could also hunt across the whole layout, or
+  have a "hold position" order.

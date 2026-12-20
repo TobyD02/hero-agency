@@ -36,6 +36,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
   First make sure anything worth keeping is in the docs or committed.
 - Before suggesting `/clear`, or when the user says they are about to, rewrite `## Now
 
-- Milestone 5 (combat, `docs/ROADMAP.md`) is in the `feat/combat` PR.
-- Next: carry hero health between incidents and have supply stops restore it (`docs/DESIGN.md`).
-  A downed hero stays down until revived at a resupply. Then milestone 6.
+- Milestone 5 (combat, drag select) is in the `feat/combat` PR (#9).
+- Next, once it is merged: milestone 6, health and resupply (`docs/ROADMAP.md`, `docs/DESIGN.md`).
+- Then milestone 7, modes: settle the proposed details in `docs/DESIGN.md` with the user first.

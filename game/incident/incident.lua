@@ -16,8 +16,6 @@ local Vec2 = require("core.math.vec2")
 local Incident = class()
 
 local SLOW_TIME_SCALE = 0.25
---- How far a unit looks for an enemy to go after, in tiles of walking
-local SIGHT = 7
 --- Far enough to hit any of the eight neighbouring tiles
 local REACH = 1.5
 
@@ -293,14 +291,15 @@ end
 ---@param enemies Unit[]
 ---@return Unit?
 function Incident:_nearestInSight(unit, enemies)
-	local best, bestLength = nil, SIGHT
+	local sight = unit:getSight()
+	local best, bestLength = nil, sight
 
 	for _, enemy in ipairs(enemies) do
 		local x, y = unit:getNextTile():xy()
 		local enemyX, enemyY = enemy:getNextTile():xy()
 
 		-- The straight line check saves searching for paths that could not be short enough
-		if enemy:isAlive() and (enemyX - x) ^ 2 + (enemyY - y) ^ 2 <= SIGHT * SIGHT then
+		if enemy:isAlive() and (enemyX - x) ^ 2 + (enemyY - y) ^ 2 <= sight * sight then
 			local path = Pathfinding.find(unit:getNextTile(), enemy:getNextTile(), function(tileX, tileY)
 				return self._layout:isWalkable(tileX, tileY)
 			end)
