@@ -1,129 +1,144 @@
 local class = require("core.class")
-local Constants = require("constants")
-local Node = require("core.nodes.node")
-local Vec2 = require("core.math.vec2")
 local MissionStop = require("game.mission_map.mission_stop")
-local SpriteSheet = require("core.graphics.sprite_sheet")
-local Sprite = require("core.nodes.sprite")
 
----@class MissionMapEntry
----@field position Vec2
----@field stop MissionStop
+--- Returns a whole number from `min` to `max`, like `math.random`
+---@alias RandomInteger fun(min: integer, max: integer): integer
 
----@class MissionMap : Node
----@field _map table<number, MissionMapEntry>
----@field _currentStop number
-local MissionMap = class(Node)
+--- A branching route of stops arranged in floors, from a single start to a single boss.
+--- Holds no drawing state.
+---@class MissionMap
+---@field _stops table<number, MissionStop>
+---@field _floors MissionStop[][] Start floor first, each floor ordered left to right
+---@field _currentStop MissionStop
+local MissionMap = class()
 
-local STOP_SPACING = 250
+local MIN_STOPS_PER_FLOOR = 2
+local MAX_STOPS_PER_FLOOR = 4
 
----@type table<MissionStopType, Sprite>
-local SPRITE_MAP = {}
-
---- MissionMap should consist of stops.
---- There should be edges between stops (i.e. traversal path)
---- Each stop should have a type - corresponding to certain characteristics
----		- MissionMap probably doesn't need to worry about this though
-
----@return MissionMap
-function MissionMap.new()
-	local self = setmetatable(Node.new(), MissionMap) --[[@as MissionMap]]
-
-	self._map = {}
-	self._currentStop = 0
-
-	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. "Dungeon_Character_2.png", 16, 15, 0, 1)
-	SPRITE_MAP = {
-		combat = Sprite.new(spriteSheet:getRegion(1)),
-		rescue = Sprite.new(spriteSheet:getRegion(10)),
-		supply = Sprite.new(spriteSheet:getRegion(8)),
-	}
-
-	return self
-end
-
+---@param random RandomInteger
 ---@return MissionStopType
-local function getRandomStopType()
+local function randomStopType(random)
 	---@type MissionStopType[]
 	local stopTypes = { "combat", "rescue", "supply" }
 
-	return stopTypes[math.random(1, #stopTypes)]
+	return stopTypes[random(1, #stopTypes)]
 end
 
----@param self MissionMap
----@param numberOfFloors number
-function MissionMap:generate(numberOfFloors)
-	self._map = {}
+--- Connects two neighbouring floors so that every stop has a way up and a way in,
+--- and no two connections cross or repeat.
+---@param lower MissionStop[]
+---@param upper MissionStop[]
+---@param random RandomInteger
+local function connectFloors(lower, upper, random)
+	local i, j = 1, 1
+	table.insert(lower[i].connections, upper[j].id)
 
-	---@type MissionStop[][]
-	local floors = {}
+	-- Walk both floors left to right, never stepping back, so connections cannot cross
+	while i < #lower or j < #upper do
+		local step = random(1, 3)
+		local stepLower = i < #lower and (j == #upper or step ~= 2)
+		local stepUpper = j < #upper and (i == #lower or step ~= 1)
+
+		if stepLower then
+			i = i + 1
+		end
+		if stepUpper then
+			j = j + 1
+		end
+
+		table.insert(lower[i].connections, upper[j].id)
+	end
+end
+
+--- Generates a map with the current stop at the start
+---@param floorCount integer Including the start and boss floors, at least 2
+---@param random RandomInteger
+---@return MissionMap
+function MissionMap.new(floorCount, random)
+	local self = setmetatable({ _stops = {}, _floors = {} }, MissionMap) --[[@as MissionMap]]
 
 	local nextStopId = 1
 
-	-- Pass 1: Generate stops
-	for floor = 1, numberOfFloors do
-		local stopsOnFloor = math.random(1, 4)
+	for floor = 1, floorCount do
+		local stopCount = 1
+		if floor > 1 and floor < floorCount then
+			stopCount = random(MIN_STOPS_PER_FLOOR, MAX_STOPS_PER_FLOOR)
+		end
 
-		floors[floor] = {}
+		self._floors[floor] = {}
 
-		for stopIndex = 1, stopsOnFloor do
-			--- We *2 for spacing
-			local x = (stopIndex - (stopsOnFloor + 1) / 2) * STOP_SPACING
-			local y = -(floor - 1) * STOP_SPACING
+		for index = 1, stopCount do
+			local stopType
+			if floor == 1 then
+				stopType = "start"
+			elseif floor == floorCount then
+				stopType = "boss"
+			else
+				stopType = randomStopType(random)
+			end
 
-			local stop = MissionStop.new(nextStopId, getRandomStopType(), {})
-
-			self:addMissionStop(Vec2.new(x, y), stop)
-			table.insert(floors[floor], stop)
+			local stop = MissionStop.new(nextStopId, stopType, {})
+			self._stops[stop.id] = stop
+			self._floors[floor][index] = stop
 
 			nextStopId = nextStopId + 1
 		end
 	end
 
-	-- Pass 2: Connect adjacent floors
-	for floor = 1, numberOfFloors - 1 do
-		local currentFloor = floors[floor]
-		local nextFloor = floors[floor + 1]
-
-		-- Every stop on the current floor connects upwards
-		for _, stop in ipairs(currentFloor) do
-			local connected = nextFloor[math.random(#nextFloor)]
-			table.insert(stop.connections, connected.id)
-		end
-
-		-- Every stop on the next floor has a connection from below
-		for _, stop in ipairs(nextFloor) do
-			local connected = currentFloor[math.random(#currentFloor)]
-			table.insert(connected.connections, stop.id)
-		end
+	for floor = 1, floorCount - 1 do
+		connectFloors(self._floors[floor], self._floors[floor + 1], random)
 	end
+
+	self._currentStop = self._floors[1][1]
+
+	return self
 end
 
 ---@param self MissionMap
----@param position Vec2
----@param stop MissionStop
-function MissionMap:addMissionStop(position, stop)
-	self._map[stop.id] = { position = position, stop = stop }
+---@return MissionStop[][]
+function MissionMap:getFloors()
+	return self._floors
 end
 
-function MissionMap:draw()
-	love.graphics.setColor(0.5, 0.5, 0.5)
+---@param self MissionMap
+---@param id number
+---@return MissionStop
+function MissionMap:getStop(id)
+	return self._stops[id]
+end
 
-	for _, entry in pairs(self._map) do
-		for _, connectedId in ipairs(entry.stop.connections) do
-			local stopX, stopY = entry.position:xy()
-			local connectedX, connectedY = self._map[connectedId].position:xy()
+---@param self MissionMap
+---@return MissionStop
+function MissionMap:getCurrentStop()
+	return self._currentStop
+end
 
-			love.graphics.line(stopX, stopY, connectedX, connectedY)
+--- Whether the stop can be moved to from the current one
+---@param self MissionMap
+---@param id number
+---@return boolean
+function MissionMap:isReachable(id)
+	for _, connectedId in ipairs(self._currentStop.connections) do
+		if connectedId == id then
+			return true
 		end
 	end
 
-	for _, entry in pairs(self._map) do
-		local sprite = SPRITE_MAP[entry.stop.type]
-		sprite:setPosition(Vec2.new(entry.position:xy()))
-		sprite:setScale(Vec2.ONE * 5)
-		sprite:draw()
+	return false
+end
+
+--- Moves to the stop if it is reachable
+---@param self MissionMap
+---@param id number
+---@return boolean moved
+function MissionMap:moveTo(id)
+	if not self:isReachable(id) then
+		return false
 	end
+
+	self._currentStop = self._stops[id]
+
+	return true
 end
 
 return MissionMap
