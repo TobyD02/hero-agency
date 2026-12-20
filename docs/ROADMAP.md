@@ -74,3 +74,27 @@ Management layer, hiring, economy, Hope, relationships, psychology, morality, co
 line of sight, unique abilities (every hero has the same actions), saving and loading, an in-game
 screen for remapping controls, touch and gamepad. Supply stops
 only restore health and revive. How layouts are made is decided later.
+
+## After the MVP
+
+Wanted, but not yet ordered or dated.
+
+### Debug tools
+
+Two settings, kept separate and both set in config:
+
+- **Log level**: how much is logged. `debug` is the lowest, then `info`, `warn` and `error`.
+- **Debug mode**: whether the game runs with the debug menus and log viewer.
+
+| Part | Done when |
+| --- | --- |
+| **Logging** | A logger in `core/` is used across the codebase, and the config's log level filters it. |
+| **Debug UI** | In debug mode, an immediate-mode UI opens debug menus and shows the logs. |
+| **Live tweaking** (maybe) | Values in `game/config/` can be changed from the debug UI while the game runs. |
+
+- Things that happen often in play write `debug` logs. Occasional events write `info`.
+- Logging brings a rule in `.claude/rules/lua.md` for which level to use, so new code logs too.
+- The logger must work without LÖVE, so that code which logs can still be tested.
+- To decide: where logs go (screen, console, file), which immediate-mode library or our own, and
+  whether tweaked values are saved. Looks and layout constants at the top of files can't be tweaked
+  unless moved into config.
