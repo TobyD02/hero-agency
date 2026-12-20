@@ -1,0 +1,15 @@
+local Rect = require("core.math.rect")
+
+describe("Rect", function()
+	it("contains points inside and on its edges only", function()
+		local rect = Rect.new(10, 20, 30, 40)
+
+		assert.is_true(rect:contains(25, 40))
+		assert.is_true(rect:contains(10, 20))
+		assert.is_true(rect:contains(40, 60))
+		assert.is_false(rect:contains(9, 40))
+		assert.is_false(rect:contains(41, 40))
+		assert.is_false(rect:contains(25, 19))
+		assert.is_false(rect:contains(25, 61))
+	end)
+end)

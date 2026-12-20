@@ -22,6 +22,7 @@ Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
   (`wheelmoved`, `mousepressed`, `mousereleased`, `mousemoved`). Mouse positions are in screen
   coordinates.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`.
+- `ui/`: `Button` is a labelled box in screen coordinates.
 - `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
 - `math/`: `Vec2`, `Rect`.
 
@@ -29,11 +30,15 @@ A new LÖVE callback (such as `keypressed`) needs three additions: `main.lua`, `
 
 ## Game
 
-- `scenes/`: one file per scene. A scene owns its camera and world objects.
+- `mission_flow.lua`: `MissionFlow` switches between the map and incident scenes. It holds the map,
+  so progress survives the switch.
+- `scenes/`: one file per scene. A scene owns its camera and world objects. It reports what
+  happened through a callback given to `new` and does not load other scenes itself.
 - `mission_map/`: `MissionMap` generates the stops, arranged in floors from a start to a boss, and
-  holds the current one. It draws nothing, so it is tested. `MissionMapView` draws it to fit the
+  holds the current one and each stop's incident outcome. It draws nothing, so it is tested. `MissionMapView` draws it to fit the
   window and finds the stop under the mouse.
-- `incident/`: what is played at a stop. For now a hero moving over an empty floor, with no layout.
+- `incident/`: what is played at a stop. For now a hero moving over an empty floor, with no layout;
+  the scene has Win and Lose buttons that decide the outcome.
 
 ## Tests
 

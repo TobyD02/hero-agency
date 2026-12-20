@@ -141,4 +141,11 @@ function MissionMap:moveTo(id)
 	return true
 end
 
+--- Records how the incident at the current stop ended
+---@param self MissionMap
+---@param outcome IncidentOutcome
+function MissionMap:finishCurrentStop(outcome)
+	self._currentStop.outcome = outcome
+end
+
 return MissionMap

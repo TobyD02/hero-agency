@@ -25,4 +25,13 @@ function Rect:getValues()
 	return self._x, self._y, self._width, self._height
 end
 
+--- Whether the point is inside, edges included
+---@param self Rect
+---@param x number
+---@param y number
+---@return boolean
+function Rect:contains(x, y)
+	return x >= self._x and x <= self._x + self._width and y >= self._y and y <= self._y + self._height
+end
+
 return Rect
