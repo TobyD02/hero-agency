@@ -56,13 +56,15 @@ function MissionMapScene:draw()
 end
 
 ---@param self MissionMapScene
----@param x number
----@param y number
----@param button number
-function MissionMapScene:mousepressed(x, y, button)
-	local stop = self._view:stopAt(x, y)
+---@param command Command
+function MissionMapScene:command(command)
+	if command.name ~= "confirm" then
+		return
+	end
 
-	if button == 1 and not self._squad:isDown() and stop and self._map:moveTo(stop.id) then
+	local stop = self._view:stopAt(command.x, command.y)
+
+	if not self._squad:isDown() and stop and self._map:moveTo(stop.id) then
 		self._onStopEntered(stop)
 	end
 end

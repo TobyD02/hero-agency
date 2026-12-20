@@ -1,11 +1,13 @@
 local class = require("core.class")
 ---@class SceneManager
+---@field _input Input
 ---@field _current Scene?
 local SceneManager = class()
 
+---@param input Input
 ---@return SceneManager
-function SceneManager.new()
-	local self = setmetatable({}, SceneManager)
+function SceneManager.new(input)
+	local self = setmetatable({ _input = input }, SceneManager)
 	return self --[[@as SceneManager]]
 end
 
@@ -15,8 +17,10 @@ function SceneManager:load(scene)
 		self._current:onExit()
 	end
 
+	-- A button held across the switch does nothing in the new scene
+	self._input:reset()
 	self._current = scene
-	self._current:onEnter()
+	self._current:onEnter(self._input)
 end
 
 ---@param dt number
@@ -32,11 +36,16 @@ function SceneManager:draw()
 	end
 end
 
+---@param command Command?
+function SceneManager:_send(command)
+	if command and self._current then
+		self._current:command(command)
+	end
+end
+
 ---@param key string
 function SceneManager:keypressed(key)
-	if self._current then
-		self._current:keypressed(key)
-	end
+	self:_send(self._input:keypressed(key))
 end
 
 ---@param x number
@@ -49,20 +58,16 @@ end
 
 ---@param x number
 ---@param y number
----@param button number
+---@param button integer
 function SceneManager:mousepressed(x, y, button)
-	if self._current then
-		self._current:mousepressed(x, y, button)
-	end
+	self:_send(self._input:mousepressed(x, y, button))
 end
 
 ---@param x number
 ---@param y number
----@param button number
+---@param button integer
 function SceneManager:mousereleased(x, y, button)
-	if self._current then
-		self._current:mousereleased(x, y, button)
-	end
+	self:_send(self._input:mousereleased(x, y, button))
 end
 
 ---@param x number
@@ -70,6 +75,7 @@ end
 ---@param dx number
 ---@param dy number
 function SceneManager:mousemoved(x, y, dx, dy)
+	self._input:mousemoved(x, y)
 	if self._current then
 		self._current:mousemoved(x, y, dx, dy)
 	end

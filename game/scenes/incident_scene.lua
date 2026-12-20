@@ -18,8 +18,7 @@ local Rect = require("core.math.rect")
 ---@field _continueButton Button Shown once the incident is decided
 ---@field _mouseX number
 ---@field _mouseY number
----@field _pressX number? Where the left button went down, while it is held
----@field _pressY number?
+---@field _input Input
 ---@field _incident Incident
 ---@field _menu ActionMenu? Open after clicking a hero who is already selected
 ---@field _view IncidentView
@@ -30,21 +29,20 @@ local BUTTON_HEIGHT = 48
 local BUTTON_GAP = 24
 local TITLE_TOP = 24
 local STATUS_TOP = 48
---- Pixels the mouse must travel for a press to be a drag rather than a click
-local DRAG_DISTANCE = 6
-
 ---@type table<IncidentOutcome, string>
 local OUTCOME_TEXT = { won = "Victory", lost = "Defeat" }
-
---- Whether the mouse has moved far enough from where it was pressed
----@param pressX number
----@param pressY number
----@param x number
----@param y number
----@return boolean
-local function isDrag(pressX, pressY, x, y)
-	return math.abs(x - pressX) > DRAG_DISTANCE or math.abs(y - pressY) > DRAG_DISTANCE
-end
+---@type HelpEntry[][]
+local HELP = {
+	{ { command = "select", text = "select, move or attack" } },
+	{ { command = "select", suffix = "a selected hero", text = "actions" } },
+	{ { command = "drag_select", text = "select several" } },
+	{ { command = "toggle_select", text = "add or remove" } },
+	{
+		{ command = "pause", text = "pause" },
+		{ command = "slow", text = "slow" },
+		{ command = "cancel", text = "deselect" },
+	},
+}
 
 ---@param stopType MissionStopType
 ---@param squad Squad
@@ -64,7 +62,9 @@ function IncidentScene.new(stopType, squad, onFinished)
 	return self
 end
 
-function IncidentScene:onEnter()
+---@param input Input
+function IncidentScene:onEnter(input)
+	self._input = input
 	self._incident = Incident.new(Layout.new(warehouse), self._squad)
 	self._view = IncidentView.new(self._incident)
 end
@@ -72,12 +72,11 @@ end
 function IncidentScene:draw()
 	self._view:draw()
 
-	local pressX, pressY = self._pressX, self._pressY
-	local mouseX, mouseY = self._mouseX, self._mouseY
-	if pressX and pressY and isDrag(pressX, pressY, mouseX, mouseY) then
+	local fromX, fromY, toX, toY = self._input:getDrag("drag_select")
+	if fromX and fromY and toX and toY then
 		love.graphics.setColor(look.highlightColour)
-		local left, top = math.min(pressX, mouseX), math.min(pressY, mouseY)
-		love.graphics.rectangle("line", left, top, math.abs(mouseX - pressX), math.abs(mouseY - pressY))
+		local left, top = math.min(fromX, toX), math.min(fromY, toY)
+		love.graphics.rectangle("line", left, top, math.abs(toX - fromX), math.abs(toY - fromY))
 	end
 
 	local outcome = self._incident:getOutcome()
@@ -93,61 +92,21 @@ function IncidentScene:draw()
 
 	local time = self._incident:isPaused() and "Paused" or self._incident:isSlowed() and "Slow" or ""
 	love.graphics.printf(outcome and OUTCOME_TEXT[outcome] or time, 0, STATUS_TOP, Constants.WINDOW_WIDTH, "center")
-	love.graphics.print("Click: select, move or attack\nClick a selected hero: actions\nDrag: select several\nShift click: add or remove\nSpace: pause   S: slow   Esc: deselect", BUTTON_GAP, Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
+	love.graphics.print(self._input:describe(HELP), BUTTON_GAP, Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
 end
 
+--- A click selects, opens the action menu or gives an order. While the menu is open a click only
+--- picks from it or closes it.
 ---@param self IncidentScene
 ---@param x number
 ---@param y number
----@param button number
-function IncidentScene:mousepressed(x, y, button)
-	if button ~= 1 then
+function IncidentScene:_click(x, y)
+	if self._incident:getOutcome() then
 		return
 	end
-
-	local outcome = self._incident:getOutcome()
-	if outcome then
-		if self._continueButton:contains(x, y) then
-			self._incident:storeHealth()
-			self._onFinished(outcome)
-		end
-		return
-	end
-
-	self._pressX, self._pressY = x, y
-	self._mouseX, self._mouseY = x, y
-end
-
---- A drag selects heroes, and a click selects, opens the action menu or gives an order. A shift
---- click adds or removes one hero. While the menu is open a click only picks from it or closes it.
----@param self IncidentScene
----@param x number
----@param y number
----@param button number
-function IncidentScene:mousereleased(x, y, button)
-	local pressX, pressY = self._pressX, self._pressY
-	if button ~= 1 or not pressX or not pressY then
-		return
-	end
-	self._pressX, self._pressY = nil, nil
 
 	local menu = self._menu
 	self._menu = nil
-
-	local tileX, tileY = self._view:toTiles(x, y)
-
-	if isDrag(pressX, pressY, x, y) then
-		local fromX, fromY = self._view:toTiles(pressX, pressY)
-		self._incident:selectWithin(fromX, fromY, tileX, tileY)
-		return
-	end
-
-	local hero = self._incident:heroAt(tileX, tileY)
-
-	if hero and love.keyboard.isDown("lshift", "rshift") then
-		self._incident:toggleSelected(hero)
-		return
-	end
 
 	if menu then
 		local action = menu:actionAt(x, y)
@@ -157,6 +116,8 @@ function IncidentScene:mousereleased(x, y, button)
 		return
 	end
 
+	local tileX, tileY = self._view:toTiles(x, y)
+	local hero = self._incident:heroAt(tileX, tileY)
 	local villain = self._incident:villainAt(tileX, tileY)
 
 	if hero and self._incident:isSelected(hero) then
@@ -171,16 +132,47 @@ function IncidentScene:mousereleased(x, y, button)
 	end
 end
 
+--- Adds or removes the hero at the point. Anywhere else it is a click.
 ---@param self IncidentScene
----@param key string
-function IncidentScene:keypressed(key)
-	if key == "space" then
+---@param x number
+---@param y number
+function IncidentScene:_toggleSelect(x, y)
+	local hero = self._incident:heroAt(self._view:toTiles(x, y))
+	if not hero then
+		self:_click(x, y)
+		return
+	end
+
+	self._menu = nil
+	self._incident:toggleSelected(hero)
+end
+
+---@param self IncidentScene
+---@param command Command
+function IncidentScene:command(command)
+	local name = command.name
+
+	if name == "select" then
+		self:_click(command.x, command.y)
+	elseif name == "toggle_select" then
+		self:_toggleSelect(command.x, command.y)
+	elseif name == "drag_select" then
+		self._menu = nil
+		local fromX, fromY = self._view:toTiles(command.fromX, command.fromY)
+		self._incident:selectWithin(fromX, fromY, self._view:toTiles(command.x, command.y))
+	elseif name == "pause" then
 		self._incident:togglePause()
-	elseif key == "escape" then
+	elseif name == "slow" then
+		self._incident:toggleSlow()
+	elseif name == "cancel" then
 		self._menu = nil
 		self._incident:clearSelection()
-	elseif key == "s" then
-		self._incident:toggleSlow()
+	elseif name == "confirm" then
+		local outcome = self._incident:getOutcome()
+		if outcome and self._continueButton:contains(command.x, command.y) then
+			self._incident:storeHealth()
+			self._onFinished(outcome)
+		end
 	end
 end
 

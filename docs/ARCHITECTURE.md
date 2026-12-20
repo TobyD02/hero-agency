@@ -18,22 +18,27 @@ Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
 ## Core
 
 - `class.lua`: creates class tables with single inheritance.
-- `scene_manager.lua`: switches scenes and forwards `update`, `draw` and mouse input
-  (`wheelmoved`, `mousepressed`, `mousereleased`, `mousemoved`) and `keypressed`. Mouse positions
-  are in screen coordinates.
+- `scene_manager.lua`: switches scenes and forwards `update`, `draw`, `wheelmoved` and `mousemoved`.
+  Keys and mouse buttons go through `Input` first, and the scene gets the resulting command. Mouse
+  positions are in screen coordinates.
+- `input/`: `Input` turns keys and mouse buttons into named commands, as its bindings say. It tells
+  a click from a drag, describes the bindings for on-screen help, and carries the pointer position
+  with every command. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`.
 - `ui/`: `Button` is a labelled box in screen coordinates, given its colours.
 - `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
 - `math/`: `Vec2`, `Rect`, and `Pathfinding` (A* on a square grid, eight directions, no cutting
   past a blocked tile).
 
-A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, `SceneManager` and `Scene`.
+A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, `SceneManager` and `Scene`, or `Input`
+in place of `Scene` if it gives commands.
 
 ## Game
 
 - `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `incident.lua`
-  (healing, blocking, slow motion) and `mission.lua` (squad and map size). `look.lua` holds the looks
-  that more than one file shares. Other looks and layout are constants at the top of their file.
+  (healing, blocking, slow motion) and `mission.lua` (squad and map size). `bindings.lua` says which
+  keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
+  shares. Other looks and layout are constants at the top of their file.
 - `mission_flow.lua`: `MissionFlow` switches between the map and incident scenes. It holds the map
   and squad, so progress and health survive the switch. A supply stop restores the squad and has no
   incident.
@@ -46,7 +51,7 @@ A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, 
   window and finds the stop under the mouse, which it labels with its type.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested: heroes and villains (`Unit`), the selection (none, one hero or several, by click,
-  drag, shift click or Esc), move and attack orders, each hero's action (attack, block or heal), fighting
+  drag, shift click or Esc by default), move and attack orders, each hero's action (attack, block or heal), fighting
   and healing, the outcome, and pause and slow. A unit under a move order only walks. Otherwise it goes after its
   ordered target, or else the nearest enemy within sight (measured as walking distance), and hits
   it when next to it unless it is blocking. A healer goes to a damaged friend instead, or else
