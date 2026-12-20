@@ -8,6 +8,5 @@ Known problems in existing code that are not being fixed yet. Features belong in
 ## Open
 
 - `core/nodes/camera.lua`: stored scale can drift from the clamped scale in `gamera`, so zooming back lags.
-- `game/incident`: movement is per frame, ignoring `dt`.
 - `game/`: the same sprite sheet is loaded separately in several places, on each scene entry.
 - `core/math/vec2.lua`: shared constants (`Vec2.ONE` etc.) are mutable and held by reference.

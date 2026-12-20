@@ -32,6 +32,13 @@ function SceneManager:draw()
 	end
 end
 
+---@param key string
+function SceneManager:keypressed(key)
+	if self._current then
+		self._current:keypressed(key)
+	end
+end
+
 ---@param x number
 ---@param y number
 function SceneManager:wheelmoved(x, y)

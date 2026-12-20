@@ -53,5 +53,5 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 3 (round trip) is in the `feat/round-trip` PR.
-- Next, once it is merged: milestone 4, movement (`docs/ROADMAP.md`, `docs/DESIGN.md`).
+- Milestone 4 (movement) is in the `feat/movement` PR.
+- Next, once it is merged: milestone 5, combat (`docs/ROADMAP.md`, `docs/DESIGN.md`).

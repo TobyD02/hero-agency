@@ -26,6 +26,11 @@ function love.update(dt)
 	sceneManager:update(dt)
 end
 
+---@param key string
+function love.keypressed(key)
+	sceneManager:keypressed(key)
+end
+
 ---@param x number
 ---@param y number
 function love.wheelmoved(x, y)
