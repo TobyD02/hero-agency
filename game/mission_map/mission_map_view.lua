@@ -111,6 +111,10 @@ function MissionMapView:draw(hovered)
 
 		if reachable then
 			love.graphics.setColor(1, 0.85, 0.3)
+		elseif stop.outcome == "won" then
+			love.graphics.setColor(0.35, 0.8, 0.4)
+		elseif stop.outcome == "lost" then
+			love.graphics.setColor(0.85, 0.3, 0.3)
 		else
 			love.graphics.setColor(0.35, 0.35, 0.35)
 		end

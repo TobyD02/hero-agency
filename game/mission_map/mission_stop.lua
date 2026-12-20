@@ -6,11 +6,15 @@ local class = require("core.class")
 ---| "supply"
 ---| "boss"
 
+---@alias IncidentOutcome
+---| "won"
+---| "lost"
+
 ---@class MissionStop
 ---@field id number
 ---@field type MissionStopType
 ---@field connections number[] Ids of the stops on the next floor that this one leads to
----@field cleared boolean
+---@field outcome IncidentOutcome? Unset until its incident has been played
 local MissionStop = class()
 
 ---@param id number
@@ -22,7 +26,6 @@ function MissionStop.new(id, type, connections)
 		id = id,
 		type = type,
 		connections = connections,
-		cleared = false,
 	}, MissionStop)
 	return self --[[@as MissionStop]]
 end

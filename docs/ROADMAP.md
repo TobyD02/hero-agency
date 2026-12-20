@@ -22,7 +22,3 @@ Milestone 3 comes before any incident gameplay so the whole loop exists early.
 
 Management layer, hiring, economy, Hope, relationships, psychology, morality, collateral damage,
 line of sight, abilities, saving and loading. Supply stops only restore health. How layouts are made is decided later.
-
-## Known gaps in the current code
-
-- The map scene regenerates the map every time it is entered (milestone 3).

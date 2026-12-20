@@ -3,9 +3,10 @@
 
 local Constants = require("constants")
 local SceneManager = require("core.scene_manager")
-local MissionMapScene = require("game.scenes.mission_map_scene")
----@diagnostic disable-next-line: unused-local -- kept for switching scenes below
-local IncidentScene = require("game.scenes.incident_scene")
+local MissionMap = require("game.mission_map.mission_map")
+local MissionFlow = require("game.mission_flow")
+
+local FLOOR_COUNT = 8
 
 local sceneManager = SceneManager.new()
 
@@ -13,8 +14,7 @@ function love.load()
 	love.window.setMode(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT)
 	love.graphics.setDefaultFilter("nearest", "nearest", 0) -- Set filter to nearest neighbors
 
-	sceneManager:load(MissionMapScene.new())
-	-- sceneManager:load(IncidentScene.new())
+	MissionFlow.new(sceneManager, MissionMap.new(FLOOR_COUNT, love.math.random)):showMap()
 end
 
 function love.draw()

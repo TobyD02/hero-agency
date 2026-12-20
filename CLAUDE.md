@@ -53,5 +53,5 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 2 (mission map) is in the `feat/mission-map` PR.
-- Next, once it is merged: milestone 3, the round trip (`docs/ROADMAP.md`, `docs/DESIGN.md`).
+- Milestone 3 (round trip) is in the `feat/round-trip` PR.
+- Next, once it is merged: milestone 4, movement (`docs/ROADMAP.md`, `docs/DESIGN.md`).

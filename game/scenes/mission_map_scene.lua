@@ -1,26 +1,27 @@
 local class = require("core.class")
 local Scene = require("core.nodes.scene")
 
-local MissionMap = require("game.mission_map.mission_map")
 local MissionMapView = require("game.mission_map.mission_map_view")
 
 ---@class MissionMapScene : Scene
 ---@field _map MissionMap
+---@field _onStopEntered fun(stop: MissionStop)
 ---@field _view MissionMapView
 ---@field _hovered MissionStop?
 local MissionMapScene = class(Scene)
 
-local FLOOR_COUNT = 8
-
+---@param map MissionMap
+---@param onStopEntered fun(stop: MissionStop) Called after moving to a stop
 ---@return MissionMapScene
-function MissionMapScene.new()
-	local self = setmetatable(Scene.new(), MissionMapScene)
-	return self --[[@as MissionMapScene]]
+function MissionMapScene.new(map, onStopEntered)
+	local self = setmetatable(Scene.new(), MissionMapScene) --[[@as MissionMapScene]]
+	self._map = map
+	self._onStopEntered = onStopEntered
+	return self
 end
 
 ---@param self MissionMapScene
 function MissionMapScene:onEnter()
-	self._map = MissionMap.new(FLOOR_COUNT, love.math.random)
 	self._view = MissionMapView.new(self._map)
 	self._hovered = nil
 end
@@ -37,8 +38,8 @@ end
 function MissionMapScene:mousepressed(x, y, button)
 	local stop = self._view:stopAt(x, y)
 
-	if button == 1 and stop then
-		self._map:moveTo(stop.id)
+	if button == 1 and stop and self._map:moveTo(stop.id) then
+		self._onStopEntered(stop)
 	end
 end
 
