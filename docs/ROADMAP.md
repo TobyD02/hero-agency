@@ -14,11 +14,14 @@ Each milestone ends with something runnable, and is one or a few PRs.
 | 3 | **Round trip** | A stop opens a placeholder incident with win and lose buttons, and returning keeps map progress. |
 | 4 | **Movement** | One hand-made layout with walls; select a hero, click to move them along a path; pause and slow work. |
 | 5 | **Combat** | A squad (one hero or more, up to the incident's maximum) and villains with health; they attack on their own; attack and move orders override; win or lose. |
-| 6 | **Rescue and score** | Civilians can be rescued, incidents have fail conditions, events produce a score, and the boss finishes the mission with a summary. |
+| 6 | **Health and resupply** | Hero health carries over between incidents, a downed hero stays down until a supply stop revives them, supply stops restore health, and the mission fails if the whole squad goes down. |
+| 7 | **Actions** | Clicking an already selected hero offers attack, block and heal, and the hero keeps doing it until changed (`DESIGN.md`, Character actions). |
+| 8 | **Rescue and score** | Civilians can be rescued, incidents have fail conditions, events produce a score, and the boss finishes the mission with a summary. |
 
-Milestone 3 comes before any incident gameplay so the whole loop exists early.
+Milestones 6 and 7 don't depend on each other. Milestone 3 comes before any incident gameplay so the whole loop exists early.
 
 ## Not in the MVP
 
 Management layer, hiring, economy, Hope, relationships, psychology, morality, collateral damage,
-line of sight, abilities, saving and loading. Supply stops only restore health. How layouts are made is decided later.
+line of sight, unique abilities (every hero has the same actions), saving and loading. Supply stops
+only restore health and revive. How layouts are made is decided later.

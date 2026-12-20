@@ -53,10 +53,44 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   counts against the mission's score. The mission fails only if the whole squad goes down.
 - Real time, with the ability to pause and slow time.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
-  "guard this civilian" or "attack this villain".
+  "guard this civilian" or "attack this villain". An order comes before a character's own choices
+  until it is done, and then they act on their own again. Several heroes can be ordered at once.
+- A hero who goes down stays down, and can be revived later at a resupply.
 - Layouts have obstacles that limit movement and possibly line of sight. Some may need particular
   abilities to pass.
 - Performance is scored.
+
+## Character actions
+
+A hero is always doing one action, which stays until the player changes it. Clicking a hero who is
+already selected shows the choice. Every hero has the same three at first.
+
+| Action | Effect |
+| --- | --- |
+| **Attack** (the default) | Goes after villains and damages them, as now. |
+| **Block** | Does not attack, and takes less damage. |
+| **Heal** | Restores health to a friendly hero, which can be themselves. |
+
+An action is something a character does, not a role they have: there are no "healers" or
+"blockers". This may change.
+
+- Heal picks its own target for now: the most damaged hero within sight, or the nearest of those
+  equally damaged.
+
+Proposed details, to settle when it is planned:
+
+- With several heroes selected, the chosen action applies to all of them.
+- Move orders work with every action. Ordering an attack switches back to attack.
+- A blocking hero stands their ground instead of chasing villains.
+- Healing does not revive a downed hero; that needs a resupply.
+- Villains only attack.
+
+### Later
+
+- More UI for controlling what characters do.
+- Directing any action at any recipient, including damaging allies or civilians. This opens up
+  villainous behaviour, which would tie into morality.
+- Characters have their own abilities. Some may be all offence, others all defence.
 
 ## Consequences (later)
 
@@ -104,3 +138,6 @@ These keep the short-term work open to the later systems.
 
 - How should incident layouts be made: designed by hand, assembled from pieces, or generated?
 - Can villains be captured as well as killed in the first version? *Proposed:* defeat only.
+- How far should a hero look for villains by themselves? Now 7 tiles of walking
+  (`game/incident/characters.lua`). Not settled: they could also hunt across the whole layout, or
+  have a "hold position" order.

@@ -1,31 +1,70 @@
+local characters = require("game.incident.characters")
 local class = require("core.class")
 local Pathfinding = require("core.math.pathfinding")
 local Unit = require("game.incident.unit")
+local Vec2 = require("core.math.vec2")
 
---- The rules of one incident: who is where, orders and the passing of time. It draws nothing.
+--- The rules of one incident: who is where, orders, fighting and the passing of time. It draws
+--- nothing.
 ---@class Incident
 ---@field _layout Layout
 ---@field _heroes Unit[]
----@field _selected Unit
+---@field _villains Unit[]
+---@field _selected Unit[] The heroes that orders go to
 ---@field _paused boolean
 ---@field _slowed boolean
 local Incident = class()
 
-local HERO_SPEED = 5
 local SLOW_TIME_SCALE = 0.25
+--- Far enough to hit any of the eight neighbouring tiles
+local REACH = 1.5
 
----@param layout Layout Must have at least one starting tile
+---@param tiles Vec2[]
+---@param character Character
+---@return Unit[]
+local function unitsAt(tiles, character)
+	local units = {}
+	for _, tile in ipairs(tiles) do
+		table.insert(units, Unit.new(tile, character))
+	end
+	return units
+end
+
+---@param units Unit[]
+---@param x number
+---@param y number
+---@return Unit? unit The living one covering the point
+local function unitAt(units, x, y)
+	for _, unit in ipairs(units) do
+		local unitX, unitY = unit:getPosition():xy()
+		if unit:isAlive() and math.abs(x - unitX) <= 0.5 and math.abs(y - unitY) <= 0.5 then
+			return unit
+		end
+	end
+end
+
+---@param units Unit[]
+---@return boolean
+local function anyAlive(units)
+	for _, unit in ipairs(units) do
+		if unit:isAlive() then
+			return true
+		end
+	end
+
+	return false
+end
+
+---@param layout Layout Must have at least one hero starting tile
 ---@return Incident
 function Incident.new(layout)
-	local heroes = {}
-	for _, tile in ipairs(layout:getStarts()) do
-		table.insert(heroes, Unit.new(tile, HERO_SPEED))
-	end
+	local heroes = unitsAt(layout:getStarts(), characters.hero)
 
 	local self = setmetatable({
 		_layout = layout,
 		_heroes = heroes,
-		_selected = heroes[1],
+		_villains = unitsAt(layout:getVillainStarts(), characters.villain),
+		_selected = { heroes[1] },
 		_paused = false,
 		_slowed = false,
 	}, Incident)
@@ -38,60 +77,324 @@ function Incident:getLayout()
 	return self._layout
 end
 
+--- Including those that are down
 ---@param self Incident
 ---@return Unit[]
 function Incident:getHeroes()
 	return self._heroes
 end
 
+--- Including those that are down
 ---@param self Incident
----@return Unit
+---@return Unit[]
+function Incident:getVillains()
+	return self._villains
+end
+
+---@param self Incident
+---@return Unit[]
 function Incident:getSelected()
 	return self._selected
 end
 
---- The hero covering a point given in tiles
+--- The hero still up covering a point given in tiles
 ---@param self Incident
 ---@param x number
 ---@param y number
 ---@return Unit?
 function Incident:heroAt(x, y)
-	for _, hero in ipairs(self._heroes) do
-		local heroX, heroY = hero:getPosition():xy()
-		if math.abs(x - heroX) <= 0.5 and math.abs(y - heroY) <= 0.5 then
-			return hero
-		end
-	end
+	return unitAt(self._heroes, x, y)
+end
+
+--- The villain still up covering a point given in tiles
+---@param self Incident
+---@param x number
+---@param y number
+---@return Unit?
+function Incident:villainAt(x, y)
+	return unitAt(self._villains, x, y)
 end
 
 ---@param self Incident
 ---@param hero Unit
 function Incident:select(hero)
-	self._selected = hero
+	self._selected = { hero }
 end
 
---- Orders the selected hero to a tile. Refused if it cannot be reached or another hero is bound
---- for it.
+--- Selects the heroes still up inside a box, given in tiles by two opposite corners. A box with
+--- none in it leaves the selection as it was.
 ---@param self Incident
----@param tile Vec2
----@return boolean ordered
-function Incident:orderMove(tile)
+---@param x number
+---@param y number
+---@param otherX number
+---@param otherY number
+function Incident:selectWithin(x, y, otherX, otherY)
+	local found = {}
+
 	for _, hero in ipairs(self._heroes) do
-		if hero ~= self._selected and hero:getDestination() == tile then
-			return false
+		local heroX, heroY = hero:getPosition():xy()
+		local inside = heroX >= math.min(x, otherX)
+			and heroX <= math.max(x, otherX)
+			and heroY >= math.min(y, otherY)
+			and heroY <= math.max(y, otherY)
+
+		if hero:isAlive() and inside then
+			table.insert(found, hero)
 		end
 	end
 
-	local path = Pathfinding.find(self._selected:getNextTile(), tile, function(x, y)
-		return self._layout:isWalkable(x, y)
-	end)
+	if #found > 0 then
+		self._selected = found
+	end
+end
 
-	if not path then
+--- Whether a unit that is not selected is on its way to the tile, or standing on it
+---@param self Incident
+---@param tile Vec2
+---@return boolean
+function Incident:_isTaken(tile)
+	local selected = {}
+	for _, hero in ipairs(self._selected) do
+		selected[hero] = true
+	end
+
+	for _, units in ipairs({ self._heroes, self._villains }) do
+		for _, unit in ipairs(units) do
+			if not selected[unit] and unit:isAlive() and unit:getDestination() == tile then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+--- Up to `count` free tiles, the nearest to `tile` by walking first, starting with itself
+---@param self Incident
+---@param tile Vec2
+---@param count integer
+---@return Vec2[]
+function Incident:_freeTilesAround(tile, count)
+	local free = {}
+	local queue = { tile }
+	local seen = {}
+	local next = 1
+
+	while queue[next] and #free < count do
+		local current = queue[next] --[[@as Vec2]]
+		local x, y = current:xy()
+		next = next + 1
+
+		if not self:_isTaken(current) then
+			table.insert(free, current)
+		end
+
+		for _, step in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) do
+			local stepX, stepY = x + step[1], y + step[2]
+			local key = stepX .. "," .. stepY
+
+			if not seen[key] and self._layout:isWalkable(stepX, stepY) and Vec2.new(stepX, stepY) ~= tile then
+				seen[key] = true
+				table.insert(queue, Vec2.new(stepX, stepY))
+			end
+		end
+	end
+
+	return free
+end
+
+--- Orders the selected heroes to a tile and, when there are several, the free tiles around it.
+--- Refused if the tile is a wall or another unit is bound for it.
+---@param self Incident
+---@param tile Vec2
+---@return boolean ordered Whether any hero was sent
+function Incident:orderMove(tile)
+	local x, y = tile:xy()
+	if not self._layout:isWalkable(x, y) or self:_isTaken(tile) then
 		return false
 	end
 
-	self._selected:follow(path)
+	---@param walkX number
+	---@param walkY number
+	---@return boolean
+	local function isWalkable(walkX, walkY)
+		return self._layout:isWalkable(walkX, walkY)
+	end
+
+	local waiting = {}
+	for _, hero in ipairs(self._selected) do
+		if hero:isAlive() then
+			table.insert(waiting, hero)
+		end
+	end
+
+	local ordered = false
+
+	-- Each tile goes to whichever hero is closest to it, so they cross each other less
+	for _, destination in ipairs(self:_freeTilesAround(tile, #waiting)) do
+		local destinationX, destinationY = destination:xy()
+		local best, bestDistance = nil, math.huge
+
+		for index, hero in ipairs(waiting) do
+			local heroX, heroY = hero:getPosition():xy()
+			local distance = (destinationX - heroX) ^ 2 + (destinationY - heroY) ^ 2
+			if distance < bestDistance then
+				best, bestDistance = index, distance
+			end
+		end
+
+		local hero = table.remove(waiting, best) --[[@as Unit]]
+		local path = Pathfinding.find(hero:getNextTile(), destination, isWalkable)
+
+		if path then
+			hero:orderMove(path)
+			ordered = true
+		end
+	end
+
+	return ordered
+end
+
+--- Orders the selected heroes to attack a villain
+---@param self Incident
+---@param villain Unit
+function Incident:orderAttack(villain)
+	if not villain:isAlive() then
+		return
+	end
+
+	for _, hero in ipairs(self._selected) do
+		if hero:isAlive() then
+			hero:orderAttack(villain)
+		end
+	end
+end
+
+--- Whether the two are close enough to hit each other, with no wall corner in the way
+---@param self Incident
+---@param unit Unit
+---@param target Unit
+---@return boolean
+function Incident:_inReach(unit, target)
+	local x, y = unit:getPosition():xy()
+	local targetX, targetY = target:getPosition():xy()
+	local dx, dy = targetX - x, targetY - y
+
+	return dx * dx + dy * dy <= REACH * REACH
+		and self._layout:isWalkable(math.floor(x + 0.5), math.floor(targetY + 0.5))
+		and self._layout:isWalkable(math.floor(targetX + 0.5), math.floor(y + 0.5))
+end
+
+--- The enemy with the shortest walk to it, if any is within sight
+---@param self Incident
+---@param unit Unit
+---@param enemies Unit[]
+---@return Unit?
+function Incident:_nearestInSight(unit, enemies)
+	local sight = unit:getSight()
+	local best, bestLength = nil, sight
+
+	for _, enemy in ipairs(enemies) do
+		local x, y = unit:getNextTile():xy()
+		local enemyX, enemyY = enemy:getNextTile():xy()
+
+		-- The straight line check saves searching for paths that could not be short enough
+		if enemy:isAlive() and (enemyX - x) ^ 2 + (enemyY - y) ^ 2 <= sight * sight then
+			local path = Pathfinding.find(unit:getNextTile(), enemy:getNextTile(), function(tileX, tileY)
+				return self._layout:isWalkable(tileX, tileY)
+			end)
+			local length = 0
+
+			for _, tile in ipairs(path or {}) do
+				local tileX, tileY = tile:xy()
+				length = length + math.sqrt((tileX - x) ^ 2 + (tileY - y) ^ 2)
+				x, y = tileX, tileY
+			end
+
+			if path and length <= bestLength then
+				best, bestLength = enemy, length
+			end
+		end
+	end
+
+	return best
+end
+
+--- Whether no unit other than these two is on the tile or bound for it
+---@param self Incident
+---@param tile Vec2
+---@param unit Unit
+---@param target Unit
+---@return boolean
+function Incident:_isFree(tile, unit, target)
+	for _, units in ipairs({ self._heroes, self._villains }) do
+		for _, other in ipairs(units) do
+			if other ~= unit and other ~= target and other:isAlive() then
+				if other:getNextTile() == tile or other:getDestination() == tile then
+					return false
+				end
+			end
+		end
+	end
+
 	return true
+end
+
+--- Starts one step towards the target, going round other units. The unit waits if it is shut out.
+---@param self Incident
+---@param unit Unit
+---@param target Unit
+function Incident:_stepTowards(unit, target)
+	local goal = target:getNextTile()
+
+	---@param x number
+	---@param y number
+	---@return boolean
+	local function isOpen(x, y)
+		return self._layout:isWalkable(x, y) and self:_isFree(Vec2.new(x, y), unit, target)
+	end
+
+	local path = Pathfinding.find(unit:getNextTile(), goal, isOpen)
+
+	if path and path[1] and path[1] ~= goal then
+		unit:follow({ path[1] })
+	end
+end
+
+--- What a unit does by itself or under an attack order. A move order comes before both.
+---@param self Incident
+---@param unit Unit
+---@param enemies Unit[]
+function Incident:_act(unit, enemies)
+	if not unit:isAlive() or unit:isUnderMoveOrder() then
+		return
+	end
+
+	local target = unit:getOrderedTarget() or self:_nearestInSight(unit, enemies)
+
+	-- A step under way is finished before anything else
+	if not target or unit:getPath()[1] then
+		return
+	end
+
+	if self:_inReach(unit, target) then
+		unit:attack(target)
+	else
+		self:_stepTowards(unit, target)
+	end
+end
+
+--- Won once every villain is down, lost once every hero is
+---@param self Incident
+---@return IncidentOutcome? outcome Nil while both sides are still up
+function Incident:getOutcome()
+	if not anyAlive(self._heroes) then
+		return "lost"
+	end
+
+	if not anyAlive(self._villains) then
+		return "won"
+	end
 end
 
 ---@param self Incident
@@ -127,14 +430,51 @@ function Incident:getTimeScale()
 	return self._slowed and SLOW_TIME_SCALE or 1
 end
 
+--- Takes heroes that are down out of the selection, moving it to another if none are left
+---@param self Incident
+function Incident:_dropDownedFromSelection()
+	for index = #self._selected, 1, -1 do
+		if not self._selected[index]:isAlive() then
+			table.remove(self._selected, index)
+		end
+	end
+
+	if #self._selected > 0 then
+		return
+	end
+
+	for _, hero in ipairs(self._heroes) do
+		if hero:isAlive() then
+			self._selected = { hero }
+			return
+		end
+	end
+end
+
 ---@param self Incident
 ---@param dt number Real seconds
 function Incident:update(dt)
 	local scaled = dt * self:getTimeScale()
+	if scaled == 0 then
+		return
+	end
 
 	for _, hero in ipairs(self._heroes) do
-		hero:update(scaled)
+		self:_act(hero, self._villains)
 	end
+	for _, villain in ipairs(self._villains) do
+		self:_act(villain, self._heroes)
+	end
+
+	for _, units in ipairs({ self._heroes, self._villains }) do
+		for _, unit in ipairs(units) do
+			if unit:isAlive() then
+				unit:update(scaled)
+			end
+		end
+	end
+
+	self:_dropDownedFromSelection()
 end
 
 return Incident
