@@ -1,0 +1,106 @@
+# Design
+
+The game's intended shape. It is a living document: **Open questions** are undecided, and anything
+marked *proposed* has not been agreed. Where this differs from `IDEAS.md`, this document wins.
+
+## Pitch
+
+You run a hero agency in a world where heroes and villains are everywhere. You start as one
+neighbourhood hero working from a bedroom and listening to police calls, and grow into a business
+with staff, side kicks, several hero teams and serious surveillance.
+
+## Pillars
+
+The player balances three things:
+
+- **Hope**: the public's faith in heroes.
+- **Relationships**: between your heroes, and with other agencies, police, governments, civilians
+  and villains.
+- **Economics**: money.
+
+Touchstones: XCOM (strategic pressure), Slay the Spire (mission route), RimWorld (pausable
+semi-automatic action), Football Manager (running the business through rosters and scouting).
+
+## Structure
+
+| Layer | What the player does | Name now | *Proposed* name |
+| --- | --- | --- | --- |
+| Management | Run the agency | (not built) | **Agency** |
+| Route | Plan a path through a mission | encounter map | **Mission map** |
+| Action | Play out one stop on the path | encounter stage | **Incident** |
+
+A **mission** is a map of **incidents**. An incident is played on a layout made of **rooms**
+("room" means any area, not necessarily indoors).
+
+## Mission map (short-term focus)
+
+- A generated, branching map in the style of Slay the Spire, ending in a final boss incident.
+- The player sees the whole map at the start and plans a route.
+- Each stop has a type with its own character, such as:
+  - **Combat**: fight villains.
+  - **Rescue**: get civilians out of danger (a fire, or villains).
+  - **Supply**: restock (the current `shop`).
+  - **Recovery**: idea only, not yet defined.
+
+## Incident (short-term focus)
+
+- Real time, with the ability to pause and slow time.
+- Characters act on their own from priorities and skills. The player steps in with orders such as
+  "guard this civilian" or "attack this villain".
+- Layouts have obstacles that limit movement and possibly line of sight. Some may need particular
+  abilities to pass.
+- Performance is scored.
+
+## Consequences (later)
+
+The score starts as a single number. It is intended to grow to cover:
+
+- Experience for villains defeated and civilians saved, with a possible bonus for a perfect result.
+- Money, including costs for collateral damage.
+- Panic (from damage) and lost Hope (from casualties).
+- Morality: capturing raises it, killing lowers it, and killing civilians lowers it massively.
+- Relationships with named characters only, tracked as **Affinity** (liking), **Respect**
+  (professional regard) and **Trust** (confidence in your ability). Failing together damages them.
+- Psychology: a hero facing a villain who beat them before may carry trauma that hurts their
+  performance, and the same applies to villains.
+
+## Management (later)
+
+- A base that grows from a bedroom to a skyscraper with satellites.
+- Monitoring crime with equipment you buy or take, which is how missions start.
+- Sending side kicks and scouts on easy jobs, training, or infiltration.
+- Buying facilities, surveillance and hero gear.
+- Training abilities and stats.
+- Public relations work.
+- Hiring: browsing tables of up-and-coming heroes and other staff, and building squads. Heroes
+  have separate ratings for public relations and for field ability, and some are stealth or
+  surveillance specialists.
+- Running several teams at once in the late game.
+- Building relationships with police, governments and other agencies, whose help may matter in
+  very hard missions.
+
+## Technical principles
+
+These keep the short-term work open to the later systems.
+
+1. **State outlives scenes.** The mission (map, progress, squad) is plain data held outside the
+   scene that shows it.
+2. **Simulation is separate from drawing.** Incident rules run without rendering, so they can be
+   tested.
+3. **Outcomes are events.** The incident reports facts ("civilian rescued", "villain defeated") and
+   a scorer turns them into results. Collateral damage or morality later means new events and rules,
+   not a rewrite.
+4. **Content is data.** Incident types, layouts and characters are tables, not hard-coded logic.
+5. **Time is scaled in one place,** so pause and slow apply to everything in an incident.
+
+## Open questions
+
+- Are the proposed names right?
+- Grid movement or free movement? *Proposed:* a tile grid for layout and pathfinding, with
+  characters moving smoothly between tiles. The turn-based idea in `IDEAS.md` is replaced by
+  real time with pause.
+- How many heroes in a squad at first? *Proposed:* three.
+- Does health carry over between incidents in a mission? *Proposed:* yes, so the route matters and
+  supply stops are useful.
+- Does failing an incident end the mission? *Proposed:* only if the whole squad goes down.
+- Can villains be captured as well as killed in the first version? *Proposed:* defeat only.

@@ -1,7 +1,8 @@
 # Hero Agency
 
 A hero agency management and tactics game in Lua (LuaJIT) on LÖVE 11.5.
-The design is still being worked out: `docs/IDEAS.md` holds rough notes, not decisions.
+Read `docs/DESIGN.md` before building a feature and `docs/ROADMAP.md` for what comes next.
+`docs/IDEAS.md` holds the original rough notes.
 
 ## Commands
 
