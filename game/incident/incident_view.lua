@@ -120,17 +120,18 @@ function IncidentView:draw()
 		end
 	end
 
-	local selected = self._incident:getSelected()
-	if selected:isAlive() then
-		love.graphics.setColor(1, 0.85, 0.3)
-		local x, y = self:_toScreen(selected:getPosition())
-		love.graphics.circle("line", x, y, TILE / 2)
-
-		local target = selected:getOrderedTarget()
-		if target then
-			love.graphics.setColor(0.9, 0.25, 0.2)
-			x, y = self:_toScreen(target:getPosition())
+	for _, hero in ipairs(self._incident:getSelected()) do
+		if hero:isAlive() then
+			love.graphics.setColor(1, 0.85, 0.3)
+			local x, y = self:_toScreen(hero:getPosition())
 			love.graphics.circle("line", x, y, TILE / 2)
+
+			local target = hero:getOrderedTarget()
+			if target then
+				love.graphics.setColor(0.9, 0.25, 0.2)
+				x, y = self:_toScreen(target:getPosition())
+				love.graphics.circle("line", x, y, TILE / 2)
+			end
 		end
 	end
 

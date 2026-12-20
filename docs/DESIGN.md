@@ -53,7 +53,9 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   counts against the mission's score. The mission fails only if the whole squad goes down.
 - Real time, with the ability to pause and slow time.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
-  "guard this civilian" or "attack this villain".
+  "guard this civilian" or "attack this villain". An order comes before a character's own choices
+  until it is done, and then they act on their own again. Several heroes can be ordered at once.
+- A hero who goes down stays down, and can be revived later at a resupply.
 - Layouts have obstacles that limit movement and possibly line of sight. Some may need particular
   abilities to pass.
 - Performance is scored.

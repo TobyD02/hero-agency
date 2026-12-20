@@ -150,6 +150,48 @@ describe("Incident combat", function()
 	end)
 end)
 
+describe("Incident group orders", function()
+	local incident, first, second
+
+	before_each(function()
+		incident = Incident.new(Layout.new({ "@.....", "@.....", "......" }))
+		first, second = incident:getHeroes()[1], incident:getHeroes()[2]
+	end)
+
+	it("selects the heroes inside a box dragged either way", function()
+		incident:selectWithin(2, 3, 0, 0)
+
+		assert.are.same({ first, second }, incident:getSelected())
+	end)
+
+	it("keeps the selection when the box is empty", function()
+		incident:selectWithin(3, 1, 5, 3)
+
+		assert.are.same({ first }, incident:getSelected())
+	end)
+
+	it("sends the selected heroes to neighbouring tiles of their own", function()
+		incident:selectWithin(0, 0, 2, 3)
+
+		assert.is_true(incident:orderMove(Vec2.new(5, 1)))
+
+		assert.are.same(Vec2.new(5, 1), first:getDestination())
+		assert.are.same(Vec2.new(4, 1), second:getDestination())
+	end)
+
+	it("sets every selected hero on the same villain", function()
+		incident = Incident.new(Layout.new({ "@....v", "@....." }))
+		incident:selectWithin(0, 0, 2, 3)
+		local villain = incident:getVillains()[1]
+
+		incident:orderAttack(villain)
+
+		for _, hero in ipairs(incident:getHeroes()) do
+			assert.are.equal(villain, hero:getOrderedTarget())
+		end
+	end)
+end)
+
 describe("Warehouse layout", function()
 	it("has heroes who can reach every floor tile", function()
 		local layout = Layout.new(warehouse)

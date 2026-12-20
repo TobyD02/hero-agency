@@ -38,4 +38,4 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 - Milestone 5 (combat, `docs/ROADMAP.md`) is in the `feat/combat` PR.
 - Next: carry hero health between incidents and have supply stops restore it (`docs/DESIGN.md`).
-  Ask first what happens to a downed hero after a win. Then milestone 6.
+  A downed hero stays down until revived at a resupply. Then milestone 6.
