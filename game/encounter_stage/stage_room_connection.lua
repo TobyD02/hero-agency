@@ -1,32 +1,22 @@
-local Vec2 = require("core.math.vec2")
-
+local class = require("core.class")
 ---@class StageRoomConnection
----@field _connectionDirection Vec2
----@field _connectionPosition Vec2
----@field _connected boolean
-local StageRoomConnection = {}
-StageRoomConnection.__index = StageRoomConnection
+---@field direction Vec2
+---@field position Vec2
+---@field connected boolean
+local StageRoomConnection = class()
 
----@generic TStageRoomConnection : StageRoomConnection
----@param self TStageRoomConnection
----@param connectionDirection Vec2
----@param connectionPosition Vec2
----@return TStageRoomConnection
-function StageRoomConnection:new(connectionDirection, connectionPosition)
-	local obj = {
-		_connectionPosition = connectionPosition,
-		_connectionDirection = connectionDirection,
-		_connected = false,
-	}
-
-	setmetatable(obj, self)
-	return obj
+---@param direction Vec2
+---@param position Vec2
+---@return StageRoomConnection
+function StageRoomConnection.new(direction, position)
+	local self = setmetatable({ direction = direction, position = position, connected = false }, StageRoomConnection)
+	return self --[[@as StageRoomConnection]]
 end
 
 ---@param self StageRoomConnection
 ---@param connected boolean
 function StageRoomConnection:setConnected(connected)
-	self._connected = connected
+	self.connected = connected
 end
 
 return StageRoomConnection

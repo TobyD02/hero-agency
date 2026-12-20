@@ -1,25 +1,22 @@
-local Constants = require("constants")
+local class = require("core.class")
 local TextureRegion = require("core.graphics.texture_region")
 
 ---@class SpriteSheet
 ---@field _image love.Image
 ---@field _regions table<integer, TextureRegion>
-local SpriteSheet = {}
-SpriteSheet.__index = SpriteSheet
+local SpriteSheet = class()
 
----@generic TSpriteSheet : SpriteSheet
----@param self TSpriteSheet
----@param imagePath string
+---@param imagePath string Path relative to the project root
 ---@param quadWidth number
 ---@param quadHeight number
----@param quadSeparationX number|nil
----@param quadSeparationY number|nil
----@param quadOffsetX number|nil
----@param quadOffsetY number|nil
----@return TSpriteSheet
-function SpriteSheet:new(imagePath, quadWidth, quadHeight, quadSeparationX, quadSeparationY, quadOffsetX, quadOffsetY)
+---@param quadSeparationX number?
+---@param quadSeparationY number?
+---@param quadOffsetX number?
+---@param quadOffsetY number?
+---@return SpriteSheet
+function SpriteSheet.new(imagePath, quadWidth, quadHeight, quadSeparationX, quadSeparationY, quadOffsetX, quadOffsetY)
 	local obj = {
-		_image = love.graphics.newImage(Constants.ASSETS_PATH .. imagePath),
+		_image = love.graphics.newImage(imagePath),
 		_regions = {},
 	}
 
@@ -49,14 +46,13 @@ function SpriteSheet:new(imagePath, quadWidth, quadHeight, quadSeparationX, quad
 			local y = quadOffsetY + row * (quadHeight + quadSeparationY)
 
 			local quad = love.graphics.newQuad(x, y, quadWidth, quadHeight, imageWidth, imageHeight)
-			local region = TextureRegion:new(obj._image, quad)
+			local region = TextureRegion.new(obj._image, quad)
 
 			table.insert(obj._regions, region)
 		end
 	end
 
-	setmetatable(obj, self)
-	return obj
+	return setmetatable(obj, SpriteSheet) --[[@as SpriteSheet]]
 end
 
 ---@param self SpriteSheet

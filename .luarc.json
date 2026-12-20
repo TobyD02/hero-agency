@@ -1,6 +1,17 @@
 {
   "runtime.version": "LuaJIT",
+  "workspace.library": ["./lib", "~/.local/share/love2d-library/library"],
+  "workspace.checkThirdParty": false,
+  "type.checkTableShape": true,
+  "type.weakNilCheck": false,
+  "type.weakUnionCheck": false,
+  "type.castNumberToInteger": false,
   "diagnostics.globals": ["love"],
-  "workspace.library": ["./lib", "~/.local/share/love2d-library"],
-  "workspace.checkThirdParty": false
+  "diagnostics.unusedLocalExclude": ["_*"],
+  "diagnostics.libraryFiles": "Disable",
+  "diagnostics.groupFileStatus": {
+    "type-check": "Any",
+    "luadoc": "Any",
+    "global": "Any"
+  }
 }

@@ -1,44 +1,31 @@
+local class = require("core.class")
 local Node = require("core.nodes.node")
 
 ---@class Scene : Node
-local Scene = {}
-Scene.__index = Scene
+local Scene = class(Node)
 
-setmetatable(Scene, { __index = Node })
-
----@generic TScene : Scene
----@param self TScene
----@return TScene
-function Scene:new()
-	local obj = Node:new()
-	setmetatable(obj, self)
-	return obj
+---@return Scene
+function Scene.new()
+	local self = setmetatable(Node.new(), Scene)
+	return self --[[@as Scene]]
 end
 
-function Scene:onEnter()
-	-- Called when the scene becomes active
-end
+--- Called when the scene becomes active
+function Scene:onEnter() end
 
-function Scene:onExit()
-	-- Called when the scene is replaced
-end
+--- Called when the scene is replaced
+function Scene:onExit() end
 
----@param self Scene
----@param dt number
-function Scene:update(dt)
-	-- Called when the scene should be updated
-end
+--- Called when the scene should be updated
+---@param _dt number
+function Scene:update(_dt) end
 
----@param self Scene
-function Scene:draw()
-	-- Called when the scene drawn
-end
+--- Called when the scene is drawn
+function Scene:draw() end
 
----@param self Scene
----@param x number
----@param y number
-function Scene:wheelmoved(x, y)
-	-- Called when the wheel is moved
-end
+--- Called when the wheel is moved
+---@param _x number
+---@param _y number
+function Scene:wheelmoved(_x, _y) end
 
 return Scene

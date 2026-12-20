@@ -1,3 +1,4 @@
+local class = require("core.class")
 local Node = require("core.nodes.node")
 local StageRoomConnection = require("game.encounter_stage.stage_room_connection")
 local Vec2 = require("core.math.vec2")
@@ -6,24 +7,23 @@ local Constants = require("constants")
 ---@class StageRoom : Node
 ---@field _connections StageRoomConnection[]
 ---@field _cells number[][]
-local StageRoom = {}
-StageRoom.__index = StageRoom
+local StageRoom = class(Node)
 
-setmetatable(StageRoom, { __index = Node })
-
----@generic TStageRoom : StageRoom
----@param self TStageRoom
 ---@param cells number[][]
 ---@param connections StageRoomConnection[]
----@return TStageRoom
-function StageRoom:new(cells, connections)
-	local obj = Node.new(self)
-	setmetatable(obj, self)
+---@return StageRoom
+function StageRoom.new(cells, connections)
+	local self = setmetatable(Node.new(), StageRoom) --[[@as StageRoom]]
 
-	obj._cells = cells
-	obj._connections = connections
+	self._cells = cells
+	self._connections = connections
 
-	return obj
+	return self
+end
+
+---@return number[][]
+function StageRoom:getCells()
+	return self._cells
 end
 
 ---@param self StageRoom
@@ -33,14 +33,14 @@ function StageRoom:connect(other)
 	local otherRoomConnectionPoint = nil
 
 	for _, connection in ipairs(self._connections) do
-		if connection._connected then
+		if connection.connected then
 			goto continue
 		end
 
 		for _, otherConnection in ipairs(other._connections) do
 			if
-				not otherConnection._connected
-				and otherConnection._connectionDirection == connection._connectionDirection:opposite()
+				not otherConnection.connected
+				and otherConnection.direction == connection.direction:opposite()
 			then
 				connectionPoint = connection
 				otherRoomConnectionPoint = otherConnection
@@ -63,9 +63,9 @@ function StageRoom:connect(other)
 	self:setPosition(
 		other._position
 			+ (
-					otherRoomConnectionPoint._connectionPosition
-					+ connectionPoint._connectionDirection:opposite()
-					- connectionPoint._connectionPosition
+					otherRoomConnectionPoint.position
+					+ connectionPoint.direction:opposite()
+					- connectionPoint.position
 				)
 				* Constants.TILE_SIZE
 	)
@@ -77,12 +77,10 @@ end
 
 --- Shapes
 
----@generic TStageRoom : StageRoom
----@param self TStageRoom
 ---@param size number
----@param position Vec2|nil
----@return TStageRoom
-function StageRoom:newBox(size, position)
+---@param position Vec2?
+---@return StageRoom
+function StageRoom.newBox(size, position)
 	local middleIndex = math.floor((size + 1) / 2)
 	local middlePosition = middleIndex - 1
 
@@ -108,13 +106,13 @@ function StageRoom:newBox(size, position)
 	end
 
 	local connections = {
-		StageRoomConnection:new(Vec2.RIGHT, Vec2:new(size - 1, middlePosition)),
-		StageRoomConnection:new(Vec2.LEFT, Vec2:new(0, middlePosition)),
-		StageRoomConnection:new(Vec2.UP, Vec2:new(middlePosition, 0)),
-		StageRoomConnection:new(Vec2.DOWN, Vec2:new(middlePosition, size - 1)),
+		StageRoomConnection.new(Vec2.RIGHT, Vec2.new(size - 1, middlePosition)),
+		StageRoomConnection.new(Vec2.LEFT, Vec2.new(0, middlePosition)),
+		StageRoomConnection.new(Vec2.UP, Vec2.new(middlePosition, 0)),
+		StageRoomConnection.new(Vec2.DOWN, Vec2.new(middlePosition, size - 1)),
 	}
 
-	local box = StageRoom:new(layout, connections)
+	local box = StageRoom.new(layout, connections)
 	if position then
 		box:setPosition(position)
 	end
@@ -122,12 +120,10 @@ function StageRoom:newBox(size, position)
 	return box
 end
 
----@generic TStageRoom : StageRoom
----@param self TStageRoom
 ---@param size number
----@param position Vec2|nil
----@return TStageRoom
-function StageRoom:newCircle(size, position)
+---@param position Vec2?
+---@return StageRoom
+function StageRoom.newCircle(size, position)
 	--- So size would be diameter?
 	--- Radius = size/2
 	---
@@ -182,13 +178,13 @@ function StageRoom:newCircle(size, position)
 	--- Circumeference should land on the edge, so this should remain the same no?
 
 	local connections = {
-		StageRoomConnection:new(Vec2.RIGHT, Vec2:new(size - 1, middlePosition)),
-		StageRoomConnection:new(Vec2.LEFT, Vec2:new(0, middlePosition)),
-		StageRoomConnection:new(Vec2.UP, Vec2:new(middlePosition, 0)),
-		StageRoomConnection:new(Vec2.DOWN, Vec2:new(middlePosition, size - 1)),
+		StageRoomConnection.new(Vec2.RIGHT, Vec2.new(size - 1, middlePosition)),
+		StageRoomConnection.new(Vec2.LEFT, Vec2.new(0, middlePosition)),
+		StageRoomConnection.new(Vec2.UP, Vec2.new(middlePosition, 0)),
+		StageRoomConnection.new(Vec2.DOWN, Vec2.new(middlePosition, size - 1)),
 	}
 
-	local circle = StageRoom:new(layout, connections)
+	local circle = StageRoom.new(layout, connections)
 	if position then
 		circle:setPosition(position)
 	end

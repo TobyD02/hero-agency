@@ -1,25 +1,15 @@
+local class = require("core.class")
 local Vec2 = require("core.math.vec2")
 
 ---@class Node
 ---@field _position Vec2
-local Node = {}
-Node.__index = Node
+local Node = class()
 
----@generic TNode : Node
----@param self TNode
----@param position Vec2|nil
----@return TNode
-function Node:new(position)
-	if position == nil then
-		position = Vec2:new(0, 0)
-	end
-
-	local obj = {
-		_position = position,
-	}
-
-	setmetatable(obj, self)
-	return obj
+---@param position Vec2?
+---@return Node
+function Node.new(position)
+	local self = setmetatable({ _position = position or Vec2.new(0, 0) }, Node)
+	return self --[[@as Node]]
 end
 
 ---@param self Node
@@ -33,6 +23,12 @@ end
 ---@param position Vec2
 function Node:setPosition(position)
 	self._position = position
+end
+
+---@param self Node
+---@return Vec2
+function Node:getPosition()
+	return self._position
 end
 
 return Node
