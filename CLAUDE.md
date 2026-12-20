@@ -54,4 +54,4 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 ## Now
 
 - Milestone 7 (actions) is in a PR from `feat/actions`; check it is merged.
-- Next: milestone 8, rescue and score (`docs/ROADMAP.md`): settle the details with the user first.
+- Next: milestone 8, config, then 9, input, as separate PRs. Both are agreed in `docs/ROADMAP.md`.
