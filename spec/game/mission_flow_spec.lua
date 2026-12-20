@@ -4,7 +4,16 @@ local MissionMapScene = require("game.scenes.mission_map_scene")
 local IncidentScene = require("game.scenes.incident_scene")
 local SceneManager = require("core.scene_manager")
 local Squad = require("game.squad")
+local Input = require("core.input.input")
 local MissionStop = require("game.mission_map.mission_stop")
+
+---@return SceneManager
+local function newSceneManager()
+	-- Loading is stubbed, so the input is never used
+	return SceneManager.new(Input.new({}, function()
+		return false
+	end))
+end
 
 describe("MissionFlow", function()
 	local enterStop, finishIncident, shownMap, incidentCount
@@ -34,7 +43,7 @@ describe("MissionFlow", function()
 	it("returns from an incident to the same map with the outcome recorded", function()
 		math.randomseed(1)
 		local map = MissionMap.new(8, math.random)
-		MissionFlow.new(SceneManager.new(), map, Squad.new(2)):showMap()
+		MissionFlow.new(newSceneManager(), map, Squad.new(2)):showMap()
 
 		for _, outcome in ipairs({ "won", "lost" }) do
 			local nextId = map:getCurrentStop().connections[1]
@@ -56,7 +65,7 @@ describe("MissionFlow", function()
 		local squad = Squad.new(1)
 		squad:getMembers()[1].health = 0
 		math.randomseed(1)
-		MissionFlow.new(SceneManager.new(), MissionMap.new(8, math.random), squad):showMap()
+		MissionFlow.new(newSceneManager(), MissionMap.new(8, math.random), squad):showMap()
 
 		enterStop(MissionStop.new(1, "supply", {}))
 

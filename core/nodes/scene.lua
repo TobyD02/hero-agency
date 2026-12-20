@@ -11,7 +11,8 @@ function Scene.new()
 end
 
 --- Called when the scene becomes active
-function Scene:onEnter() end
+---@param _input Input
+function Scene:onEnter(_input) end
 
 --- Called when the scene is replaced
 function Scene:onExit() end
@@ -23,26 +24,14 @@ function Scene:update(_dt) end
 --- Called when the scene is drawn
 function Scene:draw() end
 
---- Called when a key is pressed
----@param _key string
-function Scene:keypressed(_key) end
+--- Called when the player gives a command
+---@param _command Command
+function Scene:command(_command) end
 
 --- Called when the wheel is moved
 ---@param _x number
 ---@param _y number
 function Scene:wheelmoved(_x, _y) end
-
---- Called when a mouse button is pressed, in screen coordinates
----@param _x number
----@param _y number
----@param _button number
-function Scene:mousepressed(_x, _y, _button) end
-
---- Called when a mouse button is released, in screen coordinates
----@param _x number
----@param _y number
----@param _button number
-function Scene:mousereleased(_x, _y, _button) end
 
 --- Called when the mouse is moved, in screen coordinates
 ---@param _x number

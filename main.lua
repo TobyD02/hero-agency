@@ -3,12 +3,14 @@
 
 local Constants = require("constants")
 local config = require("game.config.mission")
+local bindings = require("game.config.bindings")
+local Input = require("core.input.input")
 local SceneManager = require("core.scene_manager")
 local MissionMap = require("game.mission_map.mission_map")
 local MissionFlow = require("game.mission_flow")
 local Squad = require("game.squad")
 
-local sceneManager = SceneManager.new()
+local sceneManager = SceneManager.new(Input.new(bindings, love.keyboard.isDown))
 
 function love.load()
 	love.window.setMode(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT)
@@ -40,14 +42,14 @@ end
 
 ---@param x number
 ---@param y number
----@param button number
+---@param button integer
 function love.mousepressed(x, y, button)
 	sceneManager:mousepressed(x, y, button)
 end
 
 ---@param x number
 ---@param y number
----@param button number
+---@param button integer
 function love.mousereleased(x, y, button)
 	sceneManager:mousereleased(x, y, button)
 end
