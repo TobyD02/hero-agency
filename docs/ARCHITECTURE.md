@@ -19,14 +19,15 @@ Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
 
 - `class.lua`: creates class tables with single inheritance.
 - `scene_manager.lua`: switches scenes and forwards `update`, `draw` and mouse input
-  (`wheelmoved`, `mousepressed`, `mousereleased`, `mousemoved`). Mouse positions are in screen
-  coordinates.
+  (`wheelmoved`, `mousepressed`, `mousereleased`, `mousemoved`) and `keypressed`. Mouse positions
+  are in screen coordinates.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`.
 - `ui/`: `Button` is a labelled box in screen coordinates.
 - `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
-- `math/`: `Vec2`, `Rect`.
+- `math/`: `Vec2`, `Rect`, and `Pathfinding` (A* on a square grid, eight directions, no cutting
+  past a blocked tile).
 
-A new LÖVE callback (such as `keypressed`) needs three additions: `main.lua`, `SceneManager` and `Scene`.
+A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, `SceneManager` and `Scene`.
 
 ## Game
 
@@ -37,8 +38,12 @@ A new LÖVE callback (such as `keypressed`) needs three additions: `main.lua`, `
 - `mission_map/`: `MissionMap` generates the stops, arranged in floors from a start to a boss, and
   holds the current one and each stop's incident outcome. It draws nothing, so it is tested. `MissionMapView` draws it to fit the
   window and finds the stop under the mouse.
-- `incident/`: what is played at a stop. For now a hero moving over an empty floor, with no layout;
-  the scene has Win and Lose buttons that decide the outcome.
+- `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
+  tested: heroes (`Unit`), the selection, move orders, and pause and slow. `Layout` reads a grid of
+  walls and starting tiles from text rows in `layouts/`; every incident uses the warehouse for now.
+  Positions are in tiles. `IncidentView` draws it all centred in the window, without a camera.
+  `Incident:update` is the only place time is scaled. The scene still has Win and Lose buttons that
+  decide the outcome.
 
 ## Tests
 

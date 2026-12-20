@@ -1,8 +1,11 @@
 local class = require("core.class")
 local Scene = require("core.nodes.scene")
 local Constants = require("constants")
-local Camera = require("core.nodes.camera")
 local Incident = require("game.incident.incident")
+local IncidentView = require("game.incident.incident_view")
+local Layout = require("game.incident.layout")
+local warehouse = require("game.incident.layouts.warehouse")
+local Vec2 = require("core.math.vec2")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 
@@ -13,7 +16,7 @@ local Rect = require("core.math.rect")
 ---@field _mouseX number
 ---@field _mouseY number
 ---@field _incident Incident
----@field _camera Camera
+---@field _view IncidentView
 local IncidentScene = class(Scene)
 
 local BUTTON_WIDTH = 160
@@ -39,15 +42,12 @@ function IncidentScene.new(stopType, onFinished)
 end
 
 function IncidentScene:onEnter()
-	self._incident = Incident.new(40, 80)
-	self._camera = Camera.new(200 * Constants.TILE_SIZE, 200 * Constants.TILE_SIZE, self._incident:getPlayer())
+	self._incident = Incident.new(Layout.new(warehouse))
+	self._view = IncidentView.new(self._incident)
 end
 
 function IncidentScene:draw()
-	self._camera:draw(function()
-		--- Draw here
-		self._incident:draw()
-	end)
+	self._view:draw()
 
 	for _, button in pairs(self._buttons) do
 		button:draw(button:contains(self._mouseX, self._mouseY))
@@ -55,6 +55,10 @@ function IncidentScene:draw()
 
 	love.graphics.setColor(1, 1, 1)
 	love.graphics.printf("Incident: " .. self._stopType, 0, BUTTON_GAP, Constants.WINDOW_WIDTH, "center")
+
+	local time = self._incident:isPaused() and "Paused" or self._incident:isSlowed() and "Slow" or ""
+	love.graphics.printf(time, 0, BUTTON_GAP * 2, Constants.WINDOW_WIDTH, "center")
+	love.graphics.print("Click: select or move\nSpace: pause\nS: slow", BUTTON_GAP, Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
 end
 
 ---@param self IncidentScene
@@ -72,6 +76,25 @@ function IncidentScene:mousepressed(x, y, button)
 			return
 		end
 	end
+
+	local tileX, tileY = self._view:toTiles(x, y)
+	local hero = self._incident:heroAt(tileX, tileY)
+
+	if hero then
+		self._incident:select(hero)
+	else
+		self._incident:orderMove(Vec2.new(math.floor(tileX + 0.5), math.floor(tileY + 0.5)))
+	end
+end
+
+---@param self IncidentScene
+---@param key string
+function IncidentScene:keypressed(key)
+	if key == "space" then
+		self._incident:togglePause()
+	elseif key == "s" then
+		self._incident:toggleSlow()
+	end
 end
 
 ---@param self IncidentScene
@@ -86,7 +109,6 @@ end
 ---@param dt number
 function IncidentScene:update(dt)
 	self._incident:update(dt)
-	self._camera:update(dt)
 end
 
 return IncidentScene

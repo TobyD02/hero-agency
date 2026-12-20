@@ -1,12 +1,13 @@
 local SceneManager = require("core.scene_manager")
 local Scene = require("core.nodes.scene")
 
-describe("SceneManager mouse input", function()
+describe("SceneManager input", function()
 	local cases = {
 		mousepressed = { 10, 20, 1 },
 		mousereleased = { 10, 20, 2 },
 		mousemoved = { 10, 20, -1, 3 },
 		wheelmoved = { 0, -1 },
+		keypressed = { "space" },
 	}
 
 	for name, args in pairs(cases) do

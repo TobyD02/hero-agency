@@ -23,6 +23,10 @@ function Scene:update(_dt) end
 --- Called when the scene is drawn
 function Scene:draw() end
 
+--- Called when a key is pressed
+---@param _key string
+function Scene:keypressed(_key) end
+
 --- Called when the wheel is moved
 ---@param _x number
 ---@param _y number
