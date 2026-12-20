@@ -8,4 +8,10 @@ return {
 	healerSwitchMargin = 10,
 	--- How fast time passes while slowed, compared with real time
 	slowTimeScale = 0.25,
+	--- Seconds a hero takes to save a civilian
+	saveTime = 4,
+	--- Seconds a rescue lasts
+	rescueTimeLimit = 60,
+	--- Share of the civilians that must be saved for a rescue to be won
+	rescuePassShare = 0.5,
 }

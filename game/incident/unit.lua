@@ -16,6 +16,7 @@ local Vec2 = require("core.math.vec2")
 ---@field _target Unit? The enemy the player ordered this unit to attack
 ---@field _action UnitAction
 ---@field _patient Unit? The friend this unit is healing or on its way to heal
+---@field _rescue Civilian? The civilian the player ordered this unit to save
 local Unit = class()
 
 ---@param tile Vec2
@@ -105,6 +106,7 @@ function Unit:orderMove(path)
 	self:follow(path)
 	self._moveOrdered = true
 	self._target = nil
+	self:_dropRescue()
 end
 
 --- Makes the unit attack and go after the target until it is down, finishing any step under way
@@ -117,6 +119,7 @@ function Unit:orderAttack(target)
 	self._action = "attack"
 	self._patient = nil
 	self._target = target
+	self:_dropRescue()
 end
 
 ---@param self Unit
@@ -139,6 +142,44 @@ function Unit:setAction(action)
 	self._action = action
 	self._patient = nil
 	self._target = nil
+	self:_dropRescue()
+end
+
+--- Sends the unit to save a civilian, finishing any step under way first. Its action is kept, to go
+--- back to afterwards.
+---@param self Unit
+---@param civilian Civilian
+function Unit:orderSave(civilian)
+	-- Asking again must not restart a save under way
+	if civilian == self._rescue then
+		return
+	end
+
+	self:_dropRescue()
+	self:follow({})
+	self._moveOrdered = false
+	self._patient = nil
+	self._target = nil
+	self._rescue = civilian
+end
+
+--- The civilian under a save order, until they are saved
+---@param self Unit
+---@return Civilian?
+function Unit:getRescue()
+	if self._rescue and self._rescue:isSaved() then
+		self._rescue = nil
+	end
+
+	return self._rescue
+end
+
+---@param self Unit
+function Unit:_dropRescue()
+	if self._rescue then
+		self._rescue:release(self)
+		self._rescue = nil
+	end
 end
 
 ---@param self Unit
@@ -177,6 +218,9 @@ function Unit:takeDamage(amount)
 		amount = amount * (1 - config.blockReduction)
 	end
 	self._health = math.max(0, self._health - amount)
+	if not self:isAlive() then
+		self:_dropRescue()
+	end
 end
 
 --- Restores health, up to the most the unit can have. A unit that is down stays down.

@@ -10,7 +10,7 @@ local Vec2 = require("core.math.vec2")
 ---@return Incident
 local function newIncident(rows)
 	local layout = Layout.new(rows)
-	return Incident.new(layout, Squad.new(#layout:getStarts()))
+	return Incident.new(layout, Squad.new(#layout:getStarts()), "combat")
 end
 
 describe("Incident", function()
@@ -255,7 +255,7 @@ describe("Incident squad health", function()
 		squad:getMembers()[1].health = 0
 		squad:getMembers()[2].health = 40
 
-		local incident = Incident.new(layout, squad)
+		local incident = Incident.new(layout, squad, "combat")
 		local first, second = incident:getHeroes()[1], incident:getHeroes()[2]
 
 		assert.is_false(first:isAlive())
@@ -265,7 +265,7 @@ describe("Incident squad health", function()
 
 	it("stores the heroes' health in the squad", function()
 		local squad = Squad.new(2)
-		local incident = Incident.new(layout, squad)
+		local incident = Incident.new(layout, squad, "combat")
 		incident:getHeroes()[1]:takeDamage(30)
 		incident:getHeroes()[2]:takeDamage(200)
 
@@ -388,5 +388,120 @@ describe("Incident actions", function()
 		run(incident, 2)
 
 		assert.are.same(Vec2.new(7, 1), heroes[2]:getDestination())
+	end)
+end)
+
+describe("Incident rescue", function()
+	local incident, hero, civilian
+
+	---@param seconds number
+	local function run(seconds)
+		for _ = 1, seconds * 10 do
+			incident:update(0.1)
+		end
+	end
+
+	---@param rows string[]
+	local function start(rows)
+		local layout = Layout.new(rows)
+		incident = Incident.new(layout, Squad.new(#layout:getStarts()), "rescue")
+		hero = incident:getHeroes()[1]
+		civilian = incident:getCivilians()[1]
+	end
+
+	before_each(function()
+		start({ "@..c.c" })
+	end)
+
+	it("has civilians and a time limit only in a rescue", function()
+		local other = Incident.new(Layout.new({ "@.cv" }), Squad.new(1), "combat")
+
+		assert.are.same({}, other:getCivilians())
+		assert.is_nil(other:getTimeLeft())
+		assert.are.equal(2, #incident:getCivilians())
+	end)
+
+	it("sends a hero next to a civilian to save them", function()
+		assert.are.equal(civilian, incident:civilianAt(4.2, 1))
+		incident:orderSave(civilian)
+
+		run(3)
+
+		assert.are.same(Vec2.new(3, 1), hero:getPosition())
+		assert.is_false(civilian:isSaved())
+		assert.is_true(civilian:getProgress() > 0)
+
+		run(2)
+
+		assert.is_true(civilian:isSaved())
+		assert.is_nil(incident:civilianAt(4, 1))
+		assert.is_nil(hero:getRescue())
+	end)
+
+	it("resets the save on another order, but not on asking again", function()
+		incident:orderSave(civilian)
+		run(2)
+		local progress = civilian:getProgress()
+
+		incident:orderSave(civilian)
+		assert.are.equal(progress, civilian:getProgress())
+
+		incident:orderMove(Vec2.new(1, 1))
+		assert.are.equal(0, civilian:getProgress())
+	end)
+
+	it("lets only one hero's save count", function()
+		start({ "@c@" })
+		incident:selectWithin(1, 1, 3, 1)
+		incident:orderSave(civilian)
+
+		run(2)
+
+		assert.is_false(civilian:isSaved())
+	end)
+
+	it("keeps the save going through damage, but not once the hero is down", function()
+		incident:orderSave(civilian)
+		run(2)
+		local progress = civilian:getProgress()
+
+		hero:takeDamage(1)
+		assert.are.equal(progress, civilian:getProgress())
+
+		hero:takeDamage(hero:getMaxHealth())
+		assert.are.equal(0, civilian:getProgress())
+	end)
+
+	it("does not let a move order end on a civilian", function()
+		assert.is_false(incident:orderMove(Vec2.new(4, 1)))
+	end)
+
+	it("is won when time runs out with half saved", function()
+		incident:orderSave(civilian)
+		run(10)
+		assert.is_nil(incident:getOutcome())
+
+		incident:update(100)
+
+		assert.are.equal("won", incident:getOutcome())
+	end)
+
+	it("is lost when time runs out with nobody saved, and nothing happens after", function()
+		incident:update(100)
+		incident:orderSave(civilian)
+		run(10)
+
+		assert.are.equal("lost", incident:getOutcome())
+		assert.is_false(civilian:isSaved())
+		assert.are.same(Vec2.new(1, 1), hero:getPosition())
+	end)
+
+	it("is won as soon as everyone is saved, with villains still up", function()
+		start({ "@c.#v" })
+		incident:orderSave(civilian)
+
+		run(5)
+
+		assert.are.equal("won", incident:getOutcome())
 	end)
 end)

@@ -62,6 +62,22 @@ describe("MissionMap", function()
 		end)
 	end)
 
+	it("has a floor of rescues, so that every route has one", function()
+		forManyMaps(function(map)
+			local found = false
+
+			for _, floor in ipairs(map:getFloors()) do
+				local rescues = 0
+				for _, stop in ipairs(floor) do
+					rescues = rescues + (stop.type == "rescue" and 1 or 0)
+				end
+				found = found or rescues == #floor
+			end
+
+			assert.is_true(found)
+		end)
+	end)
+
 	it("moves only to stops connected to the current one", function()
 		math.randomseed(1)
 		local map = MissionMap.new(FLOOR_COUNT, math.random)

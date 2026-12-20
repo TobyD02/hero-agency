@@ -39,6 +39,33 @@ Milestones 6 and 7 don't depend on each other. Milestone 3 comes before any inci
 - The on-screen help is generated from the bindings.
 - Nothing for touch or gamepad yet.
 
+### 10. Rescue and score
+
+Two PRs. Timings, points and stats go in `game/config/`.
+
+**Rescue**
+
+- Rescue incidents have civilians. Villains ignore them.
+- Saving is what clicking a civilian does. The selected heroes go over and one of them saves for 4
+  seconds, shown by a green circle filling up. That hero does not attack. Another order cancels and
+  resets the save; taking damage does not.
+- A rescue has a 60 second time limit. Anyone not saved when it ends is lost.
+- It ends when everyone is saved, time runs out or the squad goes down. It is failed if less than
+  half are saved or the squad goes down.
+- One floor of the mission map is all rescues, so every route has one.
+
+**Score, boss and summary**
+
+- A rescue is rated by civilians saved out of those there were, rounded down: 100% Perfect, 75%
+  Great, 50% Fair, 25% Poor (failed), 0% Disaster (failed).
+- The mission score is points, earned in every incident: 50 for each villain defeated and 100 for
+  each civilian saved (the 100 is a first guess).
+- Other incidents have no fail condition beyond the squad going down.
+- The incident reports events and a separate scorer turns them into results.
+- The boss incident is one much tougher villain and three ordinary ones, on the warehouse layout.
+- A summary screen shows mission complete or failed, the points, civilians saved, villains
+  defeated, and a button for a new mission. It also appears when the squad goes down.
+
 ## Not in the MVP
 
 Management layer, hiring, economy, Hope, relationships, psychology, morality, collateral damage,

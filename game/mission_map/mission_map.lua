@@ -57,6 +57,9 @@ function MissionMap.new(floorCount, random)
 
 	local nextStopId = 1
 
+	-- One floor between start and boss is all rescues, so that every route has one
+	local rescueFloor = floorCount > 2 and random(2, floorCount - 1)
+
 	for floor = 1, floorCount do
 		local stopCount = 1
 		if floor > 1 and floor < floorCount then
@@ -71,6 +74,8 @@ function MissionMap.new(floorCount, random)
 				stopType = "start"
 			elseif floor == floorCount then
 				stopType = "boss"
+			elseif floor == rescueFloor then
+				stopType = "rescue"
 			else
 				stopType = randomStopType(random)
 			end
