@@ -9,9 +9,14 @@ return {
 	---@type Colour
 	textColour = { 1, 1, 1 },
 
-	--- Behind buttons and map stops, and when the mouse is over one
+	--- Map stops share the fill and hover
 	---@type ButtonColours
-	buttonColours = { fill = { 0.12, 0.12, 0.12 }, hover = { 0.45, 0.38, 0.15 } },
+	buttonColours = {
+		fill = { 0.12, 0.12, 0.12 },
+		hover = { 0.45, 0.38, 0.15 },
+		line = { 1, 1, 1 },
+		text = { 1, 1, 1 },
+	},
 
 	characterSheet = { file = "Dungeon_Character_2.png", tileWidth = 16, tileHeight = 15, margin = 0, spacing = 1 },
 	heroSprite = 6,

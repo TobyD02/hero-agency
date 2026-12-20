@@ -5,6 +5,8 @@ local class = require("core.class")
 ---@class ButtonColours
 ---@field fill Colour
 ---@field hover Colour
+---@field line Colour The outline
+---@field text Colour The label
 
 --- A clickable labelled box in screen coordinates
 ---@class Button
@@ -13,7 +15,6 @@ local class = require("core.class")
 ---@field _colours ButtonColours
 local Button = class()
 
-local LINE_COLOUR = { 1, 1, 1 }
 
 ---@param bounds Rect
 ---@param label string
@@ -45,8 +46,9 @@ function Button:draw(hovered)
 	end
 	love.graphics.rectangle("fill", x, y, width, height)
 
-	love.graphics.setColor(LINE_COLOUR)
+	love.graphics.setColor(self._colours.line)
 	love.graphics.rectangle("line", x, y, width, height)
+	love.graphics.setColor(self._colours.text)
 	love.graphics.printf(self._label, x, y + (height - textHeight) / 2, width, "center")
 end
 
