@@ -496,6 +496,22 @@ describe("Incident rescue", function()
 		assert.are.same(Vec2.new(1, 1), hero:getPosition())
 	end)
 
+	it("rates a decided rescue by the share saved", function()
+		incident:orderSave(civilian)
+		run(10)
+		assert.is_nil(incident:getRating())
+
+		incident:update(100)
+
+		assert.are.same({ "Fair", 1, 2 }, { incident:getRating() })
+	end)
+
+	it("gives no rating once the squad is down", function()
+		hero:takeDamage(hero:getMaxHealth())
+
+		assert.is_nil(incident:getRating())
+	end)
+
 	it("is won as soon as everyone is saved, with villains still up", function()
 		start({ "@c.#v" })
 		incident:orderSave(civilian)

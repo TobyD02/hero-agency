@@ -670,6 +670,24 @@ function Incident:_countSaved()
 	return saved
 end
 
+--- How a decided rescue went. There is none for other incidents, or once the squad is down.
+---@param self Incident
+---@return string? label
+---@return integer? saved
+---@return integer? total
+function Incident:getRating()
+	if not self._timeLeft or not self:getOutcome() or not anyAlive(self._heroes) then
+		return
+	end
+
+	local saved, total = self:_countSaved(), #self._civilians
+	for _, rating in ipairs(config.rescueRatings) do
+		if saved / total >= rating.share then
+			return rating.label, saved, total
+		end
+	end
+end
+
 --- Lost once every hero is down. A rescue is otherwise decided when everyone is saved or time runs
 --- out, by the share saved; any other incident is won once every villain is down.
 ---@param self Incident

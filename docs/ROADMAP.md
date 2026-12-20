@@ -52,6 +52,7 @@ Two PRs. Timings, points and stats go in `game/config/`.
 - A rescue has a 60 second time limit. Anyone not saved when it ends is lost.
 - It ends when everyone is saved, time runs out or the squad goes down. It is failed if less than
   half are saved or the squad goes down.
+- A finished rescue shows its rating and how many were saved.
 - One floor of the mission map is all rescues, so every route has one.
 
 **Score, boss and summary**
@@ -60,6 +61,7 @@ Two PRs. Timings, points and stats go in `game/config/`.
   Great, 50% Fair, 25% Poor (failed), 0% Disaster (failed).
 - The mission score is points, earned in every incident: 50 for each villain defeated and 100 for
   each civilian saved (the 100 is a first guess).
+- A rescue's rating adds a bonus: 1000 for Perfect, 500 for Great, 250 for Fair, nothing if failed.
 - Other incidents have no fail condition beyond the squad going down.
 - The incident reports events and a separate scorer turns them into results.
 - The boss incident is one much tougher villain and three ordinary ones, on the warehouse layout.

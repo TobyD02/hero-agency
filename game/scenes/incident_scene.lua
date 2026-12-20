@@ -92,7 +92,12 @@ function IncidentScene:draw()
 	love.graphics.printf("Incident: " .. self._stopType, 0, TITLE_TOP, Constants.WINDOW_WIDTH, "center")
 
 	local time = self._incident:isPaused() and "Paused" or self._incident:isSlowed() and "Slow" or ""
-	love.graphics.printf(outcome and OUTCOME_TEXT[outcome] or time, 0, STATUS_TOP, Constants.WINDOW_WIDTH, "center")
+	local status = outcome and OUTCOME_TEXT[outcome] or time
+	local rating, saved, total = self._incident:getRating()
+	if rating then
+		status = status .. " - " .. rating .. " (" .. saved .. " of " .. total .. " saved)"
+	end
+	love.graphics.printf(status, 0, STATUS_TOP, Constants.WINDOW_WIDTH, "center")
 	local timeLeft = self._incident:getTimeLeft()
 	if timeLeft then
 		local clock = "Time left: " .. math.ceil(timeLeft)
