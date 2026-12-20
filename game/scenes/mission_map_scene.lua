@@ -1,48 +1,48 @@
 local class = require("core.class")
 local Scene = require("core.nodes.scene")
 
-local EncounterMap = require("game.encounter_map.encounter_map")
+local MissionMap = require("game.mission_map.mission_map")
 local Camera = require("core.nodes.camera")
 local Constants = require("constants")
 local Sprite = require("core.nodes.sprite")
 local SpriteSheet = require("core.graphics.sprite_sheet")
 local Vec2 = require("core.math.vec2")
 
----@class EncounterMapScene : Scene
+---@class MissionMapScene : Scene
 ---@field _target Sprite
----@field _encounter EncounterMap
+---@field _map MissionMap
 ---@field _camera Camera
-local EncounterMapScene = class(Scene)
+local MissionMapScene = class(Scene)
 
----@return EncounterMapScene
-function EncounterMapScene.new()
-	local self = setmetatable(Scene.new(), EncounterMapScene)
-	return self --[[@as EncounterMapScene]]
+---@return MissionMapScene
+function MissionMapScene.new()
+	local self = setmetatable(Scene.new(), MissionMapScene)
+	return self --[[@as MissionMapScene]]
 end
 
----@param self EncounterMapScene
-function EncounterMapScene:onEnter()
+---@param self MissionMapScene
+function MissionMapScene:onEnter()
 	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. "Dungeon_Character_2.png", 16, 15, 0, 1)
 	self._target = Sprite.new(spriteSheet:getRegion(6))
 	self._target:setScale(Vec2.ONE * 2)
 
-	self._encounter = EncounterMap.new()
-	self._encounter:generate(20)
+	self._map = MissionMap.new()
+	self._map:generate(20)
 
 	self._camera = Camera.new(200 * Constants.TILE_SIZE, 200 * Constants.TILE_SIZE, self._target)
 end
 
----@param self EncounterMapScene
-function EncounterMapScene:draw()
+---@param self MissionMapScene
+function MissionMapScene:draw()
 	self._camera:draw(function()
-		self._encounter:draw()
+		self._map:draw()
 		self._target:draw()
 	end)
 end
 
----@param self EncounterMapScene
+---@param self MissionMapScene
 ---@param dt number
-function EncounterMapScene:update(dt)
+function MissionMapScene:update(dt)
 	if love.keyboard.isDown("d") then
 		self._target:move(5, 0)
 	elseif love.keyboard.isDown("a") then
@@ -64,10 +64,10 @@ function EncounterMapScene:update(dt)
 	self._camera:update(dt)
 end
 
----@param self EncounterMapScene
+---@param self MissionMapScene
 ---@param _x number
 ---@param y number
-function EncounterMapScene:wheelmoved(_x, y)
+function MissionMapScene:wheelmoved(_x, y)
 	if y > 0 then
 		self._camera:setScale(self._camera:getScale() + 0.1)
 	elseif y < 0 then
@@ -75,4 +75,4 @@ function EncounterMapScene:wheelmoved(_x, y)
 	end
 end
 
-return EncounterMapScene
+return MissionMapScene

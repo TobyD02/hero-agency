@@ -40,4 +40,32 @@ function SceneManager:wheelmoved(x, y)
 	end
 end
 
+---@param x number
+---@param y number
+---@param button number
+function SceneManager:mousepressed(x, y, button)
+	if self._current then
+		self._current:mousepressed(x, y, button)
+	end
+end
+
+---@param x number
+---@param y number
+---@param button number
+function SceneManager:mousereleased(x, y, button)
+	if self._current then
+		self._current:mousereleased(x, y, button)
+	end
+end
+
+---@param x number
+---@param y number
+---@param dx number
+---@param dy number
+function SceneManager:mousemoved(x, y, dx, dy)
+	if self._current then
+		self._current:mousemoved(x, y, dx, dy)
+	end
+end
+
 return SceneManager
