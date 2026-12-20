@@ -1,7 +1,5 @@
 # Roadmap
 
-*Proposed, awaiting agreement.*
-
 ## MVP
 
 Start a mission, choose a route on the map, play each incident, reach and finish the boss, and see
@@ -11,19 +9,19 @@ Each milestone ends with something runnable, and is one or a few PRs.
 
 | # | Milestone | Done when |
 | --- | --- | --- |
-| 1 | **Groundwork** | Scenes are renamed, mouse input reaches scenes, and there is a way to run tests. |
+| 1 | **Groundwork** | Scenes are renamed, the room shape generation is removed, mouse input reaches scenes, and there is a way to run tests. |
 | 2 | **Mission map** | A map with a start and a boss is generated, reachable stops highlight, and clicking one moves there. |
 | 3 | **Round trip** | A stop opens a placeholder incident with win and lose buttons, and returning keeps map progress. |
-| 4 | **Movement** | One layout with walls; select a hero, click to move them along a path; pause and slow work. |
-| 5 | **Combat** | A squad and villains with health; they attack on their own; attack and move orders override; win or lose. |
-| 6 | **Rescue and score** | Civilians can be rescued, events produce a score, and the boss finishes the mission with a summary. |
+| 4 | **Movement** | One hand-made layout with walls; select a hero, click to move them along a path; pause and slow work. |
+| 5 | **Combat** | A squad (one hero or more, up to the incident's maximum) and villains with health; they attack on their own; attack and move orders override; win or lose. |
+| 6 | **Rescue and score** | Civilians can be rescued, incidents have fail conditions, events produce a score, and the boss finishes the mission with a summary. |
 
 Milestone 3 comes before any incident gameplay so the whole loop exists early.
 
 ## Not in the MVP
 
 Management layer, hiring, economy, Hope, relationships, psychology, morality, collateral damage,
-line of sight, abilities, saving and loading. Supply stops only restore health.
+line of sight, abilities, saving and loading. Supply stops only restore health. How layouts are made is decided later.
 
 ## Known gaps in the current code
 

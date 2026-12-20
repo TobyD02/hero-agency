@@ -1,7 +1,7 @@
 # Design
 
 The game's intended shape. It is a living document: **Open questions** are undecided, and anything
-marked *proposed* has not been agreed. Where this differs from `IDEAS.md`, this document wins.
+not listed there is the current direction. Where this differs from `IDEAS.md`, this document wins.
 
 ## Pitch
 
@@ -23,7 +23,7 @@ semi-automatic action), Football Manager (running the business through rosters a
 
 ## Structure
 
-| Layer | What the player does | Name now | *Proposed* name |
+| Layer | What the player does | Name in code now | Name |
 | --- | --- | --- | --- |
 | Management | Run the agency | (not built) | **Agency** |
 | Route | Plan a path through a mission | encounter map | **Mission map** |
@@ -44,6 +44,13 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 
 ## Incident (short-term focus)
 
+- Movement is tile-based: a grid for layout and pathfinding, with characters moving smoothly
+  between tiles.
+- The squad size varies. Each incident sets a maximum, and early in the game you are on your own.
+- Health carries over between incidents in a mission, so the route matters and supply stops are
+  useful.
+- Incidents have their own fail conditions. Failing one does not necessarily fail the mission, but
+  counts against the mission's score. The mission fails only if the whole squad goes down.
 - Real time, with the ability to pause and slow time.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
   "guard this civilian" or "attack this villain".
@@ -95,12 +102,6 @@ These keep the short-term work open to the later systems.
 
 ## Open questions
 
-- Are the proposed names right?
-- Grid movement or free movement? *Proposed:* a tile grid for layout and pathfinding, with
-  characters moving smoothly between tiles. The turn-based idea in `IDEAS.md` is replaced by
-  real time with pause.
-- How many heroes in a squad at first? *Proposed:* three.
-- Does health carry over between incidents in a mission? *Proposed:* yes, so the route matters and
-  supply stops are useful.
-- Does failing an incident end the mission? *Proposed:* only if the whole squad goes down.
+- How should incident layouts be made: designed by hand, assembled from pieces, or generated? The
+  current room shape generation is to be scrapped.
 - Can villains be captured as well as killed in the first version? *Proposed:* defeat only.
