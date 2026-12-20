@@ -1,6 +1,9 @@
 local class = require("core.class")
 local Vec2 = require("core.math.vec2")
 
+--- What a unit is doing until told otherwise. Villains only attack.
+---@alias UnitAction "attack"|"block"|"heal"
+
 --- A character in an incident. Positions are in tiles; whole numbers are tile centres.
 ---@class Unit
 ---@field _position Vec2
@@ -10,7 +13,12 @@ local Vec2 = require("core.math.vec2")
 ---@field _path Vec2[] Tiles still to step through, next one first
 ---@field _moveOrdered boolean Whether the path was ordered by the player
 ---@field _target Unit? The enemy the player ordered this unit to attack
+---@field _action UnitAction
+---@field _patient Unit? The friend this unit is healing or on its way to heal
 local Unit = class()
+
+--- How much of the damage gets through to a blocking unit
+local BLOCK_DAMAGE_SCALE = 0.5
 
 ---@param tile Vec2
 ---@param character Character
@@ -25,6 +33,7 @@ function Unit.new(tile, character, health)
 		_cooldown = 0,
 		_path = {},
 		_moveOrdered = false,
+		_action = "attack",
 	}, Unit)
 	return self --[[@as Unit]]
 end
@@ -100,13 +109,50 @@ function Unit:orderMove(path)
 	self._target = nil
 end
 
---- Makes the unit go after the target until it is down, finishing any step under way first
+--- Makes the unit attack and go after the target until it is down, finishing any step under way
+--- first
 ---@param self Unit
 ---@param target Unit
 function Unit:orderAttack(target)
 	self:follow({})
 	self._moveOrdered = false
+	self._action = "attack"
+	self._patient = nil
 	self._target = target
+end
+
+---@param self Unit
+---@return UnitAction
+function Unit:getAction()
+	return self._action
+end
+
+--- Changes what the unit does, dropping any attack order. A move order carries on.
+---@param self Unit
+---@param action UnitAction
+function Unit:setAction(action)
+	if action == self._action then
+		return
+	end
+
+	if not self:isUnderMoveOrder() then
+		self:follow({})
+	end
+	self._action = action
+	self._patient = nil
+	self._target = nil
+end
+
+---@param self Unit
+---@return Unit?
+function Unit:getPatient()
+	return self._patient
+end
+
+---@param self Unit
+---@param patient Unit?
+function Unit:setPatient(patient)
+	self._patient = patient
 end
 
 ---@param self Unit
@@ -129,7 +175,19 @@ end
 ---@param self Unit
 ---@param amount number
 function Unit:takeDamage(amount)
+	if self._action == "block" then
+		amount = amount * BLOCK_DAMAGE_SCALE
+	end
 	self._health = math.max(0, self._health - amount)
+end
+
+--- Restores health, up to the most the unit can have. A unit that is down stays down.
+---@param self Unit
+---@param amount number
+function Unit:heal(amount)
+	if self:isAlive() then
+		self._health = math.min(self._character.health, self._health + amount)
+	end
 end
 
 --- Hits the target if enough time has passed since the last attack. Reach is not checked.

@@ -19,6 +19,10 @@ local Incident = class()
 local SLOW_TIME_SCALE = 0.25
 --- Far enough to hit any of the eight neighbouring tiles
 local REACH = 1.5
+--- Health a healing unit restores each second
+local HEAL_RATE = 8
+--- How much more damaged a friend must be for a healer to leave the one it is seeing to
+local PATIENT_MARGIN = 10
 
 ---@param tiles Vec2[]
 ---@param character Character
@@ -276,6 +280,30 @@ function Incident:orderMove(tile)
 	return ordered
 end
 
+---@param self Incident
+---@param hero Unit
+---@return boolean
+function Incident:isSelected(hero)
+	for _, selected in ipairs(self._selected) do
+		if selected == hero then
+			return true
+		end
+	end
+
+	return false
+end
+
+--- Sets what the selected heroes do until told otherwise
+---@param self Incident
+---@param action UnitAction
+function Incident:setAction(action)
+	for _, hero in ipairs(self._selected) do
+		if hero:isAlive() then
+			hero:setAction(action)
+		end
+	end
+end
+
 --- Orders the selected heroes to attack a villain
 ---@param self Incident
 ---@param villain Unit
@@ -306,34 +334,106 @@ function Incident:_inReach(unit, target)
 		and self._layout:isWalkable(math.floor(targetX + 0.5), math.floor(y + 0.5))
 end
 
+--- How far it is to walk from one unit to another, ignoring units in the way
+---@param self Incident
+---@param unit Unit
+---@param other Unit
+---@param limit number
+---@return number? distance Nil if there is no way there within the limit
+function Incident:_walkingDistance(unit, other, limit)
+	local x, y = unit:getNextTile():xy()
+	local otherX, otherY = other:getNextTile():xy()
+
+	-- The straight line check saves searching for paths that could not be short enough
+	if (otherX - x) ^ 2 + (otherY - y) ^ 2 > limit * limit then
+		return
+	end
+
+	local path = Pathfinding.find(unit:getNextTile(), other:getNextTile(), function(tileX, tileY)
+		return self._layout:isWalkable(tileX, tileY)
+	end)
+	if not path then
+		return
+	end
+
+	local length = 0
+	for _, tile in ipairs(path) do
+		local tileX, tileY = tile:xy()
+		length = length + math.sqrt((tileX - x) ^ 2 + (tileY - y) ^ 2)
+		x, y = tileX, tileY
+	end
+
+	if length <= limit then
+		return length
+	end
+end
+
 --- The enemy with the shortest walk to it, if any is within sight
 ---@param self Incident
 ---@param unit Unit
 ---@param enemies Unit[]
 ---@return Unit?
 function Incident:_nearestInSight(unit, enemies)
-	local sight = unit:getSight()
-	local best, bestLength = nil, sight
+	local best, bestLength = nil, unit:getSight()
 
 	for _, enemy in ipairs(enemies) do
-		local x, y = unit:getNextTile():xy()
-		local enemyX, enemyY = enemy:getNextTile():xy()
+		local length = enemy:isAlive() and self:_walkingDistance(unit, enemy, bestLength)
+		if length then
+			best, bestLength = enemy, length
+		end
+	end
 
-		-- The straight line check saves searching for paths that could not be short enough
-		if enemy:isAlive() and (enemyX - x) ^ 2 + (enemyY - y) ^ 2 <= sight * sight then
-			local path = Pathfinding.find(unit:getNextTile(), enemy:getNextTile(), function(tileX, tileY)
-				return self._layout:isWalkable(tileX, tileY)
-			end)
-			local length = 0
+	return best
+end
 
-			for _, tile in ipairs(path or {}) do
-				local tileX, tileY = tile:xy()
-				length = length + math.sqrt((tileX - x) ^ 2 + (tileY - y) ^ 2)
-				x, y = tileX, tileY
+--- The most damaged friend within sight, itself included, or the nearest of those equally
+--- damaged. The one already being seen to is kept unless another is much worse off.
+---@param self Incident
+---@param healer Unit
+---@param friends Unit[]
+---@return Unit?
+function Incident:_choosePatient(healer, friends)
+	local current = healer:getPatient()
+	local best, bestMissing, bestLength = nil, 0, math.huge
+	local currentMissing
+
+	for _, friend in ipairs(friends) do
+		local missing = friend:getMaxHealth() - friend:getHealth()
+
+		if friend:isAlive() and missing > 0 then
+			local length = self:_walkingDistance(healer, friend, healer:getSight())
+
+			if length then
+				if friend == current then
+					currentMissing = missing
+				end
+				if missing > bestMissing or (missing == bestMissing and length < bestLength) then
+					best, bestMissing, bestLength = friend, missing, length
+				end
 			end
+		end
+	end
 
-			if path and length <= bestLength then
-				best, bestLength = enemy, length
+	if currentMissing and bestMissing - currentMissing < PATIENT_MARGIN then
+		return current
+	end
+
+	return best
+end
+
+--- The nearest friend who is not healing, however far, for a healer with nobody to see to
+---@param self Incident
+---@param healer Unit
+---@param friends Unit[]
+---@return Unit?
+function Incident:_nearestToFollow(healer, friends)
+	local best, bestLength = nil, math.huge
+
+	for _, friend in ipairs(friends) do
+		if friend ~= healer and friend:isAlive() and friend:getAction() ~= "heal" then
+			local length = self:_walkingDistance(healer, friend, math.huge)
+			if length and length < bestLength then
+				best, bestLength = friend, length
 			end
 		end
 	end
@@ -382,12 +482,41 @@ function Incident:_stepTowards(unit, target)
 	end
 end
 
+--- Heals the patient if next to them, or else goes to them. With no patient, stays near a friend.
+---@param self Incident
+---@param healer Unit
+---@param friends Unit[]
+---@param dt number
+function Incident:_tend(healer, friends, dt)
+	local patient = self:_choosePatient(healer, friends)
+	healer:setPatient(patient)
+	local target = patient or self:_nearestToFollow(healer, friends)
+
+	-- A step under way is finished before anything else
+	if not target or healer:getPath()[1] then
+		return
+	end
+
+	if target ~= healer and not self:_inReach(healer, target) then
+		self:_stepTowards(healer, target)
+	elseif patient then
+		patient:heal(HEAL_RATE * dt)
+	end
+end
+
 --- What a unit does by itself or under an attack order. A move order comes before both.
 ---@param self Incident
 ---@param unit Unit
+---@param friends Unit[]
 ---@param enemies Unit[]
-function Incident:_act(unit, enemies)
+---@param dt number
+function Incident:_act(unit, friends, enemies, dt)
 	if not unit:isAlive() or unit:isUnderMoveOrder() then
+		return
+	end
+
+	if unit:getAction() == "heal" then
+		self:_tend(unit, friends, dt)
 		return
 	end
 
@@ -398,10 +527,10 @@ function Incident:_act(unit, enemies)
 		return
 	end
 
-	if self:_inReach(unit, target) then
-		unit:attack(target)
-	else
+	if not self:_inReach(unit, target) then
 		self:_stepTowards(unit, target)
+	elseif unit:getAction() == "attack" then
+		unit:attack(target)
 	end
 end
 
@@ -481,10 +610,10 @@ function Incident:update(dt)
 	end
 
 	for _, hero in ipairs(self._heroes) do
-		self:_act(hero, self._villains)
+		self:_act(hero, self._heroes, self._villains, scaled)
 	end
 	for _, villain in ipairs(self._villains) do
-		self:_act(villain, self._heroes)
+		self:_act(villain, self._villains, self._heroes, scaled)
 	end
 
 	for _, units in ipairs({ self._heroes, self._villains }) do

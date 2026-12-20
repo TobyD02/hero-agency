@@ -75,14 +75,13 @@ already selected shows the choice. Every hero has the same three at first.
 An action is something a character does, not a role they have: there are no "healers" or
 "blockers". This may change.
 
-- Heal picks its own target for now: the most damaged hero within sight, or the nearest of those
-  equally damaged.
-
-Proposed details, to settle when it is planned:
-
 - With several heroes selected, the chosen action applies to all of them.
 - Move orders work with every action. Ordering an attack switches back to attack.
-- A blocking hero stands their ground instead of chasing villains.
+- A blocking hero still goes after villains, but deals no damage and takes half.
+- Heal picks its own target for now: the most damaged hero within sight, themselves included, or
+  the nearest of those equally damaged. The healer walks up to them, and only leaves them for
+  someone much worse off. It restores 8 health a second.
+- With nobody to heal, a healer stays near the closest hero who is not healing.
 - Healing does not revive a downed hero; that needs a resupply.
 - Villains only attack.
 
