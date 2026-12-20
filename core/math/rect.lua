@@ -1,27 +1,19 @@
+local class = require("core.class")
 ---@class Rect
 ---@field _x number
 ---@field _y number
 ---@field _width number
 ---@field _height number
-local Rect = {}
-Rect.__index = Rect
+local Rect = class()
 
----@generic TRect : Rect
----@param self TRect
 ---@param x number
 ---@param y number
 ---@param width number
 ---@param height number
-function Rect:new(x, y, width, height)
-	local obj = {
-		_x = x,
-		_y = y,
-		_width = width,
-		_height = height,
-	}
-
-	setmetatable(obj, self)
-	return obj
+---@return Rect
+function Rect.new(x, y, width, height)
+	local self = setmetatable({ _x = x, _y = y, _width = width, _height = height }, Rect)
+	return self --[[@as Rect]]
 end
 
 ---@param self Rect

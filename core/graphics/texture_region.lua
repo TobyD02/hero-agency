@@ -1,22 +1,15 @@
+local class = require("core.class")
 ---@class TextureRegion
 ---@field _image love.Image
 ---@field _quad love.Quad
-local TextureRegion = {}
-TextureRegion.__index = TextureRegion
+local TextureRegion = class()
 
----@generic TTextureRegion : TextureRegion
----@param self TTextureRegion
 ---@param image love.Image
 ---@param quad love.Quad
----@return TTextureRegion
-function TextureRegion:new(image, quad)
-	local obj = {
-		_image = image,
-		_quad = quad,
-	}
-
-	setmetatable(obj, self)
-	return obj
+---@return TextureRegion
+function TextureRegion.new(image, quad)
+	local self = setmetatable({ _image = image, _quad = quad }, TextureRegion)
+	return self --[[@as TextureRegion]]
 end
 
 ---@param self TextureRegion

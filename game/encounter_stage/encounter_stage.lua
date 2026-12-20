@@ -1,9 +1,9 @@
+local class = require("core.class")
 local Node = require("core.nodes.node")
 local Constants = require("constants")
 local Sprite = require("core.nodes.sprite")
 local SpriteSheet = require("core.graphics.sprite_sheet")
 local StageRoom = require("game.encounter_stage.stage_room")
-local StageRoomConnection = require("game.encounter_stage.stage_room_connection")
 local Vec2 = require("core.math.vec2")
 
 ---@class EncounterStage : Node
@@ -11,30 +11,29 @@ local Vec2 = require("core.math.vec2")
 ---@field _height number
 ---@field _player Sprite
 ---@field _rooms StageRoom[]
-local EncounterStage = {}
-EncounterStage.__index = EncounterStage
+local EncounterStage = class(Node)
 
-setmetatable(EncounterStage, { __index = Node })
-
----@generic TEncounterStage : EncounterStage
----@param self TEncounterStage
 ---@param width number
 ---@param height number
----@return TEncounterStage
-function EncounterStage:new(width, height)
-	local obj = Node.new(self)
-	setmetatable(obj, self)
+---@return EncounterStage
+function EncounterStage.new(width, height)
+	local self = setmetatable(Node.new(), EncounterStage) --[[@as EncounterStage]]
 
-	local spriteSheet = SpriteSheet:new("Dungeon_Character_2.png", 16, 15, 0, 1)
-	self._player = Sprite:new(spriteSheet:getRegion(6))
+	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. "Dungeon_Character_2.png", 16, 15, 0, 1)
+	self._player = Sprite.new(spriteSheet:getRegion(6))
 	self._player:setScale(Vec2.ONE * 3)
 
-	obj._width = width
-	obj._height = height
+	self._width = width
+	self._height = height
 
-	obj:_generateLayout()
+	self:_generateLayout()
 
-	return obj
+	return self
+end
+
+---@return Sprite
+function EncounterStage:getPlayer()
+	return self._player
 end
 
 ---@private
@@ -42,11 +41,11 @@ end
 function EncounterStage:_generateLayout()
 	--- TODO: Add size param to this - generate layout and connections procedurally
 	--- TODO: ALso add create from file so that we can load in a JSON file?
-	local roomOne = StageRoom:newCircle(37)
-	local roomTwo = StageRoom:newBox(37)
-	local roomThree = StageRoom:newCircle(37)
-	local roomFour = StageRoom:newCircle(37)
-	local roomFive = StageRoom:newCircle(37)
+	local roomOne = StageRoom.newCircle(37)
+	local roomTwo = StageRoom.newBox(37)
+	local roomThree = StageRoom.newCircle(37)
+	local roomFour = StageRoom.newCircle(37)
+	local roomFive = StageRoom.newCircle(37)
 
 	roomTwo:connect(roomOne)
 	roomThree:connect(roomOne)
@@ -58,7 +57,7 @@ end
 ---@param self EncounterStage
 function EncounterStage:draw()
 	for _, room in ipairs(self._rooms) do
-		for y, row in ipairs(room._cells) do
+		for y, row in ipairs(room:getCells()) do
 			for x, cell in ipairs(row) do
 				if cell == 0 then
 					love.graphics.setColor(0, 0, 0)
@@ -66,8 +65,9 @@ function EncounterStage:draw()
 					love.graphics.setColor(1, 1, 1)
 				end
 
-				local x, y = (room._position + Vec2:new(x * Constants.TILE_SIZE, y * Constants.TILE_SIZE)):xy()
-				love.graphics.rectangle("fill", x, y, Constants.TILE_SIZE, Constants.TILE_SIZE)
+				local tileOffset = Vec2.new(x * Constants.TILE_SIZE, y * Constants.TILE_SIZE)
+				local drawX, drawY = (room:getPosition() + tileOffset):xy()
+				love.graphics.rectangle("fill", drawX, drawY, Constants.TILE_SIZE, Constants.TILE_SIZE)
 			end
 		end
 	end
@@ -75,7 +75,8 @@ function EncounterStage:draw()
 	self._player:draw()
 end
 
-function EncounterStage:update(dt)
+---@param _dt number
+function EncounterStage:update(_dt)
 	local speed = 5
 	--- Hmmm - track turns and turn order?
 	if love.keyboard.isDown("a") then

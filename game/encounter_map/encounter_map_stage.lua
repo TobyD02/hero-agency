@@ -1,31 +1,28 @@
+local class = require("core.class")
 ---@alias EncounterMapStageType
 ---| "battle"
 ---| "rescue"
 ---| "shop"
 
 ---@class EncounterMapStage
----@field _id number
----@field _type EncounterMapStageType
----@field _connections number[]
----@field _cleared boolean
-local EncounterMapStage = {}
-EncounterMapStage.__index = EncounterMapStage
+---@field id number
+---@field type EncounterMapStageType
+---@field connections number[]
+---@field cleared boolean
+local EncounterMapStage = class()
 
----@generic TEncounterMapStage : EncounterMapStage
----@param self TEncounterMapStage
 ---@param id number
 ---@param type EncounterMapStageType
----@param connections table<number>
----@return TEncounterMapStage
-function EncounterMapStage:new(id, type, connections)
-	local obj = {
-		_id = id,
-		_type = type,
-		_connections = connections,
+---@param connections number[]
+---@return EncounterMapStage
+function EncounterMapStage.new(id, type, connections)
+	local self = setmetatable({
+		id = id,
+		type = type,
+		connections = connections,
 		cleared = false,
-	}
-	setmetatable(obj, self)
-	return obj
+	}, EncounterMapStage)
+	return self --[[@as EncounterMapStage]]
 end
 
 return EncounterMapStage

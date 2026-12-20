@@ -1,18 +1,21 @@
+local class = require("core.class")
+local Constants = require("constants")
 local Node = require("core.nodes.node")
 local Vec2 = require("core.math.vec2")
 local EncounterMapStage = require("game.encounter_map.encounter_map_stage")
 local SpriteSheet = require("core.graphics.sprite_sheet")
 local Sprite = require("core.nodes.sprite")
 
+---@class EncounterMapEntry
+---@field position Vec2
+---@field stage EncounterMapStage
+
 ---@class EncounterMap : Node
----@field _map table<number, table<Vec2, EncounterMapStage>>
+---@field _map table<number, EncounterMapEntry>
 ---@field _currentStage number
-local EncounterMap = {}
-EncounterMap.__index = EncounterMap
+local EncounterMap = class(Node)
 
-setmetatable(EncounterMap, { __index = Node })
-
-ROOM_SPACING = 250
+local ROOM_SPACING = 250
 
 ---@type table<EncounterMapStageType, Sprite>
 local SPRITE_MAP = {}
@@ -22,28 +25,25 @@ local SPRITE_MAP = {}
 --- Each stage should have a type - corresponding to certain characteristics
 ---		- EncounterMap probably doesn't need to worry about this though
 
----@generic TEncounterMap : EncounterMap
----@param self TEncounterMap
----@return TEncounterMap
-function EncounterMap:new()
-	local obj = Node.new(self)
+---@return EncounterMap
+function EncounterMap.new()
+	local self = setmetatable(Node.new(), EncounterMap) --[[@as EncounterMap]]
 
-	obj._map = {}
-	obj._currentStage = 0
+	self._map = {}
+	self._currentStage = 0
 
-	local spriteSheet = SpriteSheet:new("Dungeon_Character_2.png", 16, 15, 0, 1)
-	---@type table<EncounterMapStageType, Sprite>
+	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. "Dungeon_Character_2.png", 16, 15, 0, 1)
 	SPRITE_MAP = {
-		battle = Sprite:new(spriteSheet:getRegion(1)),
-		rescue = Sprite:new(spriteSheet:getRegion(10)),
-		shop = Sprite:new(spriteSheet:getRegion(8)),
+		battle = Sprite.new(spriteSheet:getRegion(1)),
+		rescue = Sprite.new(spriteSheet:getRegion(10)),
+		shop = Sprite.new(spriteSheet:getRegion(8)),
 	}
 
-	setmetatable(obj, self)
-	return obj
+	return self
 end
 
-function _getRandomStageType()
+---@return EncounterMapStageType
+local function getRandomStageType()
 	---@type EncounterMapStageType[]
 	local stageTypes = { "battle", "rescue", "shop" }
 
@@ -71,9 +71,9 @@ function EncounterMap:generate(numberOfFloors)
 			local x = (stageIndex - (stagesOnFloor + 1) / 2) * ROOM_SPACING
 			local y = -(floor - 1) * ROOM_SPACING
 
-			local stage = EncounterMapStage:new(nextStageId, _getRandomStageType(), {})
+			local stage = EncounterMapStage.new(nextStageId, getRandomStageType(), {})
 
-			self:addEncounterMapStage(Vec2:new(x, y), stage)
+			self:addEncounterMapStage(Vec2.new(x, y), stage)
 			table.insert(floors[floor], stage)
 
 			nextStageId = nextStageId + 1
@@ -88,13 +88,13 @@ function EncounterMap:generate(numberOfFloors)
 		-- Every stage on the current floor connects upwards
 		for _, stage in ipairs(currentFloor) do
 			local connected = nextFloor[math.random(#nextFloor)]
-			table.insert(stage._connections, connected._id)
+			table.insert(stage.connections, connected.id)
 		end
 
 		-- Every stage on the next floor has a connection from below
 		for _, stage in ipairs(nextFloor) do
 			local connected = currentFloor[math.random(#currentFloor)]
-			table.insert(connected._connections, stage._id)
+			table.insert(connected.connections, stage.id)
 		end
 	end
 end
@@ -103,29 +103,24 @@ end
 ---@param position Vec2
 ---@param stage EncounterMapStage
 function EncounterMap:addEncounterMapStage(position, stage)
-	self._map[stage._id] = { position, stage }
+	self._map[stage.id] = { position = position, stage = stage }
 end
 
 function EncounterMap:draw()
 	love.graphics.setColor(0.5, 0.5, 0.5)
 
-	for _, stageData in pairs(self._map) do
-		local stagePos, stage = stageData[1], stageData[2]
-		for _, connectedData in ipairs(stage._connections) do
-			local connectedPos = self._map[connectedData][1]
-
-			stageX, stageY = stagePos:xy()
-			connectedX, connectedY = connectedPos:xy()
+	for _, entry in pairs(self._map) do
+		for _, connectedId in ipairs(entry.stage.connections) do
+			local stageX, stageY = entry.position:xy()
+			local connectedX, connectedY = self._map[connectedId].position:xy()
 
 			love.graphics.line(stageX, stageY, connectedX, connectedY)
 		end
 	end
 
-	for _, stageData in pairs(self._map) do
-		local pos, stage = stageData[1], stageData[2]
-
-		local sprite = SPRITE_MAP[stage._type]
-		sprite:setPosition(Vec2:new(pos._x, pos._y))
+	for _, entry in pairs(self._map) do
+		local sprite = SPRITE_MAP[entry.stage.type]
+		sprite:setPosition(Vec2.new(entry.position:xy()))
 		sprite:setScale(Vec2.ONE * 5)
 		sprite:draw()
 	end

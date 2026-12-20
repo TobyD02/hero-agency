@@ -1,3 +1,4 @@
+local class = require("core.class")
 local Vec2 = require("core.math.vec2")
 local Node = require("core.nodes.node")
 
@@ -6,29 +7,22 @@ local Node = require("core.nodes.node")
 ---@field _originOffset Vec2
 ---@field _rotation number
 ---@field _region TextureRegion
-local Sprite = {}
-Sprite.__index = Sprite
+local Sprite = class(Node)
 
-setmetatable(Sprite, { __index = Node })
-
----@generic TSprite : Sprite
----@param self TSprite
 ---@param region TextureRegion
----@param position Vec2|nil
----@return TSprite
-function Sprite:new(region, position)
-	-- Call super
-	local obj = Node.new(self, position)
+---@param position Vec2?
+---@return Sprite
+function Sprite.new(region, position)
+	local self = setmetatable(Node.new(position), Sprite) --[[@as Sprite]]
 
-	obj._region = region
-	obj._scale = Vec2.ONE
-	obj._rotation = 0
+	self._region = region
+	self._scale = Vec2.ONE
+	self._rotation = 0
 
-	local _, _, width, height = region._quad:getViewport()
-	obj._originOffset = Vec2:new(width / 2, height / 2)
-	setmetatable(obj, self)
+	local _, _, width, height = region:getQuad():getViewport()
+	self._originOffset = Vec2.new(width / 2, height / 2)
 
-	return obj
+	return self
 end
 
 ---@param self Sprite

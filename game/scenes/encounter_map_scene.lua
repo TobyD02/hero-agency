@@ -1,3 +1,4 @@
+local class = require("core.class")
 local Scene = require("core.nodes.scene")
 
 local EncounterMap = require("game.encounter_map.encounter_map")
@@ -11,27 +12,24 @@ local Vec2 = require("core.math.vec2")
 ---@field _target Sprite
 ---@field _encounter EncounterMap
 ---@field _camera Camera
-local EncounterMapScene = {}
-EncounterMapScene.__index = EncounterMapScene
-setmetatable(EncounterMapScene, { __index = Scene })
+local EncounterMapScene = class(Scene)
 
-function EncounterMapScene:new()
-	local obj = Scene.new(self)
-	setmetatable(obj, self)
-
-	return obj
+---@return EncounterMapScene
+function EncounterMapScene.new()
+	local self = setmetatable(Scene.new(), EncounterMapScene)
+	return self --[[@as EncounterMapScene]]
 end
 
 ---@param self EncounterMapScene
 function EncounterMapScene:onEnter()
-	local spriteSheet = SpriteSheet:new("Dungeon_Character_2.png", 16, 15, 0, 1)
-	self._target = Sprite:new(spriteSheet:getRegion(6))
+	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. "Dungeon_Character_2.png", 16, 15, 0, 1)
+	self._target = Sprite.new(spriteSheet:getRegion(6))
 	self._target:setScale(Vec2.ONE * 2)
 
-	self._encounter = EncounterMap:new()
+	self._encounter = EncounterMap.new()
 	self._encounter:generate(20)
 
-	self._camera = Camera:new(200 * Constants.TILE_SIZE, 200 * Constants.TILE_SIZE, self._target)
+	self._camera = Camera.new(200 * Constants.TILE_SIZE, 200 * Constants.TILE_SIZE, self._target)
 end
 
 ---@param self EncounterMapScene
@@ -58,24 +56,22 @@ function EncounterMapScene:update(dt)
 	end
 
 	if love.keyboard.isDown("z") then
-		self._camera:setScale(self._camera._scale + 0.001)
+		self._camera:setScale(self._camera:getScale() + 0.001)
 	elseif love.keyboard.isDown("x") then
-		self._camera:setScale(self._camera._scale - 0.001)
+		self._camera:setScale(self._camera:getScale() - 0.001)
 	end
-
-	-- print(self._target._position:xy(), self._camera._scale)
 
 	self._camera:update(dt)
 end
 
 ---@param self EncounterMapScene
----@param x number
+---@param _x number
 ---@param y number
-function EncounterMapScene:wheelmoved(x, y)
+function EncounterMapScene:wheelmoved(_x, y)
 	if y > 0 then
-		self._camera:setScale(self._camera._scale + 0.1)
+		self._camera:setScale(self._camera:getScale() + 0.1)
 	elseif y < 0 then
-		self._camera:setScale(self._camera._scale - 0.1)
+		self._camera:setScale(self._camera:getScale() - 0.1)
 	end
 end
 
