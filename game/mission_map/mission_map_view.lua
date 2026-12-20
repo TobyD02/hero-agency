@@ -29,6 +29,8 @@ local RESCUE_SPRITE = 10
 local SUPPLY_SPRITE = 8
 local BOSS_SPRITE = 14
 
+local STOP_COLOUR = { 0.12, 0.12, 0.12 }
+local STOP_HOVER_COLOUR = { 0.45, 0.38, 0.15 }
 --- Outlines and connections that lead nowhere the player can go now
 local IDLE_COLOUR = { 0.35, 0.35, 0.35 }
 local WON_COLOUR = { 0.35, 0.8, 0.4 }
@@ -124,9 +126,9 @@ function MissionMapView:draw(hovered, over)
 
 		-- Cover the line ends so they don't run behind the sprite
 		if reachable and hovered == stop then
-			love.graphics.setColor(look.buttonColours.hover)
+			love.graphics.setColor(STOP_HOVER_COLOUR)
 		else
-			love.graphics.setColor(look.buttonColours.fill)
+			love.graphics.setColor(STOP_COLOUR)
 		end
 		love.graphics.circle("fill", x, y, STOP_RADIUS)
 

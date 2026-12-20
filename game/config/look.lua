@@ -9,7 +9,6 @@ return {
 	---@type Colour
 	textColour = { 1, 1, 1 },
 
-	--- Map stops share the fill and hover
 	---@type ButtonColours
 	buttonColours = {
 		fill = { 0.12, 0.12, 0.12 },
