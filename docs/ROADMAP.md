@@ -26,5 +26,3 @@ line of sight, abilities, saving and loading. Supply stops only restore health. 
 ## Known gaps in the current code
 
 - The map scene regenerates the map every time it is entered (milestone 3).
-- The map has no boss, can list the same connection twice, and is 20 floors long, which is
-  probably too long for one mission (milestone 2).

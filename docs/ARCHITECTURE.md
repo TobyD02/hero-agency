@@ -30,7 +30,9 @@ A new LÖVE callback (such as `keypressed`) needs three additions: `main.lua`, `
 ## Game
 
 - `scenes/`: one file per scene. A scene owns its camera and world objects.
-- `mission_map/`: a generated map of connected stops, arranged in floors.
+- `mission_map/`: `MissionMap` generates the stops, arranged in floors from a start to a boss, and
+  holds the current one. It draws nothing, so it is tested. `MissionMapView` draws it to fit the
+  window and finds the stop under the mouse.
 - `incident/`: what is played at a stop. For now a hero moving over an empty floor, with no layout.
 
 ## Tests
