@@ -10,6 +10,7 @@ local Vec2 = require("core.math.vec2")
 ---@field _incident Incident
 ---@field _heroSprite Sprite Shared by all heroes, moved before each draw
 ---@field _villainSprite Sprite Shared by all villains, moved before each draw
+---@field _civilianSprite Sprite Shared by all civilians, moved before each draw
 ---@field _left number Screen position of the layout's top left corner
 ---@field _top number
 local IncidentView = class()
@@ -18,6 +19,12 @@ local TILE = Constants.TILE_SIZE
 local HEALTH_BAR_HEIGHT = 4
 local UNIT_SCALE = 2
 local VILLAIN_SPRITE = 11
+local CIVILIAN_SPRITE = 2
+local SAVE_RING_RADIUS = TILE * 0.7
+local SAVE_RING_WIDTH = 4
+--- Where the ring starts filling: the top of the circle
+local SAVE_RING_START = -math.pi / 2
+local SAVE_COLOUR = { 0.3, 0.9, 0.3 }
 --- Left between tiles so that the grid shows
 local TILE_GAP = 1
 local PATH_END_RADIUS = 4
@@ -47,11 +54,15 @@ function IncidentView.new(incident)
 	local villainSprite = Sprite.new(spriteSheet:getRegion(VILLAIN_SPRITE))
 	villainSprite:setScale(Vec2.ONE * UNIT_SCALE)
 
+	local civilianSprite = Sprite.new(spriteSheet:getRegion(CIVILIAN_SPRITE))
+	civilianSprite:setScale(Vec2.ONE * UNIT_SCALE)
+
 	local width, height = incident:getLayout():getSize()
 	local self = setmetatable({
 		_incident = incident,
 		_heroSprite = heroSprite,
 		_villainSprite = villainSprite,
+		_civilianSprite = civilianSprite,
 		_left = math.floor((Constants.WINDOW_WIDTH - width * TILE) / 2),
 		_top = math.floor((Constants.WINDOW_HEIGHT - height * TILE) / 2),
 	}, IncidentView)
@@ -143,10 +154,37 @@ function IncidentView:_drawAction(hero)
 	end
 end
 
---- Units that are down are not drawn
+--- With a ring round them that fills as they are saved
+---@param self IncidentView
+---@param civilian Civilian
+function IncidentView:_drawCivilian(civilian)
+	local x, y = self:toScreen(civilian:getPosition())
+
+	self._civilianSprite:setPosition(Vec2.new(x, y))
+	love.graphics.setColor(look.textColour)
+	self._civilianSprite:draw()
+
+	local progress = civilian:getProgress()
+	if progress > 0 then
+		local lineWidth = love.graphics.getLineWidth()
+		love.graphics.setColor(SAVE_COLOUR)
+		love.graphics.setLineWidth(SAVE_RING_WIDTH)
+		local finish = SAVE_RING_START + progress * math.pi * 2
+		love.graphics.arc("line", "open", x, y, SAVE_RING_RADIUS, SAVE_RING_START, finish)
+		love.graphics.setLineWidth(lineWidth)
+	end
+end
+
+--- Units that are down and civilians who are saved are not drawn
 ---@param self IncidentView
 function IncidentView:draw()
 	self:_drawLayout()
+
+	for _, civilian in ipairs(self._incident:getCivilians()) do
+		if not civilian:isSaved() then
+			self:_drawCivilian(civilian)
+		end
+	end
 
 	for _, hero in ipairs(self._incident:getHeroes()) do
 		if hero:isAlive() then

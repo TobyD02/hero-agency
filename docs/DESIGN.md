@@ -57,6 +57,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   until it is done, and then they act on their own again. Several heroes can be ordered at once.
 - A hero who goes down stays down, and can be revived later at a resupply.
 - A supply stop revives the squad and restores it to full health. It has no incident to play.
+- A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
+  has a time limit. Villains ignore civilians for now.
 - Layouts have obstacles that limit movement and possibly line of sight. Some may need particular
   abilities to pass.
 - Performance is scored.
@@ -99,11 +101,18 @@ The score starts as a single number. It is intended to grow to cover:
 - Experience for villains defeated and civilians saved, with a possible bonus for a perfect result.
 - Money, including costs for collateral damage.
 - Panic (from damage) and lost Hope (from casualties).
+- A hero's psychological profile: defeating villains when there is no need to (such as during a
+  rescue) marks them as more violent, which is not necessarily bad.
 - Morality: capturing raises it, killing lowers it, and killing civilians lowers it massively.
 - Relationships with named characters only, tracked as **Affinity** (liking), **Respect**
   (professional regard) and **Trust** (confidence in your ability). Failing together damages them.
 - Psychology: a hero facing a villain who beat them before may carry trauma that hurts their
   performance, and the same applies to villains.
+
+## Villain personality (later)
+
+A villain's profile may affect what they do. A psychopath might attack civilians once they know
+heroes are near, which would reward a stealthy approach.
 
 ## Management (later)
 

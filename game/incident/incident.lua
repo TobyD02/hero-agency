@@ -1,4 +1,5 @@
 local characters = require("game.config.characters")
+local Civilian = require("game.incident.civilian")
 local class = require("core.class")
 local config = require("game.config.incident")
 local Pathfinding = require("core.math.pathfinding")
@@ -12,6 +13,8 @@ local Vec2 = require("core.math.vec2")
 ---@field _squad Squad
 ---@field _heroes Unit[]
 ---@field _villains Unit[]
+---@field _civilians Civilian[] Only rescues have any
+---@field _timeLeft number? Seconds left, in a rescue
 ---@field _selected Unit[] The heroes that orders go to
 ---@field _paused boolean
 ---@field _slowed boolean
@@ -57,10 +60,12 @@ local function anyAlive(units)
 end
 
 --- The squad's members take the starting tiles in order. Those that are down stay down.
+--- A rescue has the layout's civilians and a time limit.
 ---@param layout Layout Must have a hero starting tile for each member of the squad
 ---@param squad Squad Must have a member who is still up
+---@param stopType MissionStopType
 ---@return Incident
-function Incident.new(layout, squad)
+function Incident.new(layout, squad, stopType)
 	local starts = layout:getStarts()
 	local members = squad:getMembers()
 	assert(#members <= #starts, "layout has too few hero starting tiles")
@@ -70,11 +75,22 @@ function Incident.new(layout, squad)
 		heroes[index] = Unit.new(starts[index], characters.hero, member.health)
 	end
 
+	local civilians, timeLeft = {}, nil
+	if stopType == "rescue" then
+		for index, tile in ipairs(layout:getCivilianStarts()) do
+			civilians[index] = Civilian.new(tile)
+		end
+		assert(#civilians > 0, "rescue layout has no civilians")
+		timeLeft = config.rescueTimeLimit
+	end
+
 	local self = setmetatable({
 		_layout = layout,
 		_squad = squad,
 		_heroes = heroes,
 		_villains = unitsAt(layout:getVillainStarts(), characters.villain),
+		_civilians = civilians,
+		_timeLeft = timeLeft,
 		_selected = {},
 		_paused = false,
 		_slowed = false,
@@ -112,6 +128,20 @@ function Incident:getVillains()
 	return self._villains
 end
 
+--- Including those already saved
+---@param self Incident
+---@return Civilian[]
+function Incident:getCivilians()
+	return self._civilians
+end
+
+--- Seconds left in a rescue, nil for other incidents
+---@param self Incident
+---@return number?
+function Incident:getTimeLeft()
+	return self._timeLeft
+end
+
 ---@param self Incident
 ---@return Unit[]
 function Incident:getSelected()
@@ -134,6 +164,20 @@ end
 ---@return Unit?
 function Incident:villainAt(x, y)
 	return unitAt(self._villains, x, y)
+end
+
+--- The civilian still waiting who covers a point given in tiles
+---@param self Incident
+---@param x number
+---@param y number
+---@return Civilian?
+function Incident:civilianAt(x, y)
+	for _, civilian in ipairs(self._civilians) do
+		local civilianX, civilianY = civilian:getPosition():xy()
+		if not civilian:isSaved() and math.abs(x - civilianX) <= 0.5 and math.abs(y - civilianY) <= 0.5 then
+			return civilian
+		end
+	end
 end
 
 ---@param self Incident
@@ -190,11 +234,29 @@ function Incident:selectWithin(x, y, otherX, otherY)
 	end
 end
 
+--- Whether a civilian still waiting is on the tile
+---@param self Incident
+---@param tile Vec2
+---@return boolean
+function Incident:_hasCivilianOn(tile)
+	for _, civilian in ipairs(self._civilians) do
+		if not civilian:isSaved() and civilian:getPosition() == tile then
+			return true
+		end
+	end
+
+	return false
+end
+
 --- Whether a unit that is not selected is on its way to the tile, or standing on it
 ---@param self Incident
 ---@param tile Vec2
 ---@return boolean
 function Incident:_isTaken(tile)
+	if self:_hasCivilianOn(tile) then
+		return true
+	end
+
 	local selected = {}
 	for _, hero in ipairs(self._selected) do
 		selected[hero] = true
@@ -336,10 +398,25 @@ function Incident:orderAttack(villain)
 	end
 end
 
+--- Orders the selected heroes to save a civilian
+---@param self Incident
+---@param civilian Civilian
+function Incident:orderSave(civilian)
+	if civilian:isSaved() then
+		return
+	end
+
+	for _, hero in ipairs(self._selected) do
+		if hero:isAlive() then
+			hero:orderSave(civilian)
+		end
+	end
+end
+
 --- Whether the two are close enough to hit each other, with no wall corner in the way
 ---@param self Incident
 ---@param unit Unit
----@param target Unit
+---@param target Unit|Civilian
 ---@return boolean
 function Incident:_inReach(unit, target)
 	local x, y = unit:getPosition():xy()
@@ -462,9 +539,14 @@ end
 ---@param self Incident
 ---@param tile Vec2
 ---@param unit Unit
----@param target Unit
+---@param target Unit|Civilian
 ---@return boolean
 function Incident:_isFree(tile, unit, target)
+	-- The civilian being saved is the goal, so their tile stays open to the search
+	if tile ~= target:getNextTile() and self:_hasCivilianOn(tile) then
+		return false
+	end
+
 	for _, units in ipairs({ self._heroes, self._villains }) do
 		for _, other in ipairs(units) do
 			if other ~= unit and other ~= target and other:isAlive() then
@@ -481,7 +563,7 @@ end
 --- Starts one step towards the target, going round other units. The unit waits if it is shut out.
 ---@param self Incident
 ---@param unit Unit
----@param target Unit
+---@param target Unit|Civilian
 function Incident:_stepTowards(unit, target)
 	local goal = target:getNextTile()
 
@@ -521,7 +603,25 @@ function Incident:_tend(healer, friends, dt)
 	end
 end
 
---- What a unit does by itself or under an attack order. A move order comes before both.
+--- Goes to the civilian, then saves them
+---@param self Incident
+---@param hero Unit
+---@param civilian Civilian
+---@param dt number
+function Incident:_rescue(hero, civilian, dt)
+	-- A step under way is finished before anything else
+	if hero:getPath()[1] then
+		return
+	end
+
+	if self:_inReach(hero, civilian) then
+		civilian:save(hero, dt)
+	else
+		self:_stepTowards(hero, civilian)
+	end
+end
+
+--- What a unit does by itself or under an attack or save order. A move order comes before both.
 ---@param self Incident
 ---@param unit Unit
 ---@param friends Unit[]
@@ -529,6 +629,12 @@ end
 ---@param dt number
 function Incident:_act(unit, friends, enemies, dt)
 	if not unit:isAlive() or unit:isUnderMoveOrder() then
+		return
+	end
+
+	local civilian = unit:getRescue()
+	if civilian then
+		self:_rescue(unit, civilian, dt)
 		return
 	end
 
@@ -551,12 +657,53 @@ function Incident:_act(unit, friends, enemies, dt)
 	end
 end
 
---- Won once every villain is down, lost once every hero is
 ---@param self Incident
----@return IncidentOutcome? outcome Nil while both sides are still up
+---@return integer
+function Incident:_countSaved()
+	local saved = 0
+	for _, civilian in ipairs(self._civilians) do
+		if civilian:isSaved() then
+			saved = saved + 1
+		end
+	end
+
+	return saved
+end
+
+--- How a decided rescue went. There is none for other incidents, or once the squad is down.
+---@param self Incident
+---@return string? label
+---@return integer? saved
+---@return integer? total
+function Incident:getRating()
+	if not self._timeLeft or not self:getOutcome() or not anyAlive(self._heroes) then
+		return
+	end
+
+	local saved, total = self:_countSaved(), #self._civilians
+	for _, rating in ipairs(config.rescueRatings) do
+		if saved / total >= rating.share then
+			return rating.label, saved, total
+		end
+	end
+end
+
+--- Lost once every hero is down. A rescue is otherwise decided when everyone is saved or time runs
+--- out, by the share saved; any other incident is won once every villain is down.
+---@param self Incident
+---@return IncidentOutcome? outcome Nil while undecided
 function Incident:getOutcome()
 	if not anyAlive(self._heroes) then
 		return "lost"
+	end
+
+	if self._timeLeft then
+		local saved = self:_countSaved()
+		if saved < #self._civilians and self._timeLeft > 0 then
+			return
+		end
+
+		return saved / #self._civilians >= config.rescuePassShare and "won" or "lost"
 	end
 
 	if not anyAlive(self._villains) then
@@ -633,6 +780,18 @@ function Incident:update(dt)
 	local scaled = dt * self:getTimeScale()
 	if scaled == 0 then
 		return
+	end
+
+	if self._timeLeft then
+		-- Nothing more happens in a decided rescue, so nobody is saved after time is up
+		if self:getOutcome() then
+			return
+		end
+
+		self._timeLeft = math.max(0, self._timeLeft - scaled)
+		if self._timeLeft == 0 then
+			return
+		end
 	end
 
 	for _, hero in ipairs(self._heroes) do

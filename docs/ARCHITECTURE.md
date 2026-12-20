@@ -47,7 +47,7 @@ in place of `Scene` if it gives commands.
 - `scenes/`: one file per scene. A scene owns its camera and world objects. It reports what
   happened through a callback given to `new` and does not load other scenes itself.
 - `mission_map/`: `MissionMap` generates the stops, arranged in floors from a start to a boss, and
-  holds the current one and each stop's incident outcome. It draws nothing, so it is tested. `MissionMapView` draws it to fit the
+  holds the current one and each stop's incident outcome. One floor is all rescues. It draws nothing, so it is tested. `MissionMapView` draws it to fit the
   window and finds the stop under the mouse, which it labels with its type.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested: heroes and villains (`Unit`), the selection (none, one hero or several, by click,
@@ -57,7 +57,9 @@ in place of `Scene` if it gives commands.
   it when next to it unless it is blocking. A healer goes to a damaged friend instead, or else
   stays near one. `ActionMenu` is the three buttons the scene opens on a selected hero. `Layout` reads a
   grid of walls and starting tiles from text rows in `layouts/`; every incident uses the warehouse
-  for now. Positions are in tiles. `IncidentView` draws it all centred in the window, without a
+  for now. A rescue also has `Civilian`s and a time
+  limit: a save order sends a hero to stand next to one until the save is done, and it ends when
+  everyone is saved or time runs out, won if enough were. Positions are in tiles. `IncidentView` draws it all centred in the window, without a
   camera. `Incident:update` is the only place time is scaled. The scene shows Continue once the
   incident is won or lost, and
   stores the heroes' health in the squad on the way out. A hero with no health starts down.

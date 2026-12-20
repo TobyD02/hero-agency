@@ -53,5 +53,5 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 9 (input) is in a PR from `feat/input`; check it is merged.
-- Next: milestone 10, rescue and score, the last in `docs/ROADMAP.md`. Plan it before building.
+- Milestone 10's first PR (rescue) is from `feat/rescue`; check it is merged.
+- Next: its second PR, score, boss and summary (`docs/ROADMAP.md`, milestone 10).

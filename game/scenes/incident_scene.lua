@@ -29,11 +29,12 @@ local BUTTON_HEIGHT = 48
 local BUTTON_GAP = 24
 local TITLE_TOP = 24
 local STATUS_TOP = 48
+local TIME_LEFT_TOP = 72
 ---@type table<IncidentOutcome, string>
 local OUTCOME_TEXT = { won = "Victory", lost = "Defeat" }
 ---@type HelpEntry[][]
 local HELP = {
-	{ { command = "select", text = "select, move or attack" } },
+	{ { command = "select", text = "select, move, attack or save" } },
 	{ { command = "select", suffix = "a selected hero", text = "actions" } },
 	{ { command = "drag_select", text = "select several" } },
 	{ { command = "toggle_select", text = "add or remove" } },
@@ -65,7 +66,7 @@ end
 ---@param input Input
 function IncidentScene:onEnter(input)
 	self._input = input
-	self._incident = Incident.new(Layout.new(warehouse), self._squad)
+	self._incident = Incident.new(Layout.new(warehouse), self._squad, self._stopType)
 	self._view = IncidentView.new(self._incident)
 end
 
@@ -91,7 +92,18 @@ function IncidentScene:draw()
 	love.graphics.printf("Incident: " .. self._stopType, 0, TITLE_TOP, Constants.WINDOW_WIDTH, "center")
 
 	local time = self._incident:isPaused() and "Paused" or self._incident:isSlowed() and "Slow" or ""
-	love.graphics.printf(outcome and OUTCOME_TEXT[outcome] or time, 0, STATUS_TOP, Constants.WINDOW_WIDTH, "center")
+	local status = outcome and OUTCOME_TEXT[outcome] or time
+	local rating, saved, total = self._incident:getRating()
+	if rating then
+		status = status .. " - " .. rating .. " (" .. saved .. " of " .. total .. " saved)"
+	end
+	love.graphics.printf(status, 0, STATUS_TOP, Constants.WINDOW_WIDTH, "center")
+	local timeLeft = self._incident:getTimeLeft()
+	if timeLeft then
+		local clock = "Time left: " .. math.ceil(timeLeft)
+		love.graphics.printf(clock, 0, TIME_LEFT_TOP, Constants.WINDOW_WIDTH, "center")
+	end
+
 	love.graphics.print(self._input:describe(HELP), BUTTON_GAP, Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
 end
 
@@ -119,6 +131,7 @@ function IncidentScene:_click(x, y)
 	local tileX, tileY = self._view:toTiles(x, y)
 	local hero = self._incident:heroAt(tileX, tileY)
 	local villain = self._incident:villainAt(tileX, tileY)
+	local civilian = self._incident:civilianAt(tileX, tileY)
 
 	if hero and self._incident:isSelected(hero) then
 		local heroX, heroY = self._view:toScreen(hero:getPosition())
@@ -127,6 +140,8 @@ function IncidentScene:_click(x, y)
 		self._incident:select(hero)
 	elseif villain then
 		self._incident:orderAttack(villain)
+	elseif civilian then
+		self._incident:orderSave(civilian)
 	else
 		self._incident:orderMove(Vec2.new(math.floor(tileX + 0.5), math.floor(tileY + 0.5)))
 	end
