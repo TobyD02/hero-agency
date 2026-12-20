@@ -58,7 +58,7 @@ function IncidentScene.new(stopType, squad, onFinished)
 
 	local left = (Constants.WINDOW_WIDTH - BUTTON_WIDTH) / 2
 	local top = Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP
-	self._continueButton = Button.new(Rect.new(left, top, BUTTON_WIDTH, BUTTON_HEIGHT), "Continue")
+	self._continueButton = Button.new(Rect.new(left, top, BUTTON_WIDTH, BUTTON_HEIGHT), "Continue", look.buttonColours)
 	self._mouseX, self._mouseY = 0, 0
 
 	return self

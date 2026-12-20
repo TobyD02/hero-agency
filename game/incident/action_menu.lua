@@ -1,5 +1,6 @@
 local class = require("core.class")
 local Constants = require("constants")
+local look = require("game.config.look")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 
@@ -35,7 +36,7 @@ function ActionMenu.new(x, y, current)
 
 	local buttons = {}
 	for index, entry in ipairs(ACTIONS) do
-		buttons[index] = Button.new(Rect.new(left, top + (index - 1) * HEIGHT, WIDTH, HEIGHT), entry.label)
+		buttons[index] = Button.new(Rect.new(left, top + (index - 1) * HEIGHT, WIDTH, HEIGHT), entry.label, look.buttonColours)
 	end
 
 	local self = setmetatable({ _buttons = buttons, _current = current }, ActionMenu)

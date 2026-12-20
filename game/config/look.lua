@@ -1,7 +1,5 @@
 --- Looks that more than one file shares
 
----@alias Colour number[] Red, green and blue, each from 0 to 1
-
 return {
 	--- What the player can act on or has picked
 	---@type Colour
@@ -10,6 +8,10 @@ return {
 	dangerColour = { 0.85, 0.3, 0.3 },
 	---@type Colour
 	textColour = { 1, 1, 1 },
+
+	--- Behind buttons and map stops, and when the mouse is over one
+	---@type ButtonColours
+	buttonColours = { fill = { 0.12, 0.12, 0.12 }, hover = { 0.45, 0.38, 0.15 } },
 
 	characterSheet = { file = "Dungeon_Character_2.png", tileWidth = 16, tileHeight = 15, margin = 0, spacing = 1 },
 	heroSprite = 6,

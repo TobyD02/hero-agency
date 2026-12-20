@@ -22,7 +22,8 @@ Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
   (`wheelmoved`, `mousepressed`, `mousereleased`, `mousemoved`) and `keypressed`. Mouse positions
   are in screen coordinates.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`.
-- `ui/`: `Button` is a labelled box in screen coordinates.
+- `ui/`: `Button` is a labelled box in screen coordinates, given its fill and
+  hover colours.
 - `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
 - `math/`: `Vec2`, `Rect`, and `Pathfinding` (A* on a square grid, eight directions, no cutting
   past a blocked tile).
