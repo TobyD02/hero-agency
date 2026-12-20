@@ -27,6 +27,11 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 - There are no tests yet. For anything visible, run the game, or say that you haven't.
 - Update `docs/ARCHITECTURE.md` in the same change when structure or behaviour it describes changes.
 
+## Sessions
+
+- Suggest `/clear` when a task is finished (merged or handed over) or the next one is unrelated.
+  First make sure anything worth keeping is in the docs or committed.
+
 ## Technical debt
 
 - When planning or coding you spot a problem that is out of scope, add one very brief line to
