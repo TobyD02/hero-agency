@@ -34,7 +34,24 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 - Suggest `/clear` when a task is finished (merged or handed over) or the next one is unrelated.
   First make sure anything worth keeping is in the docs or committed.
-- Before suggesting `/clear`, or when the user says they are about to, rewrite `## Now
+- Before suggesting `/clear`, or when the user says they are about to, rewrite `## Now` for `/next`.
+  Replace it, keeping only what still matters: at most 5 lines, pointing to docs rather than
+  repeating them. Commit it with the branch's work if there is any.
+
+## Technical debt
+
+- When planning or coding you spot a problem that is out of scope, add one very brief line to
+  `docs/TECHNICAL_DEBT.md` and mention it. Don't fix it in the current change.
+- Problems your own change introduces are fixed, not logged. Features and ideas don't go there.
+- Work through the list only when the user asks for a cleanup session.
+
+## Git
+
+- Work on a branch named `feat/`, `fix/` or `chore/` plus a short name.
+- Branch only from an up-to-date `main`, never from another branch, unless the user allows it.
+- Usually push and open a PR with `gh`. Merge or commit to `main` locally only when the user says to.
+
+## Now
 
 - Milestone 4 (movement) is in the `feat/movement` PR.
 - Next, once it is merged: milestone 5, combat (`docs/ROADMAP.md`, `docs/DESIGN.md`).
