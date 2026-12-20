@@ -7,24 +7,29 @@ local Vec2 = require("core.math.vec2")
 --- Draws an incident with its layout centred in the window
 ---@class IncidentView
 ---@field _incident Incident
----@field _sprite Sprite Shared by all heroes, moved before each draw
+---@field _heroSprite Sprite Shared by all heroes, moved before each draw
+---@field _villainSprite Sprite Shared by all villains, moved before each draw
 ---@field _left number Screen position of the layout's top left corner
 ---@field _top number
 local IncidentView = class()
 
 local TILE = Constants.TILE_SIZE
+local HEALTH_BAR_HEIGHT = 4
 
 ---@param incident Incident
 ---@return IncidentView
 function IncidentView.new(incident)
 	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. "Dungeon_Character_2.png", 16, 15, 0, 1)
-	local sprite = Sprite.new(spriteSheet:getRegion(6))
-	sprite:setScale(Vec2.ONE * 2)
+	local heroSprite = Sprite.new(spriteSheet:getRegion(6))
+	heroSprite:setScale(Vec2.ONE * 2)
+	local villainSprite = Sprite.new(spriteSheet:getRegion(11))
+	villainSprite:setScale(Vec2.ONE * 2)
 
 	local width, height = incident:getLayout():getSize()
 	local self = setmetatable({
 		_incident = incident,
-		_sprite = sprite,
+		_heroSprite = heroSprite,
+		_villainSprite = villainSprite,
 		_left = math.floor((Constants.WINDOW_WIDTH - width * TILE) / 2),
 		_top = math.floor((Constants.WINDOW_HEIGHT - height * TILE) / 2),
 	}, IncidentView)
@@ -88,23 +93,57 @@ function IncidentView:_drawPath(hero)
 end
 
 ---@param self IncidentView
+---@param unit Unit
+---@param sprite Sprite
+function IncidentView:_drawUnit(unit, sprite)
+	local x, y = self:_toScreen(unit:getPosition())
+
+	sprite:setPosition(Vec2.new(x, y))
+	love.graphics.setColor(1, 1, 1)
+	sprite:draw()
+
+	local left, top = x - TILE / 2, y - TILE / 2 - HEALTH_BAR_HEIGHT
+	love.graphics.setColor(0.6, 0.15, 0.15)
+	love.graphics.rectangle("fill", left, top, TILE, HEALTH_BAR_HEIGHT)
+	love.graphics.setColor(0.3, 0.75, 0.3)
+	love.graphics.rectangle("fill", left, top, TILE * unit:getHealth() / unit:getMaxHealth(), HEALTH_BAR_HEIGHT)
+end
+
+--- Units that are down are not drawn
+---@param self IncidentView
 function IncidentView:draw()
 	self:_drawLayout()
 
 	for _, hero in ipairs(self._incident:getHeroes()) do
-		self:_drawPath(hero)
+		if hero:isAlive() then
+			self:_drawPath(hero)
+		end
+	end
+
+	local selected = self._incident:getSelected()
+	if selected:isAlive() then
+		love.graphics.setColor(1, 0.85, 0.3)
+		local x, y = self:_toScreen(selected:getPosition())
+		love.graphics.circle("line", x, y, TILE / 2)
+
+		local target = selected:getOrderedTarget()
+		if target then
+			love.graphics.setColor(0.9, 0.25, 0.2)
+			x, y = self:_toScreen(target:getPosition())
+			love.graphics.circle("line", x, y, TILE / 2)
+		end
+	end
+
+	for _, villain in ipairs(self._incident:getVillains()) do
+		if villain:isAlive() then
+			self:_drawUnit(villain, self._villainSprite)
+		end
 	end
 
 	for _, hero in ipairs(self._incident:getHeroes()) do
-		local x, y = self:_toScreen(hero:getPosition())
-
-		if hero == self._incident:getSelected() then
-			love.graphics.setColor(1, 0.85, 0.3)
-			love.graphics.circle("line", x, y, TILE / 2)
+		if hero:isAlive() then
+			self:_drawUnit(hero, self._heroSprite)
 		end
-
-		self._sprite:setPosition(Vec2.new(x, y))
-		self._sprite:draw()
 	end
 end
 

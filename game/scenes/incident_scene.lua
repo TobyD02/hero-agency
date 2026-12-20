@@ -12,7 +12,7 @@ local Rect = require("core.math.rect")
 ---@class IncidentScene : Scene
 ---@field _stopType MissionStopType
 ---@field _onFinished fun(outcome: IncidentOutcome)
----@field _buttons table<IncidentOutcome, Button>
+---@field _continueButton Button Shown once the incident is decided
 ---@field _mouseX number
 ---@field _mouseY number
 ---@field _incident Incident
@@ -23,6 +23,9 @@ local BUTTON_WIDTH = 160
 local BUTTON_HEIGHT = 48
 local BUTTON_GAP = 24
 
+---@type table<IncidentOutcome, string>
+local OUTCOME_TEXT = { won = "Victory", lost = "Defeat" }
+
 ---@param stopType MissionStopType
 ---@param onFinished fun(outcome: IncidentOutcome)
 ---@return IncidentScene
@@ -31,11 +34,9 @@ function IncidentScene.new(stopType, onFinished)
 	self._stopType = stopType
 	self._onFinished = onFinished
 
-	local centre = Constants.WINDOW_WIDTH / 2
+	local left = (Constants.WINDOW_WIDTH - BUTTON_WIDTH) / 2
 	local top = Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP
-	local winBounds = Rect.new(centre - BUTTON_WIDTH - BUTTON_GAP / 2, top, BUTTON_WIDTH, BUTTON_HEIGHT)
-	local loseBounds = Rect.new(centre + BUTTON_GAP / 2, top, BUTTON_WIDTH, BUTTON_HEIGHT)
-	self._buttons = { won = Button.new(winBounds, "Win"), lost = Button.new(loseBounds, "Lose") }
+	self._continueButton = Button.new(Rect.new(left, top, BUTTON_WIDTH, BUTTON_HEIGHT), "Continue")
 	self._mouseX, self._mouseY = 0, 0
 
 	return self
@@ -49,16 +50,17 @@ end
 function IncidentScene:draw()
 	self._view:draw()
 
-	for _, button in pairs(self._buttons) do
-		button:draw(button:contains(self._mouseX, self._mouseY))
+	local outcome = self._incident:getOutcome()
+	if outcome then
+		self._continueButton:draw(self._continueButton:contains(self._mouseX, self._mouseY))
 	end
 
 	love.graphics.setColor(1, 1, 1)
 	love.graphics.printf("Incident: " .. self._stopType, 0, BUTTON_GAP, Constants.WINDOW_WIDTH, "center")
 
 	local time = self._incident:isPaused() and "Paused" or self._incident:isSlowed() and "Slow" or ""
-	love.graphics.printf(time, 0, BUTTON_GAP * 2, Constants.WINDOW_WIDTH, "center")
-	love.graphics.print("Click: select or move\nSpace: pause\nS: slow", BUTTON_GAP, Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
+	love.graphics.printf(outcome and OUTCOME_TEXT[outcome] or time, 0, BUTTON_GAP * 2, Constants.WINDOW_WIDTH, "center")
+	love.graphics.print("Click: select, move or attack\nSpace: pause\nS: slow", BUTTON_GAP, Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
 end
 
 ---@param self IncidentScene
@@ -70,18 +72,22 @@ function IncidentScene:mousepressed(x, y, button)
 		return
 	end
 
-	for outcome, outcomeButton in pairs(self._buttons) do
-		if outcomeButton:contains(x, y) then
+	local outcome = self._incident:getOutcome()
+	if outcome then
+		if self._continueButton:contains(x, y) then
 			self._onFinished(outcome)
-			return
 		end
+		return
 	end
 
 	local tileX, tileY = self._view:toTiles(x, y)
 	local hero = self._incident:heroAt(tileX, tileY)
+	local villain = self._incident:villainAt(tileX, tileY)
 
 	if hero then
 		self._incident:select(hero)
+	elseif villain then
+		self._incident:orderAttack(villain)
 	else
 		self._incident:orderMove(Vec2.new(math.floor(tileX + 0.5), math.floor(tileY + 0.5)))
 	end

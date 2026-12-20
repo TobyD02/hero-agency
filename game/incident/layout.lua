@@ -1,33 +1,45 @@
 local class = require("core.class")
 local Vec2 = require("core.math.vec2")
 
---- The walls and hero starting tiles of an incident. Tiles are counted from (1, 1).
+--- The walls and starting tiles of an incident. Tiles are counted from (1, 1).
 ---@class Layout
 ---@field _width integer
 ---@field _height integer
 ---@field _rows string[]
 ---@field _starts Vec2[]
+---@field _villainStarts Vec2[]
 local Layout = class()
 
 local WALL = "#"
 local START = "@"
+local VILLAIN_START = "v"
 
----@param rows string[] One string per row: "#" wall, "." floor, "@" floor where a hero starts
+---@param rows string[] One string per row: "#" wall, "." floor, "@" floor where a hero starts,
+--- "v" floor where a villain starts
 ---@return Layout
 function Layout.new(rows)
-	local starts = {}
+	local starts, villainStarts = {}, {}
 
 	for y, row in ipairs(rows) do
 		assert(#row == #rows[1], "layout rows differ in length")
 
 		for x = 1, #row do
-			if row:sub(x, x) == START then
+			local tile = row:sub(x, x)
+			if tile == START then
 				table.insert(starts, Vec2.new(x, y))
+			elseif tile == VILLAIN_START then
+				table.insert(villainStarts, Vec2.new(x, y))
 			end
 		end
 	end
 
-	local self = setmetatable({ _width = #rows[1], _height = #rows, _rows = rows, _starts = starts }, Layout)
+	local self = setmetatable({
+		_width = #rows[1],
+		_height = #rows,
+		_rows = rows,
+		_starts = starts,
+		_villainStarts = villainStarts,
+	}, Layout)
 	return self --[[@as Layout]]
 end
 
@@ -38,11 +50,18 @@ function Layout:getSize()
 	return self._width, self._height
 end
 
---- Starting tiles, in reading order
+--- Hero starting tiles, in reading order
 ---@param self Layout
 ---@return Vec2[]
 function Layout:getStarts()
 	return self._starts
+end
+
+--- Villain starting tiles, in reading order
+---@param self Layout
+---@return Vec2[]
+function Layout:getVillainStarts()
+	return self._villainStarts
 end
 
 --- Whether the tile is inside the layout and not a wall

@@ -65,6 +65,91 @@ describe("Incident", function()
 	end)
 end)
 
+describe("Incident combat", function()
+	---@param incident Incident
+	---@param seconds number
+	local function run(incident, seconds)
+		for _ = 1, seconds * 20 do
+			incident:update(0.05)
+		end
+	end
+
+	it("has units close in and fight until one side is down", function()
+		local incident = Incident.new(Layout.new({ "@...v" }))
+		assert.is_nil(incident:getOutcome())
+
+		run(incident, 10)
+
+		assert.are.equal("won", incident:getOutcome())
+		assert.is_true(incident:getHeroes()[1]:getHealth() < 100)
+	end)
+
+	it("is lost once every hero is down", function()
+		local incident = Incident.new(Layout.new({ "vvv", "v@v", "vvv" }))
+
+		run(incident, 20)
+
+		assert.are.equal("lost", incident:getOutcome())
+		assert.is_nil(incident:heroAt(2, 2))
+	end)
+
+	it("leaves enemies alone when they are too far to walk to", function()
+		local incident = Incident.new(Layout.new({ "@#v", ".#.", ".#.", ".#.", ".#.", "..." }))
+
+		run(incident, 2)
+
+		assert.are.same(Vec2.new(1, 1), incident:getHeroes()[1]:getPosition())
+		assert.are.same(Vec2.new(3, 1), incident:getVillains()[1]:getPosition())
+	end)
+
+	it("does not let an attack cut past a wall corner", function()
+		local incident = Incident.new(Layout.new({ "@#", ".v" }))
+
+		incident:update(0.01)
+
+		assert.are.equal(50, incident:getVillains()[1]:getHealth())
+	end)
+
+	it("does no harm while paused", function()
+		local incident = Incident.new(Layout.new({ "@v" }))
+		incident:togglePause()
+
+		run(incident, 2)
+
+		assert.are.equal(100, incident:getHeroes()[1]:getHealth())
+		assert.are.equal(50, incident:getVillains()[1]:getHealth())
+	end)
+
+	it("sends a hero after the ordered villain rather than the nearest", function()
+		local incident = Incident.new(Layout.new({ "v@..........v" }))
+		local near, far = incident:getVillains()[1], incident:getVillains()[2]
+		incident:orderAttack(far)
+
+		run(incident, 1)
+
+		assert.are.equal(50, near:getHealth())
+		assert.is_true(incident:getHeroes()[1]:getPosition():xy() > 5)
+	end)
+
+	it("does not fight while under a move order", function()
+		local incident = Incident.new(Layout.new({ "v@....." }))
+		incident:orderMove(Vec2.new(7, 1))
+
+		incident:update(0.5)
+
+		assert.are.equal(50, incident:getVillains()[1]:getHealth())
+		assert.are.same(Vec2.new(4.5, 1), incident:getHeroes()[1]:getPosition())
+	end)
+
+	it("keeps attackers on tiles of their own", function()
+		local incident = Incident.new(Layout.new({ "@..", "...", "v.v" }))
+		run(incident, 3)
+
+		local first, second = incident:getVillains()[1], incident:getVillains()[2]
+		assert.are_not.same(first:getPosition(), second:getPosition())
+	end)
+end)
+
 describe("Warehouse layout", function()
 	it("has heroes who can reach every floor tile", function()
 		local layout = Layout.new(warehouse)
@@ -77,6 +162,7 @@ describe("Warehouse layout", function()
 		end
 
 		assert.is_true(#layout:getStarts() > 0)
+		assert.is_true(#layout:getVillainStarts() > 0)
 		for y = 1, height do
 			for x = 1, width do
 				if isWalkable(x, y) then
