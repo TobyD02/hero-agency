@@ -40,7 +40,7 @@ A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, 
   happened through a callback given to `new` and does not load other scenes itself.
 - `mission_map/`: `MissionMap` generates the stops, arranged in floors from a start to a boss, and
   holds the current one and each stop's incident outcome. It draws nothing, so it is tested. `MissionMapView` draws it to fit the
-  window and finds the stop under the mouse.
+  window and finds the stop under the mouse, which it labels with its type.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested: heroes and villains (`Unit`), the selection (one hero or several, by click or
   drag), move and attack orders, fighting, the outcome, and pause and slow. A unit under a move order only walks. Otherwise it goes after its

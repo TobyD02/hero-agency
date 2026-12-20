@@ -16,6 +16,11 @@ local FLOOR_SPACING = 90
 local STOP_SPACING = 180
 local STOP_RADIUS = 30
 local HERO_OFFSET = 40
+local LABEL_WIDTH = 80
+local LABEL_GAP = 8
+
+---@type table<MissionStopType, string>
+local STOP_NAMES = { start = "Start", combat = "Combat", rescue = "Rescue", supply = "Supply", boss = "Boss" }
 
 ---@param spriteSheet SpriteSheet
 ---@param index integer
@@ -131,6 +136,14 @@ function MissionMapView:draw(hovered, over)
 	local currentX, currentY = self._positions[current.id]:xy()
 	self._hero:setPosition(Vec2.new(currentX + HERO_OFFSET, currentY))
 	self._hero:draw()
+
+	-- On the left, clear of the hero
+	if hovered then
+		local x, y = self._positions[hovered.id]:xy()
+		local textHeight = love.graphics.getFont():getHeight()
+		love.graphics.setColor(1, 1, 1)
+		love.graphics.printf(STOP_NAMES[hovered.type], x - STOP_RADIUS - LABEL_GAP - LABEL_WIDTH, y - textHeight / 2, LABEL_WIDTH, "right")
+	end
 end
 
 return MissionMapView
