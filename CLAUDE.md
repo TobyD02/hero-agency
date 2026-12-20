@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 10's second PR (score, boss, summary) is from `feat/score`; check it is merged.
-- That completes the MVP (`docs/ROADMAP.md`). Nothing is planned after it: ask what comes next.
+- The MVP is done. After it, debug tools are wanted but not scheduled (`docs/ROADMAP.md`): ask
+  what comes next.
 - Boss stats and points are first guesses, not yet play-tested (`game/config/`).
