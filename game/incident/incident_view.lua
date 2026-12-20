@@ -15,6 +15,9 @@ local IncidentView = class()
 
 local TILE = Constants.TILE_SIZE
 local HEALTH_BAR_HEIGHT = 4
+--- Shown under heroes doing something other than attacking
+---@type table<UnitAction, string>
+local ACTION_MARKS = { block = "Block", heal = "Heal" }
 
 ---@param incident Incident
 ---@return IncidentView
@@ -51,7 +54,7 @@ end
 ---@param point Vec2
 ---@return number
 ---@return number
-function IncidentView:_toScreen(point)
+function IncidentView:toScreen(point)
 	local x, y = point:xy()
 	return self._left + (x - 0.5) * TILE, self._top + (y - 0.5) * TILE
 end
@@ -78,9 +81,9 @@ end
 ---@param self IncidentView
 ---@param hero Unit
 function IncidentView:_drawPath(hero)
-	local points = { self:_toScreen(hero:getPosition()) }
+	local points = { self:toScreen(hero:getPosition()) }
 	for _, tile in ipairs(hero:getPath()) do
-		local x, y = self:_toScreen(tile)
+		local x, y = self:toScreen(tile)
 		table.insert(points, x)
 		table.insert(points, y)
 	end
@@ -96,7 +99,7 @@ end
 ---@param unit Unit
 ---@param sprite Sprite
 function IncidentView:_drawUnit(unit, sprite)
-	local x, y = self:_toScreen(unit:getPosition())
+	local x, y = self:toScreen(unit:getPosition())
 
 	sprite:setPosition(Vec2.new(x, y))
 	love.graphics.setColor(1, 1, 1)
@@ -107,6 +110,17 @@ function IncidentView:_drawUnit(unit, sprite)
 	love.graphics.rectangle("fill", left, top, TILE, HEALTH_BAR_HEIGHT)
 	love.graphics.setColor(0.3, 0.75, 0.3)
 	love.graphics.rectangle("fill", left, top, TILE * unit:getHealth() / unit:getMaxHealth(), HEALTH_BAR_HEIGHT)
+end
+
+---@param self IncidentView
+---@param hero Unit
+function IncidentView:_drawAction(hero)
+	local mark = ACTION_MARKS[hero:getAction()]
+	if mark then
+		local x, y = self:toScreen(hero:getPosition())
+		love.graphics.setColor(1, 0.85, 0.3)
+		love.graphics.printf(mark, x - TILE, y + TILE / 2 - 2, TILE * 2, "center")
+	end
 end
 
 --- Units that are down are not drawn
@@ -123,13 +137,13 @@ function IncidentView:draw()
 	for _, hero in ipairs(self._incident:getSelected()) do
 		if hero:isAlive() then
 			love.graphics.setColor(1, 0.85, 0.3)
-			local x, y = self:_toScreen(hero:getPosition())
+			local x, y = self:toScreen(hero:getPosition())
 			love.graphics.circle("line", x, y, TILE / 2)
 
 			local target = hero:getOrderedTarget()
 			if target then
 				love.graphics.setColor(0.9, 0.25, 0.2)
-				x, y = self:_toScreen(target:getPosition())
+				x, y = self:toScreen(target:getPosition())
 				love.graphics.circle("line", x, y, TILE / 2)
 			end
 		end
@@ -144,6 +158,13 @@ function IncidentView:draw()
 	for _, hero in ipairs(self._incident:getHeroes()) do
 		if hero:isAlive() then
 			self:_drawUnit(hero, self._heroSprite)
+		end
+	end
+
+	-- Over every unit, so a neighbour does not hide them
+	for _, hero in ipairs(self._incident:getHeroes()) do
+		if hero:isAlive() then
+			self:_drawAction(hero)
 		end
 	end
 end

@@ -42,10 +42,12 @@ A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, 
   holds the current one and each stop's incident outcome. It draws nothing, so it is tested. `MissionMapView` draws it to fit the
   window and finds the stop under the mouse, which it labels with its type.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
-  tested: heroes and villains (`Unit`), the selection (one hero or several, by click or
-  drag), move and attack orders, fighting, the outcome, and pause and slow. A unit under a move order only walks. Otherwise it goes after its
+  tested: heroes and villains (`Unit`), the selection (none, one hero or several, by click,
+  drag, shift click or Esc), move and attack orders, each hero's action (attack, block or heal), fighting
+  and healing, the outcome, and pause and slow. A unit under a move order only walks. Otherwise it goes after its
   ordered target, or else the nearest enemy within sight (measured as walking distance), and hits
-  it when next to it. `characters.lua` holds each kind's health, damage, speed and sight. `Layout` reads a
+  it when next to it unless it is blocking. A healer goes to a damaged friend instead, or else
+  stays near one. `ActionMenu` is the three buttons the scene opens on a selected hero. `characters.lua` holds each kind's health, damage, speed and sight. `Layout` reads a
   grid of walls and starting tiles from text rows in `layouts/`; every incident uses the warehouse
   for now. Positions are in tiles. `IncidentView` draws it all centred in the window, without a
   camera. `Incident:update` is the only place time is scaled. The scene shows Continue once the

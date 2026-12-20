@@ -47,3 +47,5 @@ return Enemy
 - `Vec2` is mutable (`move` changes it in place). Never mutate `Vec2.ZERO`, `Vec2.ONE` and the other shared values.
 - Load images and other assets once, in a constructor or `onEnter`, not in `update` or `draw`.
 - Indent with tabs.
+- No magic numbers: name them. Game balance values go in `game/config/`; looks and layout are
+  constants at the top of the file. `0`, `1` and halving to centre something are fine.

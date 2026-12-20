@@ -179,6 +179,29 @@ describe("Incident group orders", function()
 		assert.are.same({ first }, incident:getSelected())
 	end)
 
+	it("adds and removes single heroes", function()
+		incident:toggleSelected(second)
+		assert.are.same({ first, second }, incident:getSelected())
+
+		incident:toggleSelected(first)
+		assert.are.same({ second }, incident:getSelected())
+	end)
+
+	it("stays with nothing selected once cleared", function()
+		incident:clearSelection()
+		incident:update(0.1)
+
+		assert.are.same({}, incident:getSelected())
+		assert.is_false(incident:orderMove(Vec2.new(5, 1)))
+	end)
+
+	it("moves the selection on when the only selected hero goes down", function()
+		first:takeDamage(200)
+		incident:update(0.1)
+
+		assert.are.same({ second }, incident:getSelected())
+	end)
+
 	it("sends the selected heroes to neighbouring tiles of their own", function()
 		incident:selectWithin(0, 0, 2, 3)
 
@@ -250,5 +273,120 @@ describe("Incident squad health", function()
 
 		assert.are.equal(70, squad:getMembers()[1].health)
 		assert.are.equal(0, squad:getMembers()[2].health)
+	end)
+end)
+
+describe("Incident actions", function()
+	---@param incident Incident
+	---@param seconds number
+	local function run(incident, seconds)
+		for _ = 1, seconds * 20 do
+			incident:update(0.05)
+		end
+	end
+
+	it("applies the chosen action to every selected hero", function()
+		local incident = newIncident({ "@....", "@....", "@...." })
+		incident:selectWithin(0, 0, 2, 2)
+
+		incident:setAction("block")
+
+		local heroes = incident:getHeroes()
+		assert.are.equal("block", heroes[1]:getAction())
+		assert.are.equal("block", heroes[2]:getAction())
+		assert.are.equal("attack", heroes[3]:getAction())
+	end)
+
+	it("has a blocker close in, deal no damage and take half", function()
+		local incident = newIncident({ "@...v" })
+		incident:setAction("block")
+
+		run(incident, 3)
+
+		local hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
+		assert.are.equal(50, villain:getHealth())
+		assert.is_true(hero:getPosition():xy() > 1)
+		villain:takeDamage(0)
+		local before = hero:getHealth()
+		run(incident, 2)
+		assert.are.equal(before - 5, hero:getHealth())
+	end)
+
+	it("goes back to attacking when ordered to attack", function()
+		local incident = newIncident({ "@...v" })
+		incident:setAction("heal")
+
+		incident:orderAttack(incident:getVillains()[1])
+
+		assert.are.equal("attack", incident:getHeroes()[1]:getAction())
+	end)
+
+	it("keeps the action through a move order", function()
+		local incident = newIncident({ "@...." })
+		incident:setAction("block")
+
+		incident:orderMove(Vec2.new(4, 1))
+		run(incident, 2)
+
+		assert.are.equal("block", incident:getHeroes()[1]:getAction())
+		assert.are.same(Vec2.new(4, 1), incident:getHeroes()[1]:getPosition())
+	end)
+
+	it("walks up to a damaged friend and restores their health", function()
+		local incident = newIncident({ "@...@" })
+		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
+		friend:takeDamage(50)
+		incident:setAction("heal")
+
+		run(incident, 2)
+
+		assert.are.same(Vec2.new(4, 1), healer:getPosition())
+		assert.is_true(friend:getHealth() > 58 and friend:getHealth() < 66)
+	end)
+
+	it("heals themselves, no further than full health", function()
+		local incident = newIncident({ "@...." })
+		local hero = incident:getHeroes()[1]
+		hero:takeDamage(10)
+		incident:setAction("heal")
+
+		run(incident, 3)
+
+		assert.are.equal(100, hero:getHealth())
+	end)
+
+	it("does not revive a downed hero", function()
+		local incident = newIncident({ "@@..." })
+		local friend = incident:getHeroes()[2]
+		friend:takeDamage(200)
+		incident:setAction("heal")
+
+		run(incident, 2)
+
+		assert.are.equal(0, friend:getHealth())
+	end)
+
+	it("stays with one patient rather than going back and forth", function()
+		local incident = newIncident({ "@@.....@" })
+		local heroes = incident:getHeroes()
+		heroes[1]:takeDamage(40)
+		heroes[3]:takeDamage(40)
+		heroes[2]:setAction("heal")
+
+		run(incident, 1)
+
+		assert.are.same(Vec2.new(2, 1), heroes[2]:getPosition())
+		assert.is_true(heroes[1]:getHealth() > 67)
+	end)
+
+	it("follows a friend who is not healing when nobody is damaged", function()
+		local incident = newIncident({ "@@.....@" })
+		local heroes = incident:getHeroes()
+		incident:selectWithin(0, 0, 2, 2)
+		incident:setAction("heal")
+
+		run(incident, 2)
+
+		assert.are.same(Vec2.new(7, 1), heroes[2]:getDestination())
 	end)
 end)

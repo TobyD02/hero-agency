@@ -1,4 +1,5 @@
 local class = require("core.class")
+local ActionMenu = require("game.incident.action_menu")
 local Scene = require("core.nodes.scene")
 local Constants = require("constants")
 local Incident = require("game.incident.incident")
@@ -19,6 +20,7 @@ local Rect = require("core.math.rect")
 ---@field _pressX number? Where the left button went down, while it is held
 ---@field _pressY number?
 ---@field _incident Incident
+---@field _menu ActionMenu? Open after clicking a hero who is already selected
 ---@field _view IncidentView
 local IncidentScene = class(Scene)
 
@@ -76,6 +78,9 @@ function IncidentScene:draw()
 	end
 
 	local outcome = self._incident:getOutcome()
+	if self._menu and not outcome then
+		self._menu:draw(self._mouseX, self._mouseY)
+	end
 	if outcome then
 		self._continueButton:draw(self._continueButton:contains(self._mouseX, self._mouseY))
 	end
@@ -85,7 +90,7 @@ function IncidentScene:draw()
 
 	local time = self._incident:isPaused() and "Paused" or self._incident:isSlowed() and "Slow" or ""
 	love.graphics.printf(outcome and OUTCOME_TEXT[outcome] or time, 0, BUTTON_GAP * 2, Constants.WINDOW_WIDTH, "center")
-	love.graphics.print("Click: select, move or attack\nDrag: select several\nSpace: pause\nS: slow", BUTTON_GAP, Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
+	love.graphics.print("Click: select, move or attack\nClick a selected hero: actions\nDrag: select several\nShift click: add or remove\nSpace: pause   S: slow   Esc: deselect", BUTTON_GAP, Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
 end
 
 ---@param self IncidentScene
@@ -110,7 +115,8 @@ function IncidentScene:mousepressed(x, y, button)
 	self._mouseX, self._mouseY = x, y
 end
 
---- A drag selects heroes, and a click selects or gives an order
+--- A drag selects heroes, and a click selects, opens the action menu or gives an order. A shift
+--- click adds or removes one hero. While the menu is open a click only picks from it or closes it.
 ---@param self IncidentScene
 ---@param x number
 ---@param y number
@@ -122,6 +128,9 @@ function IncidentScene:mousereleased(x, y, button)
 	end
 	self._pressX, self._pressY = nil, nil
 
+	local menu = self._menu
+	self._menu = nil
+
 	local tileX, tileY = self._view:toTiles(x, y)
 
 	if isDrag(pressX, pressY, x, y) then
@@ -131,9 +140,26 @@ function IncidentScene:mousereleased(x, y, button)
 	end
 
 	local hero = self._incident:heroAt(tileX, tileY)
+
+	if hero and love.keyboard.isDown("lshift", "rshift") then
+		self._incident:toggleSelected(hero)
+		return
+	end
+
+	if menu then
+		local action = menu:actionAt(x, y)
+		if action then
+			self._incident:setAction(action)
+		end
+		return
+	end
+
 	local villain = self._incident:villainAt(tileX, tileY)
 
-	if hero then
+	if hero and self._incident:isSelected(hero) then
+		local heroX, heroY = self._view:toScreen(hero:getPosition())
+		self._menu = ActionMenu.new(heroX, heroY, hero:getAction())
+	elseif hero then
 		self._incident:select(hero)
 	elseif villain then
 		self._incident:orderAttack(villain)
@@ -147,6 +173,9 @@ end
 function IncidentScene:keypressed(key)
 	if key == "space" then
 		self._incident:togglePause()
+	elseif key == "escape" then
+		self._menu = nil
+		self._incident:clearSelection()
 	elseif key == "s" then
 		self._incident:toggleSlow()
 	end

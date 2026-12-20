@@ -53,6 +53,5 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 6 (health and resupply) is in a PR from `feat/health-resupply`; check it is merged.
-- Next: milestone 7, actions (`docs/ROADMAP.md`): settle the proposed details in `docs/DESIGN.md`
-  with the user first.
+- Milestone 7 (actions) is in a PR from `feat/actions`; check it is merged.
+- Next: milestone 8, config, then 9, input, as separate PRs. Both are agreed in `docs/ROADMAP.md`.
