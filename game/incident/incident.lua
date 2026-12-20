@@ -12,7 +12,8 @@ local Vec2 = require("core.math.vec2")
 ---@field _layout Layout
 ---@field _squad Squad
 ---@field _heroes Unit[]
----@field _villains Unit[]
+---@field _villains Unit[] Including the boss
+---@field _boss Unit? Only the boss incident has one
 ---@field _civilians Civilian[] Only rescues have any
 ---@field _timeLeft number? Seconds left, in a rescue
 ---@field _selected Unit[] The heroes that orders go to
@@ -60,7 +61,8 @@ local function anyAlive(units)
 end
 
 --- The squad's members take the starting tiles in order. Those that are down stay down.
---- A rescue has the layout's civilians and a time limit.
+--- A rescue has the layout's civilians and a time limit. The boss incident has the boss and only
+--- some of the layout's villains.
 ---@param layout Layout Must have a hero starting tile for each member of the squad
 ---@param squad Squad Must have a member who is still up
 ---@param stopType MissionStopType
@@ -84,11 +86,22 @@ function Incident.new(layout, squad, stopType)
 		timeLeft = config.rescueTimeLimit
 	end
 
+	local villainStarts, boss = layout:getVillainStarts(), nil
+	if stopType == "boss" then
+		local bossStart = assert(layout:getBossStart(), "boss layout has no boss starting tile")
+		assert(#villainStarts >= config.bossEscorts, "boss layout has too few villain starting tiles")
+		villainStarts = { unpack(villainStarts, 1, config.bossEscorts) }
+		boss = Unit.new(bossStart, characters.boss)
+	end
+	local villains = unitsAt(villainStarts, characters.villain)
+	table.insert(villains, boss)
+
 	local self = setmetatable({
 		_layout = layout,
 		_squad = squad,
 		_heroes = heroes,
-		_villains = unitsAt(layout:getVillainStarts(), characters.villain),
+		_villains = villains,
+		_boss = boss,
 		_civilians = civilians,
 		_timeLeft = timeLeft,
 		_selected = {},
@@ -126,6 +139,12 @@ end
 ---@return Unit[]
 function Incident:getVillains()
 	return self._villains
+end
+
+---@param self Incident
+---@return Unit?
+function Incident:getBoss()
+	return self._boss
 end
 
 --- Including those already saved
@@ -670,22 +689,41 @@ function Incident:_countSaved()
 	return saved
 end
 
---- How a decided rescue went. There is none for other incidents, or once the squad is down.
+--- How many were saved in a decided rescue. There is nothing for other incidents, or once the
+--- squad is down.
 ---@param self Incident
----@return string? label
 ---@return integer? saved
 ---@return integer? total
-function Incident:getRating()
+function Incident:getRescueResult()
 	if not self._timeLeft or not self:getOutcome() or not anyAlive(self._heroes) then
 		return
 	end
 
-	local saved, total = self:_countSaved(), #self._civilians
-	for _, rating in ipairs(config.rescueRatings) do
-		if saved / total >= rating.share then
-			return rating.label, saved, total
+	return self:_countSaved(), #self._civilians
+end
+
+--- What has happened so far, for scoring
+---@param self Incident
+---@return IncidentEvent[]
+function Incident:getEvents()
+	---@type IncidentEvent[]
+	local events = {}
+
+	for _, villain in ipairs(self._villains) do
+		if not villain:isAlive() then
+			table.insert(events, { type = "villain_defeated" })
 		end
 	end
+	for _ = 1, self:_countSaved() do
+		table.insert(events, { type = "civilian_saved" })
+	end
+
+	local saved, total = self:getRescueResult()
+	if saved and total then
+		table.insert(events, { type = "rescue_finished", saved = saved, total = total })
+	end
+
+	return events
 end
 
 --- Lost once every hero is down. A rescue is otherwise decided when everyone is saved or time runs

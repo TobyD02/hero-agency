@@ -236,7 +236,8 @@ describe("Warehouse layout", function()
 		end
 
 		assert.is_true(#layout:getStarts() > 0)
-		assert.is_true(#layout:getVillainStarts() > 0)
+		assert.is_true(#layout:getVillainStarts() >= 3)
+		assert.is_not_nil(layout:getBossStart())
 		for y = 1, height do
 			for x = 1, width do
 				if isWalkable(x, y) then
@@ -499,17 +500,28 @@ describe("Incident rescue", function()
 	it("rates a decided rescue by the share saved", function()
 		incident:orderSave(civilian)
 		run(10)
-		assert.is_nil(incident:getRating())
+		assert.is_nil(incident:getRescueResult())
 
 		incident:update(100)
 
-		assert.are.same({ "Fair", 1, 2 }, { incident:getRating() })
+		assert.are.same({ 1, 2 }, { incident:getRescueResult() })
 	end)
 
-	it("gives no rating once the squad is down", function()
+	it("gives no result once the squad is down", function()
 		hero:takeDamage(hero:getMaxHealth())
 
-		assert.is_nil(incident:getRating())
+		assert.is_nil(incident:getRescueResult())
+	end)
+
+	it("reports who was saved and how the rescue finished", function()
+		incident:orderSave(civilian)
+		run(10)
+		incident:update(100)
+
+		assert.are.same({
+			{ type = "civilian_saved" },
+			{ type = "rescue_finished", saved = 1, total = 2 },
+		}, incident:getEvents())
 	end)
 
 	it("is won as soon as everyone is saved, with villains still up", function()
@@ -519,5 +531,33 @@ describe("Incident rescue", function()
 		run(5)
 
 		assert.are.equal("won", incident:getOutcome())
+	end)
+end)
+
+describe("Incident boss", function()
+	local layout = Layout.new({ "@......B", "v.v.v.v." })
+
+	it("has the boss and three ordinary villains", function()
+		local incident = Incident.new(layout, Squad.new(1), "boss")
+		local boss = assert(incident:getBoss())
+
+		assert.are.equal(4, #incident:getVillains())
+		assert.are.same(Vec2.new(8, 1), boss:getPosition())
+		assert.is_true(boss:getMaxHealth() > incident:getVillains()[1]:getMaxHealth())
+	end)
+
+	it("leaves the boss out of other incidents", function()
+		local incident = Incident.new(layout, Squad.new(1), "combat")
+
+		assert.is_nil(incident:getBoss())
+		assert.are.equal(4, #incident:getVillains())
+	end)
+
+	it("reports each villain defeated", function()
+		local incident = Incident.new(layout, Squad.new(1), "boss")
+		local boss = assert(incident:getBoss())
+		boss:takeDamage(boss:getMaxHealth())
+
+		assert.are.same({ { type = "villain_defeated" } }, incident:getEvents())
 	end)
 end)

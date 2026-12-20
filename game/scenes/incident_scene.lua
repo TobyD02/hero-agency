@@ -10,11 +10,12 @@ local warehouse = require("game.incident.layouts.warehouse")
 local Vec2 = require("core.math.vec2")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
+local Scorer = require("game.scorer")
 
 ---@class IncidentScene : Scene
 ---@field _stopType MissionStopType
 ---@field _squad Squad
----@field _onFinished fun(outcome: IncidentOutcome)
+---@field _onFinished fun(outcome: IncidentOutcome, events: IncidentEvent[])
 ---@field _continueButton Button Shown once the incident is decided
 ---@field _mouseX number
 ---@field _mouseY number
@@ -47,7 +48,7 @@ local HELP = {
 
 ---@param stopType MissionStopType
 ---@param squad Squad
----@param onFinished fun(outcome: IncidentOutcome) Called once the squad's health is stored
+---@param onFinished fun(outcome: IncidentOutcome, events: IncidentEvent[]) Called once the squad's health is stored
 ---@return IncidentScene
 function IncidentScene.new(stopType, squad, onFinished)
 	local self = setmetatable(Scene.new(), IncidentScene) --[[@as IncidentScene]]
@@ -93,9 +94,9 @@ function IncidentScene:draw()
 
 	local time = self._incident:isPaused() and "Paused" or self._incident:isSlowed() and "Slow" or ""
 	local status = outcome and OUTCOME_TEXT[outcome] or time
-	local rating, saved, total = self._incident:getRating()
-	if rating then
-		status = status .. " - " .. rating .. " (" .. saved .. " of " .. total .. " saved)"
+	local saved, total = self._incident:getRescueResult()
+	if saved and total then
+		status = status .. " - " .. Scorer.rate(saved, total).label .. " (" .. saved .. " of " .. total .. " saved)"
 	end
 	love.graphics.printf(status, 0, STATUS_TOP, Constants.WINDOW_WIDTH, "center")
 	local timeLeft = self._incident:getTimeLeft()
@@ -186,7 +187,7 @@ function IncidentScene:command(command)
 		local outcome = self._incident:getOutcome()
 		if outcome and self._continueButton:contains(command.x, command.y) then
 			self._incident:storeHealth()
-			self._onFinished(outcome)
+			self._onFinished(outcome, self._incident:getEvents())
 		end
 	end
 end

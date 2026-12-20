@@ -15,8 +15,6 @@ local MissionMapScene = class(Scene)
 
 local MARGIN = 24
 local LINE_HEIGHT = 20
---- Lines from the squad heading to the failure notice, past the last hero
-local FAILED_LINE_OFFSET = 2
 
 ---@param map MissionMap
 ---@param squad Squad
@@ -38,20 +36,13 @@ end
 
 ---@param self MissionMapScene
 function MissionMapScene:draw()
-	local failed = self._squad:isDown()
-	self._view:draw(self._hovered, failed)
+	self._view:draw(self._hovered)
 
 	love.graphics.setColor(look.textColour)
 	love.graphics.print("Squad", MARGIN, MARGIN)
 	for index, member in ipairs(self._squad:getMembers()) do
 		local health = member.health > 0 and member.health .. " / " .. characters.hero.health or "Down"
 		love.graphics.print("Hero " .. index .. ": " .. health, MARGIN, MARGIN + index * LINE_HEIGHT)
-	end
-
-	if failed then
-		love.graphics.setColor(look.dangerColour)
-		local below = #self._squad:getMembers() + FAILED_LINE_OFFSET
-		love.graphics.print("Mission failed", MARGIN, MARGIN + below * LINE_HEIGHT)
 	end
 end
 
@@ -64,7 +55,7 @@ function MissionMapScene:command(command)
 
 	local stop = self._view:stopAt(command.x, command.y)
 
-	if not self._squad:isDown() and stop and self._map:moveTo(stop.id) then
+	if stop and self._map:moveTo(stop.id) then
 		self._onStopEntered(stop)
 	end
 end

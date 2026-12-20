@@ -9,18 +9,22 @@ local Vec2 = require("core.math.vec2")
 ---@field _starts Vec2[]
 ---@field _villainStarts Vec2[]
 ---@field _civilianStarts Vec2[]
+---@field _bossStart Vec2?
 local Layout = class()
 
 local WALL = "#"
 local START = "@"
 local VILLAIN_START = "v"
 local CIVILIAN_START = "c"
+local BOSS_START = "B"
 
 ---@param rows string[] One string per row: "#" wall, "." floor, "@" floor where a hero starts,
---- "v" floor where a villain starts, "c" floor where a civilian waits in a rescue
+--- "v" floor where a villain starts, "c" floor where a civilian waits in a rescue, "B" floor where
+--- the boss starts in the boss incident
 ---@return Layout
 function Layout.new(rows)
 	local starts, villainStarts, civilianStarts = {}, {}, {}
+	local bossStart
 
 	for y, row in ipairs(rows) do
 		assert(#row == #rows[1], "layout rows differ in length")
@@ -33,6 +37,8 @@ function Layout.new(rows)
 				table.insert(villainStarts, Vec2.new(x, y))
 			elseif tile == CIVILIAN_START then
 				table.insert(civilianStarts, Vec2.new(x, y))
+			elseif tile == BOSS_START then
+				bossStart = Vec2.new(x, y)
 			end
 		end
 	end
@@ -44,6 +50,7 @@ function Layout.new(rows)
 		_starts = starts,
 		_villainStarts = villainStarts,
 		_civilianStarts = civilianStarts,
+		_bossStart = bossStart,
 	}, Layout)
 	return self --[[@as Layout]]
 end
@@ -74,6 +81,12 @@ end
 ---@return Vec2[]
 function Layout:getCivilianStarts()
 	return self._civilianStarts
+end
+
+---@param self Layout
+---@return Vec2?
+function Layout:getBossStart()
+	return self._bossStart
 end
 
 --- Whether the tile is inside the layout and not a wall

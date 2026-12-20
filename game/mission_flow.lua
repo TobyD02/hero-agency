@@ -1,20 +1,31 @@
 local class = require("core.class")
 local MissionMapScene = require("game.scenes.mission_map_scene")
 local IncidentScene = require("game.scenes.incident_scene")
+local SummaryScene = require("game.scenes.summary_scene")
 
---- Switches between the mission map and the incidents on it, keeping the map and squad between them
+--- Switches between the scenes of one mission, keeping the map, squad and score between them
 ---@class MissionFlow
 ---@field _sceneManager SceneManager
 ---@field _map MissionMap
 ---@field _squad Squad
+---@field _scorer Scorer
+---@field _onNewMission fun()
 local MissionFlow = class()
 
 ---@param sceneManager SceneManager
 ---@param map MissionMap
 ---@param squad Squad
+---@param scorer Scorer
+---@param onNewMission fun() Called when the player asks for another mission
 ---@return MissionFlow
-function MissionFlow.new(sceneManager, map, squad)
-	local self = setmetatable({ _sceneManager = sceneManager, _map = map, _squad = squad }, MissionFlow)
+function MissionFlow.new(sceneManager, map, squad, scorer, onNewMission)
+	local self = setmetatable({
+		_sceneManager = sceneManager,
+		_map = map,
+		_squad = squad,
+		_scorer = scorer,
+		_onNewMission = onNewMission,
+	}, MissionFlow)
 	return self --[[@as MissionFlow]]
 end
 
@@ -25,7 +36,8 @@ function MissionFlow:showMap()
 	end))
 end
 
---- A supply stop restores the squad and stays on the map. Any other stop is an incident.
+--- A supply stop restores the squad and stays on the map. Any other stop is an incident. The mission ends
+--- with the boss incident, or once the squad is down.
 ---@param self MissionFlow
 ---@param stop MissionStop
 function MissionFlow:_enterStop(stop)
@@ -34,9 +46,16 @@ function MissionFlow:_enterStop(stop)
 		return
 	end
 
-	self._sceneManager:load(IncidentScene.new(stop.type, self._squad, function(outcome)
+	self._sceneManager:load(IncidentScene.new(stop.type, self._squad, function(outcome, events)
 		self._map:finishCurrentStop(outcome)
-		self:showMap()
+		self._scorer:record(events)
+
+		local down = self._squad:isDown()
+		if down or stop.type == "boss" then
+			self._sceneManager:load(SummaryScene.new(not down, self._scorer, self._onNewMission))
+		else
+			self:showMap()
+		end
 	end))
 end
 

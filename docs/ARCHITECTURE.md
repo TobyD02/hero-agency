@@ -36,14 +36,18 @@ in place of `Scene` if it gives commands.
 ## Game
 
 - `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `incident.lua`
-  (healing, blocking, slow motion) and `mission.lua` (squad and map size). `bindings.lua` says which
+  (healing, blocking, slow motion, rescue, boss escorts), `mission.lua` (squad and map size) and
+  `score.lua` (points and rescue ratings). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
-- `mission_flow.lua`: `MissionFlow` switches between the map and incident scenes. It holds the map
-  and squad, so progress and health survive the switch. A supply stop restores the squad and has no
-  incident.
+- `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
+  the map, squad and scorer, so progress, health and score survive the switch. A supply stop restores
+  the squad and has no incident. The summary follows the boss incident, or any incident that leaves
+  the squad down; `main.lua` makes a new mission from it.
+- `scorer.lua`: `Scorer` turns the events an incident reports into the mission's points and counts,
+  and rates rescues. It is tested.
 - `squad.lua`: `Squad` is each hero's health between incidents. Once every hero is down the mission
-  has failed, and the map scene says so and takes no more moves.
+  has failed.
 - `scenes/`: one file per scene. A scene owns its camera and world objects. It reports what
   happened through a callback given to `new` and does not load other scenes itself.
 - `mission_map/`: `MissionMap` generates the stops, arranged in floors from a start to a boss, and
@@ -59,7 +63,9 @@ in place of `Scene` if it gives commands.
   grid of walls and starting tiles from text rows in `layouts/`; every incident uses the warehouse
   for now. A rescue also has `Civilian`s and a time
   limit: a save order sends a hero to stand next to one until the save is done, and it ends when
-  everyone is saved or time runs out, won if enough were. Positions are in tiles. `IncidentView` draws it all centred in the window, without a
+  everyone is saved or time runs out, won if enough were. The boss incident adds a boss to a few of
+  the layout's villains. `getEvents` reports what has happened (villains defeated, civilians saved,
+  a rescue finished) without scoring it. Positions are in tiles. `IncidentView` draws it all centred in the window, without a
   camera. `Incident:update` is the only place time is scaled. The scene shows Continue once the
   incident is won or lost, and
   stores the heroes' health in the squad on the way out. A hero with no health starts down.
