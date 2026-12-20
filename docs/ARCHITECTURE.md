@@ -22,7 +22,7 @@ Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
   (`wheelmoved`, `mousepressed`, `mousereleased`, `mousemoved`) and `keypressed`. Mouse positions
   are in screen coordinates.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`.
-- `ui/`: `Button` is a labelled box in screen coordinates.
+- `ui/`: `Button` is a labelled box in screen coordinates, given its colours.
 - `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
 - `math/`: `Vec2`, `Rect`, and `Pathfinding` (A* on a square grid, eight directions, no cutting
   past a blocked tile).
@@ -31,6 +31,9 @@ A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, 
 
 ## Game
 
+- `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `incident.lua`
+  (healing, blocking, slow motion) and `mission.lua` (squad and map size). `look.lua` holds the looks
+  that more than one file shares. Other looks and layout are constants at the top of their file.
 - `mission_flow.lua`: `MissionFlow` switches between the map and incident scenes. It holds the map
   and squad, so progress and health survive the switch. A supply stop restores the squad and has no
   incident.
@@ -47,7 +50,7 @@ A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, 
   and healing, the outcome, and pause and slow. A unit under a move order only walks. Otherwise it goes after its
   ordered target, or else the nearest enemy within sight (measured as walking distance), and hits
   it when next to it unless it is blocking. A healer goes to a damaged friend instead, or else
-  stays near one. `ActionMenu` is the three buttons the scene opens on a selected hero. `characters.lua` holds each kind's health, damage, speed and sight. `Layout` reads a
+  stays near one. `ActionMenu` is the three buttons the scene opens on a selected hero. `Layout` reads a
   grid of walls and starting tiles from text rows in `layouts/`; every incident uses the warehouse
   for now. Positions are in tiles. `IncidentView` draws it all centred in the window, without a
   camera. `Incident:update` is the only place time is scaled. The scene shows Continue once the

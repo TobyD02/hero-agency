@@ -1,4 +1,4 @@
-local characters = require("game.incident.characters")
+local characters = require("game.config.characters")
 local class = require("core.class")
 
 ---@class SquadMember

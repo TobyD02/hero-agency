@@ -1,6 +1,7 @@
 local class = require("core.class")
+local look = require("game.config.look")
 local Scene = require("core.nodes.scene")
-local characters = require("game.incident.characters")
+local characters = require("game.config.characters")
 
 local MissionMapView = require("game.mission_map.mission_map_view")
 
@@ -14,6 +15,8 @@ local MissionMapScene = class(Scene)
 
 local MARGIN = 24
 local LINE_HEIGHT = 20
+--- Lines from the squad heading to the failure notice, past the last hero
+local FAILED_LINE_OFFSET = 2
 
 ---@param map MissionMap
 ---@param squad Squad
@@ -38,7 +41,7 @@ function MissionMapScene:draw()
 	local failed = self._squad:isDown()
 	self._view:draw(self._hovered, failed)
 
-	love.graphics.setColor(1, 1, 1)
+	love.graphics.setColor(look.textColour)
 	love.graphics.print("Squad", MARGIN, MARGIN)
 	for index, member in ipairs(self._squad:getMembers()) do
 		local health = member.health > 0 and member.health .. " / " .. characters.hero.health or "Down"
@@ -46,8 +49,8 @@ function MissionMapScene:draw()
 	end
 
 	if failed then
-		love.graphics.setColor(0.85, 0.3, 0.3)
-		local below = #self._squad:getMembers() + 2
+		love.graphics.setColor(look.dangerColour)
+		local below = #self._squad:getMembers() + FAILED_LINE_OFFSET
 		love.graphics.print("Mission failed", MARGIN, MARGIN + below * LINE_HEIGHT)
 	end
 end

@@ -1,5 +1,6 @@
 local class = require("core.class")
 local Constants = require("constants")
+local look = require("game.config.look")
 local Vec2 = require("core.math.vec2")
 local Sprite = require("core.nodes.sprite")
 local SpriteSheet = require("core.graphics.sprite_sheet")
@@ -18,6 +19,21 @@ local STOP_RADIUS = 30
 local HERO_OFFSET = 40
 local LABEL_WIDTH = 80
 local LABEL_GAP = 8
+local LINE_WIDTH = 2
+local STOP_SCALE = 3
+local BOSS_SCALE = 4
+local HERO_SCALE = 2
+
+local COMBAT_SPRITE = 1
+local RESCUE_SPRITE = 10
+local SUPPLY_SPRITE = 8
+local BOSS_SPRITE = 14
+
+local STOP_COLOUR = { 0.12, 0.12, 0.12 }
+local STOP_HOVER_COLOUR = { 0.45, 0.38, 0.15 }
+--- Outlines and connections that lead nowhere the player can go now
+local IDLE_COLOUR = { 0.35, 0.35, 0.35 }
+local WON_COLOUR = { 0.35, 0.8, 0.4 }
 
 ---@type table<MissionStopType, string>
 local STOP_NAMES = { start = "Start", combat = "Combat", rescue = "Rescue", supply = "Supply", boss = "Boss" }
@@ -38,14 +54,15 @@ end
 function MissionMapView.new(map)
 	local self = setmetatable({ _map = map, _positions = {} }, MissionMapView) --[[@as MissionMapView]]
 
-	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. "Dungeon_Character_2.png", 16, 15, 0, 1)
+	local sheet = look.characterSheet
+	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. sheet.file, sheet.tileWidth, sheet.tileHeight, sheet.margin, sheet.spacing)
 	self._sprites = {
-		combat = newSprite(spriteSheet, 1, 3),
-		rescue = newSprite(spriteSheet, 10, 3),
-		supply = newSprite(spriteSheet, 8, 3),
-		boss = newSprite(spriteSheet, 14, 4),
+		combat = newSprite(spriteSheet, COMBAT_SPRITE, STOP_SCALE),
+		rescue = newSprite(spriteSheet, RESCUE_SPRITE, STOP_SCALE),
+		supply = newSprite(spriteSheet, SUPPLY_SPRITE, STOP_SCALE),
+		boss = newSprite(spriteSheet, BOSS_SPRITE, BOSS_SCALE),
 	}
-	self._hero = newSprite(spriteSheet, 6, 2)
+	self._hero = newSprite(spriteSheet, look.heroSprite, HERO_SCALE)
 
 	local floors = map:getFloors()
 	local bottom = (Constants.WINDOW_HEIGHT + (#floors - 1) * FLOOR_SPACING) / 2
@@ -85,7 +102,7 @@ end
 function MissionMapView:draw(hovered, over)
 	local current = self._map:getCurrentStop()
 
-	love.graphics.setLineWidth(2)
+	love.graphics.setLineWidth(LINE_WIDTH)
 
 	for id, position in pairs(self._positions) do
 		for _, connectedId in ipairs(self._map:getStop(id).connections) do
@@ -93,9 +110,9 @@ function MissionMapView:draw(hovered, over)
 			local connectedX, connectedY = self._positions[connectedId]:xy()
 
 			if id == current.id and not over then
-				love.graphics.setColor(1, 0.85, 0.3)
+				love.graphics.setColor(look.highlightColour)
 			else
-				love.graphics.setColor(0.35, 0.35, 0.35)
+				love.graphics.setColor(IDLE_COLOUR)
 			end
 
 			love.graphics.line(stopX, stopY, connectedX, connectedY)
@@ -109,20 +126,20 @@ function MissionMapView:draw(hovered, over)
 
 		-- Cover the line ends so they don't run behind the sprite
 		if reachable and hovered == stop then
-			love.graphics.setColor(0.45, 0.38, 0.15)
+			love.graphics.setColor(STOP_HOVER_COLOUR)
 		else
-			love.graphics.setColor(0.12, 0.12, 0.12)
+			love.graphics.setColor(STOP_COLOUR)
 		end
 		love.graphics.circle("fill", x, y, STOP_RADIUS)
 
 		if reachable then
-			love.graphics.setColor(1, 0.85, 0.3)
+			love.graphics.setColor(look.highlightColour)
 		elseif stop.outcome == "won" then
-			love.graphics.setColor(0.35, 0.8, 0.4)
+			love.graphics.setColor(WON_COLOUR)
 		elseif stop.outcome == "lost" then
-			love.graphics.setColor(0.85, 0.3, 0.3)
+			love.graphics.setColor(look.dangerColour)
 		else
-			love.graphics.setColor(0.35, 0.35, 0.35)
+			love.graphics.setColor(IDLE_COLOUR)
 		end
 		love.graphics.circle("line", x, y, STOP_RADIUS)
 
@@ -141,7 +158,7 @@ function MissionMapView:draw(hovered, over)
 	if hovered then
 		local x, y = self._positions[hovered.id]:xy()
 		local textHeight = love.graphics.getFont():getHeight()
-		love.graphics.setColor(1, 1, 1)
+		love.graphics.setColor(look.textColour)
 		love.graphics.printf(STOP_NAMES[hovered.type], x - STOP_RADIUS - LABEL_GAP - LABEL_WIDTH, y - textHeight / 2, LABEL_WIDTH, "right")
 	end
 end

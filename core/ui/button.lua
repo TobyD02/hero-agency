@@ -1,16 +1,27 @@
 local class = require("core.class")
 
+---@alias Colour number[] Red, green and blue, each from 0 to 1
+
+---@class ButtonColours
+---@field fill Colour
+---@field hover Colour
+---@field line Colour The outline
+---@field text Colour The label
+
 --- A clickable labelled box in screen coordinates
 ---@class Button
 ---@field _bounds Rect
 ---@field _label string
+---@field _colours ButtonColours
 local Button = class()
+
 
 ---@param bounds Rect
 ---@param label string
+---@param colours ButtonColours
 ---@return Button
-function Button.new(bounds, label)
-	local self = setmetatable({ _bounds = bounds, _label = label }, Button)
+function Button.new(bounds, label, colours)
+	local self = setmetatable({ _bounds = bounds, _label = label, _colours = colours }, Button)
 	return self --[[@as Button]]
 end
 
@@ -29,14 +40,15 @@ function Button:draw(hovered)
 	local textHeight = love.graphics.getFont():getHeight()
 
 	if hovered then
-		love.graphics.setColor(0.45, 0.38, 0.15)
+		love.graphics.setColor(self._colours.hover)
 	else
-		love.graphics.setColor(0.12, 0.12, 0.12)
+		love.graphics.setColor(self._colours.fill)
 	end
 	love.graphics.rectangle("fill", x, y, width, height)
 
-	love.graphics.setColor(1, 1, 1)
+	love.graphics.setColor(self._colours.line)
 	love.graphics.rectangle("line", x, y, width, height)
+	love.graphics.setColor(self._colours.text)
 	love.graphics.printf(self._label, x, y + (height - textHeight) / 2, width, "center")
 end
 
