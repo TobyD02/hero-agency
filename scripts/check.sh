@@ -25,7 +25,11 @@ problems=$(jq -r --arg root "$PWD/" '
 ' "$tmp/out.json") || exit 1
 
 missing=$(find . -name '*.lua' -not -path './lib/*' -not -path './lua_modules/*' -exec awk -f scripts/annotations.awk {} + | sed 's|^\./||') || exit 1
-problems=$(printf '%s\n%s\n' "$problems" "$missing" | sed '/^$/d')
+# Scripted edits to CLAUDE.md have cut whole sections out of it before.
+lost=$(for section in Commands Layout Rules Sessions 'Technical debt' Git Now; do
+	grep -qx "## $section" CLAUDE.md || echo "CLAUDE.md: section '$section' is missing"
+done)
+problems=$(printf '%s\n%s\n%s\n' "$problems" "$missing" "$lost" | sed '/^$/d')
 
 if [ -z "$problems" ]; then
 	echo "check: ok"

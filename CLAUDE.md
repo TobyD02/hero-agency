@@ -8,7 +8,7 @@ Read `docs/DESIGN.md` before building a feature and `docs/ROADMAP.md` for what c
 
 - Run the game: `love .`
 - Run tests: `luarocks --lua-version=5.1 --tree=lua_modules test` (first time, add `--prepare` to install).
-- Check types and annotations: `scripts/check.sh` (needs `lua-language-server` and `jq`).
+- Check types, annotations and that this file has all its sections: `scripts/check.sh` (needs `lua-language-server` and `jq`).
   `README.md` lists the type stubs it expects.
 
 ## Layout
@@ -34,8 +34,25 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 - Suggest `/clear` when a task is finished (merged or handed over) or the next one is unrelated.
   First make sure anything worth keeping is in the docs or committed.
-- Before suggesting `/clear`, or when the user says they are about to, rewrite `## Now
+- Before suggesting `/clear`, or when the user says they are about to, rewrite the Now section for `/next`.
+  Replace it, keeping only what still matters: at most 5 lines, pointing to docs rather than
+  repeating them. Commit it with the branch's work if there is any.
 
-- Milestone 5 (combat, drag select) is in the `feat/combat` PR (#9).
-- Next, once it is merged: milestone 6, health and resupply (`docs/ROADMAP.md`, `docs/DESIGN.md`).
+## Technical debt
+
+- When planning or coding you spot a problem that is out of scope, add one very brief line to
+  `docs/TECHNICAL_DEBT.md` and mention it. Don't fix it in the current change.
+- Problems your own change introduces are fixed, not logged. Features and ideas don't go there.
+- Work through the list only when the user asks for a cleanup session.
+
+## Git
+
+- Work on a branch named `feat/`, `fix/` or `chore/` plus a short name.
+- Branch only from an up-to-date `main`, never from another branch, unless the user allows it.
+- Usually push and open a PR with `gh`. Merge or commit to `main` locally only when the user says to.
+
+## Now
+
+- Milestone 5 (combat) is merged (#9).
+- Next: milestone 6, health and resupply (`docs/ROADMAP.md`, `docs/DESIGN.md`).
 - Then milestone 7, actions: settle the proposed details in `docs/DESIGN.md` with the user first.
