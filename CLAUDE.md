@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 5 (combat) is merged (#9).
-- Next: milestone 6, health and resupply (`docs/ROADMAP.md`, `docs/DESIGN.md`).
-- Then milestone 7, actions: settle the proposed details in `docs/DESIGN.md` with the user first.
+- Milestone 6 (health and resupply) is in a PR from `feat/health-resupply`; check it is merged.
+- Next: milestone 7, actions (`docs/ROADMAP.md`): settle the proposed details in `docs/DESIGN.md`
+  with the user first.

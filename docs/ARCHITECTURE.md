@@ -31,8 +31,11 @@ A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, 
 
 ## Game
 
-- `mission_flow.lua`: `MissionFlow` switches between the map and incident scenes. It holds the map,
-  so progress survives the switch.
+- `mission_flow.lua`: `MissionFlow` switches between the map and incident scenes. It holds the map
+  and squad, so progress and health survive the switch. A supply stop restores the squad and has no
+  incident.
+- `squad.lua`: `Squad` is each hero's health between incidents. Once every hero is down the mission
+  has failed, and the map scene says so and takes no more moves.
 - `scenes/`: one file per scene. A scene owns its camera and world objects. It reports what
   happened through a callback given to `new` and does not load other scenes itself.
 - `mission_map/`: `MissionMap` generates the stops, arranged in floors from a start to a boss, and
@@ -46,7 +49,8 @@ A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, 
   grid of walls and starting tiles from text rows in `layouts/`; every incident uses the warehouse
   for now. Positions are in tiles. `IncidentView` draws it all centred in the window, without a
   camera. `Incident:update` is the only place time is scaled. The scene shows Continue once the
-  incident is won or lost. Health is not yet carried between incidents.
+  incident is won or lost, and
+  stores the heroes' health in the squad on the way out. A hero with no health starts down.
 
 ## Tests
 

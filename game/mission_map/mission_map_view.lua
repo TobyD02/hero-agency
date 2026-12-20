@@ -76,7 +76,8 @@ end
 
 ---@param self MissionMapView
 ---@param hovered MissionStop?
-function MissionMapView:draw(hovered)
+---@param over boolean Whether the mission is over, so that no stop is shown as open to move to
+function MissionMapView:draw(hovered, over)
 	local current = self._map:getCurrentStop()
 
 	love.graphics.setLineWidth(2)
@@ -86,7 +87,7 @@ function MissionMapView:draw(hovered)
 			local stopX, stopY = position:xy()
 			local connectedX, connectedY = self._positions[connectedId]:xy()
 
-			if id == current.id then
+			if id == current.id and not over then
 				love.graphics.setColor(1, 0.85, 0.3)
 			else
 				love.graphics.setColor(0.35, 0.35, 0.35)
@@ -99,7 +100,7 @@ function MissionMapView:draw(hovered)
 	for id, position in pairs(self._positions) do
 		local stop = self._map:getStop(id)
 		local x, y = position:xy()
-		local reachable = self._map:isReachable(id)
+		local reachable = not over and self._map:isReachable(id)
 
 		-- Cover the line ends so they don't run behind the sprite
 		if reachable and hovered == stop then

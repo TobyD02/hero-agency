@@ -14,13 +14,14 @@ local Unit = class()
 
 ---@param tile Vec2
 ---@param character Character
+---@param health number? Full health if left out
 ---@return Unit
-function Unit.new(tile, character)
+function Unit.new(tile, character, health)
 	local x, y = tile:xy()
 	local self = setmetatable({
 		_position = Vec2.new(x, y),
 		_character = character,
-		_health = character.health,
+		_health = health or character.health,
 		_cooldown = 0,
 		_path = {},
 		_moveOrdered = false,
