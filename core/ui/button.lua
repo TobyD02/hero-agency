@@ -6,6 +6,10 @@ local class = require("core.class")
 ---@field _label string
 local Button = class()
 
+local FILL_COLOUR = { 0.12, 0.12, 0.12 }
+local HOVER_COLOUR = { 0.45, 0.38, 0.15 }
+local LINE_COLOUR = { 1, 1, 1 }
+
 ---@param bounds Rect
 ---@param label string
 ---@return Button
@@ -29,13 +33,13 @@ function Button:draw(hovered)
 	local textHeight = love.graphics.getFont():getHeight()
 
 	if hovered then
-		love.graphics.setColor(0.45, 0.38, 0.15)
+		love.graphics.setColor(HOVER_COLOUR)
 	else
-		love.graphics.setColor(0.12, 0.12, 0.12)
+		love.graphics.setColor(FILL_COLOUR)
 	end
 	love.graphics.rectangle("fill", x, y, width, height)
 
-	love.graphics.setColor(1, 1, 1)
+	love.graphics.setColor(LINE_COLOUR)
 	love.graphics.rectangle("line", x, y, width, height)
 	love.graphics.printf(self._label, x, y + (height - textHeight) / 2, width, "center")
 end

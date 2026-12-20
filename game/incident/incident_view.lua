@@ -1,5 +1,6 @@
 local class = require("core.class")
 local Constants = require("constants")
+local look = require("game.config.look")
 local Sprite = require("core.nodes.sprite")
 local SpriteSheet = require("core.graphics.sprite_sheet")
 local Vec2 = require("core.math.vec2")
@@ -15,6 +16,23 @@ local IncidentView = class()
 
 local TILE = Constants.TILE_SIZE
 local HEALTH_BAR_HEIGHT = 4
+local UNIT_SCALE = 2
+local VILLAIN_SPRITE = 11
+--- Left between tiles so that the grid shows
+local TILE_GAP = 1
+local PATH_END_RADIUS = 4
+--- A line needs two points, each an x and a y
+local MIN_LINE_COORDINATES = 4
+local PATH_ALPHA = 0.5
+local ACTION_MARK_WIDTH = TILE * 2
+--- How far the action mark reaches up into its unit's tile
+local ACTION_MARK_RAISE = 2
+
+local FLOOR_COLOUR = { 0.16, 0.16, 0.18 }
+local WALL_COLOUR = { 0.45, 0.42, 0.4 }
+local TARGET_COLOUR = { 0.9, 0.25, 0.2 }
+local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
+local HEALTH_COLOUR = { 0.3, 0.75, 0.3 }
 --- Shown under heroes doing something other than attacking
 ---@type table<UnitAction, string>
 local ACTION_MARKS = { block = "Block", heal = "Heal" }
@@ -22,11 +40,12 @@ local ACTION_MARKS = { block = "Block", heal = "Heal" }
 ---@param incident Incident
 ---@return IncidentView
 function IncidentView.new(incident)
-	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. "Dungeon_Character_2.png", 16, 15, 0, 1)
-	local heroSprite = Sprite.new(spriteSheet:getRegion(6))
-	heroSprite:setScale(Vec2.ONE * 2)
-	local villainSprite = Sprite.new(spriteSheet:getRegion(11))
-	villainSprite:setScale(Vec2.ONE * 2)
+	local sheet = look.characterSheet
+	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. sheet.file, sheet.tileWidth, sheet.tileHeight, sheet.margin, sheet.spacing)
+	local heroSprite = Sprite.new(spriteSheet:getRegion(look.heroSprite))
+	heroSprite:setScale(Vec2.ONE * UNIT_SCALE)
+	local villainSprite = Sprite.new(spriteSheet:getRegion(VILLAIN_SPRITE))
+	villainSprite:setScale(Vec2.ONE * UNIT_SCALE)
 
 	local width, height = incident:getLayout():getSize()
 	local self = setmetatable({
@@ -69,11 +88,11 @@ function IncidentView:_drawLayout()
 			local left, top = self._left + (x - 1) * TILE, self._top + (y - 1) * TILE
 
 			if layout:isWalkable(x, y) then
-				love.graphics.setColor(0.16, 0.16, 0.18)
+				love.graphics.setColor(FLOOR_COLOUR)
 			else
-				love.graphics.setColor(0.45, 0.42, 0.4)
+				love.graphics.setColor(WALL_COLOUR)
 			end
-			love.graphics.rectangle("fill", left, top, TILE - 1, TILE - 1)
+			love.graphics.rectangle("fill", left, top, TILE - TILE_GAP, TILE - TILE_GAP)
 		end
 	end
 end
@@ -88,10 +107,11 @@ function IncidentView:_drawPath(hero)
 		table.insert(points, y)
 	end
 
-	if #points >= 4 then
-		love.graphics.setColor(1, 0.85, 0.3, 0.5)
+	if #points >= MIN_LINE_COORDINATES then
+		local red, green, blue = unpack(look.highlightColour)
+		love.graphics.setColor(red, green, blue, PATH_ALPHA)
 		love.graphics.line(points)
-		love.graphics.circle("fill", points[#points - 1], points[#points], 4)
+		love.graphics.circle("fill", points[#points - 1], points[#points], PATH_END_RADIUS)
 	end
 end
 
@@ -102,13 +122,13 @@ function IncidentView:_drawUnit(unit, sprite)
 	local x, y = self:toScreen(unit:getPosition())
 
 	sprite:setPosition(Vec2.new(x, y))
-	love.graphics.setColor(1, 1, 1)
+	love.graphics.setColor(look.textColour)
 	sprite:draw()
 
 	local left, top = x - TILE / 2, y - TILE / 2 - HEALTH_BAR_HEIGHT
-	love.graphics.setColor(0.6, 0.15, 0.15)
+	love.graphics.setColor(HEALTH_LOST_COLOUR)
 	love.graphics.rectangle("fill", left, top, TILE, HEALTH_BAR_HEIGHT)
-	love.graphics.setColor(0.3, 0.75, 0.3)
+	love.graphics.setColor(HEALTH_COLOUR)
 	love.graphics.rectangle("fill", left, top, TILE * unit:getHealth() / unit:getMaxHealth(), HEALTH_BAR_HEIGHT)
 end
 
@@ -118,8 +138,8 @@ function IncidentView:_drawAction(hero)
 	local mark = ACTION_MARKS[hero:getAction()]
 	if mark then
 		local x, y = self:toScreen(hero:getPosition())
-		love.graphics.setColor(1, 0.85, 0.3)
-		love.graphics.printf(mark, x - TILE, y + TILE / 2 - 2, TILE * 2, "center")
+		love.graphics.setColor(look.highlightColour)
+		love.graphics.printf(mark, x - ACTION_MARK_WIDTH / 2, y + TILE / 2 - ACTION_MARK_RAISE, ACTION_MARK_WIDTH, "center")
 	end
 end
 
@@ -136,13 +156,13 @@ function IncidentView:draw()
 
 	for _, hero in ipairs(self._incident:getSelected()) do
 		if hero:isAlive() then
-			love.graphics.setColor(1, 0.85, 0.3)
+			love.graphics.setColor(look.highlightColour)
 			local x, y = self:toScreen(hero:getPosition())
 			love.graphics.circle("line", x, y, TILE / 2)
 
 			local target = hero:getOrderedTarget()
 			if target then
-				love.graphics.setColor(0.9, 0.25, 0.2)
+				love.graphics.setColor(TARGET_COLOUR)
 				x, y = self:toScreen(target:getPosition())
 				love.graphics.circle("line", x, y, TILE / 2)
 			end

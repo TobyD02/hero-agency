@@ -2,6 +2,7 @@ local class = require("core.class")
 local ActionMenu = require("game.incident.action_menu")
 local Scene = require("core.nodes.scene")
 local Constants = require("constants")
+local look = require("game.config.look")
 local Incident = require("game.incident.incident")
 local IncidentView = require("game.incident.incident_view")
 local Layout = require("game.incident.layout")
@@ -27,6 +28,8 @@ local IncidentScene = class(Scene)
 local BUTTON_WIDTH = 160
 local BUTTON_HEIGHT = 48
 local BUTTON_GAP = 24
+local TITLE_TOP = 24
+local STATUS_TOP = 48
 --- Pixels the mouse must travel for a press to be a drag rather than a click
 local DRAG_DISTANCE = 6
 
@@ -72,7 +75,7 @@ function IncidentScene:draw()
 	local pressX, pressY = self._pressX, self._pressY
 	local mouseX, mouseY = self._mouseX, self._mouseY
 	if pressX and pressY and isDrag(pressX, pressY, mouseX, mouseY) then
-		love.graphics.setColor(1, 0.85, 0.3)
+		love.graphics.setColor(look.highlightColour)
 		local left, top = math.min(pressX, mouseX), math.min(pressY, mouseY)
 		love.graphics.rectangle("line", left, top, math.abs(mouseX - pressX), math.abs(mouseY - pressY))
 	end
@@ -85,11 +88,11 @@ function IncidentScene:draw()
 		self._continueButton:draw(self._continueButton:contains(self._mouseX, self._mouseY))
 	end
 
-	love.graphics.setColor(1, 1, 1)
-	love.graphics.printf("Incident: " .. self._stopType, 0, BUTTON_GAP, Constants.WINDOW_WIDTH, "center")
+	love.graphics.setColor(look.textColour)
+	love.graphics.printf("Incident: " .. self._stopType, 0, TITLE_TOP, Constants.WINDOW_WIDTH, "center")
 
 	local time = self._incident:isPaused() and "Paused" or self._incident:isSlowed() and "Slow" or ""
-	love.graphics.printf(outcome and OUTCOME_TEXT[outcome] or time, 0, BUTTON_GAP * 2, Constants.WINDOW_WIDTH, "center")
+	love.graphics.printf(outcome and OUTCOME_TEXT[outcome] or time, 0, STATUS_TOP, Constants.WINDOW_WIDTH, "center")
 	love.graphics.print("Click: select, move or attack\nClick a selected hero: actions\nDrag: select several\nShift click: add or remove\nSpace: pause   S: slow   Esc: deselect", BUTTON_GAP, Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
 end
 

@@ -1,4 +1,5 @@
 local class = require("core.class")
+local config = require("game.config.mission")
 local MissionStop = require("game.mission_map.mission_stop")
 
 --- Returns a whole number from `min` to `max`, like `math.random`
@@ -11,9 +12,6 @@ local MissionStop = require("game.mission_map.mission_stop")
 ---@field _floors MissionStop[][] Start floor first, each floor ordered left to right
 ---@field _currentStop MissionStop
 local MissionMap = class()
-
-local MIN_STOPS_PER_FLOOR = 2
-local MAX_STOPS_PER_FLOOR = 4
 
 ---@param random RandomInteger
 ---@return MissionStopType
@@ -62,7 +60,7 @@ function MissionMap.new(floorCount, random)
 	for floor = 1, floorCount do
 		local stopCount = 1
 		if floor > 1 and floor < floorCount then
-			stopCount = random(MIN_STOPS_PER_FLOOR, MAX_STOPS_PER_FLOOR)
+			stopCount = random(config.minStopsPerFloor, config.maxStopsPerFloor)
 		end
 
 		self._floors[floor] = {}

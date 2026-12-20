@@ -53,5 +53,5 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 7 (actions) is in a PR from `feat/actions`; check it is merged.
-- Next: milestone 8, config, then 9, input, as separate PRs. Both are agreed in `docs/ROADMAP.md`.
+- Milestone 8 (config) is in a PR from `feat/config`; check it is merged.
+- Next: milestone 9, input, as its own PR. It is agreed in `docs/ROADMAP.md`.

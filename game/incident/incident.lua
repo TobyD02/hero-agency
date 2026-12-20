@@ -1,5 +1,6 @@
-local characters = require("game.incident.characters")
+local characters = require("game.config.characters")
 local class = require("core.class")
+local config = require("game.config.incident")
 local Pathfinding = require("core.math.pathfinding")
 local Unit = require("game.incident.unit")
 local Vec2 = require("core.math.vec2")
@@ -16,13 +17,8 @@ local Vec2 = require("core.math.vec2")
 ---@field _slowed boolean
 local Incident = class()
 
-local SLOW_TIME_SCALE = 0.25
 --- Far enough to hit any of the eight neighbouring tiles
 local REACH = 1.5
---- Health a healing unit restores each second
-local HEAL_RATE = 8
---- How much more damaged a friend must be for a healer to leave the one it is seeing to
-local PATIENT_MARGIN = 10
 
 ---@param tiles Vec2[]
 ---@param character Character
@@ -435,7 +431,7 @@ function Incident:_choosePatient(healer, friends)
 		end
 	end
 
-	if currentMissing and bestMissing - currentMissing < PATIENT_MARGIN then
+	if currentMissing and bestMissing - currentMissing < config.healerSwitchMargin then
 		return current
 	end
 
@@ -521,7 +517,7 @@ function Incident:_tend(healer, friends, dt)
 	if target ~= healer and not self:_inReach(healer, target) then
 		self:_stepTowards(healer, target)
 	elseif patient then
-		patient:heal(HEAL_RATE * dt)
+		patient:heal(config.healRate * dt)
 	end
 end
 
@@ -598,7 +594,7 @@ function Incident:getTimeScale()
 		return 0
 	end
 
-	return self._slowed and SLOW_TIME_SCALE or 1
+	return self._slowed and config.slowTimeScale or 1
 end
 
 --- Takes heroes that are down out of the selection, moving it to another if that leaves none.

@@ -1,4 +1,5 @@
 local class = require("core.class")
+local config = require("game.config.incident")
 local Vec2 = require("core.math.vec2")
 
 --- What a unit is doing until told otherwise. Villains only attack.
@@ -16,9 +17,6 @@ local Vec2 = require("core.math.vec2")
 ---@field _action UnitAction
 ---@field _patient Unit? The friend this unit is healing or on its way to heal
 local Unit = class()
-
---- How much of the damage gets through to a blocking unit
-local BLOCK_DAMAGE_SCALE = 0.5
 
 ---@param tile Vec2
 ---@param character Character
@@ -176,7 +174,7 @@ end
 ---@param amount number
 function Unit:takeDamage(amount)
 	if self._action == "block" then
-		amount = amount * BLOCK_DAMAGE_SCALE
+		amount = amount * (1 - config.blockReduction)
 	end
 	self._health = math.max(0, self._health - amount)
 end

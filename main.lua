@@ -2,13 +2,11 @@
 ---@diagnostic disable: duplicate-set-field
 
 local Constants = require("constants")
+local config = require("game.config.mission")
 local SceneManager = require("core.scene_manager")
 local MissionMap = require("game.mission_map.mission_map")
 local MissionFlow = require("game.mission_flow")
 local Squad = require("game.squad")
-
-local FLOOR_COUNT = 8
-local SQUAD_SIZE = 2
 
 local sceneManager = SceneManager.new()
 
@@ -16,8 +14,8 @@ function love.load()
 	love.window.setMode(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT)
 	love.graphics.setDefaultFilter("nearest", "nearest", 0) -- Set filter to nearest neighbors
 
-	local map = MissionMap.new(FLOOR_COUNT, love.math.random)
-	MissionFlow.new(sceneManager, map, Squad.new(SQUAD_SIZE)):showMap()
+	local map = MissionMap.new(config.mapFloors, love.math.random)
+	MissionFlow.new(sceneManager, map, Squad.new(config.squadSize)):showMap()
 end
 
 function love.draw()
