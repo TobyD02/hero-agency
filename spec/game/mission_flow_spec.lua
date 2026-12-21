@@ -22,15 +22,17 @@ end
 ---@type any Not a whole Audio
 local audio = {}
 
+local SEED = 1
+
 ---@param map MissionMap
 ---@param squad Squad
 ---@param scorer Scorer?
 local function showMap(map, squad, scorer)
-	MissionFlow.new(newSceneManager(), map, squad, scorer or Scorer.new(), audio, function() end):showMap()
+	MissionFlow.new(newSceneManager(), map, SEED, squad, scorer or Scorer.new(), audio, function() end):showMap()
 end
 
 describe("MissionFlow", function()
-	local enterStop, finishIncident, shownMap, incidentCount, summaryCompleted
+	local enterStop, finishIncident, layoutRandom, shownMap, incidentCount, summaryCompleted
 	local stubs
 
 	before_each(function()
@@ -41,8 +43,8 @@ describe("MissionFlow", function()
 			stub(MissionMapScene, "new", function(map, _, _, onStopEntered)
 				shownMap, enterStop = map, onStopEntered
 			end),
-			stub(IncidentScene, "new", function(_, _, _, onFinished)
-				finishIncident = onFinished
+			stub(IncidentScene, "new", function(_, random, _, _, onFinished)
+				layoutRandom, finishIncident = random, onFinished
 				incidentCount = incidentCount + 1
 			end),
 			stub(SummaryScene, "new", function(completed)
@@ -76,6 +78,25 @@ describe("MissionFlow", function()
 			assert.are.equal(map, shownMap)
 			assert.are.equal(stop, map:getCurrentStop())
 		end
+	end)
+
+	it("gives each stop the same random numbers for the same seed, whatever was played before", function()
+		---@param ids integer[] Stops entered in this order
+		---@return table<integer, integer> The first number given to each stop's layout
+		local function firstRolls(ids)
+			showMap(MissionMap.new(8, math.random), Squad.new(1))
+			local rolls = {}
+			for _, id in ipairs(ids) do
+				enterStop(MissionStop.new(id, "combat", {}))
+				rolls[id] = layoutRandom(1, 1000000)
+			end
+			return rolls
+		end
+
+		local forwards = firstRolls({ 2, 3 })
+
+		assert.are.same(forwards, firstRolls({ 3, 2 }))
+		assert.are_not.equal(forwards[2], forwards[3])
 	end)
 
 	it("restores the squad at a supply stop without starting an incident", function()

@@ -99,7 +99,7 @@ starts with.
 
 | # | Milestone | Done when |
 | --- | --- | --- |
-| 1 | **Seeds** | All generation uses `core/random.lua`, and a seed gives the same map and layouts every time. |
+| 1 | **Seeds** (done) | All generation uses `core/random.lua`, and a seed gives the same map and layouts every time. |
 | 2 | **People** | Heroes are generated with names and six stats, incidents play them from profiles, and the two heroes can be told apart and their stats read. |
 | 3 | **Abilities** | Attack, block and heal are abilities in data. A hero has the basic strike and one other, and can only do what those allow. |
 | 4 | **Priorities** | The action bar is a priority bar (fight, objective, support), and heroes pick abilities and targets to suit. |
@@ -152,6 +152,7 @@ Each checkpoint is one PR.
 | 4 | **Game logging** (done) | The codebase logs what it does, and `.claude/rules/lua.md` says which level to use. |
 | 5 | **Performance window** (done) | Shows FPS and memory. |
 | - | **Live tweaking** (maybe) | Values in `game/config/` can be changed while the game runs. |
+| - | **Chosen seed** (maybe) | The game can be started with a given seed, to replay the map and layouts of a logged mission. |
 
 - The GUI is [Slab](https://github.com/flamendless/Slab), in `lib/`, with its events forwarded by us
   rather than hooked by it. It is not loaded outside debug mode.

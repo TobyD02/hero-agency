@@ -7,6 +7,7 @@ local bindings = require("game.config.bindings")
 local sounds = require("game.config.sounds")
 local debugConfig = require("game.config.debug")
 local Log = require("core.log")
+local Random = require("core.random")
 local Audio = require("core.audio.audio")
 local Input = require("core.input.input")
 local SceneManager = require("core.scene_manager")
@@ -49,9 +50,11 @@ sceneManager = SceneManager.new(input, { fullscreen = toggleFullscreen, mute = t
 local app = sceneManager --[[@as App]]
 
 local function startMission()
-	Log.info("Mission started", { squadSize = config.squadSize, floors = config.mapFloors })
-	local map = MissionMap.new(config.mapFloors, love.math.random)
-	MissionFlow.new(sceneManager, map, Squad.new(config.squadSize), Scorer.new(), audio, startMission):showMap()
+	local seed = love.math.random(1, Random.largestSeed) --[[@as integer]]
+	Log.info("Mission started", { seed = seed, squadSize = config.squadSize, floors = config.mapFloors })
+	local map = MissionMap.new(config.mapFloors, Random.new(seed):asFunction())
+	local squad = Squad.new(config.squadSize)
+	MissionFlow.new(sceneManager, map, seed, squad, Scorer.new(), audio, startMission):showMap()
 end
 
 ---@return number kilobytes
