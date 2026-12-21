@@ -64,7 +64,7 @@ Two PRs. Timings, points and stats go in `game/config/`.
 - A rescue's rating adds a bonus: 1000 for Perfect, 500 for Great, 250 for Fair, nothing if failed.
 - Other incidents have no fail condition beyond the squad going down.
 - The incident reports events and a separate scorer turns them into results.
-- The boss incident is one much tougher villain and three ordinary ones, on the warehouse layout.
+- The boss incident is one much tougher villain and three ordinary ones.
 - A summary screen shows mission complete or failed, the points, civilians saved, villains
   defeated, and a button for a new mission. It also appears when the squad goes down.
 
@@ -127,8 +127,8 @@ Each milestone is one PR, with a commit for each step in it.
 | # | Milestone | Done when |
 | --- | --- | --- |
 | 1 | **Panning camera** (done) | The arrow keys and dragging with the middle or right button pan an incident, a button returns to the selected heroes, and a layout bigger than the window can be played. |
-| 2 | **Rooms** | Rooms are written by hand and joined at their doorways into one layout, with unused doorways walled up. An incident plays on a fixed arrangement of several shapes. |
-| 3 | **Generation** | Each incident gets a random arrangement, for every stop type, and there are enough rooms for them to feel different. The warehouse is removed. |
+| 2 | **Rooms** (done) | Rooms are written by hand and joined at their doorways into one layout, with unused doorways walled up. Every incident plays on a fixed arrangement of several shapes, and the warehouse is removed. |
+| 3 | **Generation** | Each incident gets a random arrangement, for every stop type, and there are enough rooms for them to feel different. |
 | 4 | **Hidden rooms** | A room is hidden until a hero has entered it, as a kind of fog of war. |
 
 **Rooms**
@@ -157,6 +157,16 @@ Each milestone is one PR, with a commit for each step in it.
 
 - To decide: whether an open doorway shows anything of the room beyond, whether a room stays shown
   once the heroes leave, and what the villains in a hidden room can do.
+
+### Villain patrols
+
+Villains move about their own room until a hero comes near, rather than standing still.
+
+- Either patrol points drawn in each room, like its villain places, or simpler wandering within the
+  room.
+- A patrolling villain goes after a hero it sees, as now.
+- To decide: which of the two, whether villains go back to patrolling after losing sight of the
+  heroes, and whether the boss patrols.
 
 ### Combat timer
 

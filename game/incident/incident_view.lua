@@ -113,12 +113,10 @@ function IncidentView:_drawLayout()
 		for x = 1, width do
 			local left, top = self._left + (x - 1) * TILE, self._top + (y - 1) * TILE
 
-			if layout:isWalkable(x, y) then
-				love.graphics.setColor(FLOOR_COLOUR)
-			else
-				love.graphics.setColor(WALL_COLOUR)
+			if not layout:isOutside(x, y) then
+				love.graphics.setColor(layout:isWalkable(x, y) and FLOOR_COLOUR or WALL_COLOUR)
+				love.graphics.rectangle("fill", left, top, TILE, TILE)
 			end
-			love.graphics.rectangle("fill", left, top, TILE, TILE)
 		end
 	end
 

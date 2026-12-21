@@ -6,7 +6,8 @@ local look = require("game.config.look")
 local Incident = require("game.incident.incident")
 local IncidentView = require("game.incident.incident_view")
 local Layout = require("game.incident.layout")
-local warehouse = require("game.incident.layouts.warehouse")
+local Arrangement = require("game.incident.arrangement")
+local fixedArrangement = require("game.incident.fixed_arrangement")
 local Vec2 = require("core.math.vec2")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
@@ -82,7 +83,7 @@ end
 ---@param input Input
 function IncidentScene:onEnter(input)
 	self._input = input
-	self._incident = Incident.new(Layout.new(warehouse), self._squad, self._stopType)
+	self._incident = Incident.new(Layout.new(Arrangement.join(fixedArrangement)), self._squad, self._stopType)
 	self._view = IncidentView.new(self._incident)
 
 	local bounds = self._view:getBounds()

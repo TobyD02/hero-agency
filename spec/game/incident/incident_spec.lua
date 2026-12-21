@@ -1,9 +1,7 @@
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
-local warehouse = require("game.incident.layouts.warehouse")
 local Squad = require("game.squad")
 local Log = require("core.log")
-local Pathfinding = require("core.math.pathfinding")
 local Vec2 = require("core.math.vec2")
 
 --- An incident with a fresh squad filling every hero starting tile
@@ -250,30 +248,6 @@ describe("Incident group orders", function()
 
 		for _, hero in ipairs(incident:getHeroes()) do
 			assert.are.equal(villain, hero:getOrderedTarget())
-		end
-	end)
-end)
-
-describe("Warehouse layout", function()
-	it("has heroes who can reach every floor tile", function()
-		local layout = Layout.new(warehouse)
-		local width, height = layout:getSize()
-		---@param x number
-		---@param y number
-		---@return boolean
-		local function isWalkable(x, y)
-			return layout:isWalkable(x, y)
-		end
-
-		assert.is_true(#layout:getStarts() > 0)
-		assert.is_true(#layout:getVillainStarts() >= 3)
-		assert.is_not_nil(layout:getBossStart())
-		for y = 1, height do
-			for x = 1, width do
-				if isWalkable(x, y) then
-					assert.is_not_nil(Pathfinding.find(layout:getStarts()[1], Vec2.new(x, y), isWalkable))
-				end
-			end
 		end
 	end)
 end)

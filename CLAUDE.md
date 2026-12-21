@@ -53,6 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Next: build Incident generation milestone 2, Rooms (`docs/ROADMAP.md`). Panning camera is done.
-- Combat timer, Incident difficulty, Telling sides apart and Visual upgrades are there too, unordered.
+- Next: build Incident generation milestone 3, Generation (`docs/ROADMAP.md`). Rooms is done.
+- `Arrangement.join` opens every pair of facing doorways, so a branching tree needs it to be told which.
+- Villain patrols, Combat timer, Incident difficulty, Telling sides apart and Visual upgrades are unordered.
 - Balancing is parked: the MVP was about the game loop.
