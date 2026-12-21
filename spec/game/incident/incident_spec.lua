@@ -114,7 +114,8 @@ describe("Incident combat", function()
 	it("leaves enemies alone when they are too far to walk to", function()
 		local incident = newIncident({ "@#v", ".#.", ".#.", ".#.", ".#.", "..." })
 
-		run(incident, 2)
+		-- No longer than a villain rests before it first moves
+		run(incident, 1)
 
 		assert.are.same(Vec2.new(1, 1), incident:getHeroes()[1]:getPosition())
 		assert.are.same(Vec2.new(3, 1), incident:getVillains()[1]:getPosition())
@@ -670,5 +671,83 @@ describe("Incident hidden rooms", function()
 		end
 
 		assert.is_true(hero:getHealth() < hero:getMaxHealth())
+	end)
+end)
+
+describe("Incident patrols", function()
+	--- Always the longest rest and the last tile of the room
+	---@param m integer?
+	---@return number
+	local function last(m)
+		return m or 1
+	end
+
+	---@param incident Incident
+	---@param seconds number
+	local function run(incident, seconds)
+		for _ = 1, seconds * 20 do
+			incident:update(0.05)
+		end
+	end
+
+	---@param rows string[]
+	---@param stopType MissionStopType?
+	---@return Incident
+	local function patrolled(rows, stopType)
+		return Incident.new(Layout.new(rows), Squad.new(1), stopType or "combat", nil, last)
+	end
+
+	-- The wall keeps the hero and the villain out of each other's sight
+	local ROWS = { "@#v...", ".#....", ".#...." }
+
+	it("walks a villain to a tile of its room after a rest, slower than it chases", function()
+		local incident = patrolled(ROWS)
+		local villain = incident:getVillains()[1]
+
+		run(incident, 2)
+		assert.are.same(Vec2.new(3, 1), villain:getPosition())
+
+		run(incident, 1.5)
+		local x = villain:getPosition():xy()
+		assert.is_true(x > 3 and x < 4.5)
+
+		run(incident, 5)
+		assert.are.same(Vec2.new(6, 3), villain:getPosition())
+	end)
+
+	it("leaves the boss where it is", function()
+		local incident = patrolled({ "@#B...", ".#....", ".#...." }, "boss")
+
+		run(incident, 10)
+
+		assert.are.same(Vec2.new(3, 1), incident:getBoss():getPosition())
+	end)
+
+	it("takes a villain back to its own room once it has lost the heroes", function()
+		local rows = {}
+		for y = 1, 10 do
+			local row = y == 1 and "@" .. ("."):rep(10) .. "v" or ("."):rep(12)
+			rows[y] = row .. ("."):rep(36)
+		end
+		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2, ["3,1"] = 3, ["4,1"] = 4 })
+		local incident = Incident.new(layout, Squad.new(1), "combat", nil, last)
+		local villain, hero = incident:getVillains()[1], incident:getHeroes()[1]
+
+		---@return integer?
+		local function roomOfVillain()
+			local x, y = villain:getPosition():xy()
+			return layout:getRoom(math.floor(x + 0.5), math.floor(y + 0.5))
+		end
+
+		-- Draws the villain into the next room, then gets out of its sight
+		hero:setAction("block")
+		incident:orderMove(Vec2.new(18, 1))
+		run(incident, 6)
+		assert.are.equal(2, roomOfVillain())
+
+		incident:orderMove(Vec2.new(48, 1))
+		run(incident, 40)
+
+		assert.are.equal(1, roomOfVillain())
 	end)
 end)

@@ -58,7 +58,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 ## Game
 
 - `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `incident.lua`
-  (healing, blocking, slow motion, rescue, rooms in a layout), `mission.lua` (squad and map size),
+  (healing, blocking, slow motion, rescue, rooms in a layout, patrols), `mission.lua` (squad and map size),
   `score.lua` (points and rescue ratings) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
@@ -83,7 +83,10 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   and healing, the outcome, and pause and slow. A unit under a move order only walks. Otherwise it goes after its
   ordered target, or else the nearest enemy within sight (measured as walking distance), and hits
   it when next to it unless it is blocking. A healer goes to a damaged friend instead, or else
-  stays near one. `ActionBar` is the three buttons along the bottom that set the
+  stays near one. A villain other than
+  the boss has the room it starts in as home: with no enemy in sight it strolls a tile at a time to
+  a random floor tile of it, rests, and picks another. `Incident.new` can be given the random
+  function this uses. `ActionBar` is the three buttons along the bottom that set the
   selected heroes' action, counting how many are doing each. `Layout` reads a
   grid of walls, starting tiles and the space outside from text rows, and knows which room each
   tile is in. `Generator` makes

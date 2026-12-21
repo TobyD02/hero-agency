@@ -131,6 +131,24 @@ function Layout:getRoom(x, y)
 	return self._cells[column .. "," .. row]
 end
 
+--- The floor tiles of a room, in reading order
+---@param self Layout
+---@param room integer
+---@return Vec2[]
+function Layout:getFloor(room)
+	local floor = {}
+
+	for y = 1, self._height do
+		for x = 1, self._width do
+			if self:isWalkable(x, y) and self:getRoom(x, y) == room then
+				table.insert(floor, Vec2.new(x, y))
+			end
+		end
+	end
+
+	return floor
+end
+
 --- The rooms that can be walked into straight from this one
 ---@param self Layout
 ---@param room integer

@@ -23,6 +23,7 @@ local Vec2 = require("core.math.vec2")
 ---@field _paused boolean
 ---@field _slowed boolean
 ---@field _decided boolean Whether the outcome has been logged
+---@field _random fun(m: integer?): number Like math.random, for where and when villains patrol
 local Incident = class()
 
 --- Far enough to hit any of the eight neighbouring tiles
@@ -77,13 +78,14 @@ end
 
 --- The squad's members take the starting tiles in order. Those that are down stay down.
 --- A rescue has the layout's civilians and a time limit. The boss incident has the boss as well as
---- the layout's villains.
+--- the layout's villains, and it is the only villain that does not patrol its room.
 ---@param layout Layout Must have a hero starting tile for each member of the squad
 ---@param squad Squad Must have a member who is still up
 ---@param stopType MissionStopType
 ---@param rescueTime number? Seconds a rescue lasts. A rescue must have it.
+---@param random (fun(m: integer?): number)? Used in place of math.random
 ---@return Incident
-function Incident.new(layout, squad, stopType, rescueTime)
+function Incident.new(layout, squad, stopType, rescueTime, random)
 	local starts = layout:getStarts()
 	local members = squad:getMembers()
 	assert(#members <= #starts, "layout has too few hero starting tiles")
@@ -124,7 +126,14 @@ function Incident.new(layout, squad, stopType, rescueTime)
 		_paused = false,
 		_slowed = false,
 		_decided = false,
+		_random = random or math.random,
 	}, Incident)
+	for _, villain in ipairs(villains) do
+		if villain ~= boss then
+			local x, y = villain:getPosition():xy()
+			villain:setHome(assert(layout:getRoom(x, y)), self:_restTime())
+		end
+	end
 	Log.info("Incident started", { type = stopType, villains = #villains, civilians = #civilians })
 	self:_revealRooms()
 	self:_selectFirstStanding()
@@ -687,11 +696,11 @@ end
 ---@param self Incident
 ---@param tile Vec2
 ---@param unit Unit
----@param target Unit|Civilian
+---@param target (Unit|Civilian)?
 ---@return boolean
 function Incident:_isFree(tile, unit, target)
 	-- The civilian being saved is the goal, so their tile stays open to the search
-	if tile ~= target:getNextTile() and self:_hasCivilianOn(tile) then
+	if not (target and tile == target:getNextTile()) and self:_hasCivilianOn(tile) then
 		return false
 	end
 
@@ -726,6 +735,49 @@ function Incident:_stepTowards(unit, target)
 
 	if path and path[1] and path[1] ~= goal then
 		unit:follow({ path[1] })
+	end
+end
+
+---@param self Incident
+---@return number seconds How long a patrolling villain rests this time
+function Incident:_restTime()
+	local spread = config.patrolLongestRest - config.patrolShortestRest
+	return config.patrolShortestRest + self._random() * spread
+end
+
+--- Walks a unit with a home a step towards a random tile of it, resting on arrival. A unit that is
+--- elsewhere heads back. One that is shut out rests and then picks another tile.
+---@param self Incident
+---@param unit Unit
+---@param dt number
+function Incident:_patrol(unit, dt)
+	local home = unit:getHome()
+	if not home or unit:waitOut(dt) then
+		return
+	end
+
+	local goal = unit:getPatrolTile()
+	if not goal then
+		local floor = self._layout:getFloor(home)
+		goal = floor[self._random(#floor)] --[[@as Vec2]]
+		unit:setPatrolTile(goal)
+	end
+
+	---@param x number
+	---@param y number
+	---@return boolean
+	local function isOpen(x, y)
+		return self._layout:isWalkable(x, y) and self:_isFree(Vec2.new(x, y), unit)
+	end
+
+	local path = goal ~= unit:getNextTile() and Pathfinding.find(unit:getNextTile(), goal, isOpen)
+	local step = path and path[1]
+
+	-- The search may end on a goal that someone else holds
+	if step and self:_isFree(step, unit) then
+		unit:stroll(step)
+	else
+		unit:rest(self:_restTime())
 	end
 end
 
@@ -793,12 +845,19 @@ function Incident:_act(unit, friends, enemies, dt)
 
 	local target = unit:getOrderedTarget() or self:_nearestInSight(unit, enemies)
 
+	-- A unit that has chased someone sets off home without resting first
+	if target then
+		unit:rest(0)
+	end
+
 	-- A step under way is finished before anything else
-	if not target or unit:getPath()[1] then
+	if unit:getPath()[1] then
 		return
 	end
 
-	if not self:_inReach(unit, target) then
+	if not target then
+		self:_patrol(unit, dt)
+	elseif not self:_inReach(unit, target) then
 		self:_stepTowards(unit, target)
 	elseif unit:getAction() == "attack" then
 		unit:attack(target)

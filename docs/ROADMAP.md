@@ -130,7 +130,7 @@ Each milestone is one PR, with a commit for each step in it.
 | 2 | **Rooms** (done) | Rooms are written by hand and joined at their doorways into one layout, with unused doorways walled up. Every incident plays on a fixed arrangement of several shapes, and the warehouse is removed. |
 | 3 | **Generation** (done) | Each incident gets a random arrangement, for every stop type, and there are enough rooms for them to feel different. |
 | 4 | **Hidden rooms** (done) | A room is hidden until a hero has entered it, as a kind of fog of war. |
-| 5 | **Patrols** | Villains move about their own room until a hero comes near, rather than standing still. |
+| 5 | **Patrols** (done) | Villains move about their own room until a hero comes near, rather than standing still. |
 
 **Rooms**
 
@@ -163,11 +163,11 @@ Each milestone is one PR, with a commit for each step in it.
 
 **Patrols**
 
-- Either patrol points drawn in each room, like its villain places, or simpler wandering within the
-  room.
-- A patrolling villain goes after a hero it sees, as now.
-- To decide: which of the two, whether villains go back to patrolling after losing sight of the
-  heroes, and whether the boss patrols.
+- A villain walks to a random floor tile of its own room, slower than it chases, rests, and picks
+  another. It only does so in a revealed room.
+- A patrolling villain goes after a hero it sees, as now, and goes back to its room once it has lost
+  them.
+- The boss does not patrol.
 
 ### Combat timer
 
