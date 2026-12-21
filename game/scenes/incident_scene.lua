@@ -4,6 +4,7 @@ local Scene = require("core.nodes.scene")
 local Constants = require("constants")
 local look = require("game.config.look")
 local Incident = require("game.incident.incident")
+local IncidentSounds = require("game.incident.incident_sounds")
 local IncidentView = require("game.incident.incident_view")
 local Layout = require("game.incident.layout")
 local Generator = require("game.incident.generator")
@@ -18,6 +19,8 @@ local Scorer = require("game.scorer")
 ---@class IncidentScene : Scene
 ---@field _stopType MissionStopType
 ---@field _squad Squad
+---@field _audio Audio
+---@field _sounds IncidentSounds
 ---@field _onFinished fun(outcome: IncidentOutcome, events: IncidentEvent[])
 ---@field _continueButton Button Shown once the incident is decided
 ---@field _centreButton Button Returns the camera to the selected heroes. Hidden once the incident is decided.
@@ -59,17 +62,20 @@ local HELP = {
 	{
 		{ command = "select_all", text = "select all or none" },
 		{ command = "fullscreen", text = "fullscreen" },
+		{ command = "mute", text = "mute" },
 	},
 }
 
 ---@param stopType MissionStopType
 ---@param squad Squad
+---@param audio Audio
 ---@param onFinished fun(outcome: IncidentOutcome, events: IncidentEvent[]) Called once the squad's health is stored
 ---@return IncidentScene
-function IncidentScene.new(stopType, squad, onFinished)
+function IncidentScene.new(stopType, squad, audio, onFinished)
 	local self = setmetatable(Scene.new(), IncidentScene) --[[@as IncidentScene]]
 	self._stopType = stopType
 	self._squad = squad
+	self._audio = audio
 	self._onFinished = onFinished
 
 	self._camera = Camera.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
@@ -86,6 +92,7 @@ function IncidentScene:onEnter(input)
 	local generated = Generator.generate(self._stopType, roomSet, love.math.random)
 	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
 	self._view = IncidentView.new(self._incident)
+	self._sounds = IncidentSounds.new(self._incident, self._audio)
 
 	local bounds = self._view:getBounds()
 	self._camera:setLimits(bounds)
@@ -236,8 +243,10 @@ function IncidentScene:_click(x, y)
 		local uiX, uiY = self._ui:fromScreen(x, y)
 		local action = self._actionBar:actionAt(uiX, uiY)
 		if action then
+			self._audio:play("click")
 			self:_setAction(action)
 		elseif self._centreButton:contains(uiX, uiY) then
+			self._audio:play("click")
 			self:_centreOnSelected()
 		end
 		return
@@ -298,6 +307,7 @@ function IncidentScene:command(command)
 	elseif name == "confirm" then
 		local outcome = self._incident:getOutcome()
 		if outcome and self._continueButton:contains(self._ui:fromScreen(command.x, command.y)) then
+			self._audio:play("click")
 			self._incident:storeHealth()
 			self._onFinished(outcome, self._incident:getEvents())
 		end
@@ -324,6 +334,7 @@ end
 function IncidentScene:update(dt)
 	self:_panByKeys(dt)
 	self._incident:update(dt)
+	self._sounds:update()
 end
 
 return IncidentScene

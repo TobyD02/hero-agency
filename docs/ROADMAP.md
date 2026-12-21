@@ -85,7 +85,7 @@ worth making a product.
 
 1. **Coding standards** (done): `.claude/rules/architecture.md`.
 2. **Refactoring** (done): split `Incident` by job, with the game playing the same.
-3. **Audio**: sound and music in `core/`, for use in any project.
+3. **Audio** (done): sound and music in `core/`, for use in any project.
 
 ### Draft, not yet worked through
 

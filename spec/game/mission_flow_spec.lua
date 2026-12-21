@@ -18,11 +18,15 @@ local function newSceneManager()
 	return SceneManager.new(input)
 end
 
+--- The scenes are stubbed, so no sound is played
+---@type any Not a whole Audio
+local audio = {}
+
 ---@param map MissionMap
 ---@param squad Squad
 ---@param scorer Scorer?
 local function showMap(map, squad, scorer)
-	MissionFlow.new(newSceneManager(), map, squad, scorer or Scorer.new(), function() end):showMap()
+	MissionFlow.new(newSceneManager(), map, squad, scorer or Scorer.new(), audio, function() end):showMap()
 end
 
 describe("MissionFlow", function()
@@ -34,10 +38,10 @@ describe("MissionFlow", function()
 		-- The real scenes need LÖVE once entered, so only their callbacks are kept
 		stubs = {
 			stub(SceneManager, "load"),
-			stub(MissionMapScene, "new", function(map, _, onStopEntered)
+			stub(MissionMapScene, "new", function(map, _, _, onStopEntered)
 				shownMap, enterStop = map, onStopEntered
 			end),
-			stub(IncidentScene, "new", function(_, _, onFinished)
+			stub(IncidentScene, "new", function(_, _, _, onFinished)
 				finishIncident = onFinished
 				incidentCount = incidentCount + 1
 			end),
