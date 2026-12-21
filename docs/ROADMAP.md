@@ -137,14 +137,27 @@ over time, so a powerful ability can't be used all the time.
 
 - A stat sets both how much a hero can hold and how fast it comes back, so the most can grow.
 - A powerful ability might cost something like 90.
-- A hero can have several abilities of one kind, such as two attacks. Which one they use for attack,
-  guard or heal has to be decided, for example by preferring the cheaper one.
+- The basic strike is an ordinary ability that every hero is given, with a cost and scaling like any
+  other. Nothing is free.
+- A hero can have several abilities of one kind, such as two attacks. The player assigns which is
+  active, which needs more UI than the action bar.
 - It shows as a second bar by the health bar, in its own colour.
-- To decide: its name, which stat, how the player influences the choice of ability, whether the
-  basic strike is free, what guarding costs (once, or while held), whether villains have it, and
-  whether it carries over between incidents.
+- To decide: its name, which stat, what a hero does with too little for their active ability (wait,
+  or use another they can afford), what guarding costs (once, or while held), whether villains have
+  it, and whether it carries over between incidents.
 - To decide: when. It bears on Priorities (milestone 4 of the plan), where heroes start picking
   abilities for themselves.
+
+### Ability experience
+
+Each of a hero's abilities gains experience as it is used, and levels up on its own.
+
+- A level might add power, lower the cost, add range or area, or evolve it into another ability. This
+  includes the basic strike.
+- To decide: what counts as a use (a miss, a heal on someone barely hurt), how to keep the cheapest
+  ability from always levelling fastest, and whether the player chooses what a level gives.
+- It needs the ability resource and the UI for active abilities first, and saving (milestone 5 of the
+  plan) to be worth having.
 
 ### Character control (done)
 
