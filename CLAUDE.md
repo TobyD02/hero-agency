@@ -53,8 +53,8 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Priorities and new abilities are done (`feat/priorities`, PR open). Unconfirmed in play, as are the
-  log's flashes and "blocked", and the avoid chances. Ability powers are first guesses (`docs/CAMPAIGN.md`).
-- Next: ability resource (`docs/ROADMAP.md`, Ability resource). Until then the stronger ability is always better.
-- Then the hero panel replaces the ability picker (`docs/DESIGN.md`, Hero panel).
+- Focus, the ability resource, is done (`feat/focus`). Costs are first guesses (`docs/CAMPAIGN.md`).
+- Heroes now fight and support anywhere in rooms already entered, with no sight limit (same PR).
+- Unconfirmed in play: Focus, that range, priorities, the log's flashes and "blocked", and the avoid chances.
+- Next: the hero panel replaces the ability picker and shows costs (`docs/DESIGN.md`, Hero panel).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

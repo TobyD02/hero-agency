@@ -155,9 +155,25 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | Field medicine | Support | Wisdom | 8 |
 | Mending touch | Support | Charisma | 12 |
 
+Focus costs are for each attack, each hit blocked and each second of support:
+
+| Ability | Cost | Ability | Cost |
+| --- | --- | --- | --- |
+| Basic strike | 8 | Guard | 4 |
+| Jab | 10 | Parry | 5 |
+| Punch | 16 | Iron guard | 6 |
+| Shock palm | 24 | Stone skin | 8 |
+| Haymaker | 32 | First aid | 5 |
+| Bandage | 8 | Field medicine | 12 |
+| Mending touch | 18 | | |
+
+The most Focus is 10 for each point of the average of the six stats, and 0.6 for each point comes
+back a second.
+
 An offensive power is damage a hit, a support one health restored a second, and a defensive one
 multiplies the chance of avoiding a hit, to a most of 75%. Heroes have 1 to 3 abilities besides the
-basic ones. Until abilities cost a resource, the stronger of two is always the better.
+basic ones. The stronger of two
+attacks hits harder while there is Focus, and the cheaper does more over a long fight.
 
 **Calls**
 

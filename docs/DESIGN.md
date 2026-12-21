@@ -64,7 +64,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   A boss stays put.
 - A room is hidden until a hero enters it, then stays shown. The walls and floor of the rooms next
   to it show dimmed, so the player can see where to go. Nobody in a hidden room does anything,
-  and heroes don't go after them by themselves, so exploring is up to the player.
+  and heroes don't go after them by themselves, so exploring is up to the player. In the rooms
+  already entered, heroes go after enemies and friends to support however far away they are.
 - A layout may be bigger than the window. The arrow keys, or dragging with the middle or right
   button, pan it, and a button or `c` returns to the selected heroes.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
@@ -141,6 +142,12 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
   speciality, though not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
+- Abilities cost **Focus**, which comes back over time, so a powerful one can't be used all the
+  time. Nothing is free, the basic abilities included. How much a person holds and how fast it
+  returns grow with the average of their six stats. Attacks cost it by the use, support by the
+  second, and a block only when it stops a hit, for less than an attack. Without enough, an attack or
+  support waits and a block does not happen. Everyone follows the same rules, and each incident
+  starts full.
 - What they do by themselves is a **priority**: fight, support, or the objective (such as saving
   civilians). See Priorities, below.
 - The priority says what to do, and the player picks which ability does it. Each hero has one active
@@ -185,7 +192,7 @@ above the bar, and clicking one makes it active.
 - Move orders work with every priority. Ordering an attack switches to fighting, with the strongest
   attack if a defensive ability was active.
 - Support picks its own target: a downed friend first, or else the most damaged, themselves
-  included, within sight. It only leaves them for someone much worse off.
+  included, in any room entered. It only leaves them for someone much worse off.
 - First aid takes 3 seconds to get someone up, and then heals them if the ability does.
 - With nobody to support, a hero stays near the closest one who is not supporting.
 - A hero saving civilians by themselves takes the nearest in a room already entered that nobody

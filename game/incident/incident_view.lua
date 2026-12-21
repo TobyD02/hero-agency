@@ -20,6 +20,9 @@ local IncidentView = class()
 
 local TILE = Constants.TILE_SIZE
 local HEALTH_BAR_HEIGHT = 4
+local FOCUS_BAR_HEIGHT = 3
+local FOCUS_SPENT_COLOUR = { 0.12, 0.18, 0.32 }
+local FOCUS_COLOUR = { 0.3, 0.6, 0.95 }
 local UNIT_SCALE = 2
 local VILLAIN_SPRITE = 11
 local BOSS_SPRITE = 14
@@ -198,6 +201,20 @@ function IncidentView:_drawUnit(unit, sprite, tint)
 	love.graphics.rectangle("fill", left, top, TILE * unit:getHealth() / unit:getMaxHealth(), HEALTH_BAR_HEIGHT)
 end
 
+--- Below the health bar
+---@param self IncidentView
+---@param hero Unit
+function IncidentView:_drawFocus(hero)
+	local x, y = self:toWorld(hero:getPosition())
+	local left, top = x - TILE / 2, y - TILE / 2
+	local focus = hero:getFocus()
+
+	love.graphics.setColor(FOCUS_SPENT_COLOUR)
+	love.graphics.rectangle("fill", left, top, TILE, FOCUS_BAR_HEIGHT)
+	love.graphics.setColor(FOCUS_COLOUR)
+	love.graphics.rectangle("fill", left, top, TILE * focus:get() / focus:getMost(), FOCUS_BAR_HEIGHT)
+end
+
 --- A ring that fills round someone being saved or given first aid
 ---@param x number
 ---@param y number
@@ -285,6 +302,7 @@ function IncidentView:draw(effects)
 	for _, hero in ipairs(self._incident:getHeroes()) do
 		if hero:isAlive() then
 			self:_drawUnit(hero, self._heroSprites[hero], effects:getTint(hero))
+			self:_drawFocus(hero)
 		end
 	end
 end

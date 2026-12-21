@@ -6,6 +6,9 @@ return {
 	--- The stat at which an ability does exactly its power
 	averageStat = 10,
 	healthPerConstitution = 10,
+	--- Focus held, and coming back each second, for each point of the average of the six stats
+	focusPerAverageStat = 10,
+	focusRecoveryPerAverageStat = 0.6,
 	--- Tiles a second are this, plus the share of Dexterity below
 	baseSpeed = 4,
 	speedPerDexterity = 0.1,

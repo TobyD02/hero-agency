@@ -80,13 +80,16 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
-  `abilities.lua` the abilities, each offensive, defensive or support, with a power and often the
-  stat that scales it.
+  `abilities.lua` the abilities, each offensive, defensive or support, with a power, a Focus cost and
+  often the stat that scales the power.
 - `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and
   abilities: the basic ones and 1 to 3 others), with no name or look shared while there are enough.
-  `Profile.derive` works out what an incident needs to play one: health, speed, the chance of
-  avoiding a hit, and each ability with its stat counted. Both are plain Lua and tested. Charisma
-  only scales abilities, and there is no accuracy. Each mission gets new heroes.
+  `Profile.derive` works out what an incident needs to play one: health, Focus and its recovery,
+  speed, the chance of avoiding a hit, and each ability with its stat counted. `Focus.derive` gets
+  both Focus numbers from the average of the six stats, for heroes and for the villains and civilians
+  in `config/characters.lua`, which are not generated people and have their stats set there. All are
+  plain Lua and tested. Charisma only scales abilities, and there is no accuracy. Each mission gets
+  new heroes.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A supply stop restores
   the squad and has no incident. The summary follows the boss incident, or any incident that leaves
@@ -117,8 +120,10 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   distance, steps and reach), `Walk` (moving along a path), `Occupancy` (who is on or bound for a
   tile), `Visibility` (which rooms are shown), `Picker` (what is under a point), `Objective` (time
   limit, outcome and events) and `Clock` (pause and slow). Each unit has a `Loadout`: its abilities,
-  and the one in use for fighting and for support. Other code and tests go through `Incident`, not
-  the parts.
+  and the one in use for fighting and for support. A unit also has a `FocusPool`, which
+  starts each incident full and comes back over time, a `FirstAid` for getting up again and a
+  `SaveTask` for the civilian it has taken on. Civilians have a `FocusPool` they never spend. Other
+  code and tests go through `Incident`, not the parts.
 
   An incident has heroes and villains (`Unit`), the selection (none, one hero or several, by click,
   drag, shift click, or all at once), move and attack orders, each hero's priority (fight, support or
@@ -126,9 +131,12 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   the outcome, and pause and slow. A unit under a move order only walks. A save order comes next,
   and so does a hero with the objective priority while there is a civilian they can save. A
   supporting unit goes to a downed or damaged friend, or else stays near one. Otherwise a unit goes
-  after its ordered target, or else the nearest enemy within sight (measured as walking distance),
+  after its ordered target, or else the nearest enemy within sight (measured as walking distance; a hero's has no limit, so it
+  is any enemy in a room entered),
   and hits it when next to it unless its fighting ability is a defensive one. Each attack may be
-  avoided, by the same random function as patrols use. A downed hero takes no part until given
+  avoided, by the same random function as patrols use. An ability is paid for in Focus: each attack,
+  each hit blocked, and each second of support that does something. With too little, an attack or
+  support waits until there is enough, and a defensive ability gives no bonus. A downed hero takes no part until given
   first aid for long enough. A villain other than
   the boss has the room it starts in as home: with no enemy in sight it strolls a tile at a time to
   a random floor tile of it, rests, and picks another. `Incident.new` can be given the random

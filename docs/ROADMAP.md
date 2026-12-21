@@ -104,7 +104,7 @@ starts with.
 | 3 | **Abilities** (done) | Attack, block and heal are abilities in data. A hero has the basic strike and one other, and can only do what those allow. |
 | - | **Game log** (done) | An incident shows a log of what happens, naming who did what to whom, with which ability and how much it did, such as "Toby used Punch on villain 3 for 12". Hits, misses, blocks and healing also show on the characters. |
 | 4 | **Priorities** (done) | The action bar is a priority bar (fight, support, objective). Every hero has the three basic abilities and 1 to 3 others, uses the active one for the priority (to fight, an attack or a block), which the player chooses, and picks targets to suit. |
-| - | **Ability resource** | Abilities cost a resource that builds back (After the MVP, Ability resource). |
+| - | **Ability resource** (done) | Abilities cost Focus, which builds back, and heroes have a bar for it. |
 | - | **Hero panel** | Each hero has a panel with a portrait, health and resource bars and icons for their abilities, with tooltips, in place of the ability picker (`DESIGN.md`, Hero panel). |
 | 5 | **Saving** | The heroes are in a campaign state that is saved, belonging to the player's organisation, and are the same after quitting. |
 
@@ -132,26 +132,12 @@ starts with.
 
 Wanted, but not yet ordered or dated, apart from Next above.
 
-### Ability resource
+### Ability resource (done)
 
-Using an ability costs a resource (not yet named, something like stamina or mana) that comes back
-over time, so a powerful ability can't be used all the time.
+It is called Focus (`DESIGN.md`, Abilities and priorities). Its numbers are in `CAMPAIGN.md`.
 
-- A stat sets both how much a hero can hold and how fast it comes back, so the most can grow.
-- A powerful ability might cost something like 90.
-- The basic strike is an ordinary ability that every hero is given, with a cost and scaling like any
-  other. Nothing is free.
-- A hero can have several abilities for one priority, such as two attacks and a block. The player
-  assigns which is active (`DESIGN.md`, Abilities and priorities).
-- Blocking costs the resource only when it mitigates a hit, and less than attacking does. It doesn't
-  slow the building back, so a hero can still block while it builds.
-- It shows as a second bar by the health bar, in its own colour, and later in the hero panel, which
-  is its own milestone straight after this one.
-- A hero with too little for their ability queues it until they have enough, much as in World of
-  Warcraft. Villains are held back the same way, so running dry needs no free attack.
-- To decide: its name, which stat, whether villains have it, and whether it carries over between
-  incidents.
-- Comes after Priorities (milestone 4 of the plan), which doesn't depend on costs.
+- Later there may be more than one kind of resource.
+- Its bar shows for heroes only. Costs are not shown until the hero panel.
 
 ### Ability experience
 
@@ -163,7 +149,7 @@ Each of a hero's abilities gains experience as it is used, and levels up on its 
   never outclasses a huge explosion levelled 5 times, so using a cheap ability a lot is fine.
 - To decide: what counts as a use (a miss, a heal on someone barely hurt), and whether the player
   chooses what a level gives.
-- It needs the ability resource and the UI for active abilities first, and saving (milestone 5 of the
+- It needs the UI for active abilities first, and saving (milestone 5 of the
   plan) to be worth having.
 
 ### Character control (done)

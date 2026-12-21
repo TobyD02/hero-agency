@@ -90,17 +90,24 @@ end
 ---@param dt number
 ---@return CombatEvent? event Nil unless something came of it
 local function treat(healer, patient, dt)
+	local ability = healer:getLoadout():getActive("support") --[[@as CharacterAbility]]
+	local damaged = patient:getHealth() < patient:getMaxHealth() and ability.strength > 0
+	-- Too little Focus means waiting until there is enough
+	if (patient:isAlive() and not damaged) or not healer:getFocus():spend(ability.cost * dt) then
+		return
+	end
+
 	local kind, amount = "heal", 0
 	if not patient:isAlive() then
 		if patient:tendDowned(dt) then
 			kind, amount = "revive", patient:getHealth()
 		end
 	else
-		amount = patient:heal(healer:getLoadout():getActive("support").strength * dt)
+		amount = patient:heal(ability.strength * dt)
 	end
 
 	if amount > 0 then
-		return { kind = kind, by = healer, target = patient, ability = healer:getLoadout():getActive("support").name, amount = amount }
+		return { kind = kind, by = healer, target = patient, ability = ability.name, amount = amount }
 	end
 end
 

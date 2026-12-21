@@ -1,5 +1,7 @@
+local characters = require("game.config.characters")
 local class = require("core.class")
 local config = require("game.config.incident")
+local FocusPool = require("game.incident.focus_pool")
 local Log = require("core.log")
 local Vec2 = require("core.math.vec2")
 
@@ -10,6 +12,7 @@ local Vec2 = require("core.math.vec2")
 ---@field _saver Unit? The hero whose save is under way
 ---@field _progress number Seconds spent on that save
 ---@field _saved boolean
+---@field _focus FocusPool Like anyone, though they have no ability to spend it on
 local Civilian = class()
 
 ---@param tile Vec2
@@ -18,6 +21,7 @@ local Civilian = class()
 function Civilian.new(tile, name)
 	local x, y = tile:xy()
 	local self = setmetatable({ _name = name or "civilian", _position = Vec2.new(x, y), _progress = 0, _saved = false }, Civilian)
+	self._focus = FocusPool.new(characters.civilian.focus, characters.civilian.focusRecovery)
 	return self --[[@as Civilian]]
 end
 
@@ -25,6 +29,12 @@ end
 ---@return string
 function Civilian:getName()
 	return self._name
+end
+
+---@param self Civilian
+---@return FocusPool
+function Civilian:getFocus()
+	return self._focus
 end
 
 ---@param self Civilian
