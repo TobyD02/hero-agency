@@ -130,6 +130,22 @@ starts with.
 
 Wanted, but not yet ordered or dated, apart from Next above.
 
+### Ability resource
+
+Using an ability costs a resource (not yet named, something like stamina or mana) that comes back
+over time, so a powerful ability can't be used all the time.
+
+- A stat sets both how much a hero can hold and how fast it comes back, so the most can grow.
+- A powerful ability might cost something like 90.
+- A hero can have several abilities of one kind, such as two attacks. Which one they use for attack,
+  guard or heal has to be decided, for example by preferring the cheaper one.
+- It shows as a second bar by the health bar, in its own colour.
+- To decide: its name, which stat, how the player influences the choice of ability, whether the
+  basic strike is free, what guarding costs (once, or while held), whether villains have it, and
+  whether it carries over between incidents.
+- To decide: when. It bears on Priorities (milestone 4 of the plan), where heroes start picking
+  abilities for themselves.
+
 ### Character control (done)
 
 Heroes' actions are set from a bar at the bottom of the screen or with 1, 2 and 3, and `a` selects or
