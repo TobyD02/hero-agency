@@ -1,6 +1,6 @@
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
-local Squad = require("game.squad")
+local testHeroes = require("spec.heroes")
 local Log = require("core.log")
 local Vec2 = require("core.math.vec2")
 
@@ -9,7 +9,7 @@ local Vec2 = require("core.math.vec2")
 ---@return Incident
 local function newIncident(rows)
 	local layout = Layout.new(rows)
-	return Incident.new(layout, Squad.new(#layout:getStarts()), "combat")
+	return Incident.new(layout, testHeroes.squad(#layout:getStarts()), "combat")
 end
 
 describe("Incident", function()
@@ -257,7 +257,7 @@ describe("Incident squad health", function()
 	local layout = Layout.new({ "@...v", "@....", "....." })
 
 	it("starts each hero with the health the squad carries, leaving the downed down", function()
-		local squad = Squad.new(2)
+		local squad = testHeroes.squad(2)
 		squad:getMembers()[1].health = 0
 		squad:getMembers()[2].health = 40
 
@@ -270,7 +270,7 @@ describe("Incident squad health", function()
 	end)
 
 	it("stores the heroes' health in the squad", function()
-		local squad = Squad.new(2)
+		local squad = testHeroes.squad(2)
 		local incident = Incident.new(layout, squad, "combat")
 		incident:getHeroes()[1]:takeDamage(30)
 		incident:getHeroes()[2]:takeDamage(200)
@@ -410,7 +410,7 @@ describe("Incident rescue", function()
 	---@param rows string[]
 	local function start(rows)
 		local layout = Layout.new(rows)
-		incident = Incident.new(layout, Squad.new(#layout:getStarts()), "rescue", 60)
+		incident = Incident.new(layout, testHeroes.squad(#layout:getStarts()), "rescue", 60)
 		hero = incident:getHeroes()[1]
 		civilian = incident:getCivilians()[1]
 	end
@@ -420,7 +420,7 @@ describe("Incident rescue", function()
 	end)
 
 	it("has civilians and a time limit only in a rescue", function()
-		local other = Incident.new(Layout.new({ "@.cv" }), Squad.new(1), "combat")
+		local other = Incident.new(Layout.new({ "@.cv" }), testHeroes.squad(1), "combat")
 
 		assert.are.same({}, other:getCivilians())
 		assert.is_nil(other:getTimeLeft())
@@ -543,7 +543,7 @@ describe("Incident boss", function()
 	local layout = Layout.new({ "@......B", "v.v.v.v." })
 
 	it("has the boss as well as every ordinary villain", function()
-		local incident = Incident.new(layout, Squad.new(1), "boss")
+		local incident = Incident.new(layout, testHeroes.squad(1), "boss")
 		local boss = assert(incident:getBoss())
 
 		assert.are.equal(5, #incident:getVillains())
@@ -552,14 +552,14 @@ describe("Incident boss", function()
 	end)
 
 	it("leaves the boss out of other incidents", function()
-		local incident = Incident.new(layout, Squad.new(1), "combat")
+		local incident = Incident.new(layout, testHeroes.squad(1), "combat")
 
 		assert.is_nil(incident:getBoss())
 		assert.are.equal(4, #incident:getVillains())
 	end)
 
 	it("reports each villain defeated", function()
-		local incident = Incident.new(layout, Squad.new(1), "boss")
+		local incident = Incident.new(layout, testHeroes.squad(1), "boss")
 		local boss = assert(incident:getBoss())
 		boss:takeDamage(boss:getMaxHealth())
 
@@ -607,7 +607,7 @@ describe("Incident hidden rooms", function()
 			string.rep(".", width) .. ".c" .. string.rep(".", width - 2),
 		}
 		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2 })
-		return Incident.new(layout, Squad.new(1), "rescue", 60)
+		return Incident.new(layout, testHeroes.squad(1), "rescue", 60)
 	end
 
 	local incident, hero, villain, villainX
@@ -627,7 +627,7 @@ describe("Incident hidden rooms", function()
 		local width = grid.cellWidth
 		local rows = { "@" .. string.rep(".", width * 3 - 1) }
 		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2, ["3,1"] = 3 })
-		local three = Incident.new(layout, Squad.new(1), "combat")
+		local three = Incident.new(layout, testHeroes.squad(1), "combat")
 
 		assert.is_false(three:isGlimpsed(1, 1))
 		assert.is_true(three:isGlimpsed(width + 1, 1))
@@ -694,7 +694,7 @@ describe("Incident patrols", function()
 	---@param stopType MissionStopType?
 	---@return Incident
 	local function patrolled(rows, stopType)
-		return Incident.new(Layout.new(rows), Squad.new(1), stopType or "combat", nil, last)
+		return Incident.new(Layout.new(rows), testHeroes.squad(1), stopType or "combat", nil, last)
 	end
 
 	-- The wall keeps the hero and the villain out of each other's sight
@@ -730,7 +730,7 @@ describe("Incident patrols", function()
 			rows[y] = row .. ("."):rep(36)
 		end
 		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2, ["3,1"] = 3, ["4,1"] = 4 })
-		local incident = Incident.new(layout, Squad.new(1), "combat", nil, last)
+		local incident = Incident.new(layout, testHeroes.squad(1), "combat", nil, last)
 		local villain, hero = incident:getVillains()[1], incident:getHeroes()[1]
 
 		---@return integer?

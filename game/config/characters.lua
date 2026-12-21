@@ -6,10 +6,22 @@
 ---@field attackInterval number Seconds between attacks
 ---@field speed number Tiles per second
 ---@field sight number How far it looks for an enemy to go after, in tiles of walking
+---@field healRate number? Health a second restored when healing. Only those that heal have it.
+---@field blockReduction number? Share of each hit not taken when blocking. Only those that block have it.
 
----@type table<"hero"|"villain"|"boss", Character>
+--- The rest of what a hero can do comes from their stats (`game/people/profile.lua`)
+---@class HeroBasics
+---@field attackInterval number
+---@field sight number
+
+---@class Characters
+---@field hero HeroBasics
+---@field villain Character
+---@field boss Character
+
+---@type Characters
 return {
-	hero = { health = 100, damage = 12, attackInterval = 0.8, speed = 5, sight = 7 },
+	hero = { attackInterval = 0.8, sight = 7 },
 	villain = { health = 50, damage = 5, attackInterval = 1, speed = 3.5, sight = 7 },
 	boss = { health = 300, damage = 10, attackInterval = 1, speed = 3, sight = 7 },
 }

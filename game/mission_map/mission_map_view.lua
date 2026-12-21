@@ -48,8 +48,9 @@ local function newSprite(spriteSheet, index, scale)
 end
 
 ---@param map MissionMap
+---@param heroLook integer Sprite number of the hero shown on the map
 ---@return MissionMapView
-function MissionMapView.new(map)
+function MissionMapView.new(map, heroLook)
 	local self = setmetatable({ _map = map, _positions = {} }, MissionMapView) --[[@as MissionMapView]]
 
 	local sheet = look.characterSheet
@@ -60,7 +61,7 @@ function MissionMapView.new(map)
 		supply = newSprite(spriteSheet, SUPPLY_SPRITE, STOP_SCALE),
 		boss = newSprite(spriteSheet, BOSS_SPRITE, BOSS_SCALE),
 	}
-	self._hero = newSprite(spriteSheet, look.heroSprite, HERO_SCALE)
+	self._hero = newSprite(spriteSheet, heroLook, HERO_SCALE)
 
 	local floors = map:getFloors()
 	local bottom = (Constants.GAME_HEIGHT + (#floors - 1) * FLOOR_SPACING) / 2

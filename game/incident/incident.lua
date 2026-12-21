@@ -61,7 +61,7 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 
 	local heroes = {}
 	for index, member in ipairs(members) do
-		heroes[index] = Unit.new(starts[index], characters.hero, member.health, "hero " .. index)
+		heroes[index] = Unit.new(starts[index], member.profile, member.health, member.profile.person.firstName)
 	end
 
 	local civilians, timeLimit = {}, nil

@@ -14,7 +14,12 @@ local SceneManager = require("core.scene_manager")
 local MissionMap = require("game.mission_map.mission_map")
 local MissionFlow = require("game.mission_flow")
 local Squad = require("game.squad")
+local PeopleGenerator = require("game.people.generator")
+local Profile = require("game.people.profile")
 local Scorer = require("game.scorer")
+
+--- The mission's seed makes the heroes a stream of their own with this, as no stop has it
+local HEROES_STREAM = 0
 
 ---@type SceneManager
 local sceneManager
@@ -53,7 +58,13 @@ local function startMission()
 	local seed = love.math.random(1, Random.largestSeed) --[[@as integer]]
 	Log.info("Mission started", { seed = seed, squadSize = config.squadSize, floors = config.mapFloors })
 	local map = MissionMap.new(config.mapFloors, Random.new(seed):asFunction())
-	local squad = Squad.new(config.squadSize)
+	local random = Random.new(Random.derive(seed, HEROES_STREAM)):asFunction()
+	local profiles = {}
+	for index, person in ipairs(PeopleGenerator.generate(config.squadSize, random)) do
+		profiles[index] = Profile.derive(person)
+		Log.info("Hero", { name = person.firstName .. " " .. person.lastName, stats = person.stats })
+	end
+	local squad = Squad.new(profiles)
 	MissionFlow.new(sceneManager, map, seed, squad, Scorer.new(), audio, startMission):showMap()
 end
 

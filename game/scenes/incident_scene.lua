@@ -46,7 +46,7 @@ local TITLE_TOP = 20
 local STATUS_TOP = 34
 local TIME_LEFT_TOP = 48
 local HELP_MARGIN = 8
-local ACTION_MARK_WIDTH = 64
+local HERO_LABEL_WIDTH = 128
 --- How far the arrow keys pan each second, in the world
 local PAN_SPEED = 600
 ---@type table<IncidentOutcome, string>
@@ -94,7 +94,7 @@ function IncidentScene:onEnter(input)
 	self._input = input
 	local generated = Generator.generate(self._stopType, roomSet, self._layoutRandom)
 	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
-	self._view = IncidentView.new(self._incident)
+	self._view = IncidentView.new(self._incident, self._squad)
 	self._sounds = IncidentSounds.new(self._incident, self._audio)
 
 	local bounds = self._view:getBounds()
@@ -165,9 +165,9 @@ function IncidentScene:_drawUi()
 	local mouseX, mouseY = self._ui:fromScreen(self._mouseX, self._mouseY)
 
 	love.graphics.setColor(look.highlightColour)
-	for _, mark in ipairs(self._view:getActionMarks()) do
-		local x, y = self._ui:fromScreen(self._camera:toScreen(mark.x, mark.y))
-		love.graphics.printf(mark.text, x - ACTION_MARK_WIDTH / 2, y, ACTION_MARK_WIDTH, "center")
+	for _, label in ipairs(self._view:getHeroLabels()) do
+		local x, y = self._ui:fromScreen(self._camera:toScreen(label.x, label.y))
+		love.graphics.printf(label.text, x - HERO_LABEL_WIDTH / 2, y, HERO_LABEL_WIDTH, "center")
 	end
 
 	local fromX, fromY, toX, toY = self._input:getDrag("drag_select")

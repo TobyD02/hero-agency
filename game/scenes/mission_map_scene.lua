@@ -1,12 +1,12 @@
 local class = require("core.class")
 local look = require("game.config.look")
 local Scene = require("core.nodes.scene")
-local characters = require("game.config.characters")
 local Constants = require("constants")
 local Camera = require("core.nodes.camera")
 local UiLayer = require("core.ui.ui_layer")
 
 local MissionMapView = require("game.mission_map.mission_map_view")
+local SquadPanel = require("game.mission_map.squad_panel")
 
 ---@class MissionMapScene : Scene
 ---@field _map MissionMap
@@ -14,13 +14,12 @@ local MissionMapView = require("game.mission_map.mission_map_view")
 ---@field _audio Audio
 ---@field _onStopEntered fun(stop: MissionStop)
 ---@field _view MissionMapView
+---@field _panel SquadPanel
 ---@field _hovered MissionStop?
 ---@field _camera Camera
 ---@field _ui UiLayer
 local MissionMapScene = class(Scene)
 
-local MARGIN = 24
-local LINE_HEIGHT = 20
 local LABEL_WIDTH = 80
 local LABEL_GAP = 8
 
@@ -42,7 +41,8 @@ end
 
 ---@param self MissionMapScene
 function MissionMapScene:onEnter()
-	self._view = MissionMapView.new(self._map)
+	self._view = MissionMapView.new(self._map, self._squad:getMembers()[1].profile.person.look)
+	self._panel = SquadPanel.new(self._squad)
 	self._hovered = nil
 end
 
@@ -74,12 +74,7 @@ function MissionMapScene:_drawUi()
 		love.graphics.printf(name, x - LABEL_GAP - LABEL_WIDTH, y - textHeight / 2, LABEL_WIDTH, "right")
 	end
 
-	love.graphics.setColor(look.textColour)
-	love.graphics.print("Squad", MARGIN, MARGIN)
-	for index, member in ipairs(self._squad:getMembers()) do
-		local health = member.health > 0 and member.health .. " / " .. characters.hero.health or "Down"
-		love.graphics.print("Hero " .. index .. ": " .. health, MARGIN, MARGIN + index * LINE_HEIGHT)
-	end
+	self._panel:draw()
 end
 
 ---@param self MissionMapScene

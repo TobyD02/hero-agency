@@ -3,7 +3,7 @@ local MissionMap = require("game.mission_map.mission_map")
 local MissionMapScene = require("game.scenes.mission_map_scene")
 local IncidentScene = require("game.scenes.incident_scene")
 local SceneManager = require("core.scene_manager")
-local Squad = require("game.squad")
+local testHeroes = require("spec.heroes")
 local Scorer = require("game.scorer")
 local SummaryScene = require("game.scenes.summary_scene")
 local Input = require("core.input.input")
@@ -62,7 +62,7 @@ describe("MissionFlow", function()
 	it("returns from an incident to the same map with the outcome recorded", function()
 		math.randomseed(1)
 		local map = MissionMap.new(8, math.random)
-		showMap(map, Squad.new(2))
+		showMap(map, testHeroes.squad(2))
 
 		for _, outcome in ipairs({ "won", "lost" }) do
 			local nextId = map:getCurrentStop().connections[1]
@@ -84,7 +84,7 @@ describe("MissionFlow", function()
 		---@param ids integer[] Stops entered in this order
 		---@return table<integer, integer> The first number given to each stop's layout
 		local function firstRolls(ids)
-			showMap(MissionMap.new(8, math.random), Squad.new(1))
+			showMap(MissionMap.new(8, math.random), testHeroes.squad(1))
 			local rolls = {}
 			for _, id in ipairs(ids) do
 				enterStop(MissionStop.new(id, "combat", {}))
@@ -100,7 +100,7 @@ describe("MissionFlow", function()
 	end)
 
 	it("restores the squad at a supply stop without starting an incident", function()
-		local squad = Squad.new(1)
+		local squad = testHeroes.squad(1)
 		squad:getMembers()[1].health = 0
 		math.randomseed(1)
 		showMap(MissionMap.new(8, math.random), squad)
@@ -113,7 +113,7 @@ describe("MissionFlow", function()
 
 	it("scores each incident and shows the summary after the boss", function()
 		local scorer = Scorer.new()
-		showMap(MissionMap.new(8, math.random), Squad.new(1), scorer)
+		showMap(MissionMap.new(8, math.random), testHeroes.squad(1), scorer)
 
 		enterStop(MissionStop.new(1, "combat", {}))
 		finishIncident("won", { { type = "villain_defeated" } })
@@ -127,7 +127,7 @@ describe("MissionFlow", function()
 	end)
 
 	it("shows the mission as failed once the squad is down", function()
-		local squad = Squad.new(1)
+		local squad = testHeroes.squad(1)
 		showMap(MissionMap.new(8, math.random), squad)
 
 		enterStop(MissionStop.new(1, "combat", {}))

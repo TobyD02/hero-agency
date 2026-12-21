@@ -9,7 +9,8 @@ local Rect = require("core.math.rect")
 --- Draws an incident in the world, with its layout centred in the camera's starting area
 ---@class IncidentView
 ---@field _incident Incident
----@field _heroSprite Sprite Shared by all heroes, moved before each draw
+---@field _heroSprites table<Unit, Sprite> Moved before each draw
+---@field _heroNames table<Unit, string>
 ---@field _villainSprite Sprite Shared by all villains, moved before each draw
 ---@field _bossSprite Sprite
 ---@field _civilianSprite Sprite Shared by all civilians, moved before each draw
@@ -35,8 +36,8 @@ local PATH_END_RADIUS = 4
 --- A line needs two points, each an x and a y
 local MIN_LINE_COORDINATES = 4
 local PATH_ALPHA = 0.5
---- How far the action mark reaches up into its unit's tile
-local ACTION_MARK_RAISE = 2
+--- How far a hero's label reaches up into their tile
+local LABEL_RAISE = 2
 
 local FLOOR_COLOUR = { 0.16, 0.16, 0.18 }
 local WALL_COLOUR = { 0.45, 0.42, 0.4 }
@@ -46,17 +47,23 @@ local DIM_WALL_COLOUR = { 0.22, 0.2, 0.2 }
 local TARGET_COLOUR = { 0.9, 0.25, 0.2 }
 local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
 local HEALTH_COLOUR = { 0.3, 0.75, 0.3 }
---- Shown under heroes doing something other than attacking
+--- Added to the name of a hero doing something other than attacking
 ---@type table<UnitAction, string>
 local ACTION_MARKS = { block = "Block", heal = "Heal" }
 
 ---@param incident Incident
+---@param squad Squad The one the incident was made with
 ---@return IncidentView
-function IncidentView.new(incident)
+function IncidentView.new(incident, squad)
 	local sheet = look.characterSheet
 	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. sheet.file, sheet.tileWidth, sheet.tileHeight, sheet.margin, sheet.spacing)
-	local heroSprite = Sprite.new(spriteSheet:getRegion(look.heroSprite))
-	heroSprite:setScale(Vec2.ONE * UNIT_SCALE)
+	local heroSprites, heroNames = {}, {}
+	for index, member in ipairs(squad:getMembers()) do
+		local hero = incident:getHeroes()[index]
+		heroSprites[hero] = Sprite.new(spriteSheet:getRegion(member.profile.person.look))
+		heroSprites[hero]:setScale(Vec2.ONE * UNIT_SCALE)
+		heroNames[hero] = member.profile.person.firstName
+	end
 	local villainSprite = Sprite.new(spriteSheet:getRegion(VILLAIN_SPRITE))
 	villainSprite:setScale(Vec2.ONE * UNIT_SCALE)
 
@@ -69,7 +76,8 @@ function IncidentView.new(incident)
 	local width, height = incident:getLayout():getSize()
 	local self = setmetatable({
 		_incident = incident,
-		_heroSprite = heroSprite,
+		_heroSprites = heroSprites,
+		_heroNames = heroNames,
 		_villainSprite = villainSprite,
 		_bossSprite = bossSprite,
 		_civilianSprite = civilianSprite,
@@ -251,25 +259,26 @@ function IncidentView:draw()
 
 	for _, hero in ipairs(self._incident:getHeroes()) do
 		if hero:isAlive() then
-			self:_drawUnit(hero, self._heroSprite)
+			self:_drawUnit(hero, self._heroSprites[hero])
 		end
 	end
 end
 
---- What to write under heroes doing something other than attacking, centred on the world position
+--- What to write under each hero still up, centred on the world position
 ---@param self IncidentView
 ---@return { text: string, x: number, y: number }[]
-function IncidentView:getActionMarks()
-	local marks = {}
+function IncidentView:getHeroLabels()
+	local labels = {}
 	for _, hero in ipairs(self._incident:getHeroes()) do
-		local text = ACTION_MARKS[hero:getAction()]
-		if hero:isAlive() and text then
+		if hero:isAlive() then
+			local mark = ACTION_MARKS[hero:getAction()]
+			local name = self._heroNames[hero]
 			local x, y = self:toWorld(hero:getPosition())
-			table.insert(marks, { text = text, x = x, y = y + TILE / 2 - ACTION_MARK_RAISE })
+			table.insert(labels, { text = mark and name .. "\n" .. mark or name, x = x, y = y + TILE / 2 - LABEL_RAISE })
 		end
 	end
 
-	return marks
+	return labels
 end
 
 return IncidentView
