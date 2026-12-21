@@ -87,23 +87,43 @@ worth making a product.
 2. **Refactoring** (done): split `Incident` by job, with the game playing the same.
 3. **Audio** (done): sound and music in `core/`, for use in any project.
 
-### Draft, not yet worked through
+### The plan
 
-| Phase | Ends with |
-| --- | --- |
-| Strategy | A written design for the agency loop and the decisions below |
-| Persistence | Individual heroes, saved between sessions |
-| Basic agency | Hire, pick a squad and mission, get paid, repeat |
-| Depth | Abilities, villain types, difficulty |
-| Consequences | Hope, relationships, collateral damage |
-| Product, if wanted | Art, tutorial, packaging |
+In order, with no dates. Each milestone is one PR, with a commit for each step, and leaves the game
+playable. `DESIGN.md` says what is wanted, and `CAMPAIGN.md` how it is built and what numbers it
+starts with.
 
-Costly to change later, so to be decided before the agency is built:
+**Phase 1, Strategy** (done): the written design.
 
-- **Character model**: who a hero is, their stats, abilities and history.
-- **Campaign state**: what persists, as plain data with stable IDs.
-- **The loop**: what the agency gives a mission, and what comes back.
-- **Random seeds**: so that bugs can be reproduced and saves stay consistent.
+**Phase 2, Heroes**
+
+| # | Milestone | Done when |
+| --- | --- | --- |
+| 1 | **Seeds** | All generation uses `core/random.lua`, and a seed gives the same map and layouts every time. |
+| 2 | **People** | Heroes are generated with names and six stats, incidents play them from profiles, and the two heroes can be told apart and their stats read. |
+| 3 | **Abilities** | Attack, block and heal are abilities in data. A hero has the basic strike and one other, and can only do what those allow. |
+| 4 | **Priorities** | The action bar is a priority bar (fight, objective, support), and heroes pick abilities and targets to suit. |
+| 5 | **Saving** | The heroes are in a campaign state that is saved, belonging to the player's organisation, and are the same after quitting. |
+
+**Phase 3, Agency**: ends with the whole loop, from a solo hero to a team.
+
+| # | Milestone | Done when |
+| --- | --- | --- |
+| 6 | **Clock and calls** | An agency screen has a clock that pauses and fast-forwards, and calls that arrive and expire. |
+| 7 | **Answering calls** | Choosing a call plays its mission, sized by difficulty, and the clock then jumps forward. |
+| 8 | **Stakes** | Hope, Chaos and money change with results and ignored calls, calls come more often as Chaos rises, the downed are injured, calls escalate, and no Hope ends the game. |
+| 9 | **Team** | Heroes can be hired, are paid wages, and are picked for each mission. |
+| 10 | **Growth** | Heroes gain experience and levels, the player spends stat points, and milestones offer abilities. |
+| 11 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
+
+**Later phases**, each broken into milestones like these when the one before it is done.
+
+| Phase | Holds | To decide first |
+| --- | --- | --- |
+| 4. Depth | Traits, panic, training, more abilities (ranged among them), villain types, combat timer | Which traits and abilities, and whether ranged needs line of sight |
+| 5. Consequences | Other organisations acting for themselves, relationships, leaving the agency, death and capture, villains with histories, collateral damage, master plans | What moves a relationship, what organisations do, and how a master plan plays |
+| 6. Growing the agency | Neighbourhood to city to country, facilities, scouting, several teams | What each size of area adds |
+| 7. Product, if wanted | Art, tutorial, packaging | Art style and asset packs |
 
 ## After the MVP
 
@@ -208,8 +228,7 @@ up rather than down. A rescue keeps its time limit. To look into once generation
 
 ### Incident difficulty
 
-A stop has a difficulty, and harder ones give higher rewards. It is its rooms' difficulty scores
-added together, and the stop type may add to it (a rescue is harder).
+Replaced by call difficulty (`CAMPAIGN.md`), in milestone 7.
 
 ### Telling sides apart
 
