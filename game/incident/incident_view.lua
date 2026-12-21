@@ -187,8 +187,7 @@ function IncidentView:_drawUnit(unit, sprite, tint)
 	local x, y = self:toWorld(unit:getPosition())
 
 	sprite:setPosition(Vec2.new(x, y))
-	love.graphics.setColor(tint or look.textColour)
-	sprite:draw()
+	sprite:draw(tint)
 
 	local left, top = x - TILE / 2, y - TILE / 2 - HEALTH_BAR_HEIGHT
 	love.graphics.setColor(HEALTH_LOST_COLOUR)
