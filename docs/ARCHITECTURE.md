@@ -85,7 +85,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   it when next to it unless it is blocking. A healer goes to a damaged friend instead, or else
   stays near one. `ActionBar` is the three buttons along the bottom that set the
   selected heroes' action, counting how many are doing each. `Layout` reads a
-  grid of walls and starting tiles from text rows in `layouts/`; every incident uses the warehouse
+  grid of walls, starting tiles and the space outside from text rows. `Arrangement` makes those rows
+  by joining hand-written rooms (`rooms/`, in the format of `room.lua`) placed on a grid of cells,
+  walling up each doorway with no doorway facing it. Every incident uses `fixed_arrangement.lua`
   for now. A rescue also has `Civilian`s and a time
   limit: a save order sends a hero to stand next to one until the save is done, and it ends when
   everyone is saved or time runs out, won if enough were. The boss incident adds a boss to a few of
