@@ -54,6 +54,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 ## Now
 
 - Focus, the ability resource, is done (`feat/focus`). Costs are first guesses (`docs/CAMPAIGN.md`).
-- Unconfirmed in play: Focus, priorities, the log's flashes and "blocked", and the avoid chances.
+- Heroes now fight and support anywhere in rooms already entered, with no sight limit (same PR).
+- Unconfirmed in play: Focus, that range, priorities, the log's flashes and "blocked", and the avoid chances.
 - Next: the hero panel replaces the ability picker and shows costs (`docs/DESIGN.md`, Hero panel).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).
