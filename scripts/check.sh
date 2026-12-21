@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs LuaLS over the project. Prints one line unless there are problems.
+# Runs LuaLS and the project's own checks. Prints one line unless there are problems.
 # Problems in lib/ (third-party code) are ignored.
 cd "$(dirname "$0")/.." || exit 1
 tmp=$(mktemp -d) || exit 1
@@ -29,7 +29,16 @@ missing=$(find . -name '*.lua' -not -path './lib/*' -not -path './lua_modules/*'
 lost=$(for section in Commands Layout Rules Sessions 'Technical debt' Git Now; do
 	grep -qx "## $section" CLAUDE.md || echo "CLAUDE.md: section '$section' is missing"
 done)
-problems=$(printf '%s\n%s\n%s\n' "$problems" "$missing" "$lost" | sed '/^$/d')
+# Size and layer rules from .claude/rules/architecture.md. incident.lua may not grow until it is split.
+long=$(find . -name '*.lua' -not -path './lib/*' -not -path './lua_modules/*' -not -path './spec/*' | sed 's|^\./||' | while read -r file; do
+	limit=400
+	[ "$file" = game/incident/incident.lua ] && limit=1067
+	lines=$(wc -l <"$file")
+	[ "$lines" -le "$limit" ] || echo "$file: $((lines)) lines, over the limit of $limit"
+done)
+upward=$(grep -rnE "require[ (]*[\"'](game|constants)\b" core | sed 's|$| (core/ may not require the game)|')
+
+problems=$(printf '%s\n' "$problems" "$missing" "$lost" "$long" "$upward" | sed '/^$/d')
 
 if [ -z "$problems" ]; then
 	echo "check: ok"

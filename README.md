@@ -46,7 +46,7 @@ See `docs/DESIGN.md` for the game and `docs/ROADMAP.md` for what comes next.
 ```sh
 love .                                               # run the game
 luarocks --lua-version=5.1 --tree=lua_modules test   # run tests
-scripts/check.sh                                     # check types and annotations
+scripts/check.sh                                     # check types, annotations and code rules
 ```
 
 The game runs on LuaJIT, which follows Lua 5.1, so keep `--lua-version=5.1`.

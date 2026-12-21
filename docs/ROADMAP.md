@@ -75,9 +75,39 @@ line of sight, unique abilities (every hero has the same actions), saving and lo
 screen for remapping controls, touch and gamepad. Supply stops
 only restore health and revive. How layouts are made is decided later.
 
+## Long-term direction
+
+A hobby project with no deadlines, which may grow into a product. The aim is a basic game loop that
+includes the agency, without making later changes of mind expensive. Placeholder art until it is
+worth making a product.
+
+### Next
+
+1. **Coding standards** (done): `.claude/rules/architecture.md`.
+2. **Refactoring**: split `Incident` by job, with the game playing the same.
+3. **Audio**: sound and music in `core/`, for use in any project.
+
+### Draft, not yet worked through
+
+| Phase | Ends with |
+| --- | --- |
+| Strategy | A written design for the agency loop and the decisions below |
+| Persistence | Individual heroes, saved between sessions |
+| Basic agency | Hire, pick a squad and mission, get paid, repeat |
+| Depth | Abilities, villain types, difficulty |
+| Consequences | Hope, relationships, collateral damage |
+| Product, if wanted | Art, tutorial, packaging |
+
+Costly to change later, so to be decided before the agency is built:
+
+- **Character model**: who a hero is, their stats, abilities and history.
+- **Campaign state**: what persists, as plain data with stable IDs.
+- **The loop**: what the agency gives a mission, and what comes back.
+- **Random seeds**: so that bugs can be reproduced and saves stay consistent.
+
 ## After the MVP
 
-Wanted, but not yet ordered or dated.
+Wanted, but not yet ordered or dated, apart from Next above.
 
 ### Character control (done)
 
