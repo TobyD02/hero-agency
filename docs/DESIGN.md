@@ -47,6 +47,9 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Movement is tile-based: a grid for layout and pathfinding, with characters moving smoothly
   between tiles.
 - The squad size varies. Each incident sets a maximum, and early in the game you are on your own.
+- A squad is at most 8, and a layout has 8 hero starting places. Early in the game team-ups may
+  fill some of them; later your own heroes may fill them all.
+  The player controls every friendly on their team.
 - Health carries over between incidents in a mission, so the route matters and supply stops are
   useful.
 - Incidents have their own fail conditions. Failing one does not necessarily fail the mission, but
@@ -149,7 +152,6 @@ These keep the short-term work open to the later systems.
 
 ## Open questions
 
-- How should incident layouts be made: designed by hand, assembled from pieces, or generated?
 - Can villains be captured as well as killed in the first version? *Proposed:* defeat only.
 - How far should a hero look for villains by themselves? Now 7 tiles of walking
   (`game/incident/characters.lua`). Not settled: they could also hunt across the whole layout, or

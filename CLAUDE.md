@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Next: plan with the user, starting with Incident generation (`docs/ROADMAP.md`). Don't build yet.
-- Telling sides apart and Visual upgrades are also there; no order is agreed.
+- Next: build Incident generation milestone 1, Panning camera (`docs/ROADMAP.md`). It is planned.
+- Incident difficulty, Telling sides apart and Visual upgrades are also there; no order is agreed.
 - Balancing is parked: the MVP was about the game loop.
