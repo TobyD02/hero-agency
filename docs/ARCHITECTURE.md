@@ -45,7 +45,7 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
   in place of any other. It is given the sounds with their files and volumes, and what to play them
   with (`love.audio`, or a fake in tests). A file that cannot be loaded is warned of and silent. Mute
   silences everything.
-- `debug/`: `Overlay` draws a menu bar over the game listing the debug windows; a window is a title
+- `debug/`: `Overlay` draws a menu bar listing the debug windows along the top, and the game below it in a window of its own (moved down, resized and clipped, with the pointer moved up to match); a window is a title
   and a draw function given to `addWindow`. A key the game chooses hides it all. It takes events first
   and passes on those the GUI does not use: the mouse is the GUI's over it or while its menu is
   open, a drag stays with whichever it began on, and keys are the GUI's while a field has focus. The
