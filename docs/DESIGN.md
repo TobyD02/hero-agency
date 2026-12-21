@@ -64,7 +64,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   A boss stays put.
 - A room is hidden until a hero enters it, then stays shown. The walls and floor of the rooms next
   to it show dimmed, so the player can see where to go. Nobody in a hidden room does anything,
-  and heroes don't go after them by themselves, so exploring is up to the player.
+  and heroes don't go after them by themselves, so exploring is up to the player. In the rooms
+  already entered, heroes go after enemies and friends to support however far away they are.
 - A layout may be bigger than the window. The arrow keys, or dragging with the middle or right
   button, pan it, and a button or `c` returns to the selected heroes.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
@@ -191,7 +192,7 @@ above the bar, and clicking one makes it active.
 - Move orders work with every priority. Ordering an attack switches to fighting, with the strongest
   attack if a defensive ability was active.
 - Support picks its own target: a downed friend first, or else the most damaged, themselves
-  included, within sight. It only leaves them for someone much worse off.
+  included, in any room entered. It only leaves them for someone much worse off.
 - First aid takes 3 seconds to get someone up, and then heals them if the ability does.
 - With nobody to support, a hero stays near the closest one who is not supporting.
 - A hero saving civilians by themselves takes the nearest in a room already entered that nobody

@@ -131,7 +131,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   the outcome, and pause and slow. A unit under a move order only walks. A save order comes next,
   and so does a hero with the objective priority while there is a civilian they can save. A
   supporting unit goes to a downed or damaged friend, or else stays near one. Otherwise a unit goes
-  after its ordered target, or else the nearest enemy within sight (measured as walking distance),
+  after its ordered target, or else the nearest enemy within sight (measured as walking distance; a hero's has no limit, so it
+  is any enemy in a room entered),
   and hits it when next to it unless its fighting ability is a defensive one. Each attack may be
   avoided, by the same random function as patrols use. An ability is paid for in Focus: each attack,
   each hit blocked, and each second of support that does something. With too little, an attack or

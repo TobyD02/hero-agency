@@ -124,14 +124,12 @@ describe("Incident combat", function()
 		assert.is_nil(incident:heroAt(2, 2))
 	end)
 
-	it("leaves enemies alone when they are too far to walk to", function()
+	it("sends a hero after an enemy however far the walk, in a room already entered", function()
 		local incident = newIncident({ "@#v", ".#.", ".#.", ".#.", ".#.", "..." })
 
-		-- No longer than a villain rests before it first moves
 		run(incident, 1)
 
-		assert.are.same(Vec2.new(1, 1), incident:getHeroes()[1]:getPosition())
-		assert.are.same(Vec2.new(3, 1), incident:getVillains()[1]:getPosition())
+		assert.are.same(Vec2.new(1, 6), incident:getHeroes()[1]:getPosition())
 	end)
 
 	it("does not let an attack cut past a wall corner", function()
@@ -870,4 +868,5 @@ describe("Incident patrols", function()
 
 		assert.are.equal(1, roomOfVillain())
 	end)
+
 end)

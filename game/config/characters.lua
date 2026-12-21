@@ -16,7 +16,7 @@ local Focus = require("game.people.focus")
 ---@field focusRecovery number Focus that comes back each second
 ---@field attackInterval number Seconds between attacks
 ---@field speed number Tiles per second
----@field sight number How far it looks for an enemy to go after, in tiles of walking
+---@field sight number How far it looks for someone to fight or support, in tiles of walking
 ---@field avoidChance number Chance, from 0 to 1, that a hit on it misses
 ---@field abilities CharacterAbility[]
 
@@ -51,7 +51,8 @@ end
 
 ---@type Characters
 return {
-	hero = { attackInterval = 0.8, sight = 7 },
+	-- Heroes go to anyone in a room that has been entered, however far
+	hero = { attackInterval = 0.8, sight = math.huge },
 	villain = { health = 50, attackInterval = 1, speed = 3.5, sight = 7, avoidChance = 0.07, focus = focus, focusRecovery = focusRecovery, abilities = strikes(5) },
 	boss = { health = 300, attackInterval = 1, speed = 3, sight = 7, avoidChance = 0.12, focus = focus, focusRecovery = focusRecovery, abilities = strikes(10) },
 	civilian = { focus = focus, focusRecovery = focusRecovery },
