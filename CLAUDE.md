@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Hero panel is built (`feat/hero-panel`, `docs/DESIGN.md`, Hero panel). It replaces the ability picker.
-- Not yet seen in play: panel layout with 8 heroes, tooltips, and ability icons (text for now).
-- Unconfirmed in play: Focus costs, hero range, priorities, the log's flashes and avoid chances.
+- Hero panel is done and merged (#49), with the debug bar now above the game, and squads of 4.
+- Next: the Saving milestone (`docs/ROADMAP.md`, Phase 2, milestone 5). Ask before starting.
+- Unconfirmed in play: Focus costs, hero range, priorities, the log, avoid chances, and tooltips (no expected damage yet).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

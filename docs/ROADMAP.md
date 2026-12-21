@@ -105,7 +105,7 @@ starts with.
 | - | **Game log** (done) | An incident shows a log of what happens, naming who did what to whom, with which ability and how much it did, such as "Toby used Punch on villain 3 for 12". Hits, misses, blocks and healing also show on the characters. |
 | 4 | **Priorities** (done) | The action bar is a priority bar (fight, support, objective). Every hero has the three basic abilities and 1 to 3 others, uses the active one for the priority (to fight, an attack or a block), which the player chooses, and picks targets to suit. |
 | - | **Ability resource** (done) | Abilities cost Focus, which builds back, and heroes have a bar for it. |
-| - | **Hero panel** | Each hero has a panel with a portrait, health and resource bars and icons for their abilities, with tooltips, in place of the ability picker (`DESIGN.md`, Hero panel). |
+| - | **Hero panel** (done) | Each hero has a panel with a portrait, health and resource bars and icons for their abilities, with tooltips, in place of the ability picker (`DESIGN.md`, Hero panel). |
 | 5 | **Saving** | The heroes are in a campaign state that is saved, belonging to the player's organisation, and are the same after quitting. |
 
 **Phase 3, Agency**: ends with the whole loop, from a solo hero to a team.
@@ -137,7 +137,7 @@ Wanted, but not yet ordered or dated, apart from Next above.
 It is called Focus (`DESIGN.md`, Abilities and priorities). Its numbers are in `CAMPAIGN.md`.
 
 - Later there may be more than one kind of resource.
-- Its bar shows for heroes only. Costs are not shown until the hero panel.
+- Its bar shows for heroes only. Costs show in the hero panel tooltips.
 
 ### Ability experience
 
