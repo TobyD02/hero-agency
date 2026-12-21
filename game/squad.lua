@@ -1,5 +1,6 @@
 local characters = require("game.config.characters")
 local class = require("core.class")
+local Log = require("core.log")
 
 ---@class SquadMember
 ---@field health number None left means down
@@ -33,6 +34,7 @@ function Squad:restore()
 	for _, member in ipairs(self._members) do
 		member.health = characters.hero.health
 	end
+	Log.info("Squad restored")
 end
 
 --- Whether every member is down

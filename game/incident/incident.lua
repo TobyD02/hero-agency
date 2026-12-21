@@ -2,6 +2,7 @@ local characters = require("game.config.characters")
 local Civilian = require("game.incident.civilian")
 local class = require("core.class")
 local config = require("game.config.incident")
+local Log = require("core.log")
 local Pathfinding = require("core.math.pathfinding")
 local Unit = require("game.incident.unit")
 local Vec2 = require("core.math.vec2")
@@ -19,6 +20,7 @@ local Vec2 = require("core.math.vec2")
 ---@field _selected Unit[] The heroes that orders go to
 ---@field _paused boolean
 ---@field _slowed boolean
+---@field _decided boolean Whether the outcome has been logged
 local Incident = class()
 
 --- Far enough to hit any of the eight neighbouring tiles
@@ -26,13 +28,24 @@ local REACH = 1.5
 
 ---@param tiles Vec2[]
 ---@param character Character
+---@param kind string Numbered to name each unit
 ---@return Unit[]
-local function unitsAt(tiles, character)
+local function unitsAt(tiles, character, kind)
 	local units = {}
-	for _, tile in ipairs(tiles) do
-		table.insert(units, Unit.new(tile, character))
+	for index, tile in ipairs(tiles) do
+		table.insert(units, Unit.new(tile, character, nil, kind .. " " .. index))
 	end
 	return units
+end
+
+---@param units Unit[]
+---@return string[]
+local function namesOf(units)
+	local names = {}
+	for index, unit in ipairs(units) do
+		names[index] = unit:getName()
+	end
+	return names
 end
 
 ---@param units Unit[]
@@ -74,13 +87,13 @@ function Incident.new(layout, squad, stopType)
 
 	local heroes = {}
 	for index, member in ipairs(members) do
-		heroes[index] = Unit.new(starts[index], characters.hero, member.health)
+		heroes[index] = Unit.new(starts[index], characters.hero, member.health, "hero " .. index)
 	end
 
 	local civilians, timeLeft = {}, nil
 	if stopType == "rescue" then
 		for index, tile in ipairs(layout:getCivilianStarts()) do
-			civilians[index] = Civilian.new(tile)
+			civilians[index] = Civilian.new(tile, "civilian " .. index)
 		end
 		assert(#civilians > 0, "rescue layout has no civilians")
 		timeLeft = config.rescueTimeLimit
@@ -91,9 +104,9 @@ function Incident.new(layout, squad, stopType)
 		local bossStart = assert(layout:getBossStart(), "boss layout has no boss starting tile")
 		assert(#villainStarts >= config.bossEscorts, "boss layout has too few villain starting tiles")
 		villainStarts = { unpack(villainStarts, 1, config.bossEscorts) }
-		boss = Unit.new(bossStart, characters.boss)
+		boss = Unit.new(bossStart, characters.boss, nil, "boss")
 	end
-	local villains = unitsAt(villainStarts, characters.villain)
+	local villains = unitsAt(villainStarts, characters.villain, "villain")
 	table.insert(villains, boss)
 
 	local self = setmetatable({
@@ -107,7 +120,9 @@ function Incident.new(layout, squad, stopType)
 		_selected = {},
 		_paused = false,
 		_slowed = false,
+		_decided = false,
 	}, Incident)
+	Log.info("Incident started", { type = stopType, villains = #villains, civilians = #civilians })
 	self:_selectFirstStanding()
 
 	return self --[[@as Incident]]
@@ -203,11 +218,18 @@ end
 ---@param hero Unit
 function Incident:select(hero)
 	self._selected = { hero }
+	self:_logSelection()
+end
+
+---@param self Incident
+function Incident:_logSelection()
+	Log.debug("Selection", namesOf(self._selected))
 end
 
 ---@param self Incident
 function Incident:clearSelection()
 	self._selected = {}
+	self:_logSelection()
 end
 
 --- Adds a hero who is still up to the selection, or takes them out of it
@@ -217,12 +239,14 @@ function Incident:toggleSelected(hero)
 	for index, selected in ipairs(self._selected) do
 		if selected == hero then
 			table.remove(self._selected, index)
+			self:_logSelection()
 			return
 		end
 	end
 
 	if hero:isAlive() then
 		table.insert(self._selected, hero)
+		self:_logSelection()
 	end
 end
 
@@ -250,6 +274,7 @@ function Incident:selectWithin(x, y, otherX, otherY)
 
 	if #found > 0 then
 		self._selected = found
+		self:_logSelection()
 	end
 end
 
@@ -334,6 +359,7 @@ end
 function Incident:orderMove(tile)
 	local x, y = tile:xy()
 	if not self._layout:isWalkable(x, y) or self:_isTaken(tile) then
+		Log.debug("Move refused", { x = x, y = y })
 		return false
 	end
 
@@ -372,6 +398,7 @@ function Incident:orderMove(tile)
 		if path then
 			hero:orderMove(path)
 			ordered = true
+			Log.debug("Move ordered", { unit = hero:getName(), x = destinationX, y = destinationY })
 		end
 	end
 
@@ -398,6 +425,7 @@ function Incident:setAction(action)
 	for _, hero in ipairs(self._selected) do
 		if hero:isAlive() then
 			hero:setAction(action)
+			Log.debug("Action set", { unit = hero:getName(), action = action })
 		end
 	end
 end
@@ -413,6 +441,7 @@ function Incident:orderAttack(villain)
 	for _, hero in ipairs(self._selected) do
 		if hero:isAlive() then
 			hero:orderAttack(villain)
+			Log.debug("Attack ordered", { unit = hero:getName(), target = villain:getName() })
 		end
 	end
 end
@@ -428,6 +457,7 @@ function Incident:orderSave(civilian)
 	for _, hero in ipairs(self._selected) do
 		if hero:isAlive() then
 			hero:orderSave(civilian)
+			Log.debug("Save ordered", { unit = hero:getName(), civilian = civilian:getName() })
 		end
 	end
 end
@@ -752,11 +782,13 @@ end
 ---@param self Incident
 function Incident:togglePause()
 	self._paused = not self._paused
+	Log.debug("Pause", { on = self._paused })
 end
 
 ---@param self Incident
 function Incident:toggleSlow()
 	self._slowed = not self._slowed
+	Log.debug("Slow motion", { on = self._slowed })
 end
 
 ---@param self Incident
@@ -807,14 +839,35 @@ function Incident:_selectFirstStanding()
 	for _, hero in ipairs(self._heroes) do
 		if hero:isAlive() then
 			self._selected = { hero }
+			self:_logSelection()
 			return
 		end
 	end
 end
 
+--- Logs the outcome the first time there is one
+---@param self Incident
+function Incident:_logOutcome()
+	local outcome = not self._decided and self:getOutcome()
+	if not outcome then
+		return
+	end
+
+	self._decided = true
+	local saved, total = self:getRescueResult()
+	Log.info("Incident decided", { outcome = outcome, saved = saved, total = total })
+end
+
 ---@param self Incident
 ---@param dt number Real seconds
 function Incident:update(dt)
+	self:_advance(dt)
+	self:_logOutcome()
+end
+
+---@param self Incident
+---@param dt number Real seconds
+function Incident:_advance(dt)
 	local scaled = dt * self:getTimeScale()
 	if scaled == 0 then
 		return

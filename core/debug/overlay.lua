@@ -1,4 +1,5 @@
 local class = require("core.class")
+local Log = require("core.log")
 
 --- Where a window opens, before it is dragged
 local WINDOW_X, WINDOW_Y = 50, 50
@@ -151,6 +152,7 @@ end
 function Overlay:keypressed(key, scancode, isRepeat)
 	if key == self._toggleKey then
 		self._visible = not self._visible
+		Log.debug("Debug overlay", { visible = self._visible })
 		return
 	end
 

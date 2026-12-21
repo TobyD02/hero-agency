@@ -2,6 +2,7 @@ local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 local warehouse = require("game.incident.layouts.warehouse")
 local Squad = require("game.squad")
+local Log = require("core.log")
 local Pathfinding = require("core.math.pathfinding")
 local Vec2 = require("core.math.vec2")
 
@@ -559,5 +560,32 @@ describe("Incident boss", function()
 		boss:takeDamage(boss:getMaxHealth())
 
 		assert.are.same({ { type = "villain_defeated" } }, incident:getEvents())
+	end)
+end)
+
+describe("Incident logging", function()
+	before_each(Log.reset)
+
+	---@param message string
+	---@return LogEntry[]
+	local function logged(message)
+		local found = {}
+		for _, entry in ipairs(Log.getEntries()) do
+			if entry.message == message then
+				table.insert(found, entry)
+			end
+		end
+		return found
+	end
+
+	it("logs a unit going down and the outcome once each", function()
+		local incident = newIncident({ "@v" })
+
+		for _ = 1, 100 do
+			incident:update(1)
+		end
+
+		assert.are.equal(1, #logged("Unit down"))
+		assert.are.equal(1, #logged("Incident decided"))
 	end)
 end)

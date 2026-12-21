@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Debug tools are being built (`docs/ROADMAP.md`): checkpoints 1 to 3 (logger, overlay,
-  console) are done; next is checkpoint 4, game logging.
+- Debug tools (`docs/ROADMAP.md`): checkpoints 1 to 4 are done. What is left is optional
+  (performance window) or a maybe (live tweaking), so ask what comes next.
 - Boss stats and points are first guesses, not yet play-tested (`game/config/`).
