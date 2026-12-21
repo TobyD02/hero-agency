@@ -1,5 +1,5 @@
 local class = require("core.class")
-local PriorityBar = require("game.incident.priority_bar")
+local Controls = require("game.incident.controls")
 local Scene = require("core.nodes.scene")
 local Constants = require("constants")
 local GameLog = require("game.incident.game_log")
@@ -32,7 +32,7 @@ local Scorer = require("game.scorer")
 ---@field _mouseY number
 ---@field _input Input
 ---@field _incident Incident
----@field _priorityBar PriorityBar Hidden once the incident is decided
+---@field _controls Controls Hidden once the incident is decided
 ---@field _view IncidentView
 ---@field _gameLog GameLog
 ---@field _effects HitEffects
@@ -106,6 +106,7 @@ function IncidentScene:onEnter(input)
 	local generated = Generator.generate(self._stopType, roomSet, self._layoutRandom)
 	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
 	self._view = IncidentView.new(self._incident, self._squad)
+	self._controls = Controls.new(self._incident, self._ui:getSize())
 	self._sounds = IncidentSounds.new(self._incident, self._audio)
 	self._gameLog = GameLog.new()
 	self._effects = HitEffects.new()
@@ -144,7 +145,10 @@ function IncidentScene:resize(width, height)
 	self._ui:resize(width, height)
 
 	local uiWidth, uiHeight = self._ui:getSize()
-	self._priorityBar = PriorityBar.new(uiWidth, uiHeight)
+	-- There is no incident until the scene is entered
+	if self._incident then
+		self._controls = Controls.new(self._incident, uiWidth, uiHeight)
+	end
 	local bounds = Rect.new((uiWidth - BUTTON_WIDTH) / 2, uiHeight - BUTTON_HEIGHT - BUTTON_GAP, BUTTON_WIDTH, BUTTON_HEIGHT)
 	self._continueButton = Button.new(bounds, "Continue", look.buttonColours)
 	local centreLeft, centreTop = uiWidth - CENTRE_WIDTH - CENTRE_GAP, uiHeight - CENTRE_HEIGHT - CENTRE_GAP
@@ -212,8 +216,7 @@ function IncidentScene:_drawUi()
 			support = self._input:nameOf("support"),
 			objective = self._input:nameOf("objective"),
 		}
-		local counts, available = self._incident:countSelectedPriorities(), self._incident:availableSelectedPriorities()
-		self._priorityBar:draw(counts, available, keys, mouseX, mouseY)
+		self._controls:draw(keys, mouseX, mouseY)
 
 		local key = self._input:nameOf("centre")
 		local disabled = not self._incident:getSelectedCentre()
@@ -242,15 +245,6 @@ function IncidentScene:_drawUi()
 	GameLogPanel.draw(self._gameLog:getLines(), HELP_MARGIN, helpTop - LOG_GAP)
 end
 
---- Sets what the selected heroes do, while there is still something to do
----@param self IncidentScene
----@param priority UnitPriority
-function IncidentScene:_setPriority(priority)
-	if not self._incident:getOutcome() then
-		self._incident:setPriority(priority)
-	end
-end
-
 --- Whether a window position is on a control, so that a click there is not one on the world
 ---@param self IncidentScene
 ---@param x number
@@ -258,7 +252,7 @@ end
 ---@return boolean
 function IncidentScene:_onControls(x, y)
 	local uiX, uiY = self._ui:fromScreen(x, y)
-	return self._priorityBar:covers(uiX, uiY) or self._centreButton:contains(uiX, uiY)
+	return self._controls:covers(uiX, uiY) or self._centreButton:contains(uiX, uiY)
 end
 
 --- A click uses a control, selects or gives an order
@@ -272,10 +266,8 @@ function IncidentScene:_click(x, y)
 
 	if self:_onControls(x, y) then
 		local uiX, uiY = self._ui:fromScreen(x, y)
-		local priority = self._priorityBar:priorityAt(uiX, uiY)
-		if priority then
+		if self._controls:click(uiX, uiY) then
 			self._audio:play("click")
-			self:_setPriority(priority)
 		elseif self._centreButton:contains(uiX, uiY) then
 			self._audio:play("click")
 			self:_centreOnSelected()
@@ -334,7 +326,9 @@ function IncidentScene:command(command)
 	elseif name == "select_all" then
 		self._incident:toggleSelectAll()
 	elseif name == "fight" or name == "support" or name == "objective" then
-		self:_setPriority(name --[[@as UnitPriority]])
+		if not self._incident:getOutcome() then
+			self._incident:setPriority(name --[[@as UnitPriority]])
+		end
 	elseif name == "confirm" then
 		local outcome = self._incident:getOutcome()
 		if outcome and self._continueButton:contains(self._ui:fromScreen(command.x, command.y)) then

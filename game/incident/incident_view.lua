@@ -48,9 +48,10 @@ local TARGET_COLOUR = { 0.9, 0.25, 0.2 }
 local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
 local HEALTH_COLOUR = { 0.3, 0.75, 0.3 }
 local DOWNED_TINT = { 0.35, 0.35, 0.35 }
---- Added to the name of a hero whose priority is not fighting
+--- Added to the name of a hero whose priority is not fighting. Kept short, as neighbours are only a
+--- tile apart.
 ---@type table<UnitPriority, string>
-local PRIORITY_MARKS = { support = "Support", objective = "Objective" }
+local PRIORITY_MARKS = { support = "Aid", objective = "Save" }
 
 ---@param incident Incident
 ---@param squad Squad The one the incident was made with
@@ -296,7 +297,7 @@ local function markFor(hero)
 		return "Down"
 	end
 
-	return PRIORITY_MARKS[hero:getPriority()] or hero:isGuarding() and hero:getLoadout():getFighting().name or nil
+	return PRIORITY_MARKS[hero:getPriority()] or hero:isGuarding() and "Guard" or nil
 end
 
 --- What to write under each hero, centred on the world position
