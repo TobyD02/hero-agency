@@ -1,6 +1,7 @@
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 local testHeroes = require("spec.heroes")
+local Squad = require("game.squad")
 local Log = require("core.log")
 local Vec2 = require("core.math.vec2")
 
@@ -329,6 +330,16 @@ describe("Incident actions", function()
 
 		assert.are.equal(100, healthAfter("block"))
 		assert.is_true(healthAfter("attack") < 100)
+	end)
+
+	it("leaves a hero without the ability doing what they were", function()
+		local squad = Squad.new({ testHeroes.profile(nil, { "basic_strike", "punch" }) })
+		local incident = Incident.new(Layout.new({ "@...." }), squad, "combat", nil, testHeroes.noLuck)
+
+		incident:setAction("block")
+		incident:setAction("heal")
+
+		assert.are.equal("attack", incident:getHeroes()[1]:getAction())
 	end)
 
 	it("goes back to attacking when ordered to attack", function()

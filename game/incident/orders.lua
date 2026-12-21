@@ -107,14 +107,15 @@ function Orders:move(tile)
 	return ordered
 end
 
---- Sets what the selected heroes do until told otherwise
+--- Sets what the selected heroes do until told otherwise. Those who cannot do it carry on as before.
 ---@param self Orders
 ---@param action UnitAction
 function Orders:setAction(action)
 	for _, hero in ipairs(self._selection:get()) do
 		if hero:isAlive() then
 			hero:setAction(action)
-			Log.debug("Action set", { unit = hero:getName(), action = action })
+			local message = hero:can(action) and "Action set" or "Action refused"
+			Log.debug(message, { unit = hero:getName(), action = action })
 		end
 	end
 end

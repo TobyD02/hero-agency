@@ -208,11 +208,26 @@ function Unit:getAction()
 	return self._action
 end
 
---- Changes what the unit does, dropping any attack order. A move order carries on.
+--- Whether its abilities allow an action. Anyone can attack.
+---@param self Unit
+---@param action UnitAction
+---@return boolean
+function Unit:can(action)
+	if action == "block" then
+		return self._character.guardedAvoidChance ~= nil
+	elseif action == "heal" then
+		return self._character.healRate ~= nil
+	end
+
+	return true
+end
+
+--- Changes what the unit does, dropping any attack order. A move order carries on. An action the
+--- unit cannot do is ignored.
 ---@param self Unit
 ---@param action UnitAction
 function Unit:setAction(action)
-	if action == self._action then
+	if action == self._action or not self:can(action) then
 		return
 	end
 

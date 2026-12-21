@@ -22,6 +22,14 @@ describe("Profile", function()
 		assert.are.equal(4, profile.healRate)
 	end)
 
+	it("lets a hero do only what their abilities allow", function()
+		local profile = testHeroes.profile(nil, { "basic_strike" })
+
+		assert.are.equal(6, profile.damage)
+		assert.is_nil(profile.healRate)
+		assert.is_nil(profile.guardedAvoidChance)
+	end)
+
 	it("takes defence from Dexterity or from toughness, whichever is better", function()
 		assert.are.equal(0.3, testHeroes.profile({ dexterity = 20 }).avoidChance)
 		assert.are.equal(0.24, testHeroes.profile({ strength = 14, constitution = 18 }).avoidChance)
