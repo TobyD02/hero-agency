@@ -158,6 +158,16 @@ Each milestone is one PR, with a commit for each step in it.
 - To decide: whether an open doorway shows anything of the room beyond, whether a room stays shown
   once the heroes leave, and what the villains in a hidden room can do.
 
+### Villain patrols
+
+Villains move about their own room until a hero comes near, rather than standing still.
+
+- Either patrol points drawn in each room, like its villain places, or simpler wandering within the
+  room.
+- A patrolling villain goes after a hero it sees, as now.
+- To decide: which of the two, whether villains go back to patrolling after losing sight of the
+  heroes, and whether the boss patrols.
+
 ### Combat timer
 
 Something that encourages the player to finish a combat incident quickly, such as a timer that counts
