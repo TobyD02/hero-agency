@@ -14,17 +14,26 @@ local SceneManager = require("core.scene_manager")
 local MissionMap = require("game.mission_map.mission_map")
 local MissionFlow = require("game.mission_flow")
 local Squad = require("game.squad")
-local PeopleGenerator = require("game.people.generator")
+local Save = require("core.save")
+local Campaign = require("game.campaign.campaign")
+local campaignConfig = require("game.config.campaign")
 local Profile = require("game.people.profile")
 local Scorer = require("game.scorer")
-
---- The mission's seed makes the heroes a stream of their own with this, as no stop has it
-local HEROES_STREAM = 0
 
 ---@type SceneManager
 local sceneManager
 ---@type Audio
 local audio
+---@type Campaign
+local campaign
+
+---@type SaveFiles
+local saveFiles = {
+	read = function(path)
+		return (love.filesystem.read(path)) -- The text only, not its size
+	end,
+	write = love.filesystem.write,
+}
 
 local function toggleFullscreen()
 	love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
@@ -54,16 +63,37 @@ sceneManager = SceneManager.new(input, { fullscreen = toggleFullscreen, mute = t
 ---@type App
 local app = sceneManager --[[@as App]]
 
-local function startMission()
-	local seed = love.math.random(1, Random.largestSeed) --[[@as integer]]
-	Log.info("Mission started", { seed = seed, squadSize = config.squadSize, floors = config.mapFloors })
-	local map = MissionMap.new(config.mapFloors, Random.new(seed):asFunction())
-	local random = Random.new(Random.derive(seed, HEROES_STREAM)):asFunction()
-	local profiles = {}
-	for index, person in ipairs(PeopleGenerator.generate(config.squadSize, random)) do
-		profiles[index] = Profile.derive(person)
-		Log.info("Hero", { name = person.firstName .. " " .. person.lastName, stats = person.stats })
+local function saveCampaign()
+	Save.write(saveFiles, campaignConfig.savePath, campaign:toData())
+end
+
+--- The campaign saved, or a new one if there is none or it can't be played
+---@return Campaign
+local function loadCampaign()
+	local data = Save.read(saveFiles, campaignConfig.savePath)
+	if data then
+		local restored, problem = Campaign.restore(data)
+		if restored then
+			return restored
+		end
+		Log.warning("Starting a new campaign", { problem = problem })
 	end
+
+	return Campaign.new(love.math.random(1, Random.largestSeed) --[[@as integer]])
+end
+
+local function startMission()
+	local seed = campaign:newMissionSeed()
+	saveCampaign() -- The campaign only changes between missions, so this keeps all of it
+	local map = MissionMap.new(config.mapFloors, Random.new(seed):asFunction())
+	local profiles = {}
+	for _, person in ipairs(campaign:getPlayerPeople()) do
+		if #profiles < config.squadSize then
+			table.insert(profiles, Profile.derive(person))
+			Log.info("Hero", { name = person.firstName .. " " .. person.lastName, stats = person.stats })
+		end
+	end
+	Log.info("Mission started", { seed = seed, squadSize = #profiles, floors = config.mapFloors })
 	local squad = Squad.new(profiles)
 	MissionFlow.new(sceneManager, map, seed, squad, Scorer.new(), audio, startMission):showMap()
 end
@@ -149,7 +179,12 @@ function love.load()
 	audio = Audio.new(love.audio --[[@as AudioBackend]], sounds)
 	audio:playMusic("theme")
 
+	campaign = loadCampaign()
 	startMission()
+end
+
+function love.quit()
+	saveCampaign()
 end
 
 function love.draw()

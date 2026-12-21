@@ -1,0 +1,107 @@
+local Campaign = require("game.campaign.campaign")
+local Save = require("core.save")
+local config = require("game.config.campaign")
+
+--- Saves and loads through text, as the game does
+---@param campaign Campaign
+---@return Campaign
+local function throughFile(campaign)
+	local data = assert(Save.parse(Save.serialise(campaign:toData())))
+	return assert(Campaign.restore(data))
+end
+
+describe("Campaign", function()
+	it("starts with the player's organisation and its heroes, each with their own ID", function()
+		local campaign = Campaign.new(7)
+
+		local people = campaign:getPlayerPeople()
+		assert.are.equal(config.startingHeroes, #people)
+		local seen = { [campaign:getPlayerOrganisation().id] = true }
+		for _, person in ipairs(people) do
+			assert.is_nil(seen[person.id])
+			seen[person.id] = true
+			assert.are.equal(campaign:getPlayerOrganisation().id, person.organisationId)
+		end
+	end)
+
+	it("starts the same from the same seed, and differently from another", function()
+		assert.are.same(Campaign.new(7):toData(), Campaign.new(7):toData())
+		assert.are_not.same(Campaign.new(7):toData().people, Campaign.new(8):toData().people)
+	end)
+
+	it("has the same heroes after being saved and loaded", function()
+		local campaign = Campaign.new(7)
+
+		local loaded = throughFile(campaign)
+
+		assert.are.same(campaign:getPlayerPeople(), loaded:getPlayerPeople())
+		assert.are.same(campaign:getPlayerOrganisation(), loaded:getPlayerOrganisation())
+	end)
+
+	it("carries on the same missions after being saved and loaded", function()
+		local campaign = Campaign.new(7)
+		campaign:newMissionSeed()
+		local loaded = throughFile(campaign)
+
+		assert.are.equal(campaign:newMissionSeed(), loaded:newMissionSeed())
+		assert.are.equal(campaign:newMissionSeed(), loaded:newMissionSeed())
+	end)
+
+	it("lists only the player's people, in the order they joined", function()
+		local data = Campaign.new(7):toData()
+		local template = data.people[2]
+		---@param id integer
+		---@param organisationId integer
+		---@return Person
+		local function copy(id, organisationId)
+			return {
+				id = id,
+				organisationId = organisationId,
+				firstName = template.firstName,
+				lastName = template.lastName,
+				look = template.look,
+				stats = template.stats,
+				abilities = template.abilities,
+			}
+		end
+		data.people[99] = copy(99, 5)
+		data.people[50] = copy(50, data.playerId)
+		local campaign = assert(Campaign.restore(data))
+
+		local ids = {}
+		for _, person in ipairs(campaign:getPlayerPeople()) do
+			table.insert(ids, person.id)
+		end
+
+		local sorted = { table.unpack(ids) }
+		table.sort(sorted)
+		assert.are.same(sorted, ids)
+		assert.are.equal(50, ids[#ids])
+		assert.are.equal(config.startingHeroes + 1, #ids)
+	end)
+
+	it("takes IDs that were never used when one is added after loading", function()
+		local data = Campaign.new(7):toData()
+
+		assert.is_true(data.nextId > data.playerId)
+		for id in pairs(data.people) do
+			assert.is_true(data.nextId > id)
+		end
+	end)
+
+	it("refuses saves it cannot play", function()
+		local good = Campaign.new(7):toData()
+
+		local wrongVersion = Campaign.new(7):toData()
+		wrongVersion.version = 99
+		local noPlayer = Campaign.new(7):toData()
+		noPlayer.playerId = 1234
+		local noPeople = Campaign.new(7):toData()
+		noPeople.people = nil
+
+		assert.is_nil(Campaign.restore(wrongVersion))
+		assert.is_nil(Campaign.restore(noPlayer))
+		assert.is_nil(Campaign.restore(noPeople))
+		assert.is_not_nil(Campaign.restore(good))
+	end)
+end)

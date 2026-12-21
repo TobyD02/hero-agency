@@ -55,3 +55,16 @@ describe("Random", function()
 		assert.are_not.equal(Random.derive(42, 1), Random.derive(43, 1))
 	end)
 end)
+
+describe("Random state", function()
+	it("carries on from the same place when made from its state", function()
+		local random = Random.new(42)
+		random:integer(1, 100)
+
+		local resumed = Random.new(random:getState())
+
+		for _ = 1, 10 do
+			assert.are.equal(random:integer(1, 1000), resumed:integer(1, 1000))
+		end
+	end)
+end)
