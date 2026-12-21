@@ -9,7 +9,7 @@ local Vec2 = require("core.math.vec2")
 ---@return Incident
 local function newIncident(rows)
 	local layout = Layout.new(rows)
-	return Incident.new(layout, testHeroes.squad(#layout:getStarts()), "combat")
+	return Incident.new(layout, testHeroes.squad(#layout:getStarts()), "combat", nil, testHeroes.noLuck)
 end
 
 describe("Incident", function()
@@ -261,7 +261,7 @@ describe("Incident squad health", function()
 		squad:getMembers()[1].health = 0
 		squad:getMembers()[2].health = 40
 
-		local incident = Incident.new(layout, squad, "combat")
+		local incident = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck)
 		local first, second = incident:getHeroes()[1], incident:getHeroes()[2]
 
 		assert.is_false(first:isAlive())
@@ -271,7 +271,7 @@ describe("Incident squad health", function()
 
 	it("stores the heroes' health in the squad", function()
 		local squad = testHeroes.squad(2)
-		local incident = Incident.new(layout, squad, "combat")
+		local incident = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck)
 		incident:getHeroes()[1]:takeDamage(30)
 		incident:getHeroes()[2]:takeDamage(200)
 
@@ -303,7 +303,7 @@ describe("Incident actions", function()
 		assert.are.equal("attack", heroes[3]:getAction())
 	end)
 
-	it("has a blocker close in, deal no damage and take half", function()
+	it("has a blocker close in and deal no damage", function()
 		local incident = newIncident({ "@...v" })
 		incident:setAction("block")
 
@@ -312,10 +312,23 @@ describe("Incident actions", function()
 		local hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
 		assert.are.equal(50, villain:getHealth())
 		assert.is_true(hero:getPosition():xy() > 1)
-		villain:takeDamage(0)
-		local before = hero:getHealth()
-		run(incident, 2)
-		assert.are.equal(before - 5, hero:getHealth())
+	end)
+
+	it("lets a guarding hero avoid hits that would otherwise land", function()
+		---@param action UnitAction
+		---@return number health
+		local function healthAfter(action)
+			local layout = Layout.new({ "@v" })
+			local incident = Incident.new(layout, testHeroes.squad(1), "combat", nil, function()
+				return 0.3
+			end)
+			incident:setAction(action)
+			run(incident, 2)
+			return incident:getHeroes()[1]:getHealth()
+		end
+
+		assert.are.equal(100, healthAfter("block"))
+		assert.is_true(healthAfter("attack") < 100)
 	end)
 
 	it("goes back to attacking when ordered to attack", function()
@@ -410,7 +423,7 @@ describe("Incident rescue", function()
 	---@param rows string[]
 	local function start(rows)
 		local layout = Layout.new(rows)
-		incident = Incident.new(layout, testHeroes.squad(#layout:getStarts()), "rescue", 60)
+		incident = Incident.new(layout, testHeroes.squad(#layout:getStarts()), "rescue", 60, testHeroes.noLuck)
 		hero = incident:getHeroes()[1]
 		civilian = incident:getCivilians()[1]
 	end
@@ -420,7 +433,7 @@ describe("Incident rescue", function()
 	end)
 
 	it("has civilians and a time limit only in a rescue", function()
-		local other = Incident.new(Layout.new({ "@.cv" }), testHeroes.squad(1), "combat")
+		local other = Incident.new(Layout.new({ "@.cv" }), testHeroes.squad(1), "combat", nil, testHeroes.noLuck)
 
 		assert.are.same({}, other:getCivilians())
 		assert.is_nil(other:getTimeLeft())
@@ -543,7 +556,7 @@ describe("Incident boss", function()
 	local layout = Layout.new({ "@......B", "v.v.v.v." })
 
 	it("has the boss as well as every ordinary villain", function()
-		local incident = Incident.new(layout, testHeroes.squad(1), "boss")
+		local incident = Incident.new(layout, testHeroes.squad(1), "boss", nil, testHeroes.noLuck)
 		local boss = assert(incident:getBoss())
 
 		assert.are.equal(5, #incident:getVillains())
@@ -552,14 +565,14 @@ describe("Incident boss", function()
 	end)
 
 	it("leaves the boss out of other incidents", function()
-		local incident = Incident.new(layout, testHeroes.squad(1), "combat")
+		local incident = Incident.new(layout, testHeroes.squad(1), "combat", nil, testHeroes.noLuck)
 
 		assert.is_nil(incident:getBoss())
 		assert.are.equal(4, #incident:getVillains())
 	end)
 
 	it("reports each villain defeated", function()
-		local incident = Incident.new(layout, testHeroes.squad(1), "boss")
+		local incident = Incident.new(layout, testHeroes.squad(1), "boss", nil, testHeroes.noLuck)
 		local boss = assert(incident:getBoss())
 		boss:takeDamage(boss:getMaxHealth())
 
@@ -607,7 +620,7 @@ describe("Incident hidden rooms", function()
 			string.rep(".", width) .. ".c" .. string.rep(".", width - 2),
 		}
 		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2 })
-		return Incident.new(layout, testHeroes.squad(1), "rescue", 60)
+		return Incident.new(layout, testHeroes.squad(1), "rescue", 60, testHeroes.noLuck)
 	end
 
 	local incident, hero, villain, villainX
@@ -627,7 +640,7 @@ describe("Incident hidden rooms", function()
 		local width = grid.cellWidth
 		local rows = { "@" .. string.rep(".", width * 3 - 1) }
 		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2, ["3,1"] = 3 })
-		local three = Incident.new(layout, testHeroes.squad(1), "combat")
+		local three = Incident.new(layout, testHeroes.squad(1), "combat", nil, testHeroes.noLuck)
 
 		assert.is_false(three:isGlimpsed(1, 1))
 		assert.is_true(three:isGlimpsed(width + 1, 1))

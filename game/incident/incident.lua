@@ -98,7 +98,7 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 		_visibility = visibility,
 		_selection = selection,
 		_orders = Orders.new(layout, occupancy, selection),
-		_behaviour = Behaviour.new(navigator, visibility, Healing.new(navigator), patrol),
+		_behaviour = Behaviour.new(navigator, visibility, Healing.new(navigator), patrol, random or math.random),
 		_objective = Objective.new(heroes, villains, civilians, timeLimit),
 		_clock = Clock.new(),
 	}, Incident)

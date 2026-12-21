@@ -294,12 +294,17 @@ function Unit:getOrderedTarget()
 	return self._target
 end
 
+--- The chance, from 0 to 1, that a hit on this unit misses
+---@param self Unit
+---@return number
+function Unit:getAvoidChance()
+	local guarded = self._action == "block" and self._character.guardedAvoidChance
+	return guarded or self._character.avoidChance
+end
+
 ---@param self Unit
 ---@param amount number
 function Unit:takeDamage(amount)
-	if self._action == "block" then
-		amount = amount * (1 - (self._character.blockReduction or 0))
-	end
 	local wasAlive = self:isAlive()
 	self._health = math.max(0, self._health - amount)
 	if not self:isAlive() then
@@ -319,15 +324,23 @@ function Unit:heal(amount)
 	end
 end
 
---- Hits the target if enough time has passed since the last attack. Reach is not checked.
+--- Attacks the target if enough time has passed since the last attack. The target may avoid it.
+--- Reach is not checked.
 ---@param self Unit
 ---@param target Unit
-function Unit:attack(target)
-	if self._cooldown <= 0 then
-		target:takeDamage(self._character.damage)
-		Log.debug("Attack", { by = self._name, target = target:getName(), targetHealth = target:getHealth() })
-		self._cooldown = self._character.attackInterval
+---@param random fun(): number From 0 up to 1, as math.random gives
+function Unit:attack(target, random)
+	if self._cooldown > 0 then
+		return
 	end
+
+	local avoided = random() < target:getAvoidChance()
+	if not avoided then
+		target:takeDamage(self._character.damage)
+	end
+	local data = { by = self._name, target = target:getName(), targetHealth = target:getHealth() }
+	Log.debug(avoided and "Attack avoided" or "Attack", data)
+	self._cooldown = self._character.attackInterval
 end
 
 ---@param self Unit

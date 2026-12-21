@@ -17,6 +17,16 @@ function heroes.profile(stats)
 	return Profile.derive({ id = 1, firstName = "Test", lastName = "Hero", look = 6, stats = all })
 end
 
+--- In place of math.random: nobody avoids a hit, and everything else stays random
+---@param ... integer
+---@return number
+function heroes.noLuck(...)
+	if ... then
+		return math.random(...)
+	end
+	return 1
+end
+
 ---@param size integer
 ---@return Squad
 function heroes.squad(size)

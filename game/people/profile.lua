@@ -5,7 +5,7 @@ local config = require("game.config.people")
 ---@class Profile : Character
 ---@field person Person
 ---@field healRate number
----@field blockReduction number
+---@field guardedAvoidChance number
 
 local Profile = {}
 
@@ -20,7 +20,8 @@ end
 ---@return Profile
 function Profile.derive(person)
 	local stats = person.stats
-	local guard = math.min(config.mostGuard, strengthOf(config.guardPower, stats.constitution))
+	local defence = math.max(stats.dexterity, (stats.strength + stats.constitution) / 2)
+	local avoid = defence * config.avoidPerDefence
 
 	return {
 		person = person,
@@ -28,7 +29,8 @@ function Profile.derive(person)
 		speed = config.baseSpeed + stats.dexterity * config.speedPerDexterity,
 		damage = strengthOf(config.punchPower, stats.strength),
 		healRate = strengthOf(config.firstAidPower, stats.wisdom),
-		blockReduction = guard / 100,
+		avoidChance = math.min(config.mostAvoid, avoid),
+		guardedAvoidChance = math.min(config.mostGuardedAvoid, avoid * config.guardMultiplier),
 		attackInterval = characters.hero.attackInterval,
 		sight = characters.hero.sight,
 	}

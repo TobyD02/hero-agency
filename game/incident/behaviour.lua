@@ -6,15 +6,23 @@ local class = require("core.class")
 ---@field _visibility Visibility
 ---@field _healing Healing
 ---@field _patrol Patrol
+---@field _random fun(): number Decides whether attacks are avoided
 local Behaviour = class()
 
 ---@param navigator Navigator
 ---@param visibility Visibility
 ---@param healing Healing
 ---@param patrol Patrol
+---@param random fun(): number From 0 up to 1, as math.random gives
 ---@return Behaviour
-function Behaviour.new(navigator, visibility, healing, patrol)
-	local self = { _navigator = navigator, _visibility = visibility, _healing = healing, _patrol = patrol }
+function Behaviour.new(navigator, visibility, healing, patrol, random)
+	local self = {
+		_navigator = navigator,
+		_visibility = visibility,
+		_healing = healing,
+		_patrol = patrol,
+		_random = random,
+	}
 	return setmetatable(self, Behaviour) --[[@as Behaviour]]
 end
 
@@ -94,7 +102,7 @@ function Behaviour:act(unit, friends, enemies, dt)
 	elseif not self._navigator:inReach(unit, target) then
 		self._navigator:stepTowards(unit, target)
 	elseif unit:getAction() == "attack" then
-		unit:attack(target)
+		unit:attack(target, self._random)
 	end
 end
 

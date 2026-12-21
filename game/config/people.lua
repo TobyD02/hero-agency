@@ -13,9 +13,13 @@ return {
 	punchPower = 12,
 	--- Health a second restored by first aid, by Wisdom
 	firstAidPower = 8,
-	--- Per cent of each hit that blocking takes off, by Constitution, and the most it can
-	guardPower = 50,
-	mostGuard = 75,
+	--- Chance of avoiding a hit for each point of defence, and the most it can come to. Defence is
+	--- the better of Dexterity and the average of Strength and Constitution.
+	avoidPerDefence = 0.015,
+	mostAvoid = 0.5,
+	--- Guarding multiplies the chance by this, up to the most below
+	guardMultiplier = 3,
+	mostGuardedAvoid = 0.75,
 	--- Sprite numbers a hero can have. They repeat only once every one is taken.
 	looks = { 6, 4, 1 },
 }
