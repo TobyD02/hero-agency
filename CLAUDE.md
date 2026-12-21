@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- The MVP is done. After it, debug tools are wanted but not scheduled (`docs/ROADMAP.md`): ask
-  what comes next.
+- Debug tools are being built (`docs/ROADMAP.md`): checkpoint 1, the logger, is done; next is
+  checkpoint 2, the debug overlay.
 - Boss stats and points are first guesses, not yet play-tested (`game/config/`).

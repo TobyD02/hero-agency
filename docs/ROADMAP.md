@@ -81,20 +81,28 @@ Wanted, but not yet ordered or dated.
 
 ### Debug tools
 
-Two settings, kept separate and both set in config:
+An engine feature: it lives in `core/`, and the game only writes logs, supplies the settings and
+connects it in `main.lua`. The settings are in `game/config/debug.lua`:
 
-- **Log level**: how much is logged. `debug` is the lowest, then `info`, `warn` and `error`.
-- **Debug mode**: whether the game runs with the debug menus and log viewer.
+- **Log level**: the lowest level shown. `DEBUG` is the lowest, then `INFO`, `WARNING` and `ERROR`.
+- **Debug mode**: whether the game runs with the debug windows.
 
-| Part | Done when |
-| --- | --- |
-| **Logging** | A logger in `core/` is used across the codebase, and the config's log level filters it. |
-| **Debug UI** | In debug mode, an immediate-mode UI opens debug menus and shows the logs. |
-| **Live tweaking** (maybe) | Values in `game/config/` can be changed from the debug UI while the game runs. |
+Each checkpoint is one PR.
 
-- Things that happen often in play write `debug` logs. Occasional events write `info`.
-- Logging brings a rule in `.claude/rules/lua.md` for which level to use, so new code logs too.
-- The logger must work without LÖVE, so that code which logs can still be tested.
-- To decide: where logs go (screen, console, file), which immediate-mode library or our own, and
-  whether tweaked values are saved. Looks and layout constants at the top of files can't be tweaked
-  unless moved into config.
+| # | Checkpoint | Done when |
+| --- | --- | --- |
+| 1 | **Logger** (done) | `core/log.lua` records entries with a time, level, message and data, filtered by the config's level, and prints them to the terminal. |
+| 2 | **Debug overlay** | In debug mode, `core/debug/` shows a menu bar listing the debug windows, hidden by the backtick key. Input the GUI uses doesn't reach the game. |
+| 3 | **Console window** | Logs show with time, coloured level (grey, light blue, orange, red), message and data, with a level dropdown, auto-scroll and clear. |
+| 4 | **Game logging** | The codebase logs what it does, and `.claude/rules/lua.md` says which level to use. |
+| 5 | **Performance window** (optional) | Shows FPS and memory. |
+| - | **Live tweaking** (maybe) | Values in `game/config/` can be changed while the game runs. |
+
+- The GUI is [Slab](https://github.com/flamendless/Slab), in `lib/`, with its events forwarded by us
+  rather than hooked by it. It is not loaded outside debug mode.
+- A debug window is a title and a draw function registered with the overlay, so the game can add its
+  own.
+- Things that happen often in play log `DEBUG`. Occasional events log `INFO`.
+- The logger works without LÖVE, so that code which logs can still be tested.
+- To decide: whether logs also go to a file, and whether tweaked values are saved. Looks and layout
+  constants at the top of files can't be tweaked unless moved into config.
