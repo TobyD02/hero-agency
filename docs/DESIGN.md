@@ -129,8 +129,8 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
 ### Abilities and priorities
 
 - A person's abilities decide what they can do. The first kinds are offensive, defensive and
-  support (such as healing). Later there is utility too, such as a taunt that makes enemies go for
-  the user, or a buff to someone's defence or damage.
+  support (such as healing). Later there are buffs to someone's defence or damage, which are
+  support, and utility such as a taunt that makes enemies go for the user.
 - New abilities should be easy to add.
 - An ability has a power, and the stats of whoever uses it decide how much it does. A powerful
   punch does little for a weak hero, and a great deal once their Strength has grown. A recruit's
@@ -141,10 +141,10 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
   not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
-- What they do by themselves is a **priority**: fight, first aid, or the objective (such as saving
-  civilians). This replaces the actions below.
+- What they do by themselves is a **priority**: fight, support, or the objective (such as saving
+  civilians). Support covers every ability used on friendlies, such as first aid, healing and buffs. This replaces the actions below.
 - The priority says what to do, and the player picks which ability does it. Each hero has one active
-  ability for fighting and one for first aid, which the player can change during an incident.
+  ability for fighting and one for support, which the player can change during an incident.
 - Blocking is not a priority. A fighting hero's active ability may be an attack or a defensive one,
   so a player might make a block active while the resource builds, then switch to a costly attack.
 - Basic first aid only stabilises: it gets a downed person back up on 1 health. Every other healing

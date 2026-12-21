@@ -55,5 +55,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 - The game log is done (PR #44). Its flashes and "blocked", and the avoid chances, are unconfirmed in play.
 - Next: milestone 4, Priorities (`docs/ROADMAP.md`, The plan; `docs/DESIGN.md`, Abilities and priorities).
-- Ability resource and choosing active abilities come after it.
+- Branch from `main` once PR #46 is merged. Ability resource and choosing active abilities come after.
+- First confirm the proposed new abilities (under the plan table).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).
