@@ -222,7 +222,7 @@ as icons.
   chance of avoiding a hit it is expected to give that hero.
 
 Built: every hero in the squad has a panel, in a column down the right, selected or not, and
-clicking a portrait selects them. The icons are the first word of the ability's name until there
+clicking a portrait selects them. The icons are the first word of the ability's name, ending "..." where cut, until there
 is art. The tooltip shows the name, power, cost and, for a guard, the chance of avoiding a hit; it
 does not yet show expected damage or healing.
 

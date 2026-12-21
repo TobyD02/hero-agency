@@ -16,6 +16,7 @@ local HeroPanel = class()
 ---@field portrait Rect
 ---@field health Rect
 ---@field focus Rect
+---@field mode Rect
 ---@field abilities { ability: CharacterAbility, bounds: Rect }[]
 
 ---@class HeroPanelHit
@@ -24,7 +25,7 @@ local HeroPanel = class()
 ---@field portrait boolean
 
 local WIDTH = 250
-local HEIGHT = 62
+local HEIGHT = 76
 local GAP = 6
 local MARGIN = 8
 local TOP = 8
@@ -37,8 +38,17 @@ local FOCUS_HEIGHT = 6
 local ABILITY_WIDTH = 44
 local ABILITY_HEIGHT = 22
 local ABILITY_GAP = 3
---- Longest label on an ability's icon, as there is no art for them yet
-local LABEL_LENGTH = 5
+--- Shown where an ability's name is cut short, as there is no art for icons yet
+local ELLIPSIS = "..."
+--- Space kept at the sides of an icon's label
+local LABEL_MARGIN = 3
+local MODE_TOP = 25
+local MODE_HEIGHT = 14
+--- What a hero's priority is called in their panel
+---@type table<UnitPriority, string>
+local MODES = { fight = "Fighting", support = "Supporting", objective = "Objective" }
+local ICON_FILL = { 0.14, 0.14, 0.16 }
+local ICON_HOVER_FILL = { 0.22, 0.22, 0.25 }
 local PORTRAIT_COLOUR = { 0.08, 0.08, 0.1 }
 local PANEL_COLOUR = { 0.1, 0.1, 0.12 }
 local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
@@ -78,11 +88,38 @@ function HeroPanel.shown(abilities, priority)
 	return shown
 end
 
---- What is written on an ability's icon
+--- What is written on an ability's icon: its first word, with "..." where anything is left out
 ---@param name string
+---@param fits fun(text: string): boolean Whether the text fits on the icon
 ---@return string
-function HeroPanel.iconLabel(name)
-	return name:match("^%S+"):sub(1, LABEL_LENGTH)
+function HeroPanel.iconLabel(name, fits)
+	local word = name:match("^%S+") --[[@as string]]
+	if word == name and fits(word) then
+		return word
+	end
+
+	while #word > 0 and not fits(word .. ELLIPSIS) do
+		word = word:sub(1, -2)
+	end
+
+	return word .. ELLIPSIS
+end
+
+--- What a hero is doing, written in their panel
+---@param hero Unit
+---@return string
+function HeroPanel.describeMode(hero)
+	if not hero:isAlive() then
+		return "Down"
+	end
+
+	local mode = MODES[hero:getPriority()]
+	if hero:getPriority() == "objective" then
+		return mode
+	end
+
+	local slot = hero:getPriority() == "support" and "support" or "fight"
+	return mode .. ": " .. hero:getLoadout():getActive(slot).name
 end
 
 --- Where everything in the panel goes
@@ -106,6 +143,7 @@ function HeroPanel:arrange(index, abilities)
 		portrait = Rect.new(left + PADDING, top + PADDING, PORTRAIT_SIZE, PORTRAIT_SIZE),
 		health = Rect.new(barLeft, top + PADDING, barWidth, HEALTH_HEIGHT),
 		focus = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + 3, barWidth, FOCUS_HEIGHT),
+		mode = Rect.new(barLeft, top + MODE_TOP, barWidth, MODE_HEIGHT),
 		abilities = entries,
 	}
 end
@@ -192,6 +230,17 @@ local function drawBar(rect, colour, fraction, spent)
 	love.graphics.rectangle("fill", x, y, width * math.max(0, math.min(1, fraction)), height)
 end
 
+---@param font love.Font
+---@param width number
+---@return fun(text: string): boolean fits Whether the text is no wider than that in the font
+local function fitsWithin(font, width)
+	---@param text string
+	---@return boolean
+	return function(text)
+		return font:getWidth(text) <= width
+	end
+end
+
 --- A box of text beside the panel, so it does not hide the one hovered
 ---@param left number
 ---@param text string
@@ -234,19 +283,25 @@ function HeroPanel:draw(heroes, selected, portraits, mouseX, mouseY)
 		drawBar(layout.health, HEALTH_COLOUR, hero:getHealth() / hero:getMaxHealth(), HEALTH_LOST_COLOUR)
 		drawBar(layout.focus, FOCUS_COLOUR, hero:getFocus():get() / hero:getFocus():getMost(), FOCUS_SPENT_COLOUR)
 
+		love.graphics.setColor(look.textColour)
+		local modeX, modeY, modeWidth = layout.mode:getValues()
+		love.graphics.printf(HeroPanel.describeMode(hero), modeX, modeY, modeWidth, "left")
+
 		local slot = hero:getPriority() == "support" and "support" or "fight"
 		local active = hero:getLoadout():getActive(slot)
 		for _, entry in ipairs(layout.abilities) do
 			local hovered = entry.bounds:contains(mouseX, mouseY)
 			local bx, by, bw, bh = entry.bounds:getValues()
 			local lit = entry.ability == active
-			love.graphics.setColor(hovered and look.buttonColours.hover or look.buttonColours.fill)
+			love.graphics.setColor(hovered and ICON_HOVER_FILL or ICON_FILL)
 			love.graphics.rectangle("fill", bx, by, bw, bh)
 			local tint = lit and 1 or INACTIVE_TINT
 			love.graphics.setColor(tint, tint, tint)
 			love.graphics.rectangle("line", bx, by, bw, bh)
 			local textHeight = love.graphics.getFont():getHeight()
-			love.graphics.printf(HeroPanel.iconLabel(entry.ability.name), bx, by + (bh - textHeight) / 2, bw, "center")
+			local font = love.graphics.getFont()
+			local label = HeroPanel.iconLabel(entry.ability.name, fitsWithin(font, bw - LABEL_MARGIN * 2))
+			love.graphics.printf(label, bx, by + (bh - textHeight) / 2, bw, "center")
 			if hovered then
 				tooltip, tooltipPanel = HeroPanel.describeAbility(hero, entry.ability), layout.bounds
 			end

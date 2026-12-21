@@ -53,9 +53,33 @@ describe("HeroPanel", function()
 		assert.is_false(panel:covers(1, x + 1, y + 1))
 	end)
 
-	it("shortens an ability's name to fit its icon", function()
-		assert.are.equal("Basic", HeroPanel.iconLabel("Basic strike"))
-		assert.are.equal("Field", HeroPanel.iconLabel("Field medicine"))
-		assert.are.equal("Mendi", HeroPanel.iconLabel("Mending touch"))
+	it("cuts an ability's name to its first word, and adds dots where it is cut", function()
+		---@param limit integer
+		---@return fun(text: string): boolean
+		local function within(limit)
+			return function(text)
+				return #text <= limit
+			end
+		end
+
+		assert.are.equal("Guard", HeroPanel.iconLabel("Guard", within(7)))
+		assert.are.equal("First...", HeroPanel.iconLabel("First aid", within(8)))
+		assert.are.equal("Mend...", HeroPanel.iconLabel("Mending touch", within(7)))
+		assert.are.equal("Iro...", HeroPanel.iconLabel("Iron guard", within(6)))
+	end)
+
+	it("says what a hero is doing", function()
+		local incident = Incident.new(Layout.new({ "@" }), testHeroes.squad(1), "combat")
+		local hero = incident:getHeroes()[1]
+		assert.are.equal("Fighting: Punch", HeroPanel.describeMode(hero))
+
+		incident:chooseAbility(hero, "guard")
+		assert.are.equal("Fighting: Guard", HeroPanel.describeMode(hero))
+
+		incident:setPriority("support")
+		assert.are.equal("Supporting: Field medicine", HeroPanel.describeMode(hero))
+
+		incident:setPriority("objective")
+		assert.are.equal("Objective", HeroPanel.describeMode(hero))
 	end)
 end)
