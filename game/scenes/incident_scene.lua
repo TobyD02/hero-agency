@@ -49,6 +49,7 @@ local HELP = {
 		{ command = "pause", text = "pause" },
 		{ command = "slow", text = "slow" },
 	},
+	{ { command = "pan", text = "pan" } },
 	{
 		{ command = "select_all", text = "select all or none" },
 		{ command = "fullscreen", text = "fullscreen" },
@@ -281,6 +282,13 @@ end
 ---@param _dy number
 function IncidentScene:mousemoved(x, y, _dx, _dy)
 	self._mouseX, self._mouseY = x, y
+
+	-- The world follows the pointer
+	local dragX, dragY = self._input:takeDrag("pan")
+	if dragX and dragY then
+		local scale = self._camera:getScale()
+		self._camera:pan(-dragX / scale, -dragY / scale)
+	end
 end
 
 ---@param dt number

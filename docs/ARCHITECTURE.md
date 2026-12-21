@@ -40,7 +40,7 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
   `main.lua` gives it. `slab_scroll.lua` reaches into Slab for both, so check it when updating Slab.
 - `input/`: `Input` turns keys and mouse buttons into named commands, as its bindings say. It tells
   a click from a drag, describes the bindings for on-screen help, and carries the pointer position
-  with every command. Scenes ask it whether a command's key is held, which it polls, so the overlay
+  with every command. Scenes ask it how far a drag has moved, and whether a command's key is held, which it polls, so the overlay
   cannot keep held keys from the game. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`. A `Camera` shows
   the world around its position, zoomed so that a given area fits the window, and converts between
@@ -92,8 +92,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   the layout's villains. `getEvents` reports what has happened (villains defeated, civilians saved,
   a rescue finished) without scoring it. Positions are in tiles. `IncidentView` draws it all in the world. `Incident:update` is the only place time is scaled. The scene shows Continue once the
   incident is won or lost, and
-  stores the heroes' health in the squad on the way out. The arrow keys pan the scene's camera,
-  whose position stays inside the layout. A layout too big to fit starts centred on the selection. A hero with no health starts down.
+  stores the heroes' health in the squad on the way out. The arrow keys and dragging with the
+  middle or right button pan the scene's camera, whose position stays inside the layout. A layout too big to fit starts centred on the selection. A hero with no health starts down.
 
 ## Tests
 

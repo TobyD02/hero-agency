@@ -6,6 +6,7 @@ local BINDINGS = {
 	{ command = "select", button = 1 },
 	{ command = "toggle", button = 1, modifier = "shift" },
 	{ command = "box", button = 1, gesture = "drag" },
+	{ command = "grab", button = 3, gesture = "drag" },
 	{ command = "pause", key = "space" },
 	{ command = "cancel", key = "escape" },
 }
@@ -93,6 +94,22 @@ describe("Input", function()
 
 		input:mousereleased(50, 60, 1)
 		assert.is_nil(input:getDrag("box"))
+	end)
+
+	it("gives how far a drag has moved since last asked", function()
+		input:mousepressed(10, 10, 3)
+		input:mousemoved(12, 10)
+		assert.is_nil(input:takeDrag("grab"))
+
+		input:mousemoved(30, 15)
+		assert.are.same({ 20, 5 }, { input:takeDrag("grab") })
+
+		-- Still the same drag back where it began
+		input:mousemoved(10, 10)
+		assert.are.same({ -20, -5 }, { input:takeDrag("grab") })
+
+		input:mousereleased(10, 10, 3)
+		assert.is_nil(input:takeDrag("grab"))
 	end)
 
 	it("names what is bound to a command", function()
