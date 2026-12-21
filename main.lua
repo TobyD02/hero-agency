@@ -56,8 +56,8 @@ local function addDebugOverlay()
 	local overlay = require("core.debug.overlay").new(Slab, sceneManager, debugConfig.toggleKey)
 	app = overlay --[[@as App]]
 
-	local scrollToBottom = require("core.debug.slab_scroll")
-	local console = require("core.debug.console").new(scrollToBottom)
+	local scroll = require("core.debug.slab_scroll")
+	local console = require("core.debug.console").new(scroll --[[@as ListScroll]])
 	overlay:addWindow("Console", function(gui)
 		console:draw(gui)
 	end)

@@ -18,15 +18,19 @@ local LEVEL_COLOURS = {
 
 --- The debug window showing the log. Its level dropdown sets the logger's level, so it changes what
 --- the terminal prints too.
+---@class ListScroll Both act on a list box of the current window, before it begins
+---@field toBottom fun(listId: string)
+---@field isScrollingUp fun(listId: string): boolean
+
 ---@class Console
----@field _scrollToBottom fun(listId: string)
+---@field _scroll ListScroll
 ---@field _autoScroll boolean
 local Console = class()
 
----@param scrollToBottom fun(listId: string) Scrolls a list box of the current window, before it begins
+---@param scroll ListScroll
 ---@return Console
-function Console.new(scrollToBottom)
-	local self = setmetatable({ _scrollToBottom = scrollToBottom, _autoScroll = true }, Console)
+function Console.new(scroll)
+	local self = setmetatable({ _scroll = scroll, _autoScroll = true }, Console)
 	return self --[[@as Console]]
 end
 
@@ -58,8 +62,12 @@ end
 function Console:draw(gui)
 	self:_controls(gui)
 
+	-- Or the player could not look back, as every frame goes back to the bottom
+	if self._autoScroll and self._scroll.isScrollingUp(LIST_ID) then
+		self._autoScroll = false
+	end
 	if self._autoScroll then
-		self._scrollToBottom(LIST_ID)
+		self._scroll.toBottom(LIST_ID)
 	end
 
 	gui.BeginListBox(LIST_ID, { W = LIST_WIDTH, H = LIST_HEIGHT })
