@@ -58,6 +58,13 @@ function Random:integer(min, max)
 	return min + math.floor(fraction * (max - min + 1))
 end
 
+--- Where the stream has got to. `Random.new` given it carries on from the same place.
+---@param self Random
+---@return integer
+function Random:getState()
+	return self._state
+end
+
 --- This stream's `integer` as a plain function, for code that is given one
 ---@param self Random
 ---@return fun(min: integer, max: integer): integer

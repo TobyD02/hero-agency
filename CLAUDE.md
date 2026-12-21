@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Hero panel is done and merged (#49), with the debug bar now above the game, and squads of 4.
-- Next: the Saving milestone (`docs/ROADMAP.md`, Phase 2, milestone 5). Ask before starting.
+- Saving is done (milestone 5, PR open): heroes live in a saved `Campaign` (`docs/ARCHITECTURE.md`).
+- Next: Phase 3, milestone 6, Clock and calls (`docs/ROADMAP.md`). Ask before starting.
 - Unconfirmed in play: Focus costs, hero range, priorities, the log, avoid chances, and tooltips (no expected damage yet).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

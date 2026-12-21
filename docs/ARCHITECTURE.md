@@ -20,8 +20,7 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 
 ## Randomness
 
-`main.lua` picks a seed for each mission and logs it. The mission map is generated from it, the
-heroes from a stream derived from it, and each
+The campaign's own stream, saved with it, gives each mission a seed, which `main.lua` logs. The mission map is generated from it, and each
 stop's layout from the seed derived from it and the stop's ID, so a layout does not depend on the
 order stops are played in. Only what is generated is reproduced: patrols and avoided hits use `math.random`, and a
 fight also depends on frame timing and the player's orders. When debugging a layout, note the logged
@@ -65,6 +64,10 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
   text and controls in: placed by the window's edges, larger in a big window, never smaller than
   designed.
 - `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
+- `save.lua`: `Save` writes a plain table (tables, strings, numbers and booleans) as a Lua file and
+  reads it back, through file functions it is given (`main.lua` gives it `love.filesystem`'s). Keys
+  are sorted so the same table gives the same text. Reading runs the text with no access to
+  anything, refuses compiled code, and gives nil, with a warning, for a damaged file.
 - `math/`: `Vec2`, `Rect`, and `Pathfinding` (A* on a square grid, eight directions, no cutting
   past a blocked tile).
 
@@ -88,8 +91,16 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   speed, the chance of avoiding a hit, and each ability with its stat counted. `Focus.derive` gets
   both Focus numbers from the average of the six stats, for heroes and for the villains and civilians
   in `config/characters.lua`, which are not generated people and have their stats set there. All are
-  plain Lua and tested. Charisma only scales abilities, and there is no accuracy. Each mission gets
-  new heroes.
+  plain Lua and tested. Charisma only scales abilities, and there is no accuracy. The campaign makes the heroes once, and they
+  are the same in every mission and after quitting.
+- `campaign/`: `Campaign` is the saved state (`CAMPAIGN.md`, Saved data): the player's
+  organisation, the people and the campaign's random stream, with IDs taken from one counter. It
+  is made from a seed or restored from a save (`restore` refuses one it cannot play), and
+  `toData` gives what to write. Only the player's heroes, in the order they joined, are played, up to
+  the squad size. `main.lua` loads it at the start, or makes a new one, and writes it at the start of each
+  mission, which is when the next mission's seed is taken, and on quitting. Nothing in it changes during a mission.
+  The save is `campaign.lua` in LÖVE's save folder (`config/campaign.lua`). There are no calls,
+  clock or money yet.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A supply stop restores
   the squad and has no incident. The summary follows the boss incident, or any incident that leaves

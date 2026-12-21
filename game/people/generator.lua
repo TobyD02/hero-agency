@@ -10,6 +10,7 @@ local statList = require("game.people.stats")
 ---@field look integer Sprite number
 ---@field stats Stats
 ---@field abilities AbilityId[]
+---@field organisationId integer? The organisation they belong to, if any
 
 local Generator = {}
 

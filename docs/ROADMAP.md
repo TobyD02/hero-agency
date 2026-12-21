@@ -106,7 +106,7 @@ starts with.
 | 4 | **Priorities** (done) | The action bar is a priority bar (fight, support, objective). Every hero has the three basic abilities and 1 to 3 others, uses the active one for the priority (to fight, an attack or a block), which the player chooses, and picks targets to suit. |
 | - | **Ability resource** (done) | Abilities cost Focus, which builds back, and heroes have a bar for it. |
 | - | **Hero panel** (done) | Each hero has a panel with a portrait, health and resource bars and icons for their abilities, with tooltips, in place of the ability picker (`DESIGN.md`, Hero panel). |
-| 5 | **Saving** | The heroes are in a campaign state that is saved, belonging to the player's organisation, and are the same after quitting. |
+| 5 | **Saving** (done) | The heroes are in a campaign state that is saved, belonging to the player's organisation, and are the same after quitting. |
 
 **Phase 3, Agency**: ends with the whole loop, from a solo hero to a team.
 
