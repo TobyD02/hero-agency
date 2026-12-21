@@ -141,6 +141,12 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
   speciality, though not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
+- Abilities cost **Focus**, which comes back over time, so a powerful one can't be used all the
+  time. Nothing is free, the basic abilities included. How much a person holds and how fast it
+  returns grow with the average of their six stats. Attacks cost it by the use, support by the
+  second, and a block only when it stops a hit, for less than an attack. Without enough, an attack or
+  support waits and a block does not happen. Everyone follows the same rules, and each incident
+  starts full.
 - What they do by themselves is a **priority**: fight, support, or the objective (such as saving
   civilians). See Priorities, below.
 - The priority says what to do, and the player picks which ability does it. Each hero has one active

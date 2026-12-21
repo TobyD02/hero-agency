@@ -1,7 +1,10 @@
 local class = require("core.class")
+local FirstAid = require("game.incident.first_aid")
+local FocusPool = require("game.incident.focus_pool")
 local Loadout = require("game.incident.loadout")
 local Log = require("core.log")
 local PatrolState = require("game.incident.patrol_state")
+local SaveTask = require("game.incident.save_task")
 local config = require("game.config.incident")
 local Vec2 = require("core.math.vec2")
 local Walk = require("game.incident.walk")
@@ -31,8 +34,9 @@ local Walk = require("game.incident.walk")
 ---@field _priority UnitPriority
 ---@field _loadout Loadout
 ---@field _patient Unit? The friend this unit is supporting or on its way to
----@field _revived number Seconds of first aid had while down
----@field _rescue Civilian? The civilian this unit is saving or on its way to
+---@field _firstAid FirstAid Had while down
+---@field _focus FocusPool
+---@field _saveTask SaveTask The civilian this unit is saving or on its way to
 ---@field _patrol PatrolState? Without one it does not patrol
 ---@field _strolling boolean Whether the path is a step of its patrol, taken at a slower pace
 local Unit = class()
@@ -54,9 +58,11 @@ function Unit.new(tile, character, health, name)
 		_moveOrdered = false,
 		_priority = "fight",
 		_loadout = Loadout.new(character.abilities),
-		_revived = 0,
+		_firstAid = FirstAid.new(),
+		_focus = FocusPool.new(character.focus, character.focusRecovery),
 		_strolling = false,
 	}, Unit)
+	self._saveTask = SaveTask.new(self --[[@as Unit]])
 	return self --[[@as Unit]]
 end
 
@@ -95,6 +101,12 @@ end
 ---@return number
 function Unit:getMaxHealth()
 	return self._character.health
+end
+
+---@param self Unit
+---@return FocusPool
+function Unit:getFocus()
+	return self._focus
 end
 
 --- A unit with no health left is down and takes no further part
@@ -165,7 +177,7 @@ function Unit:orderMove(path)
 	self:follow(path)
 	self._moveOrdered = true
 	self._target = nil
-	self:_dropRescue()
+	self._saveTask:drop()
 end
 
 --- Makes the unit attack and go after the target until it is down, finishing any step under way
@@ -179,7 +191,7 @@ function Unit:orderAttack(target)
 	self._loadout:chooseAttack()
 	self._patient = nil
 	self._target = target
-	self:_dropRescue()
+	self._saveTask:drop()
 end
 
 ---@param self Unit
@@ -211,7 +223,7 @@ function Unit:setPriority(priority)
 	self._priority = priority
 	self._patient = nil
 	self._target = nil
-	self:_dropRescue()
+	self._saveTask:drop()
 end
 
 --- Sends the unit to save a civilian, finishing any step under way first. Its priority is kept, to
@@ -219,46 +231,30 @@ end
 ---@param self Unit
 ---@param civilian Civilian
 function Unit:orderSave(civilian)
-	-- Asking again must not restart a save under way
-	if civilian == self._rescue then
+	-- Asking again must not stop it in its tracks
+	if civilian == self._saveTask:get() then
 		return
 	end
 
-	self:_dropRescue()
 	self:follow({})
 	self._moveOrdered = false
 	self._patient = nil
 	self._target = nil
-	self._rescue = civilian
+	self._saveTask:take(civilian)
 end
 
 --- Takes on saving a civilian without being ordered to, keeping what else it was doing
 ---@param self Unit
 ---@param civilian Civilian?
 function Unit:setRescue(civilian)
-	if civilian ~= self._rescue then
-		self:_dropRescue()
-		self._rescue = civilian
-	end
+	self._saveTask:take(civilian)
 end
 
 --- The civilian it is saving, until they are saved
 ---@param self Unit
 ---@return Civilian?
 function Unit:getRescue()
-	if self._rescue and self._rescue:isSaved() then
-		self._rescue = nil
-	end
-
-	return self._rescue
-end
-
----@param self Unit
-function Unit:_dropRescue()
-	if self._rescue then
-		self._rescue:release(self)
-		self._rescue = nil
-	end
+	return self._saveTask:get()
 end
 
 ---@param self Unit
@@ -298,7 +294,14 @@ end
 ---@return boolean
 function Unit:isGuarding()
 	local ability = self._loadout:getFighting()
-	return ability.kind == "defensive" and self._priority ~= "support" and not self._rescue
+	return ability.kind == "defensive" and self._priority ~= "support" and not self:getRescue()
+end
+
+--- Whether it is guarding with the Focus to block a hit
+---@param self Unit
+---@return boolean
+function Unit:canBlock()
+	return self:isGuarding() and self._focus:has(self._loadout:getFighting().cost)
 end
 
 --- The chance, from 0 to 1, that a hit on this unit misses
@@ -306,7 +309,7 @@ end
 ---@return number
 function Unit:getAvoidChance()
 	local chance = self._character.avoidChance
-	return self:isGuarding() and Loadout.guardedChance(chance, self._loadout:getFighting()) or chance
+	return self:canBlock() and Loadout.guardedChance(chance, self._loadout:getFighting()) or chance
 end
 
 ---@param self Unit
@@ -315,7 +318,7 @@ function Unit:takeDamage(amount)
 	local wasAlive = self:isAlive()
 	self._health = math.max(0, self._health - amount)
 	if not self:isAlive() then
-		self:_dropRescue()
+		self._saveTask:drop()
 		-- Only the step under way is left, to be finished if it gets up
 		self._path = { self._path[1] }
 		self._moveOrdered = false
@@ -349,12 +352,11 @@ function Unit:tendDowned(seconds)
 		return false
 	end
 
-	self._revived = self._revived + seconds
-	if self._revived < config.reviveTime then
+	if not self._firstAid:tend(seconds) then
 		return false
 	end
 
-	self._health, self._revived = 1, 0
+	self._health = 1
 	Log.info("Unit revived", { unit = self._name })
 	return true
 end
@@ -363,7 +365,7 @@ end
 ---@param self Unit
 ---@return number
 function Unit:getReviveProgress()
-	return self._revived / config.reviveTime
+	return self._firstAid:getProgress()
 end
 
 --- Whether enough time has passed since its last attack to make another
@@ -382,6 +384,7 @@ end
 ---@param self Unit
 ---@param dt number
 function Unit:update(dt)
+	self._focus:recover(dt)
 	self._cooldown = math.max(0, self._cooldown - dt)
 	local speed = self._character.speed
 	if self._strolling then

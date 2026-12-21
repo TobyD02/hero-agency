@@ -11,3 +11,4 @@ Known problems in existing code that are not being fixed yet. Features belong in
 - `core/math/vec2.lua`: shared constants (`Vec2.ONE` etc.) are mutable and held by reference.
 - `game/`, `core/ui/button.lua`: shapes drawn directly with `love.graphics` need replacing with sprites.
 - `spec/`: tests repeat values from `game/config/`, so tuning them breaks tests.
+- Villains and civilians are not `Person` records like heroes: their numbers are set in `config/characters.lua`.

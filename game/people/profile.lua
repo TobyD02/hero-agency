@@ -1,6 +1,7 @@
 local abilities = require("game.content.abilities")
 local characters = require("game.config.characters")
 local config = require("game.config.people")
+local Focus = require("game.people.focus")
 
 --- What an incident needs to play a person, worked out from who they are
 ---@class Profile : Character
@@ -19,7 +20,7 @@ local function workOut(id, stats)
 		strength = ability.power * stats[ability.stat] / config.averageStat
 	end
 
-	return { id = id, name = ability.name, kind = ability.kind, strength = strength }
+	return { id = id, name = ability.name, kind = ability.kind, strength = strength, cost = ability.cost }
 end
 
 ---@param person Person
@@ -27,6 +28,8 @@ end
 function Profile.derive(person)
 	local stats = person.stats
 	local defence = math.max(stats.dexterity, (stats.strength + stats.constitution) / 2)
+
+	local focus, focusRecovery = Focus.derive(stats)
 
 	local known = {}
 	for index, id in ipairs(person.abilities) do
@@ -37,6 +40,8 @@ function Profile.derive(person)
 	return {
 		person = person,
 		health = stats.constitution * config.healthPerConstitution,
+		focus = focus,
+		focusRecovery = focusRecovery,
 		speed = config.baseSpeed + stats.dexterity * config.speedPerDexterity,
 		avoidChance = math.min(config.mostAvoid, defence * config.avoidPerDefence),
 		attackInterval = characters.hero.attackInterval,
