@@ -46,6 +46,16 @@ local function startMission()
 	MissionFlow.new(sceneManager, map, Squad.new(config.squadSize), Scorer.new(), startMission):showMap()
 end
 
+---@return number kilobytes
+local function luaMemory()
+	return collectgarbage("count")
+end
+
+---@return number bytes
+local function textureMemory()
+	return love.graphics.getStats().texturememory
+end
+
 --- Puts the debug overlay in front of the scenes. Nothing of it is loaded otherwise.
 local function addDebugOverlay()
 	-- `any` because Slab's own type definitions don't match its code
@@ -60,6 +70,15 @@ local function addDebugOverlay()
 	local console = require("core.debug.console").new(scroll --[[@as ListScroll]])
 	overlay:addWindow("Console", function(gui)
 		console:draw(gui)
+	end)
+
+	local performance = require("core.debug.performance").new({
+		fps = love.timer.getFPS,
+		luaMemory = luaMemory,
+		textureMemory = textureMemory,
+	})
+	overlay:addWindow("Performance", function(gui)
+		performance:draw(gui)
 	end)
 
 	-- Events only the GUI uses
