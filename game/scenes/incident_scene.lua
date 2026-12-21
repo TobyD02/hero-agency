@@ -6,8 +6,8 @@ local look = require("game.config.look")
 local Incident = require("game.incident.incident")
 local IncidentView = require("game.incident.incident_view")
 local Layout = require("game.incident.layout")
-local Arrangement = require("game.incident.arrangement")
-local fixedArrangement = require("game.incident.fixed_arrangement")
+local Generator = require("game.incident.generator")
+local roomSet = require("game.incident.room_set")
 local Vec2 = require("core.math.vec2")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
@@ -83,7 +83,8 @@ end
 ---@param input Input
 function IncidentScene:onEnter(input)
 	self._input = input
-	self._incident = Incident.new(Layout.new(Arrangement.join(fixedArrangement)), self._squad, self._stopType)
+	local generated = Generator.generate(self._stopType, roomSet, love.math.random)
+	self._incident = Incident.new(Layout.new(generated.rows), self._squad, self._stopType, generated.rescueTime)
 	self._view = IncidentView.new(self._incident)
 
 	local bounds = self._view:getBounds()

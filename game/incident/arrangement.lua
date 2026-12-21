@@ -7,6 +7,12 @@ local grid = require("game.incident.room")
 ---@field column integer The cell its top left corner is in, counted from 1
 ---@field row integer
 
+--- A way through from a cell to the one next to it
+---@class ArrangementDoor
+---@field column integer The cell it leads from
+---@field row integer
+---@field side Side Which edge of the cell it is in
+
 local WALL = "#"
 local OUTSIDE = " "
 local CELL_WIDTH, CELL_HEIGHT = grid.cellWidth, grid.cellHeight
@@ -53,17 +59,53 @@ local function place(placements)
 	return tiles, owners
 end
 
---- The rows of the layout the placed rooms make. A doorway with no doorway facing it is walled up.
+---@type table<Side, { column: integer, row: integer }>
+local STEPS = {
+	left = { column = -1, row = 0 },
+	right = { column = 1, row = 0 },
+	up = { column = 0, row = -1 },
+	down = { column = 0, row = 1 },
+}
+
+--- The same for either of the two cells an edge is between
+---@param column integer
+---@param row integer
+---@param otherColumn integer
+---@param otherRow integer
+---@return string
+local function edgeKey(column, row, otherColumn, otherRow)
+	local key, otherKey = column .. "," .. row, otherColumn .. "," .. otherRow
+	return key < otherKey and key .. ":" .. otherKey or otherKey .. ":" .. key
+end
+
+--- The rows of the layout the placed rooms make. A doorway between rooms is walled up unless it is
+--- one of those to open and has a doorway facing it.
 ---@param placements RoomPlacement[] Rooms that do not overlap
+---@param doors ArrangementDoor[] The ways through to open
 ---@return string[]
-function Arrangement.join(placements)
+function Arrangement.join(placements, doors)
 	local tiles, owners = place(placements)
+
+	local open = {}
+	for _, door in ipairs(doors) do
+		local step = STEPS[door.side]
+		open[edgeKey(door.column, door.row, door.column + step.column, door.row + step.row)] = true
+	end
+
+	---@param x integer
+	---@param y integer
+	---@return integer column
+	---@return integer row
+	local function cellOf(x, y)
+		return math.floor((x - 1) / CELL_WIDTH) + 1, math.floor((y - 1) / CELL_HEIGHT) + 1
+	end
 
 	---@param x integer
 	---@param y integer
 	---@return integer? placement
 	local function ownerOf(x, y)
-		return owners[math.floor((x - 1) / CELL_WIDTH) + 1 .. "," .. math.floor((y - 1) / CELL_HEIGHT) + 1]
+		local column, row = cellOf(x, y)
+		return owners[column .. "," .. row]
 	end
 
 	--- Whether floor on one tile would open onto nothing from the other
@@ -74,7 +116,13 @@ function Arrangement.join(placements)
 	---@return boolean
 	local function isDeadEnd(x, y, otherX, otherY)
 		local other = tiles[otherY] and tiles[otherY][otherX]
-		return ownerOf(x, y) ~= ownerOf(otherX, otherY) and (not other or other == OUTSIDE or other == WALL)
+		if ownerOf(x, y) == ownerOf(otherX, otherY) then
+			return false
+		end
+
+		local column, row = cellOf(x, y)
+		local shut = not open[edgeKey(column, row, cellOf(otherX, otherY))]
+		return shut or not other or other == OUTSIDE or other == WALL
 	end
 
 	local rows = {}

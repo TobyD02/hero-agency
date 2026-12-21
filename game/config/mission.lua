@@ -1,6 +1,6 @@
 --- The size of a mission and of the squad sent on it
 return {
-	--- No more than the hero starting tiles in an start room, which has 8
+	--- No more than the hero starting tiles in a start room, which has 8
 	squadSize = 2,
 	--- Including the start and boss floors
 	mapFloors = 8,

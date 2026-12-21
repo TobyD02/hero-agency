@@ -55,6 +55,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Incidents have their own fail conditions. Failing one does not necessarily fail the mission, but
   counts against the mission's score. The mission fails only if the whole squad goes down.
 - Real time, with the ability to pause and slow time.
+- Each incident's layout is random: 3 to 6 rooms in a branching tree, with the heroes at one end
+  and any boss in the room furthest from them.
 - A layout may be bigger than the window. The arrow keys, or dragging with the middle or right
   button, pan it, and a button or `c` returns to the selected heroes.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
@@ -63,7 +65,7 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - A hero who goes down stays down, and can be revived later at a resupply.
 - A supply stop revives the squad and restores it to full health. It has no incident to play.
 - A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
-  has a time limit. Villains ignore civilians for now.
+  has a time limit, longer for bigger layouts. Villains ignore civilians for now.
 - Layouts have obstacles that limit movement and possibly line of sight. Some may need particular
   abilities to pass.
 - Performance is scored.

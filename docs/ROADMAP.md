@@ -128,7 +128,7 @@ Each milestone is one PR, with a commit for each step in it.
 | --- | --- | --- |
 | 1 | **Panning camera** (done) | The arrow keys and dragging with the middle or right button pan an incident, a button returns to the selected heroes, and a layout bigger than the window can be played. |
 | 2 | **Rooms** (done) | Rooms are written by hand and joined at their doorways into one layout, with unused doorways walled up. Every incident plays on a fixed arrangement of several shapes, and the warehouse is removed. |
-| 3 | **Generation** | Each incident gets a random arrangement, for every stop type, and there are enough rooms for them to feel different. |
+| 3 | **Generation** (done) | Each incident gets a random arrangement, for every stop type, and there are enough rooms for them to feel different. |
 | 4 | **Hidden rooms** | A room is hidden until a hero has entered it, as a kind of fog of war. |
 | 5 | **Patrols** | Villains move about their own room until a hero comes near, rather than standing still. |
 
