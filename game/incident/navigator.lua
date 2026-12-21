@@ -67,10 +67,48 @@ function Navigator:walkingDistance(unit, other, limit)
 	end
 end
 
---- Starts one step towards the target, going round other units. The unit waits if it is shut out.
+--- Sets off along a route that other people are in the way of: past those on the unit's own side,
+--- to the first tile it can stop on
 ---@param self Navigator
 ---@param unit Unit
 ---@param target Unit|Civilian
+---@return Unit? blocker The enemy that has to be got past first, if one does
+function Navigator:_pushThrough(unit, target)
+	local goal = target:getNextTile()
+
+	--- Civilians stay where they are, so there is no getting past one
+	---@param x number
+	---@param y number
+	---@return boolean
+	local function isPassable(x, y)
+		local tile = Vec2.new(x, y)
+		return self._layout:isWalkable(x, y) and (tile == goal or not self._occupancy:hasCivilianOn(tile))
+	end
+
+	local passed = {}
+	for _, tile in ipairs(Pathfinding.find(unit:getNextTile(), goal, isPassable) or {}) do
+		if tile == goal then
+			return
+		end
+		local enemy = self._occupancy:enemyOn(tile, unit)
+		if enemy then
+			return enemy
+		end
+
+		table.insert(passed, tile)
+		if self._occupancy:isFree(tile, unit, target) then
+			unit:follow(passed)
+			return
+		end
+	end
+end
+
+--- Starts one step towards the target, going round other units. With no way round them, it walks
+--- past its own side, and waits if there is nowhere beyond them to stop.
+---@param self Navigator
+---@param unit Unit
+---@param target Unit|Civilian
+---@return Unit? blocker An enemy that is in the only way there
 function Navigator:stepTowards(unit, target)
 	local goal = target:getNextTile()
 
@@ -82,8 +120,11 @@ function Navigator:stepTowards(unit, target)
 	end
 
 	local path = Pathfinding.find(unit:getNextTile(), goal, isOpen)
+	if not path then
+		return self:_pushThrough(unit, target)
+	end
 
-	if path and path[1] and path[1] ~= goal then
+	if path[1] and path[1] ~= goal then
 		unit:follow({ path[1] })
 	end
 end

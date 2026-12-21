@@ -155,7 +155,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   and questions on to them, and each has one job: `Selection` (the heroes orders go to), `Orders`,
   `Behaviour` (what a unit does each moment), `Attack`, `Healing` (the support priority),
   `Rescuing` (saving civilians), `Patrol` (with each unit's `PatrolState`), `Navigator` (walking
-  distance, steps and reach), `Walk` (moving along a path), `Occupancy` (who is on or bound for a
+  distance, steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk` (moving along a path), `Occupancy` (who is on or bound for a
   tile), `Visibility` (which rooms are shown), `Picker` (what is under a point), `Objective` (time
   limit, outcome and events) and `Clock` (pause and slow). Each unit has a `Loadout`: its abilities,
   and the one in use for fighting and for support. A unit also has a `FocusPool`, which

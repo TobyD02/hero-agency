@@ -66,6 +66,26 @@ function Occupancy:isTaken(tile, leftOut)
 	return false
 end
 
+--- The unit of the other side that is on the tile or bound for it, if one is up
+---@param self Occupancy
+---@param tile Vec2
+---@param unit Unit
+---@return Unit?
+function Occupancy:enemyOn(tile, unit)
+	local enemies = self._villains
+	for _, villain in ipairs(self._villains) do
+		if villain == unit then
+			enemies = self._heroes
+		end
+	end
+
+	for _, enemy in ipairs(enemies) do
+		if enemy:isAlive() and (enemy:getNextTile() == tile or enemy:getDestination() == tile) then
+			return enemy
+		end
+	end
+end
+
 --- Whether no unit other than these two is on the tile or bound for it
 ---@param self Occupancy
 ---@param tile Vec2

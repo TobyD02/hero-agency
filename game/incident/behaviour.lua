@@ -49,6 +49,23 @@ function Behaviour:_nearestInSight(unit, enemies)
 	return best
 end
 
+--- Attacks an enemy that is in the way, switching to an attack if a block was in use. A unit that is
+--- blocking to fight carries on doing so.
+---@param self Behaviour
+---@param unit Unit
+---@param blocker Unit?
+---@return CombatEvent? event
+function Behaviour:_breakThrough(unit, blocker)
+	if not blocker or unit:isGuarding() or not self._navigator:inReach(unit, blocker) then
+		return
+	end
+
+	if unit:getLoadout():getFighting().kind == "defensive" then
+		unit:getLoadout():chooseAttack()
+	end
+	return Attack.make(unit, blocker, self._random)
+end
+
 --- What a unit does by itself or under an attack or save order. A move order comes before both.
 ---@param self Behaviour
 ---@param unit Unit
@@ -64,12 +81,12 @@ function Behaviour:act(unit, friends, enemies, dt)
 	-- With nobody to save, a unit whose priority that is fights
 	local civilian = self._rescuing:choose(unit)
 	if civilian then
-		self._rescuing:save(unit, civilian, dt)
-		return
+		return self:_breakThrough(unit, self._rescuing:save(unit, civilian, dt))
 	end
 
 	if unit:getPriority() == "support" then
-		return self._healing:tend(unit, friends, dt)
+		local event, blocker = self._healing:tend(unit, friends, dt)
+		return event or self:_breakThrough(unit, blocker)
 	end
 
 	local target = unit:getOrderedTarget() or self:_nearestInSight(unit, enemies)
@@ -88,7 +105,7 @@ function Behaviour:act(unit, friends, enemies, dt)
 	if not target then
 		self._patrol:walk(unit, dt)
 	elseif not self._navigator:inReach(unit, target) then
-		self._navigator:stepTowards(unit, target)
+		return self:_breakThrough(unit, self._navigator:stepTowards(unit, target))
 	elseif not unit:isGuarding() then
 		return Attack.make(unit, target, self._random)
 	end

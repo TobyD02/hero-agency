@@ -61,6 +61,7 @@ end
 ---@param hero Unit
 ---@param civilian Civilian
 ---@param dt number
+---@return Unit? blocker An enemy that is in the only way there
 function Rescuing:save(hero, civilian, dt)
 	-- A step under way is finished before anything else
 	if hero:getPath()[1] then
@@ -70,7 +71,7 @@ function Rescuing:save(hero, civilian, dt)
 	if self._navigator:inReach(hero, civilian) then
 		civilian:save(hero, dt)
 	else
-		self._navigator:stepTowards(hero, civilian)
+		return self._navigator:stepTowards(hero, civilian)
 	end
 end
 

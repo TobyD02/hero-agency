@@ -476,7 +476,12 @@ describe("Incident priorities", function()
 
 		run(incident, 2)
 
-		assert.are.same(Vec2.new(7, 1), heroes[2]:getDestination())
+		-- One of them is next to the friend and the other behind, whichever got there first
+		local tiles = { heroes[1]:getDestination(), heroes[2]:getDestination() }
+		table.sort(tiles, function(a, b)
+			return (a:xy()) < (b:xy())
+		end)
+		assert.are.same({ Vec2.new(6, 1), Vec2.new(7, 1) }, tiles)
 	end)
 
 	it("saves civilians by itself when that is the priority", function()
@@ -865,4 +870,42 @@ describe("Incident patrols", function()
 		assert.are.equal(1, roomOfVillain())
 	end)
 
+end)
+
+describe("Incident with people in the way", function()
+	--- A rescue along a corridor one tile wide, so that there is no way round anyone
+	---@param row string
+	---@return Incident
+	local function corridor(row)
+		local layout = Layout.new({ row })
+		return Incident.new(layout, testHeroes.squad(#layout:getStarts()), "rescue", 1000, testHeroes.noLuck)
+	end
+
+	---@param incident Incident
+	---@param seconds number
+	local function run(incident, seconds)
+		for _ = 1, seconds * 10 do
+			incident:update(0.1)
+		end
+	end
+
+	it("walks a hero past another to reach a civilian", function()
+		local incident = corridor("@@...c")
+		incident:setPriority("objective")
+
+		run(incident, 8)
+
+		assert.is_true(incident:getCivilians()[1]:isSaved())
+		assert.are.same(Vec2.new(2, 1), incident:getHeroes()[2]:getPosition())
+	end)
+
+	it("has a hero attack a villain that is in the only way, then carry on", function()
+		local incident = corridor("@.v..c")
+		incident:setPriority("objective")
+
+		run(incident, 30)
+
+		assert.is_false(incident:getVillains()[1]:isAlive())
+		assert.is_true(incident:getCivilians()[1]:isSaved())
+	end)
 end)
