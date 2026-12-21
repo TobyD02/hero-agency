@@ -120,14 +120,12 @@ function Orders:setPriority(priority)
 	end
 end
 
---- Changes which ability the selected hero uses for its job. Ignored with several selected, as
---- their abilities differ.
+--- Changes which ability a hero uses for its job
 ---@param self Orders
+---@param hero Unit
 ---@param id AbilityId
-function Orders:chooseAbility(id)
-	local selected = self._selection:get()
-	local hero = #selected == 1 and selected[1]
-	if hero and hero:getLoadout():choose(id) then
+function Orders:chooseAbility(hero, id)
+	if hero:getLoadout():choose(id) then
 		Log.debug("Ability chosen", { unit = hero:getName(), ability = id })
 	end
 end

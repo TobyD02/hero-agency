@@ -251,11 +251,12 @@ function Incident:setPriority(priority)
 	self._orders:setPriority(priority)
 end
 
---- Changes which ability the one selected hero uses for its job
+--- Changes which ability a hero uses for its job
 ---@param self Incident
+---@param hero Unit
 ---@param id AbilityId
-function Incident:chooseAbility(id)
-	self._orders:chooseAbility(id)
+function Incident:chooseAbility(hero, id)
+	self._orders:chooseAbility(hero, id)
 end
 
 --- Orders the selected heroes to attack a villain

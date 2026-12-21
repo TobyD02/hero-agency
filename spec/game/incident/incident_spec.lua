@@ -325,22 +325,18 @@ describe("Incident priorities", function()
 		assert.are.equal("fight", heroes[3]:getPriority())
 	end)
 
-	it("changes the ability of one selected hero, but not of several at once", function()
+	it("changes the ability of the hero it is given, selected or not", function()
 		local incident = newIncident({ "@....", "@...." })
 		local first, second = incident:getHeroes()[1], incident:getHeroes()[2]
 
-		incident:chooseAbility("guard")
-		assert.are.equal("guard", first:getLoadout():getActive("fight").id)
-
-		incident:toggleSelectAll()
-		incident:chooseAbility("basic_strike")
-		assert.are.equal("guard", first:getLoadout():getActive("fight").id)
-		assert.are.equal("punch", second:getLoadout():getActive("fight").id)
+		incident:chooseAbility(second, "guard")
+		assert.are.equal("guard", second:getLoadout():getActive("fight").id)
+		assert.are.equal("punch", first:getLoadout():getActive("fight").id)
 	end)
 
 	it("has a hero fighting with a block close in and deal no damage", function()
 		local incident = newIncident({ "@...v" })
-		incident:chooseAbility("guard")
+		incident:chooseAbility(incident:getHeroes()[1], "guard")
 
 		run(incident, 3)
 
@@ -357,7 +353,7 @@ describe("Incident priorities", function()
 			local incident = Incident.new(layout, testHeroes.squad(1), "combat", nil, function()
 				return 0.2
 			end)
-			incident:chooseAbility(ability)
+			incident:chooseAbility(incident:getHeroes()[1], ability)
 			run(incident, 2)
 			return incident:getHeroes()[1]:getHealth()
 		end
@@ -369,7 +365,7 @@ describe("Incident priorities", function()
 	it("goes back to an attack when ordered to attack", function()
 		local incident = newIncident({ "@...v" })
 		local hero = incident:getHeroes()[1]
-		incident:chooseAbility("guard")
+		incident:chooseAbility(hero, "guard")
 		incident:setPriority("support")
 
 		incident:orderAttack(incident:getVillains()[1])

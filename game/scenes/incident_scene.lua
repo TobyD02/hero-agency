@@ -106,7 +106,8 @@ function IncidentScene:onEnter(input)
 	local generated = Generator.generate(self._stopType, roomSet, self._layoutRandom)
 	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
 	self._view = IncidentView.new(self._incident, self._squad)
-	self._controls = Controls.new(self._incident, self._ui:getSize())
+	local uiWidth, uiHeight = self._ui:getSize()
+	self._controls = Controls.new(self._incident, uiWidth, uiHeight, self._view:getPortraits())
 	self._sounds = IncidentSounds.new(self._incident, self._audio)
 	self._gameLog = GameLog.new()
 	self._effects = HitEffects.new()
@@ -147,7 +148,7 @@ function IncidentScene:resize(width, height)
 	local uiWidth, uiHeight = self._ui:getSize()
 	-- There is no incident until the scene is entered
 	if self._incident then
-		self._controls = Controls.new(self._incident, uiWidth, uiHeight)
+		self._controls = Controls.new(self._incident, uiWidth, uiHeight, self._view:getPortraits())
 	end
 	local bounds = Rect.new((uiWidth - BUTTON_WIDTH) / 2, uiHeight - BUTTON_HEIGHT - BUTTON_GAP, BUTTON_WIDTH, BUTTON_HEIGHT)
 	self._continueButton = Button.new(bounds, "Continue", look.buttonColours)

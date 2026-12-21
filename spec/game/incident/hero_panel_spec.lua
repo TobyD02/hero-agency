@@ -1,0 +1,61 @@
+local HeroPanel = require("game.incident.hero_panel")
+local testHeroes = require("spec.heroes")
+local Incident = require("game.incident.incident")
+local Layout = require("game.incident.layout")
+
+local WIDTH = 1280
+
+describe("HeroPanel", function()
+	local panel = HeroPanel.new(WIDTH)
+	local abilities = testHeroes.profile(nil, { "basic_strike", "guard", "first_aid" }).abilities
+
+	it("shows fighting abilities for fighting and the objective, and support ones for support", function()
+		---@param priority UnitPriority
+		---@return AbilityId[]
+		local function ids(priority)
+			local found = {}
+			for _, ability in ipairs(HeroPanel.shown(abilities, priority)) do
+				table.insert(found, ability.id)
+			end
+			return found
+		end
+
+		assert.are.same({ "basic_strike", "guard" }, ids("fight"))
+		assert.are.same({ "basic_strike", "guard" }, ids("objective"))
+		assert.are.same({ "first_aid" }, ids("support"))
+	end)
+
+	it("stacks the panels down the window and lays the abilities out in a row", function()
+		local first, second = panel:arrange(1, abilities), panel:arrange(2, abilities)
+		local _, firstTop = first.bounds:getValues()
+		local _, secondTop = second.bounds:getValues()
+		assert.is_true(secondTop > firstTop)
+		assert.are.equal(3, #first.abilities)
+		assert.is_true(first.abilities[2].bounds:getValues() > first.abilities[1].bounds:getValues())
+	end)
+
+	it("finds the portrait, an ability, and the rest of a panel", function()
+		local incident = Incident.new(Layout.new({ "@@" }), testHeroes.squad(2), "combat")
+		local heroes = incident:getHeroes()
+		local layout = panel:arrange(2, HeroPanel.shown(heroes[2]:getLoadout():getAll(), "fight"))
+
+		local x, y = layout.portrait:getValues()
+		local hit = assert(panel:hitAt(heroes, x + 1, y + 1))
+		assert.are.equal(heroes[2], hit.hero)
+		assert.is_true(hit.portrait)
+
+		local ax, ay = layout.abilities[1].bounds:getValues()
+		hit = assert(panel:hitAt(heroes, ax + 1, ay + 1))
+		assert.are.equal(layout.abilities[1].ability, hit.ability)
+
+		assert.is_nil(panel:hitAt(heroes, 10, 10))
+		assert.is_true(panel:covers(2, x + 1, y + 1))
+		assert.is_false(panel:covers(1, x + 1, y + 1))
+	end)
+
+	it("shortens an ability's name to fit its icon", function()
+		assert.are.equal("Basic", HeroPanel.iconLabel("Basic strike"))
+		assert.are.equal("Field", HeroPanel.iconLabel("Field medicine"))
+		assert.are.equal("Mendin", HeroPanel.iconLabel("Mending touch"))
+	end)
+end)
