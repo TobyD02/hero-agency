@@ -130,6 +130,38 @@ starts with.
 
 Wanted, but not yet ordered or dated, apart from Next above.
 
+### Ability resource
+
+Using an ability costs a resource (not yet named, something like stamina or mana) that comes back
+over time, so a powerful ability can't be used all the time.
+
+- A stat sets both how much a hero can hold and how fast it comes back, so the most can grow.
+- A powerful ability might cost something like 90.
+- The basic strike is an ordinary ability that every hero is given, with a cost and scaling like any
+  other. Nothing is free.
+- A hero can have several abilities of one kind, such as two attacks. The player assigns which is
+  active, which needs more UI than the action bar.
+- It shows as a second bar by the health bar, in its own colour.
+- A hero with too little for their ability queues it until they have enough, much as in World of
+  Warcraft. Villains are held back the same way, so running dry needs no free attack.
+- To decide: its name, which stat, what guarding costs (once, or while held), whether villains have
+  it, and whether it carries over between incidents.
+- To decide: when. It bears on Priorities (milestone 4 of the plan), where heroes start picking
+  abilities for themselves.
+
+### Ability experience
+
+Each of a hero's abilities gains experience as it is used, and levels up on its own.
+
+- A level might add power, lower the cost, add range or area, or evolve it into another ability. This
+  includes the basic strike.
+- An ability's potential limits what levels give it. A punch levelled 100 times is very strong, but
+  never outclasses a huge explosion levelled 5 times, so using a cheap ability a lot is fine.
+- To decide: what counts as a use (a miss, a heal on someone barely hurt), and whether the player
+  chooses what a level gives.
+- It needs the ability resource and the UI for active abilities first, and saving (milestone 5 of the
+  plan) to be worth having.
+
 ### Character control (done)
 
 Heroes' actions are set from a bar at the bottom of the screen or with 1, 2 and 3, and `a` selects or
