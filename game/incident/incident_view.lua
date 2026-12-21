@@ -47,9 +47,10 @@ local DIM_WALL_COLOUR = { 0.22, 0.2, 0.2 }
 local TARGET_COLOUR = { 0.9, 0.25, 0.2 }
 local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
 local HEALTH_COLOUR = { 0.3, 0.75, 0.3 }
---- Added to the name of a hero doing something other than attacking
----@type table<UnitAction, string>
-local ACTION_MARKS = { block = "Guard", heal = "Heal" }
+local DOWNED_TINT = { 0.35, 0.35, 0.35 }
+--- Added to the name of a hero whose priority is not fighting
+---@type table<UnitPriority, string>
+local PRIORITY_MARKS = { support = "Support", objective = "Objective" }
 
 ---@param incident Incident
 ---@param squad Squad The one the incident was made with
@@ -196,17 +197,11 @@ function IncidentView:_drawUnit(unit, sprite, tint)
 	love.graphics.rectangle("fill", left, top, TILE * unit:getHealth() / unit:getMaxHealth(), HEALTH_BAR_HEIGHT)
 end
 
---- With a ring round them that fills as they are saved
----@param self IncidentView
----@param civilian Civilian
-function IncidentView:_drawCivilian(civilian)
-	local x, y = self:toWorld(civilian:getPosition())
-
-	self._civilianSprite:setPosition(Vec2.new(x, y))
-	love.graphics.setColor(look.textColour)
-	self._civilianSprite:draw()
-
-	local progress = civilian:getProgress()
+--- A ring that fills round someone being saved or given first aid
+---@param x number
+---@param y number
+---@param progress number From 0 to 1
+local function drawProgress(x, y, progress)
 	if progress > 0 then
 		local lineWidth = love.graphics.getLineWidth()
 		love.graphics.setColor(SAVE_COLOUR)
@@ -217,7 +212,29 @@ function IncidentView:_drawCivilian(civilian)
 	end
 end
 
---- Units that are down, civilians who are saved and anything in a room not yet revealed are not
+---@param self IncidentView
+---@param civilian Civilian
+function IncidentView:_drawCivilian(civilian)
+	local x, y = self:toWorld(civilian:getPosition())
+
+	self._civilianSprite:setPosition(Vec2.new(x, y))
+	love.graphics.setColor(look.textColour)
+	self._civilianSprite:draw()
+	drawProgress(x, y, civilian:getProgress())
+end
+
+---@param self IncidentView
+---@param hero Unit
+function IncidentView:_drawDowned(hero)
+	local x, y = self:toWorld(hero:getPosition())
+	local sprite = self._heroSprites[hero]
+
+	sprite:setPosition(Vec2.new(x, y))
+	sprite:draw(DOWNED_TINT)
+	drawProgress(x, y, hero:getReviveProgress())
+end
+
+--- Villains that are down, civilians who are saved and anything in a room not yet revealed are not
 --- drawn
 ---@param self IncidentView
 ---@param effects HitEffects
@@ -251,6 +268,12 @@ function IncidentView:draw(effects)
 		end
 	end
 
+	for _, hero in ipairs(self._incident:getHeroes()) do
+		if not hero:isAlive() then
+			self:_drawDowned(hero)
+		end
+	end
+
 	for _, villain in ipairs(self._incident:getVillains()) do
 		if villain:isAlive() and self._incident:isRevealed(villain:getPosition():xy()) then
 			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprite
@@ -265,18 +288,27 @@ function IncidentView:draw(effects)
 	end
 end
 
---- What to write under each hero still up, centred on the world position
+--- The word under a hero's name, if any
+---@param hero Unit
+---@return string?
+local function markFor(hero)
+	if not hero:isAlive() then
+		return "Down"
+	end
+
+	return PRIORITY_MARKS[hero:getPriority()] or hero:isGuarding() and hero:getLoadout():getFighting().name or nil
+end
+
+--- What to write under each hero, centred on the world position
 ---@param self IncidentView
 ---@return { text: string, x: number, y: number }[]
 function IncidentView:getHeroLabels()
 	local labels = {}
 	for _, hero in ipairs(self._incident:getHeroes()) do
-		if hero:isAlive() then
-			local mark = ACTION_MARKS[hero:getAction()]
-			local name = self._heroNames[hero]
-			local x, y = self:toWorld(hero:getPosition())
-			table.insert(labels, { text = mark and name .. "\n" .. mark or name, x = x, y = y + TILE / 2 - LABEL_RAISE })
-		end
+		local mark = markFor(hero)
+		local name = self._heroNames[hero]
+		local x, y = self:toWorld(hero:getPosition())
+		table.insert(labels, { text = mark and name .. "\n" .. mark or name, x = x, y = y + TILE / 2 - LABEL_RAISE })
 	end
 
 	return labels

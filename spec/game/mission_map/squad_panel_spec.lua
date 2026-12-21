@@ -11,8 +11,8 @@ describe("SquadPanel", function()
 			"Health: 42 / 100",
 			"STR 10   DEX 10   CON 10",
 			"INT 10   WIS 10   CHA 10",
-			"Avoid hits: 15%, guarding 45%",
-			"Abilities: Punch, Guard, First aid",
+			"Avoid hits: 15%, guarding 30%",
+			"Abilities: Punch, Field medicine",
 		}, SquadPanel.describe(member))
 	end)
 

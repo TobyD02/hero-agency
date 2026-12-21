@@ -6,6 +6,7 @@ local SpriteSheet = require("core.graphics.sprite_sheet")
 local class = require("core.class")
 local abilities = require("game.content.abilities")
 local config = require("game.config.people")
+local Loadout = require("game.incident.loadout")
 local statList = require("game.people.stats")
 
 --- Who is in the squad, with their health and stats, in UI coordinates
@@ -22,6 +23,7 @@ local LINE_HEIGHT = 16
 local MEMBER_GAP = 12
 --- Few enough to keep the panel clear of the map in the smallest window
 local STATS_PER_LINE = 3
+local ABILITIES_PER_LINE = 2
 
 ---@param chance number From 0 to 1
 ---@return string
@@ -48,19 +50,27 @@ function SquadPanel.describe(member)
 
 	local profile = member.profile
 	local avoid = "Avoid hits: " .. percent(profile.avoidChance)
-	if profile.guardedAvoidChance then
-		avoid = avoid .. ", guarding " .. percent(profile.guardedAvoidChance)
+	local guard = Loadout.strongest(profile.abilities, "defensive")
+	if guard then
+		avoid = avoid .. ", guarding " .. percent(Loadout.guardedChance(profile.avoidChance, guard))
 	end
 	table.insert(lines, avoid)
 
-	-- Everyone has the basic ability, so only the others tell heroes apart
+	-- Everyone has the basic abilities, so only the others tell heroes apart
+	local basic = {}
+	for _, id in ipairs(config.basicAbilities) do
+		basic[id] = true
+	end
 	local names = {}
 	for _, id in ipairs(person.abilities) do
-		if id ~= config.basicAbility then
+		if not basic[id] then
 			table.insert(names, abilities[id].name)
 		end
 	end
-	table.insert(lines, "Abilities: " .. table.concat(names, ", "))
+	for first = 1, #names, ABILITIES_PER_LINE do
+		local text = table.concat(names, ", ", first, math.min(first + ABILITIES_PER_LINE - 1, #names))
+		table.insert(lines, (first == 1 and "Abilities: " or "   ") .. text)
+	end
 
 	return lines
 end

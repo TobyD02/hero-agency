@@ -17,9 +17,9 @@ return {
 	{ command = "pause", key = "space" },
 	{ command = "slow", key = "s" },
 	{ command = "select_all", key = "a" },
-	{ command = "attack", key = "1" },
-	{ command = "block", key = "2" },
-	{ command = "heal", key = "3" },
+	{ command = "fight", key = "1" },
+	{ command = "support", key = "2" },
+	{ command = "objective", key = "3" },
 	{ command = "centre", key = "c" },
 	-- These pan for as long as they are held
 	{ command = "pan", button = 2, gesture = "drag" },

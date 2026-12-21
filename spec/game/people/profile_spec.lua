@@ -1,33 +1,32 @@
 local testHeroes = require("spec.heroes")
 
+--- The strength of each ability of a profile, by its ID
+---@param profile Profile
+---@return table<AbilityId, number>
+local function strengths(profile)
+	local found = {}
+	for _, ability in ipairs(profile.abilities) do
+		found[ability.id] = ability.strength
+	end
+	return found
+end
+
 describe("Profile", function()
-	it("plays an average hero with 100 health, 5 tiles a second and a punch of 12", function()
+	it("plays an average hero with 100 health and 5 tiles a second", function()
 		local profile = testHeroes.profile()
 
-		assert.are.same({ 100, 5, 12, 8, 0.15 }, {
-			profile.health,
-			profile.speed,
-			profile.damage,
-			profile.healRate,
-			profile.avoidChance,
-		})
+		assert.are.same({ 100, 5, 0.15 }, { profile.health, profile.speed, profile.avoidChance })
+		assert.are.same({ basic_strike = 6, punch = 12, guard = 2, first_aid = 0, field_medicine = 8 }, strengths(profile))
 	end)
 
 	it("works each number out from its stat", function()
-		local profile = testHeroes.profile({ strength = 15, dexterity = 8, constitution = 12, wisdom = 5 })
+		local stats = { strength = 15, dexterity = 8, constitution = 12, wisdom = 5 }
+		local profile = testHeroes.profile(stats)
 
 		assert.are.equal(120, profile.health)
 		assert.are.equal(4.8, profile.speed)
-		assert.are.equal(18, profile.damage)
-		assert.are.equal(4, profile.healRate)
-	end)
-
-	it("lets a hero do only what their abilities allow", function()
-		local profile = testHeroes.profile(nil, { "basic_strike" })
-
-		assert.are.equal(6, profile.damage)
-		assert.is_nil(profile.healRate)
-		assert.is_nil(profile.guardedAvoidChance)
+		assert.are.equal(18, strengths(profile).punch)
+		assert.are.equal(4, strengths(profile).field_medicine)
 	end)
 
 	it("takes defence from Dexterity or from toughness, whichever is better", function()
@@ -35,14 +34,7 @@ describe("Profile", function()
 		assert.are.equal(0.24, testHeroes.profile({ strength = 14, constitution = 18 }).avoidChance)
 	end)
 
-	it("triples the chance when guarding", function()
-		assert.near(0.45, testHeroes.profile().guardedAvoidChance, 1e-9)
-	end)
-
-	it("caps the chance, guarding or not", function()
-		local profile = testHeroes.profile({ dexterity = 40 })
-
-		assert.are.equal(0.5, profile.avoidChance)
-		assert.are.equal(0.75, profile.guardedAvoidChance)
+	it("caps the chance", function()
+		assert.are.equal(0.5, testHeroes.profile({ dexterity = 40 }).avoidChance)
 	end)
 end)

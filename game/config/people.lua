@@ -9,11 +9,16 @@ return {
 	--- Tiles a second are this, plus the share of Dexterity below
 	baseSpeed = 4,
 	speedPerDexterity = 0.1,
-	--- Every hero has the basic ability and one other: the first hero the first ability, and each
-	--- later one any of the choices
-	basicAbility = "basic_strike",
-	firstAbility = "punch",
-	abilityChoices = { "punch", "guard", "first_aid" },
+	--- Every hero has the basic abilities, and some of the others at random: from the fewest to the
+	--- most, never the same one twice
+	basicAbilities = { "basic_strike", "guard", "first_aid" },
+	abilityChoices = {
+		"jab", "punch", "shock_palm", "haymaker",
+		"parry", "iron_guard", "stone_skin",
+		"bandage", "field_medicine", "mending_touch",
+	},
+	fewestExtraAbilities = 1,
+	mostExtraAbilities = 3,
 	--- Chance of avoiding a hit for each point of defence, and the most it can come to. Defence is
 	--- the better of Dexterity and the average of Strength and Constitution.
 	avoidPerDefence = 0.015,

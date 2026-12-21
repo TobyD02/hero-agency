@@ -40,6 +40,8 @@ local function describe(line)
 		return text .. " and missed"
 	elseif event.kind == "blocked" then
 		return text .. ", who blocked it"
+	elseif event.kind == "revive" then
+		return text .. " and got them up"
 	end
 
 	-- Never "for 0", as something did happen

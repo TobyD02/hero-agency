@@ -55,6 +55,9 @@ local SHOW = {
 	blocked = function(effects, event)
 		effects:_float(event.target, "blocked", MISS_COLOUR)
 	end,
+	revive = function(effects, event)
+		effects._flashes[event.target] = { colour = HEAL_TINT, left = FLASH_TIME }
+	end,
 	heal = function(effects, event)
 		effects._flashes[event.target] = { colour = HEAL_TINT, left = FLASH_TIME }
 	end,

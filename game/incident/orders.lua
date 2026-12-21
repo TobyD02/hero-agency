@@ -109,14 +109,26 @@ end
 
 --- Sets what the selected heroes do until told otherwise. Those who cannot do it carry on as before.
 ---@param self Orders
----@param action UnitAction
-function Orders:setAction(action)
+---@param priority UnitPriority
+function Orders:setPriority(priority)
 	for _, hero in ipairs(self._selection:get()) do
 		if hero:isAlive() then
-			hero:setAction(action)
-			local message = hero:can(action) and "Action set" or "Action refused"
-			Log.debug(message, { unit = hero:getName(), action = action })
+			hero:setPriority(priority)
+			local message = hero:can(priority) and "Priority set" or "Priority refused"
+			Log.debug(message, { unit = hero:getName(), priority = priority })
 		end
+	end
+end
+
+--- Changes which ability the selected hero uses for its job. Ignored with several selected, as
+--- their abilities differ.
+---@param self Orders
+---@param id AbilityId
+function Orders:chooseAbility(id)
+	local selected = self._selection:get()
+	local hero = #selected == 1 and selected[1]
+	if hero and hero:getLoadout():choose(id) then
+		Log.debug("Ability chosen", { unit = hero:getName(), ability = id })
 	end
 end
 
