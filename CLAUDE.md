@@ -53,6 +53,5 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Next: character control (`docs/ROADMAP.md`); its open questions need answers before building.
-- After that, `docs/ROADMAP.md` has only optional or maybe items, so ask.
+- `docs/ROADMAP.md` has only optional or maybe items left, so ask what is next.
 - Boss stats and points are first guesses, not yet play-tested (`game/config/`).

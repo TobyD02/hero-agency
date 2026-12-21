@@ -15,5 +15,8 @@ return {
 	{ command = "drag_select", button = 1, gesture = "drag" },
 	{ command = "pause", key = "space" },
 	{ command = "slow", key = "s" },
-	{ command = "cancel", key = "escape" },
+	{ command = "select_all", key = "a" },
+	{ command = "attack", key = "1" },
+	{ command = "block", key = "2" },
+	{ command = "heal", key = "3" },
 }

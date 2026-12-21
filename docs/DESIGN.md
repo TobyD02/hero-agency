@@ -65,8 +65,12 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 
 ## Character actions
 
-A hero is always doing one action, which stays until the player changes it. Clicking a hero who is
-already selected shows the choice. Every hero has the same three at first.
+A hero is always doing one action, which stays until the player changes it. A bar at the bottom of
+the screen sets the selected heroes' action, as do the 1, 2 and 3 keys. It shows how many of them are
+doing each, and is greyed out with none selected. Every hero has the same three at first.
+
+Clicking a hero selects only them. Shift click adds or removes one, dragging selects several, and `a`
+selects every hero, or none if all are already selected.
 
 | Action | Effect |
 | --- | --- |
@@ -77,7 +81,7 @@ already selected shows the choice. Every hero has the same three at first.
 An action is something a character does, not a role they have: there are no "healers" or
 "blockers". This may change.
 
-- With several heroes selected, the chosen action applies to all of them.
+- With several heroes selected, the chosen action applies to all of them, whatever each was doing.
 - Move orders work with every action. Ordering an attack switches back to attack.
 - A blocking hero still goes after villains, but deals no damage and takes half.
 - Heal picks its own target for now: the most damaged hero within sight, themselves included, or

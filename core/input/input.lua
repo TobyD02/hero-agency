@@ -202,6 +202,23 @@ function Input:getDrag(command)
 	end
 end
 
+--- How the inputs bound to a command are written, as in the help
+---@param self Input
+---@param command string
+---@return string? names Nil if nothing is bound to it
+function Input:nameOf(command)
+	local names = {}
+	for _, binding in ipairs(self._bindings) do
+		if binding.command == command then
+			table.insert(names, inputName(binding))
+		end
+	end
+
+	if #names > 0 then
+		return table.concat(names, " or ")
+	end
+end
+
 --- One line of help for each row, naming the inputs bound to its commands. Commands with no binding
 --- are left out, and so is a row left with nothing.
 ---@param rows HelpEntry[][]
@@ -212,15 +229,9 @@ function Input:describe(rows)
 	for _, row in ipairs(rows) do
 		local parts = {}
 		for _, entry in ipairs(row) do
-			local names = {}
-			for _, binding in ipairs(self._bindings) do
-				if binding.command == entry.command then
-					table.insert(names, inputName(binding))
-				end
-			end
-
-			if #names > 0 then
-				local input = table.concat(names, " or ") .. (entry.suffix and " " .. entry.suffix or "")
+			local names = self:nameOf(entry.command)
+			if names then
+				local input = names .. (entry.suffix and " " .. entry.suffix or "")
 				table.insert(parts, input .. ": " .. entry.text)
 			end
 		end

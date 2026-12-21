@@ -212,6 +212,25 @@ describe("Incident group orders", function()
 		assert.are.same(Vec2.new(4, 1), second:getDestination())
 	end)
 
+	it("selects every hero still up, or none when all are selected", function()
+		incident:toggleSelectAll()
+		assert.are.equal(#incident:getHeroes(), #incident:getSelected())
+
+		incident:toggleSelectAll()
+		assert.are.equal(0, #incident:getSelected())
+	end)
+
+	it("counts what the selected heroes are doing", function()
+		local heroes = incident:getHeroes()
+		heroes[2]:setAction("block")
+		incident:toggleSelectAll()
+
+		assert.are.same({ attack = #heroes - 1, block = 1 }, incident:countSelectedActions())
+
+		incident:clearSelection()
+		assert.are.same({}, incident:countSelectedActions())
+	end)
+
 	it("sets every selected hero on the same villain", function()
 		incident = newIncident({ "@....v", "@....." })
 		incident:selectWithin(0, 0, 2, 3)

@@ -86,6 +86,11 @@ describe("Input", function()
 		assert.is_nil(input:getDrag("box"))
 	end)
 
+	it("names what is bound to a command", function()
+		assert.are.equal("Space", input:nameOf("pause"))
+		assert.is_nil(input:nameOf("unbound"))
+	end)
+
 	it("describes the bindings, leaving out unbound commands", function()
 		local help = input:describe({
 			{ { command = "select", suffix = "a hero", text = "actions" } },
