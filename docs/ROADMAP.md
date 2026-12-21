@@ -103,8 +103,8 @@ starts with.
 | 2 | **People** (done) | Heroes are generated with names and six stats, incidents play them from profiles, and the two heroes can be told apart and their stats read. |
 | 3 | **Abilities** (done) | Attack, block and heal are abilities in data. A hero has the basic strike and one other, and can only do what those allow. |
 | - | **Game log** (done) | An incident shows a log of what happens, naming who did what to whom, with which ability and how much it did, such as "Toby used Punch on villain 3 for 12". Hits, misses, blocks and healing also show on the characters. |
-| 4 | **Priorities** | The action bar is a priority bar (attack, block, first aid, objective). Every hero has the three basic abilities, uses the active one of the priority's kind and picks targets to suit. |
-| - | **Ability resource** | Abilities cost a resource that builds back, and the player chooses each hero's active ability of each kind (After the MVP, Ability resource). |
+| 4 | **Priorities** | The action bar is a priority bar (fight, first aid, objective). Every hero has the three basic abilities, uses the active one for the priority (to fight, an attack or a block) and picks targets to suit. |
+| - | **Ability resource** | Abilities cost a resource that builds back, and the player chooses each hero's active abilities (After the MVP, Ability resource). |
 | 5 | **Saving** | The heroes are in a campaign state that is saved, belonging to the player's organisation, and are the same after quitting. |
 
 **Phase 3, Agency**: ends with the whole loop, from a solo hero to a team.
@@ -140,8 +140,8 @@ over time, so a powerful ability can't be used all the time.
 - A powerful ability might cost something like 90.
 - The basic strike is an ordinary ability that every hero is given, with a cost and scaling like any
   other. Nothing is free.
-- A hero can have several abilities of one kind, such as two attacks. The player assigns which is
-  active (`DESIGN.md`, Abilities and priorities), which needs more UI than the action bar.
+- A hero can have several abilities for one priority, such as two attacks and a block. The player
+  assigns which is active (`DESIGN.md`, Abilities and priorities), which needs more UI than the action bar.
 - Blocking costs the resource only when it mitigates a hit, and less than attacking does. It doesn't
   slow the building back, so a hero can still block while it builds.
 - It shows as a second bar by the health bar, in its own colour.

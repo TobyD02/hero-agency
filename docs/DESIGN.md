@@ -141,12 +141,12 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
   not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
-- What they do by themselves is a **priority**: attack, block, first aid, or the objective (such as
-  saving civilians). This replaces the actions below.
-- The priority picks the kind of thing to do, and the player picks which ability does it. Each hero
-  has one active ability of each kind, which the player can change during an incident. So a player
-  might make a costly attack active, have the hero block while its resource builds, then switch
-  them to attack.
+- What they do by themselves is a **priority**: fight, first aid, or the objective (such as saving
+  civilians). This replaces the actions below.
+- The priority says what to do, and the player picks which ability does it. Each hero has one active
+  ability for fighting and one for first aid, which the player can change during an incident.
+- Blocking is not a priority. A fighting hero's active ability may be an attack or a defensive one,
+  so a player might make a block active while the resource builds, then switch to a costly attack.
 - Basic first aid only stabilises: it gets a downed person back up on 1 health. Every other healing
   ability does that too, and also restores health, and may give buffs.
 
