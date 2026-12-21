@@ -36,7 +36,8 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
   GUI is not scaled with the game, so it gets window coordinates. It
   is given Slab, set not to hook events itself, so it is tested with a fake.
   `Console` is the log window, with a dropdown that sets `Log`'s level. Its auto-scroll turns off when
-  the player scrolls up. `slab_scroll.lua` reaches into Slab for both, so check it when updating Slab.
+  the player scrolls up. `Performance` is the window showing FPS and memory, read through functions
+  `main.lua` gives it. `slab_scroll.lua` reaches into Slab for both, so check it when updating Slab.
 - `input/`: `Input` turns keys and mouse buttons into named commands, as its bindings say. It tells
   a click from a drag, describes the bindings for on-screen help, and carries the pointer position
   with every command. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.

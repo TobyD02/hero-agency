@@ -100,7 +100,7 @@ Each checkpoint is one PR.
 | 2 | **Debug overlay** (done) | In debug mode, `core/debug/` shows a menu bar listing the debug windows, hidden by the backtick key. Input the GUI uses doesn't reach the game. |
 | 3 | **Console window** (done) | Logs show with time, coloured level (grey, light blue, orange, red), message and data, with a level dropdown, auto-scroll and clear. |
 | 4 | **Game logging** (done) | The codebase logs what it does, and `.claude/rules/lua.md` says which level to use. |
-| 5 | **Performance window** (optional) | Shows FPS and memory. |
+| 5 | **Performance window** (done) | Shows FPS and memory. |
 | - | **Live tweaking** (maybe) | Values in `game/config/` can be changed while the game runs. |
 
 - The GUI is [Slab](https://github.com/flamendless/Slab), in `lib/`, with its events forwarded by us
