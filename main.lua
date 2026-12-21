@@ -19,6 +19,7 @@ local Campaign = require("game.campaign.campaign")
 local campaignConfig = require("game.config.campaign")
 local Profile = require("game.people.profile")
 local Scorer = require("game.scorer")
+local AgencyScene = require("game.scenes.agency_scene")
 
 ---@type SceneManager
 local sceneManager
@@ -82,6 +83,8 @@ local function loadCampaign()
 	return Campaign.new(love.math.random(1, Random.largestSeed) --[[@as integer]])
 end
 
+local showAgency
+
 local function startMission()
 	local seed = campaign:newMissionSeed()
 	saveCampaign() -- The campaign only changes between missions, so this keeps all of it
@@ -95,7 +98,13 @@ local function startMission()
 	end
 	Log.info("Mission started", { seed = seed, squadSize = #profiles, floors = config.mapFloors })
 	local squad = Squad.new(profiles)
-	MissionFlow.new(sceneManager, map, seed, squad, Scorer.new(), audio, startMission):showMap()
+	MissionFlow.new(sceneManager, map, seed, squad, Scorer.new(), audio, showAgency):showMap()
+end
+
+--- The agency is where the game starts and where a mission returns to
+function showAgency()
+	Log.info("Showing the agency")
+	sceneManager:load(AgencyScene.new(campaign:getAgency(), campaign:getArea(), audio, startMission))
 end
 
 ---@return number kilobytes
@@ -180,7 +189,7 @@ function love.load()
 	audio:playMusic("theme")
 
 	campaign = loadCampaign()
-	startMission()
+	showAgency()
 end
 
 function love.quit()

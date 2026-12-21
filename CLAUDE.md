@@ -53,7 +53,8 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Saving is done (milestone 5, PR open): heroes live in a saved `Campaign` (`docs/ARCHITECTURE.md`).
-- Next: Phase 3, milestone 6, Clock and calls (`docs/ROADMAP.md`). Ask before starting.
+- Clock and calls are done (milestone 6, PR open): the agency scene, clock and calls (`docs/ARCHITECTURE.md`, `agency/`). Not yet played by hand: buttons, pause key, test mission round trip.
+- Next: milestone 7, Answering calls (`docs/ROADMAP.md`). Discuss design first, as with 6. It replaces the temporary "Start test mission" button.
+- Standings and Management panels are mocks, listed in `docs/ROADMAP.md`. Calls have no effect yet (milestone 8).
 - Unconfirmed in play: Focus costs, hero range, priorities, the log, avoid chances, and tooltips (no expected damage yet).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

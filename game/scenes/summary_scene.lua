@@ -11,7 +11,7 @@ local UiLayer = require("core.ui.ui_layer")
 ---@field _completed boolean
 ---@field _scorer Scorer
 ---@field _audio Audio
----@field _onNewMission fun()
+---@field _onMissionDone fun()
 ---@field _button Button
 ---@field _mouseX number
 ---@field _mouseY number
@@ -29,14 +29,14 @@ local BUTTON_TOP = 40
 ---@param completed boolean Whether the boss was beaten, rather than the squad going down
 ---@param scorer Scorer
 ---@param audio Audio
----@param onNewMission fun()
+---@param onMissionDone fun()
 ---@return SummaryScene
-function SummaryScene.new(completed, scorer, audio, onNewMission)
+function SummaryScene.new(completed, scorer, audio, onMissionDone)
 	local self = setmetatable(Scene.new(), SummaryScene) --[[@as SummaryScene]]
 	self._completed = completed
 	self._scorer = scorer
 	self._audio = audio
-	self._onNewMission = onNewMission
+	self._onMissionDone = onMissionDone
 
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
 	self:resize(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
@@ -59,7 +59,7 @@ function SummaryScene:resize(width, height)
 
 	local uiWidth, uiHeight = self._ui:getSize()
 	local bounds = Rect.new((uiWidth - BUTTON_WIDTH) / 2, uiHeight / 2 + BUTTON_TOP, BUTTON_WIDTH, BUTTON_HEIGHT)
-	self._button = Button.new(bounds, "New mission", look.buttonColours)
+	self._button = Button.new(bounds, "Back to agency", look.buttonColours)
 end
 
 ---@param self SummaryScene
@@ -93,7 +93,7 @@ end
 function SummaryScene:command(command)
 	if command.name == "confirm" and self._button:contains(self._ui:fromScreen(command.x, command.y)) then
 		self._audio:play("click")
-		self._onNewMission()
+		self._onMissionDone()
 	end
 end
 

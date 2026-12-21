@@ -1,0 +1,101 @@
+local class = require("core.class")
+local Polygon = require("core.math.polygon")
+
+--- A call that has come in. Plain data, so that it is saved.
+---@class Call
+---@field id integer
+---@field difficulty integer From 1 to 5
+---@field x number On the area's map
+---@field y number
+---@field arrivedAt number Minutes
+---@field expiresAt number Minutes
+
+--- Makes the calls that come in, and says how long to wait for each
+---@class CallGenerator
+---@field _config table The agency's config
+---@field _area AreaMap
+---@field _random fun(min: integer, max: integer): integer
+---@field _totalWeight integer
+local CallGenerator = class()
+
+local MINUTES_PER_HOUR = 60
+--- Tries at finding a spot on land before giving up on a call
+local MAX_SPOT_TRIES = 200
+--- The finest the random numbers are cut when turned into a position
+local SPOT_STEPS = 10000
+
+---@param config table `game/config/agency.lua`
+---@param area AreaMap
+---@param random fun(min: integer, max: integer): integer
+---@return CallGenerator
+function CallGenerator.new(config, area, random)
+	local total = 0
+	for _, difficulty in ipairs(config.difficulties) do
+		total = total + difficulty.weight
+	end
+
+	local self = setmetatable({
+		_config = config,
+		_area = area,
+		_random = random,
+		_totalWeight = total,
+	}, CallGenerator)
+	return self --[[@as CallGenerator]]
+end
+
+--- Minutes until the next call
+---@param self CallGenerator
+---@return integer
+function CallGenerator:nextInterval()
+	return self._random(self._config.callIntervalMin, self._config.callIntervalMax)
+end
+
+---@param self CallGenerator
+---@return integer difficulty
+function CallGenerator:_pickDifficulty()
+	local roll = self._random(1, self._totalWeight)
+	for difficulty, entry in ipairs(self._config.difficulties) do
+		roll = roll - entry.weight
+		if roll <= 0 then
+			return difficulty
+		end
+	end
+
+	return #self._config.difficulties
+end
+
+--- A spot on the land, found by trying points in the box round one of its shapes
+---@param self CallGenerator
+---@return number? x
+---@return number? y
+function CallGenerator:_pickSpot()
+	local land = self._area.land
+	for _ = 1, MAX_SPOT_TRIES do
+		local shape = land[self._random(1, #land)]
+		local left, top, right, bottom = Polygon.bounds(shape)
+		local x = left + (right - left) * self._random(0, SPOT_STEPS) / SPOT_STEPS
+		local y = top + (bottom - top) * self._random(0, SPOT_STEPS) / SPOT_STEPS
+		if Polygon.contains(shape, x, y) then
+			return x, y
+		end
+	end
+
+	return nil, nil
+end
+
+--- A call arriving now, without its ID, or nil if no spot on land was found
+---@param self CallGenerator
+---@param now number Minutes
+---@return Call?
+function CallGenerator:make(now)
+	local x, y = self:_pickSpot()
+	if not x or not y then
+		return nil
+	end
+
+	local difficulty = self:_pickDifficulty()
+	local lasts = self._config.difficulties[difficulty].hours * MINUTES_PER_HOUR
+	return { id = 0, difficulty = difficulty, x = x, y = y, arrivedAt = now, expiresAt = now + lasts }
+end
+
+return CallGenerator

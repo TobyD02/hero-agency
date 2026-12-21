@@ -2,6 +2,9 @@ local class = require("core.class")
 local Random = require("core.random")
 local config = require("game.config.campaign")
 local PeopleGenerator = require("game.people.generator")
+local Agency = require("game.agency.agency")
+local agencyConfig = require("game.config.agency")
+local neighbourhood = require("game.content.maps.neighbourhood")
 
 ---@class Organisation
 ---@field id integer
@@ -15,24 +18,30 @@ local PeopleGenerator = require("game.people.generator")
 ---@field playerId integer The player's organisation
 ---@field organisations table<integer, Organisation>
 ---@field people table<integer, Person>
+---@field agency AgencyData The clock, the schedule and the open calls
 
 --- The agency's world, which outlasts any one mission and is what is saved
 ---@class Campaign
 ---@field _data CampaignData
 ---@field _random Random
+---@field _agency Agency
 local Campaign = class()
 
 ---@param data CampaignData
 ---@param random Random
 ---@return Campaign
 local function make(data, random)
-	local self = setmetatable({ _data = data, _random = random }, Campaign)
-	return self --[[@as Campaign]]
+	local self = setmetatable({ _data = data, _random = random }, Campaign) --[[@as Campaign]]
+	self._agency = Agency.new(data.agency, agencyConfig, neighbourhood, function()
+		return self:takeId()
+	end)
+	return self
 end
 
+--- The next ID, for anything that is saved
 ---@param self Campaign
 ---@return integer
-function Campaign:_takeId()
+function Campaign:takeId()
 	local id = self._data.nextId
 	self._data.nextId = id + 1
 	return id
@@ -50,14 +59,15 @@ function Campaign.new(seed)
 		playerId = 0, -- Set below, once the organisation has its ID
 		organisations = {},
 		people = {},
+		agency = Agency.newData(random:integer(1, Random.largestSeed)),
 	}, random)
 
-	local organisation = { id = self:_takeId(), name = config.organisationName }
+	local organisation = { id = self:takeId(), name = config.organisationName }
 	self._data.organisations[organisation.id] = organisation
 	self._data.playerId = organisation.id
 
 	for _, person in ipairs(PeopleGenerator.generate(config.startingHeroes, random:asFunction())) do
-		person.id = self:_takeId()
+		person.id = self:takeId()
 		person.organisationId = organisation.id
 		self._data.people[person.id] = person
 	end
@@ -86,6 +96,10 @@ function Campaign.restore(data)
 	if not data.organisations[data.playerId] then
 		return nil, "the save has no player's organisation"
 	end
+	local problem = Agency.problemWith(data.agency)
+	if problem then
+		return nil, problem
+	end
 
 	return make(data --[[@as CampaignData]], Random.new(data.randomState))
 end
@@ -102,6 +116,20 @@ end
 ---@return Organisation
 function Campaign:getPlayerOrganisation()
 	return self._data.organisations[self._data.playerId]
+end
+
+--- The agency's time and calls
+---@param self Campaign
+---@return Agency
+function Campaign:getAgency()
+	return self._agency
+end
+
+--- The map of the area the agency watches
+---@param self Campaign
+---@return AreaMap
+function Campaign:getArea()
+	return neighbourhood
 end
 
 --- The player's people, in the order they joined

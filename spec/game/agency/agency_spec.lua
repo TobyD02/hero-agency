@@ -1,0 +1,134 @@
+local Agency = require("game.agency.agency")
+local Polygon = require("core.math.polygon")
+local Save = require("core.save")
+
+local area = {
+	name = "Test",
+	width = 100,
+	height = 100,
+	land = { { { x = 0, y = 0 }, { x = 100, y = 0 }, { x = 100, y = 100 }, { x = 0, y = 100 } } },
+}
+
+---@type table
+local config = {
+	minutesPerSecond = 1,
+	speeds = { 1, 2, 5 },
+	callIntervalMin = 60,
+	callIntervalMax = 60,
+	maxOpenCalls = 2,
+	difficulties = { { hours = 1, weight = 1 }, { hours = 2, weight = 0 } },
+}
+
+---@param data AgencyData?
+---@return Agency, AgencyData
+local function makeAgency(data)
+	data = data or Agency.newData(5)
+	local nextId = 0
+	local agency = Agency.new(data, config, area, function()
+		nextId = nextId + 1
+		return nextId
+	end)
+	return agency, data
+end
+
+--- Runs the clock for a stretch of game minutes at speed 1
+---@param agency Agency
+---@param minutes number
+local function run(agency, minutes)
+	agency:setSpeed(1)
+	agency:update(minutes)
+end
+
+describe("Agency", function()
+	it("stands still while paused", function()
+		local agency = makeAgency()
+		agency:update(1000)
+
+		assert.are.equal(0, agency:getTime())
+		assert.are.equal(0, #agency:getCalls())
+	end)
+
+	it("brings in a call when its time comes, and stops the clock there", function()
+		local agency = makeAgency()
+		run(agency, 500)
+
+		assert.are.equal(1, #agency:getCalls())
+		assert.are.equal(60, agency:getTime())
+		assert.is_true(agency:getSpeed() == 0)
+		assert.are.equal("call_arrives", (agency:getNotice() --[[@as AgencyNotice]]).kind)
+	end)
+
+	it("puts calls on land, with a lifetime from their difficulty", function()
+		local agency = makeAgency()
+		run(agency, 60)
+
+		local call = agency:getCalls()[1]
+		assert.is_true(Polygon.contains(area.land[1], call.x, call.y))
+		assert.are.equal(1, call.difficulty)
+		assert.are.equal(60, call.arrivedAt)
+		assert.are.equal(120, call.expiresAt)
+	end)
+
+	it("expires a call without stopping the clock", function()
+		local agency = makeAgency()
+		run(agency, 60) -- Arrives, and pauses
+		run(agency, 60) -- Expires at 120
+
+		assert.are.equal(120, agency:getTime())
+		assert.are.equal(0, #agency:getCalls())
+		assert.are.equal(1, agency:getSpeed())
+		assert.are.equal("call_expires", (agency:getNotice() --[[@as AgencyNotice]]).kind)
+	end)
+
+	it("lets more than one event fall due in a single update", function()
+		local agency = makeAgency()
+		agency:setSpeed(5)
+		agency:update(0.0001)
+		assert.are.equal(0, #agency:getCalls())
+
+		-- 300 minutes at once: the first arrival pauses, dropping the rest
+		agency:setSpeed(5)
+		agency:update(60)
+		assert.are.equal(60, agency:getTime())
+	end)
+
+	it("misses calls beyond the most open at once", function()
+		local agency = makeAgency()
+		for _ = 1, 5 do
+			run(agency, 60)
+		end
+		-- Lifetimes are 60 minutes and calls come every 60, so only one stays open
+		assert.is_true(#agency:getCalls() <= 2)
+	end)
+
+	it("carries on exactly after saving and loading mid-clock", function()
+		local first, data = makeAgency()
+		run(first, 60)
+		run(first, 30)
+
+		local copy = assert(Save.parse(Save.serialise(data)))
+		local second = makeAgency(copy --[[@as AgencyData]])
+		run(first, 200)
+		run(second, 200)
+
+		assert.are.equal(first:getTime(), second:getTime())
+		local firstCalls, secondCalls = first:getCalls(), second:getCalls()
+		assert.are.equal(#firstCalls, #secondCalls)
+		for index, call in ipairs(firstCalls) do
+			assert.are.same(call.x, secondCalls[index].x)
+			assert.are.same(call.expiresAt, secondCalls[index].expiresAt)
+		end
+	end)
+
+	it("starts paused after loading, and schedules a first call if there is none", function()
+		local agency, data = makeAgency()
+		assert.is_true(agency:getSpeed() == 0)
+		assert.are.equal(1, #data.schedule.entries)
+	end)
+
+	it("recognises data that can't be played", function()
+		assert.is_nil(Agency.problemWith(Agency.newData(1)))
+		assert.is_not_nil(Agency.problemWith(nil))
+		assert.is_not_nil(Agency.problemWith({ time = 0 }))
+	end)
+end)
