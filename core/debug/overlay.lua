@@ -13,6 +13,15 @@ local class = require("core.class")
 ---@field EndMenu fun()
 ---@field MenuItem fun(label: string, options: table): boolean
 ---@field MenuItemChecked fun(label: string, checked: boolean): boolean
+---@field BeginComboBox fun(id: string, options: table): boolean
+---@field EndComboBox fun()
+---@field TextSelectable fun(label: string): boolean
+---@field Text fun(label: string, options: table?)
+---@field CheckBox fun(checked: boolean, label: string): boolean
+---@field Button fun(label: string): boolean
+---@field SameLine fun()
+---@field BeginListBox fun(id: string, options: table)
+---@field EndListBox fun()
 ---@field BeginWindow fun(id: string, options: table): boolean
 ---@field EndWindow fun()
 ---@field OnKeyPressed fun(key: string, scancode: string, isRepeat: boolean)

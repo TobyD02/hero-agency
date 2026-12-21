@@ -32,6 +32,8 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
   and passes on those the GUI does not use: the mouse is the GUI's over it or while its menu is
   open, a drag stays with whichever it began on, and keys are the GUI's while a field has focus. It
   is given Slab, set not to hook events itself, so it is tested with a fake.
+  `Console` is the log window, with a dropdown that sets `Log`'s level. `slab_scroll.lua` reaches
+  into Slab to auto-scroll it, so check it when updating Slab.
 - `input/`: `Input` turns keys and mouse buttons into named commands, as its bindings say. It tells
   a click from a drag, describes the bindings for on-screen help, and carries the pointer position
   with every command. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.
