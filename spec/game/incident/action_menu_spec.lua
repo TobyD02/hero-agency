@@ -12,7 +12,7 @@ describe("ActionMenu", function()
 	end)
 
 	it("opens to the left at the right edge of the window", function()
-		local x = Constants.WINDOW_WIDTH - 10
+		local x = Constants.GAME_WIDTH - 10
 		local menu = ActionMenu.new(x, 100, "attack")
 
 		assert.are.equal("block", menu:actionAt(x - 50, 100))

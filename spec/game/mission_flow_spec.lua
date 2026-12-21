@@ -7,14 +7,16 @@ local Squad = require("game.squad")
 local Scorer = require("game.scorer")
 local SummaryScene = require("game.scenes.summary_scene")
 local Input = require("core.input.input")
+local Viewport = require("core.graphics.viewport")
 local MissionStop = require("game.mission_map.mission_stop")
 
 ---@return SceneManager
 local function newSceneManager()
 	-- Loading is stubbed, so the input is never used
-	return SceneManager.new(Input.new({}, function()
+	local input = Input.new({}, function()
 		return false
-	end))
+	end)
+	return SceneManager.new(input, Viewport.new(1, 1))
 end
 
 ---@param map MissionMap

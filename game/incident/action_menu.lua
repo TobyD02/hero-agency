@@ -28,11 +28,11 @@ local GAP = 24
 ---@return ActionMenu
 function ActionMenu.new(x, y, current)
 	local left = x + GAP
-	if left + WIDTH > Constants.WINDOW_WIDTH then
+	if left + WIDTH > Constants.GAME_WIDTH then
 		left = x - GAP - WIDTH
 	end
 	local height = HEIGHT * #ACTIONS
-	local top = math.max(0, math.min(y - height / 2, Constants.WINDOW_HEIGHT - height))
+	local top = math.max(0, math.min(y - height / 2, Constants.GAME_HEIGHT - height))
 
 	local buttons = {}
 	for index, entry in ipairs(ACTIONS) do

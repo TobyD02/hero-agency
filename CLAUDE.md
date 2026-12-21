@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Debug tools (`docs/ROADMAP.md`): checkpoints 1 to 4 are done. What is left is optional
+- Window resizing and scaling is done. What is left in `docs/ROADMAP.md` is optional
   (performance window) or a maybe (live tweaking), so ask what comes next.
 - Boss stats and points are first guesses, not yet play-tested (`game/config/`).

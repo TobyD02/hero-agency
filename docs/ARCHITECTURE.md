@@ -22,8 +22,10 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 
 - `class.lua`: creates class tables with single inheritance.
 - `scene_manager.lua`: switches scenes and forwards `update`, `draw`, `wheelmoved` and `mousemoved`.
-  Keys and mouse buttons go through `Input` first, and the scene gets the resulting command. Mouse
-  positions are in screen coordinates.
+  Keys and mouse buttons go through `Input` first, and the scene gets the resulting command, unless
+  `main.lua` gave the manager its own function for that command (`fullscreen`). It draws scenes
+  through a `Viewport` and converts mouse positions with it, so scenes work in game coordinates
+  (`GAME_WIDTH` by `GAME_HEIGHT`) at any window size.
 - `log.lua`: `Log`, the one logger, required wherever it is used. `Log.debug`, `info`, `warning` and
   `error` take a message and optional data. It keeps a capped history of every level, and prints
   those at or above its level once `main.lua` gives it an output, so it is silent in tests.
@@ -31,7 +33,8 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 - `debug/`: `Overlay` draws a menu bar over the game listing the debug windows; a window is a title
   and a draw function given to `addWindow`. A key the game chooses hides it all. It takes events first
   and passes on those the GUI does not use: the mouse is the GUI's over it or while its menu is
-  open, a drag stays with whichever it began on, and keys are the GUI's while a field has focus. It
+  open, a drag stays with whichever it began on, and keys are the GUI's while a field has focus. The
+  GUI is not scaled with the game, so it gets window coordinates. It
   is given Slab, set not to hook events itself, so it is tested with a fake.
   `Console` is the log window, with a dropdown that sets `Log`'s level. `slab_scroll.lua` reaches
   into Slab to auto-scroll it, so check it when updating Slab.
@@ -39,8 +42,9 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
   a click from a drag, describes the bindings for on-screen help, and carries the pointer position
   with every command. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`.
-- `ui/`: `Button` is a labelled box in screen coordinates, given its colours.
-- `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
+- `ui/`: `Button` is a labelled box in game coordinates, given its colours.
+- `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s. `Viewport` scales the game's
+  picture to fit the window, keeping its shape, with bars on the spare sides.
 - `math/`: `Vec2`, `Rect`, and `Pathfinding` (A* on a square grid, eight directions, no cutting
   past a blocked tile).
 

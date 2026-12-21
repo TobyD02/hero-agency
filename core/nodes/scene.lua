@@ -33,7 +33,7 @@ function Scene:command(_command) end
 ---@param _y number
 function Scene:wheelmoved(_x, _y) end
 
---- Called when the mouse is moved, in screen coordinates
+--- Called when the mouse is moved, in game coordinates
 ---@param _x number
 ---@param _y number
 ---@param _dx number

@@ -43,6 +43,7 @@ local HELP = {
 		{ command = "pause", text = "pause" },
 		{ command = "slow", text = "slow" },
 		{ command = "cancel", text = "deselect" },
+		{ command = "fullscreen", text = "fullscreen" },
 	},
 }
 
@@ -56,8 +57,8 @@ function IncidentScene.new(stopType, squad, onFinished)
 	self._squad = squad
 	self._onFinished = onFinished
 
-	local left = (Constants.WINDOW_WIDTH - BUTTON_WIDTH) / 2
-	local top = Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP
+	local left = (Constants.GAME_WIDTH - BUTTON_WIDTH) / 2
+	local top = Constants.GAME_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP
 	self._continueButton = Button.new(Rect.new(left, top, BUTTON_WIDTH, BUTTON_HEIGHT), "Continue", look.buttonColours)
 	self._mouseX, self._mouseY = 0, 0
 
@@ -90,7 +91,7 @@ function IncidentScene:draw()
 	end
 
 	love.graphics.setColor(look.textColour)
-	love.graphics.printf("Incident: " .. self._stopType, 0, TITLE_TOP, Constants.WINDOW_WIDTH, "center")
+	love.graphics.printf("Incident: " .. self._stopType, 0, TITLE_TOP, Constants.GAME_WIDTH, "center")
 
 	local time = self._incident:isPaused() and "Paused" or self._incident:isSlowed() and "Slow" or ""
 	local status = outcome and OUTCOME_TEXT[outcome] or time
@@ -98,14 +99,14 @@ function IncidentScene:draw()
 	if saved and total then
 		status = status .. " - " .. Scorer.rate(saved, total).label .. " (" .. saved .. " of " .. total .. " saved)"
 	end
-	love.graphics.printf(status, 0, STATUS_TOP, Constants.WINDOW_WIDTH, "center")
+	love.graphics.printf(status, 0, STATUS_TOP, Constants.GAME_WIDTH, "center")
 	local timeLeft = self._incident:getTimeLeft()
 	if timeLeft then
 		local clock = "Time left: " .. math.ceil(timeLeft)
-		love.graphics.printf(clock, 0, TIME_LEFT_TOP, Constants.WINDOW_WIDTH, "center")
+		love.graphics.printf(clock, 0, TIME_LEFT_TOP, Constants.GAME_WIDTH, "center")
 	end
 
-	love.graphics.print(self._input:describe(HELP), BUTTON_GAP, Constants.WINDOW_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
+	love.graphics.print(self._input:describe(HELP), BUTTON_GAP, Constants.GAME_HEIGHT - BUTTON_HEIGHT - BUTTON_GAP)
 end
 
 --- A click selects, opens the action menu or gives an order. While the menu is open a click only

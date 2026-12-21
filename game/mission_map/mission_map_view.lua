@@ -65,11 +65,11 @@ function MissionMapView.new(map)
 	self._hero = newSprite(spriteSheet, look.heroSprite, HERO_SCALE)
 
 	local floors = map:getFloors()
-	local bottom = (Constants.WINDOW_HEIGHT + (#floors - 1) * FLOOR_SPACING) / 2
+	local bottom = (Constants.GAME_HEIGHT + (#floors - 1) * FLOOR_SPACING) / 2
 
 	for floor, stops in ipairs(floors) do
 		for index, stop in ipairs(stops) do
-			local x = Constants.WINDOW_WIDTH / 2 + (index - (#stops + 1) / 2) * STOP_SPACING
+			local x = Constants.GAME_WIDTH / 2 + (index - (#stops + 1) / 2) * STOP_SPACING
 			local y = bottom - (floor - 1) * FLOOR_SPACING
 
 			self._positions[stop.id] = Vec2.new(x, y)

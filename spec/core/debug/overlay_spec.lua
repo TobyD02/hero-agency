@@ -49,6 +49,7 @@ local function newOverlay()
 		"mousepressed",
 		"mousereleased",
 		"mousemoved",
+		"resize",
 	}) do
 		target[name] = function() end
 		spy.on(target, name)
@@ -71,6 +72,14 @@ describe("Overlay input", function()
 		assert.spy(target.mousemoved).was.called_with(target, 1, 2, 3, 4)
 		assert.spy(target.mousepressed).was.called_with(target, 1, 2, 1)
 		assert.spy(target.mousereleased).was.called_with(target, 1, 2, 1)
+	end)
+
+	it("tells the game of a new window size", function()
+		local overlay, _, target = newOverlay()
+
+		overlay:resize(800, 600)
+
+		assert.spy(target.resize).was.called_with(target, 800, 600)
 	end)
 
 	it("keeps the mouse from the game over the GUI", function()

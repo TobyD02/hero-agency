@@ -70,8 +70,8 @@ function IncidentView.new(incident)
 		_villainSprite = villainSprite,
 		_bossSprite = bossSprite,
 		_civilianSprite = civilianSprite,
-		_left = math.floor((Constants.WINDOW_WIDTH - width * TILE) / 2),
-		_top = math.floor((Constants.WINDOW_HEIGHT - height * TILE) / 2),
+		_left = math.floor((Constants.GAME_WIDTH - width * TILE) / 2),
+		_top = math.floor((Constants.GAME_HEIGHT - height * TILE) / 2),
 	}, IncidentView)
 	return self --[[@as IncidentView]]
 end

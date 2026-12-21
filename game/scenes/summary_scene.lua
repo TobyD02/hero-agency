@@ -32,7 +32,7 @@ function SummaryScene.new(completed, scorer, onNewMission)
 	self._scorer = scorer
 	self._onNewMission = onNewMission
 
-	local left = (Constants.WINDOW_WIDTH - BUTTON_WIDTH) / 2
+	local left = (Constants.GAME_WIDTH - BUTTON_WIDTH) / 2
 	local bounds = Rect.new(left, BUTTON_TOP, BUTTON_WIDTH, BUTTON_HEIGHT)
 	self._button = Button.new(bounds, "New mission", look.buttonColours)
 	self._mouseX, self._mouseY = 0, 0
@@ -47,7 +47,7 @@ function SummaryScene:draw()
 		love.graphics.setColor(look.dangerColour)
 	end
 	local title = self._completed and "Mission complete" or "Mission failed"
-	love.graphics.printf(title, 0, TITLE_TOP, Constants.WINDOW_WIDTH, "center")
+	love.graphics.printf(title, 0, TITLE_TOP, Constants.GAME_WIDTH, "center")
 
 	love.graphics.setColor(look.textColour)
 	local results = {
@@ -56,7 +56,7 @@ function SummaryScene:draw()
 		"Villains defeated: " .. self._scorer:getVillainsDefeated(),
 	}
 	for index, line in ipairs(results) do
-		love.graphics.printf(line, 0, RESULTS_TOP + (index - 1) * LINE_HEIGHT, Constants.WINDOW_WIDTH, "center")
+		love.graphics.printf(line, 0, RESULTS_TOP + (index - 1) * LINE_HEIGHT, Constants.GAME_WIDTH, "center")
 	end
 
 	self._button:draw(self._button:contains(self._mouseX, self._mouseY))
