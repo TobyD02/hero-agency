@@ -15,7 +15,7 @@ describe("CallColour", function()
 	end)
 
 	it("measures the share of time left in a call", function()
-		local call = { id = 1, difficulty = 1, x = 0, y = 0, arrivedAt = 100, expiresAt = 200 }
+		local call = { id = 1, difficulty = 1, kind = "mugging", seed = 1, x = 0, y = 0, arrivedAt = 100, expiresAt = 200 }
 
 		assert.are.equal(1, CallColour.shareLeft(call, 100))
 		assert.are.equal(0.25, CallColour.shareLeft(call, 175))

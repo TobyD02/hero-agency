@@ -72,6 +72,13 @@ function Agency.new(data, config, area, takeId)
 		_takeId = takeId,
 	}, Agency) --[[@as Agency]]
 
+	-- Calls saved before they could be answered can't be. Their expiry then finds nothing.
+	for id, call in pairs(data.calls) do
+		if not (call.kind and call.seed) then
+			data.calls[id] = nil
+		end
+	end
+
 	if not self._schedule:has("call_arrives") then
 		self:scheduleNextCall()
 	end
@@ -172,6 +179,18 @@ function Agency:closeCall(id)
 	return true
 end
 
+--- Takes a call off the map to play its mission
+---@param self Agency
+---@param id integer
+---@return Call? call Nil if it has gone
+function Agency:answerCall(id)
+	local call = self:getCall(id)
+	if call then
+		self:closeCall(id)
+	end
+	return call
+end
+
 ---@param self Agency
 function Agency:_keepRandomState()
 	self._data.randomState = self._random:getState()
@@ -179,6 +198,7 @@ end
 
 ---@param self Agency
 ---@param event ScheduledEvent
+---@return AgencyNotice? notice
 function Agency:_fire(event)
 	local kind = eventKinds[event.kind]
 	if not kind then
@@ -193,6 +213,33 @@ function Agency:_fire(event)
 			self._clock:setSpeed(0)
 		end
 	end
+	return notice
+end
+
+--- Jumps the clock forward, as a mission does. Everything falls due as usual but nothing stops the
+--- clock, which is left paused, with a notice counting the calls that expired and arrived.
+---@param self Agency
+---@param minutes number
+function Agency:passTime(minutes)
+	self._clock:setSpeed(0)
+	local target = self._clock:getTime() + minutes
+	local counts = { call_arrives = 0, call_expires = 0 }
+
+	local next = self._schedule:peek()
+	while next and next.at <= target do
+		self._clock:advance(math.max(0, next.at - self._clock:getTime()))
+		self._schedule:pop()
+		local notice = self:_fire(next)
+		if notice then
+			counts[notice.kind] = (counts[notice.kind] or 0) + 1
+		end
+		next = self._schedule:peek()
+	end
+
+	self._clock:advance(target - self._clock:getTime())
+	self._data.time = self._clock:getTime()
+	self._notice = { kind = "mission_over", arrived = counts.call_arrives, expired = counts.call_expires }
+	Log.info("Time passed", { minutes = minutes, arrived = counts.call_arrives, expired = counts.call_expires })
 end
 
 --- Lets real time pass. Events fall due at their own moment, and one that pauses the clock

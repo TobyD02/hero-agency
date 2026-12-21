@@ -1,10 +1,14 @@
 local class = require("core.class")
 local Polygon = require("core.math.polygon")
+local Random = require("core.random")
+local definitions = require("game.content.calls")
 
 --- A call that has come in. Plain data, so that it is saved.
 ---@class Call
 ---@field id integer
 ---@field difficulty integer From 1 to 5
+---@field kind string Its ID in `game/content/calls.lua`
+---@field seed integer What its mission is made from
 ---@field x number On the area's map
 ---@field y number
 ---@field arrivedAt number Minutes
@@ -83,6 +87,22 @@ function CallGenerator:_pickSpot()
 	return nil, nil
 end
 
+--- One of the calls of a difficulty
+---@param self CallGenerator
+---@param difficulty integer
+---@return string id
+function CallGenerator:_pickKind(difficulty)
+	local ids = {}
+	for id, definition in pairs(definitions) do
+		if definition.difficulty == difficulty then
+			table.insert(ids, id)
+		end
+	end
+	table.sort(ids) -- So that the same seed picks the same one
+
+	return ids[self._random(1, #ids)]
+end
+
 --- A call arriving now, without its ID, or nil if no spot on land was found
 ---@param self CallGenerator
 ---@param now number Minutes
@@ -95,7 +115,16 @@ function CallGenerator:make(now)
 
 	local difficulty = self:_pickDifficulty()
 	local lasts = self._config.difficulties[difficulty].hours * MINUTES_PER_HOUR
-	return { id = 0, difficulty = difficulty, x = x, y = y, arrivedAt = now, expiresAt = now + lasts }
+	return {
+		id = 0,
+		difficulty = difficulty,
+		kind = self:_pickKind(difficulty),
+		seed = self._random(1, Random.largestSeed),
+		x = x,
+		y = y,
+		arrivedAt = now,
+		expiresAt = now + lasts,
+	}
 end
 
 return CallGenerator

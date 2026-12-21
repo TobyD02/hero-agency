@@ -126,6 +126,40 @@ describe("Agency", function()
 		assert.are.equal(1, #data.schedule.entries)
 	end)
 
+	it("takes an answered call off the map", function()
+		local agency = makeAgency()
+		run(agency, 60)
+		local call = agency:getCalls()[1]
+
+		assert.are.equal(call, agency:answerCall(call.id))
+		assert.are.equal(0, #agency:getCalls())
+		assert.is_nil(agency:answerCall(call.id))
+	end)
+
+	it("jumps forward through arrivals and expiries without stopping, and counts them", function()
+		local agency, data = makeAgency()
+		agency:passTime(200)
+
+		assert.are.equal(200, agency:getTime())
+		assert.are.equal(200, data.time)
+		assert.is_true(agency:getSpeed() == 0)
+		-- Calls come at 60, 120 and 180, and each is open for 60
+		local notice = agency:getNotice() --[[@as AgencyNotice]]
+		assert.are.equal("mission_over", notice.kind)
+		assert.are.equal(3, notice.arrived)
+		assert.are.equal(2, notice.expired)
+		assert.are.equal(1, #agency:getCalls())
+	end)
+
+	it("drops saved calls that have no kind or seed to answer them with", function()
+		local data = Agency.newData(5)
+		---@diagnostic disable-next-line: missing-fields -- As an older save has it
+		data.calls[1] = { id = 1, difficulty = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
+		local agency = makeAgency(data)
+
+		assert.are.equal(0, #agency:getCalls())
+	end)
+
 	it("recognises data that can't be played", function()
 		assert.is_nil(Agency.problemWith(Agency.newData(1)))
 		assert.is_not_nil(Agency.problemWith(nil))
