@@ -53,6 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 1, Seeds, is done, in a PR from `feat/seeds`.
-- Next: milestone 2, People (`docs/ROADMAP.md`, The plan; `docs/CAMPAIGN.md`, Starting values).
+- Milestone 2, People, is done, in a PR from `feat/people`.
+- Next: milestone 3, Abilities (`docs/ROADMAP.md`, The plan; `docs/CAMPAIGN.md`, Abilities).
+- Before building Guard, ask about damage reduction (`docs/DESIGN.md`, Open questions).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

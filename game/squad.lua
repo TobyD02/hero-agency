@@ -1,8 +1,8 @@
-local characters = require("game.config.characters")
 local class = require("core.class")
 local Log = require("core.log")
 
 ---@class SquadMember
+---@field profile Profile
 ---@field health number None left means down
 
 --- The heroes on a mission and the health they carry between incidents
@@ -10,12 +10,12 @@ local Log = require("core.log")
 ---@field _members SquadMember[]
 local Squad = class()
 
----@param size integer
+---@param profiles Profile[]
 ---@return Squad
-function Squad.new(size)
+function Squad.new(profiles)
 	local members = {}
-	for index = 1, size do
-		members[index] = { health = characters.hero.health }
+	for index, profile in ipairs(profiles) do
+		members[index] = { profile = profile, health = profile.health }
 	end
 
 	local self = setmetatable({ _members = members }, Squad)
@@ -32,7 +32,7 @@ end
 ---@param self Squad
 function Squad:restore()
 	for _, member in ipairs(self._members) do
-		member.health = characters.hero.health
+		member.health = member.profile.health
 	end
 	Log.info("Squad restored")
 end

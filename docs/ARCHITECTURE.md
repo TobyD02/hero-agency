@@ -20,7 +20,8 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 
 ## Randomness
 
-`main.lua` picks a seed for each mission and logs it. The mission map is generated from it, and each
+`main.lua` picks a seed for each mission and logs it. The mission map is generated from it, the
+heroes from a stream derived from it, and each
 stop's layout from the seed derived from it and the stop's ID, so a layout does not depend on the
 order stops are played in. Only what is generated is reproduced: patrols use `math.random`, and a
 fight also depends on frame timing and the player's orders. When debugging a layout, note the logged
@@ -72,11 +73,17 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 
 ## Game
 
-- `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `incident.lua`
-  (healing, blocking, slow motion, rescue, rooms in a layout, patrols), `mission.lua` (squad and map size),
+- `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `people.lua` (how
+  heroes are generated and what their stats come to), `incident.lua`
+  (healing, slow motion, rescue, rooms in a layout, patrols), `mission.lua` (squad and map size),
   `score.lua` (points and rescue ratings), `sounds.lua` (sound and music files and volumes) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
+- `content/`: definitions and word lists. `names.lua` holds the names people are given.
+- `people/`: `Generator` makes a `Person` (id, name, look and the six stats in `stats.lua`), with no
+  name or look shared while there are enough. `Profile.derive` works out what an incident needs to
+  play one: health, speed, damage, heal rate and block reduction. Both are plain Lua and tested.
+  Intelligence and Charisma do nothing yet, and there is no accuracy. Each mission gets new heroes.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A supply stop restores
   the squad and has no incident. The summary follows the boss incident, or any incident that leaves
@@ -87,7 +94,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   know nothing of sound. The files are in `assets/audio/`.
 - `scorer.lua`: `Scorer` turns the events an incident reports into the mission's points and counts,
   and rates rescues. It is tested.
-- `squad.lua`: `Squad` is each hero's health between incidents. Once every hero is down the mission
+- `squad.lua`: `Squad` is each hero's profile and their health between incidents. Once every hero is down the mission
   has failed.
 - `scenes/`: one file per scene. A scene owns its camera and world objects. It draws the world
   through the camera and its text and controls through a `UiLayer`, including words that belong to
@@ -97,7 +104,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   holds the current one and each stop's incident outcome. One floor is all rescues. Supply stops
   go one to a floor, on floors that aren't next to each other, and the rest are combat or rescue by
   their weights in `game/config/mission.lua`. It draws nothing, so it is tested. `MissionMapView` draws it in the world
-  and finds the stop under the mouse, which it labels with its type.
+  and finds the stop under the mouse, which it labels with its type. `SquadPanel` lists each
+  hero's name, health and stats.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested. It sets up the units, passes orders and questions on, and runs the parts below, each with
   one job: `Selection` (the heroes orders go to), `Orders`, `Behaviour` (what a unit does each
@@ -129,7 +137,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   limit, the rooms' times added together: a save order sends a hero to stand next to one until the save is done, and it ends when
   everyone is saved or time runs out, won if enough were. The boss incident adds a boss to the
   layout's villains. `getEvents` reports what has happened (villains defeated, civilians saved,
-  a rescue finished) without scoring it. Positions are in tiles. `IncidentView` draws it all in the world. `Incident:update` is the only place time is scaled, by `Clock`'s scale. The scene shows Continue once the
+  a rescue finished) without scoring it. Positions are in tiles. `IncidentView` draws it all in the world, with each
+  hero's name under them. `Incident:update` is the only place time is scaled, by `Clock`'s scale. The scene shows Continue once the
   incident is won or lost, and
   stores the heroes' health in the squad on the way out. The arrow keys and dragging with the
   middle or right button pan the scene's camera, whose position stays inside the layout. A layout too big to fit starts centred on the selection, and a button

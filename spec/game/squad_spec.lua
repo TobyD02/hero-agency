@@ -1,8 +1,8 @@
-local Squad = require("game.squad")
+local testHeroes = require("spec.heroes")
 
 describe("Squad", function()
 	it("is down only once every member is", function()
-		local squad = Squad.new(2)
+		local squad = testHeroes.squad(2)
 
 		squad:getMembers()[1].health = 0
 		assert.is_false(squad:isDown())
@@ -12,12 +12,14 @@ describe("Squad", function()
 	end)
 
 	it("revives and fully heals every member", function()
-		local squad = Squad.new(2)
+		local squad = testHeroes.squad(2)
 		squad:getMembers()[1].health = 0
 		squad:getMembers()[2].health = 10
 
 		squad:restore()
 
-		assert.are.same({ { health = 100 }, { health = 100 } }, squad:getMembers())
+		for _, member in ipairs(squad:getMembers()) do
+			assert.are.equal(100, member.health)
+		end
 	end)
 end)

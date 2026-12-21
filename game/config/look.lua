@@ -20,5 +20,4 @@ return {
 	},
 
 	characterSheet = { file = "Dungeon_Character_2.png", tileWidth = 16, tileHeight = 15, margin = 0, spacing = 1 },
-	heroSprite = 6,
 }

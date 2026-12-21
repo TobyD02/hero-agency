@@ -85,7 +85,7 @@ function Healing:tend(healer, friends, dt)
 	if target ~= healer and not self._navigator:inReach(healer, target) then
 		self._navigator:stepTowards(healer, target)
 	elseif patient then
-		patient:heal(config.healRate * dt)
+		patient:heal(healer:getHealRate() * dt)
 	end
 end
 

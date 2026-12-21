@@ -100,7 +100,7 @@ starts with.
 | # | Milestone | Done when |
 | --- | --- | --- |
 | 1 | **Seeds** (done) | All generation uses `core/random.lua`, and a seed gives the same map and layouts every time. |
-| 2 | **People** | Heroes are generated with names and six stats, incidents play them from profiles, and the two heroes can be told apart and their stats read. |
+| 2 | **People** (done) | Heroes are generated with names and six stats, incidents play them from profiles, and the two heroes can be told apart and their stats read. |
 | 3 | **Abilities** | Attack, block and heal are abilities in data. A hero has the basic strike and one other, and can only do what those allow. |
 | 4 | **Priorities** | The action bar is a priority bar (fight, objective, support), and heroes pick abilities and targets to suit. |
 | 5 | **Saving** | The heroes are in a campaign state that is saved, belonging to the player's organisation, and are the same after quitting. |

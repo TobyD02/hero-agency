@@ -1,13 +1,13 @@
 local IncidentSounds = require("game.incident.incident_sounds")
 local Unit = require("game.incident.unit")
 local Vec2 = require("core.math.vec2")
-local characters = require("game.config.characters")
+local testHeroes = require("spec.heroes")
 
 describe("IncidentSounds", function()
 	local hero, outcome, civilian, played, sounds
 
 	before_each(function()
-		hero = Unit.new(Vec2.new(1, 1), characters.hero)
+		hero = Unit.new(Vec2.new(1, 1), testHeroes.profile())
 		outcome, played = nil, {}
 		civilian = { saved = false }
 		---@return boolean

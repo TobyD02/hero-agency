@@ -71,6 +71,13 @@ function Unit:getSight()
 	return self._character.sight
 end
 
+--- Health a second this unit restores when healing
+---@param self Unit
+---@return number
+function Unit:getHealRate()
+	return self._character.healRate or 0
+end
+
 ---@param self Unit
 ---@return number
 function Unit:getMaxHealth()
@@ -291,7 +298,7 @@ end
 ---@param amount number
 function Unit:takeDamage(amount)
 	if self._action == "block" then
-		amount = amount * (1 - config.blockReduction)
+		amount = amount * (1 - (self._character.blockReduction or 0))
 	end
 	local wasAlive = self:isAlive()
 	self._health = math.max(0, self._health - amount)
