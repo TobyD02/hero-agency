@@ -4,7 +4,7 @@
 
 | Folder | Holds | May require |
 | --- | --- | --- |
-| `lib/` | Third-party code (currently `gamera`, a camera library) | nothing of ours |
+| `lib/` | Third-party code (`gamera`, a camera library, and `Slab`, a GUI for debugging) | nothing of ours |
 | `core/` | Engine code that would work in another game | `core/`, `lib/` |
 | `game/` | Hero Agency itself | `game/`, `core/`, `lib/`, `constants.lua` |
 
@@ -15,6 +15,9 @@ If `core/` needs a game value (a path, a size), the game passes it in as an argu
 `main.lua` forwards the LÖVE callbacks to a `SceneManager`, which holds one current scene.
 Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
 
+In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in front of the
+`SceneManager` instead. Outside it, neither the overlay nor Slab is loaded.
+
 ## Core
 
 - `class.lua`: creates class tables with single inheritance.
@@ -24,6 +27,11 @@ Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
 - `log.lua`: `Log`, the one logger, required wherever it is used. `Log.debug`, `info`, `warning` and
   `error` take a message and optional data. It keeps a capped history of every level, and prints
   those at or above its level once `main.lua` gives it an output, so it is silent in tests.
+- `debug/`: `Overlay` draws a menu bar over the game listing the debug windows; a window is a title
+  and a draw function given to `addWindow`. A key the game chooses hides it all. It takes events first
+  and passes on those the GUI does not use: the mouse is the GUI's over it or while its menu is
+  open, a drag stays with whichever it began on, and keys are the GUI's while a field has focus. It
+  is given Slab, set not to hook events itself, so it is tested with a fake.
 - `input/`: `Input` turns keys and mouse buttons into named commands, as its bindings say. It tells
   a click from a drag, describes the bindings for on-screen help, and carries the pointer position
   with every command. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.
@@ -34,13 +42,13 @@ Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
   past a blocked tile).
 
 A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, `SceneManager` and `Scene`, or `Input`
-in place of `Scene` if it gives commands.
+in place of `Scene` if it gives commands. `Overlay` needs it too.
 
 ## Game
 
 - `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `incident.lua`
   (healing, blocking, slow motion, rescue, boss escorts), `mission.lua` (squad and map size),
-  `score.lua` (points and rescue ratings) and `debug.lua` (log level). `bindings.lua` says which
+  `score.lua` (points and rescue ratings) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
