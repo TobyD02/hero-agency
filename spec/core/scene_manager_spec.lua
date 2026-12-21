@@ -2,16 +2,18 @@ local Input = require("core.input.input")
 local SceneManager = require("core.scene_manager")
 local Scene = require("core.nodes.scene")
 
+---@param appCommands table<string, fun()>?
 ---@return SceneManager
-local function newManager()
+local function newManager(appCommands)
 	local bindings = {
 		{ command = "travel", button = 1, gesture = "press" },
 		{ command = "select", button = 1 },
 		{ command = "pause", key = "space" },
 	}
-	return SceneManager.new(Input.new(bindings, function()
+	local input = Input.new(bindings, function()
 		return false
-	end))
+	end)
+	return SceneManager.new(input, appCommands)
 end
 
 describe("SceneManager input", function()
@@ -70,6 +72,33 @@ describe("SceneManager input", function()
 		manager:mousepressed(10, 20, 1)
 		manager:mousereleased(10, 20, 1)
 
+		assert.spy(handler).was.called(0)
+	end)
+end)
+
+describe("SceneManager window size", function()
+	it("tells the current scene of a new size, and each scene loaded after", function()
+		local manager, first, second = newManager(), Scene.new(), Scene.new()
+		local firstResize, secondResize = spy.on(first, "resize"), spy.on(second, "resize")
+		manager:load(first)
+
+		manager:resize(300, 200)
+		manager:load(second)
+
+		assert.spy(firstResize).was.called_with(first, 300, 200)
+		assert.spy(secondResize).was.called_with(second, 300, 200)
+	end)
+
+	it("keeps an app command from the scene", function()
+		local run = spy.new(function() end)
+		local manager = newManager({ pause = run --[[@as fun()]] })
+		local scene = Scene.new()
+		local handler = spy.on(scene, "command")
+		manager:load(scene)
+
+		manager:keypressed("space")
+
+		assert.spy(run).was.called(1)
 		assert.spy(handler).was.called(0)
 	end)
 end)

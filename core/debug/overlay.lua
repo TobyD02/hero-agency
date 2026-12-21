@@ -146,6 +146,13 @@ function Overlay:_wantsPointer()
 	return self._visible and (self._menuOpen or not self._gui.IsVoidHovered())
 end
 
+--- The GUI reads the window's size itself, and is not scaled
+---@param width number
+---@param height number
+function Overlay:resize(width, height)
+	self._target:resize(width, height)
+end
+
 ---@param key string
 ---@param scancode string
 ---@param isRepeat boolean

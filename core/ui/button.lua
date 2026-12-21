@@ -8,7 +8,7 @@ local class = require("core.class")
 ---@field line Colour The outline
 ---@field text Colour The label
 
---- A clickable labelled box in screen coordinates
+--- A clickable labelled box in its UI layer's coordinates
 ---@class Button
 ---@field _bounds Rect
 ---@field _label string

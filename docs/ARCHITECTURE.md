@@ -4,7 +4,7 @@
 
 | Folder | Holds | May require |
 | --- | --- | --- |
-| `lib/` | Third-party code (`gamera`, a camera library, and `Slab`, a GUI for debugging) | nothing of ours |
+| `lib/` | Third-party code (`Slab`, a GUI for debugging, and `gamera`, a camera library not used at present) | nothing of ours |
 | `core/` | Engine code that would work in another game | `core/`, `lib/` |
 | `game/` | Hero Agency itself | `game/`, `core/`, `lib/`, `constants.lua` |
 
@@ -22,8 +22,9 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 
 - `class.lua`: creates class tables with single inheritance.
 - `scene_manager.lua`: switches scenes and forwards `update`, `draw`, `wheelmoved` and `mousemoved`.
-  Keys and mouse buttons go through `Input` first, and the scene gets the resulting command. Mouse
-  positions are in screen coordinates.
+  Keys and mouse buttons go through `Input` first, and the scene gets the resulting command, unless
+  `main.lua` gave the manager its own function for that command (`fullscreen`). Mouse positions
+  are in window coordinates, and scenes are told the window's size.
 - `log.lua`: `Log`, the one logger, required wherever it is used. `Log.debug`, `info`, `warning` and
   `error` take a message and optional data. It keeps a capped history of every level, and prints
   those at or above its level once `main.lua` gives it an output, so it is silent in tests.
@@ -31,15 +32,20 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 - `debug/`: `Overlay` draws a menu bar over the game listing the debug windows; a window is a title
   and a draw function given to `addWindow`. A key the game chooses hides it all. It takes events first
   and passes on those the GUI does not use: the mouse is the GUI's over it or while its menu is
-  open, a drag stays with whichever it began on, and keys are the GUI's while a field has focus. It
+  open, a drag stays with whichever it began on, and keys are the GUI's while a field has focus. The
+  GUI is not scaled with the game, so it gets window coordinates. It
   is given Slab, set not to hook events itself, so it is tested with a fake.
   `Console` is the log window, with a dropdown that sets `Log`'s level. `slab_scroll.lua` reaches
   into Slab to auto-scroll it, so check it when updating Slab.
 - `input/`: `Input` turns keys and mouse buttons into named commands, as its bindings say. It tells
   a click from a drag, describes the bindings for on-screen help, and carries the pointer position
   with every command. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.
-- `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`.
-- `ui/`: `Button` is a labelled box in screen coordinates, given its colours.
+- `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`. A `Camera` shows
+  the world around its position, zoomed so that a given area fits the window, and converts between
+  window and world positions.
+- `ui/`: `Button` is a labelled box, given its colours. `UiLayer` is what scenes draw
+  text and controls in: placed by the window's edges, larger in a big window, never smaller than
+  designed.
 - `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
 - `math/`: `Vec2`, `Rect`, and `Pathfinding` (A* on a square grid, eight directions, no cutting
   past a blocked tile).
@@ -62,11 +68,13 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   and rates rescues. It is tested.
 - `squad.lua`: `Squad` is each hero's health between incidents. Once every hero is down the mission
   has failed.
-- `scenes/`: one file per scene. A scene owns its camera and world objects. It reports what
+- `scenes/`: one file per scene. A scene owns its camera and world objects. It draws the world
+  through the camera and its text and controls through a `UiLayer`, including words that belong to
+  something in the world, and converts mouse positions to whichever it is testing. It reports what
   happened through a callback given to `new` and does not load other scenes itself.
 - `mission_map/`: `MissionMap` generates the stops, arranged in floors from a start to a boss, and
-  holds the current one and each stop's incident outcome. One floor is all rescues. It draws nothing, so it is tested. `MissionMapView` draws it to fit the
-  window and finds the stop under the mouse, which it labels with its type.
+  holds the current one and each stop's incident outcome. One floor is all rescues. It draws nothing, so it is tested. `MissionMapView` draws it in the world
+  and finds the stop under the mouse, which it labels with its type.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested: heroes and villains (`Unit`), the selection (none, one hero or several, by click,
   drag, shift click or Esc by default), move and attack orders, each hero's action (attack, block or heal), fighting
@@ -79,8 +87,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   limit: a save order sends a hero to stand next to one until the save is done, and it ends when
   everyone is saved or time runs out, won if enough were. The boss incident adds a boss to a few of
   the layout's villains. `getEvents` reports what has happened (villains defeated, civilians saved,
-  a rescue finished) without scoring it. Positions are in tiles. `IncidentView` draws it all centred in the window, without a
-  camera. `Incident:update` is the only place time is scaled. The scene shows Continue once the
+  a rescue finished) without scoring it. Positions are in tiles. `IncidentView` draws it all in the world. `Incident:update` is the only place time is scaled. The scene shows Continue once the
   incident is won or lost, and
   stores the heroes' health in the squad on the way out. A hero with no health starts down.
 

@@ -3,13 +3,17 @@ local Log = require("core.log")
 
 ---@class SceneManager
 ---@field _input Input
+---@field _width number? The window's size, once known
+---@field _height number?
+---@field _appCommands table<string, fun()> Commands handled here, whatever the scene
 ---@field _current Scene?
 local SceneManager = class()
 
 ---@param input Input
+---@param appCommands table<string, fun()>? By command name. Scenes are not given these.
 ---@return SceneManager
-function SceneManager.new(input)
-	local self = setmetatable({ _input = input }, SceneManager)
+function SceneManager.new(input, appCommands)
+	local self = setmetatable({ _input = input, _appCommands = appCommands or {} }, SceneManager)
 	return self --[[@as SceneManager]]
 end
 
@@ -23,6 +27,9 @@ function SceneManager:load(scene)
 	self._input:reset()
 	self._current = scene
 	self._current:onEnter(self._input)
+	if self._width and self._height then
+		self._current:resize(self._width, self._height)
+	end
 end
 
 ---@param dt number
@@ -38,10 +45,27 @@ function SceneManager:draw()
 	end
 end
 
+--- The window changed size
+---@param width number
+---@param height number
+function SceneManager:resize(width, height)
+	self._width, self._height = width, height
+	if self._current then
+		self._current:resize(width, height)
+	end
+end
+
 ---@param command Command?
 function SceneManager:_send(command)
-	if command and self._current then
-		Log.debug("Command", { name = command.name, x = command.x, y = command.y })
+	if not command then
+		return
+	end
+
+	Log.debug("Command", { name = command.name, x = command.x, y = command.y })
+	local appCommand = self._appCommands[command.name]
+	if appCommand then
+		appCommand()
+	elseif self._current then
 		self._current:command(command)
 	end
 end

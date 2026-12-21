@@ -13,13 +13,25 @@ local MissionFlow = require("game.mission_flow")
 local Squad = require("game.squad")
 local Scorer = require("game.scorer")
 
-local sceneManager = SceneManager.new(Input.new(bindings, love.keyboard.isDown))
+---@type SceneManager
+local sceneManager
+
+local function toggleFullscreen()
+	love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
+	sceneManager:resize(love.graphics.getDimensions())
+	Log.info("Fullscreen", { on = love.window.getFullscreen() })
+end
+
+local input = Input.new(bindings, love.keyboard.isDown)
+sceneManager = SceneManager.new(input, { fullscreen = toggleFullscreen })
+
 --- What the LÖVE callbacks go to: the scenes, or in debug mode the overlay in front of them. The
 --- overlay also uses the arguments that the scenes ignore.
 ---@class App
 ---@field draw fun(self: App)
 ---@field update fun(self: App, dt: number)
 ---@field keypressed fun(self: App, key: string, scancode: string, isRepeat: boolean)
+---@field resize fun(self: App, width: number, height: number)
 ---@field wheelmoved fun(self: App, x: number, y: number)
 ---@field mousepressed fun(self: App, x: number, y: number, button: integer, isTouch: boolean, presses: integer)
 ---@field mousereleased fun(self: App, x: number, y: number, button: integer, isTouch: boolean, presses: integer)
@@ -67,7 +79,12 @@ function love.load()
 	io.stdout:setvbuf("line") -- Logs appear as they happen, even when piped
 	Log.configure({ level = debugConfig.logLevel, output = print })
 
-	love.window.setMode(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT)
+	love.window.setMode(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, {
+		resizable = true,
+		minwidth = Constants.MIN_WINDOW_WIDTH,
+		minheight = Constants.MIN_WINDOW_HEIGHT,
+	})
+	sceneManager:resize(love.graphics.getDimensions()) -- The window may not be the size asked for
 	love.graphics.setDefaultFilter("nearest", "nearest", 0) -- Set filter to nearest neighbors
 
 	if debugConfig.debugMode then
@@ -86,6 +103,12 @@ end
 ---@param dt number
 function love.update(dt)
 	app:update(dt)
+end
+
+---@param width number
+---@param height number
+function love.resize(width, height)
+	app:resize(width, height)
 end
 
 ---@param key string

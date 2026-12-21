@@ -24,6 +24,11 @@ function Scene:update(_dt) end
 --- Called when the scene is drawn
 function Scene:draw() end
 
+--- Called once the scene is active, and whenever the window changes size
+---@param _width number
+---@param _height number
+function Scene:resize(_width, _height) end
+
 --- Called when the player gives a command
 ---@param _command Command
 function Scene:command(_command) end
@@ -33,7 +38,7 @@ function Scene:command(_command) end
 ---@param _y number
 function Scene:wheelmoved(_x, _y) end
 
---- Called when the mouse is moved, in screen coordinates
+--- Called when the mouse is moved, in window coordinates
 ---@param _x number
 ---@param _y number
 ---@param _dx number

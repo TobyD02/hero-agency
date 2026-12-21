@@ -13,7 +13,7 @@ local class = require("core.class")
 
 ---@class Command
 ---@field name string
----@field x number Where the pointer is, in screen coordinates
+---@field x number Where the pointer is, in the coordinates given to Input
 ---@field y number
 ---@field fromX number Where a drag began; the same as x and y for anything else
 ---@field fromY number

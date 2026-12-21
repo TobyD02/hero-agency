@@ -5,10 +5,10 @@ local Vec2 = require("core.math.vec2")
 local Sprite = require("core.nodes.sprite")
 local SpriteSheet = require("core.graphics.sprite_sheet")
 
---- Draws a mission map to fit the window, start at the bottom
+--- Draws a mission map in the world, centred in the camera's starting area with the start at the bottom
 ---@class MissionMapView
 ---@field _map MissionMap
----@field _positions table<number, Vec2> Screen position of each stop, by id
+---@field _positions table<number, Vec2> World position of each stop, by id
 ---@field _sprites table<MissionStopType, Sprite> The start has none
 ---@field _hero Sprite
 local MissionMapView = class()
@@ -17,8 +17,6 @@ local FLOOR_SPACING = 90
 local STOP_SPACING = 180
 local STOP_RADIUS = 30
 local HERO_OFFSET = 40
-local LABEL_WIDTH = 80
-local LABEL_GAP = 8
 local LINE_WIDTH = 2
 local STOP_SCALE = 3
 local BOSS_SCALE = 4
@@ -65,11 +63,11 @@ function MissionMapView.new(map)
 	self._hero = newSprite(spriteSheet, look.heroSprite, HERO_SCALE)
 
 	local floors = map:getFloors()
-	local bottom = (Constants.WINDOW_HEIGHT + (#floors - 1) * FLOOR_SPACING) / 2
+	local bottom = (Constants.GAME_HEIGHT + (#floors - 1) * FLOOR_SPACING) / 2
 
 	for floor, stops in ipairs(floors) do
 		for index, stop in ipairs(stops) do
-			local x = Constants.WINDOW_WIDTH / 2 + (index - (#stops + 1) / 2) * STOP_SPACING
+			local x = Constants.GAME_WIDTH / 2 + (index - (#stops + 1) / 2) * STOP_SPACING
 			local y = bottom - (floor - 1) * FLOOR_SPACING
 
 			self._positions[stop.id] = Vec2.new(x, y)
@@ -79,7 +77,7 @@ function MissionMapView.new(map)
 	return self
 end
 
---- The stop under a screen position
+--- The stop under a world position
 ---@param self MissionMapView
 ---@param x number
 ---@param y number
@@ -152,14 +150,17 @@ function MissionMapView:draw(hovered)
 	local currentX, currentY = self._positions[current.id]:xy()
 	self._hero:setPosition(Vec2.new(currentX + HERO_OFFSET, currentY))
 	self._hero:draw()
+end
 
-	-- On the left, clear of the hero
-	if hovered then
-		local x, y = self._positions[hovered.id]:xy()
-		local textHeight = love.graphics.getFont():getHeight()
-		love.graphics.setColor(look.textColour)
-		love.graphics.printf(STOP_NAMES[hovered.type], x - STOP_RADIUS - LABEL_GAP - LABEL_WIDTH, y - textHeight / 2, LABEL_WIDTH, "right")
-	end
+--- A stop's name, and the world position to write it to the left of, clear of the hero
+---@param self MissionMapView
+---@param stop MissionStop
+---@return string name
+---@return number x
+---@return number y
+function MissionMapView:getLabel(stop)
+	local x, y = self._positions[stop.id]:xy()
+	return STOP_NAMES[stop.type], x - STOP_RADIUS, y
 end
 
 return MissionMapView

@@ -6,6 +6,9 @@ return {
 	-- Travels to a stop on the map, and presses Continue after an incident
 	{ command = "confirm", button = 1, gesture = "press" },
 
+	-- Anywhere
+	{ command = "fullscreen", key = "f" },
+
 	-- Incident
 	{ command = "select", button = 1 },
 	{ command = "toggle_select", button = 1, modifier = "shift" },

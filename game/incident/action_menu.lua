@@ -1,10 +1,9 @@
 local class = require("core.class")
-local Constants = require("constants")
 local look = require("game.config.look")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 
---- A column of buttons beside a hero, one for each action, in screen coordinates
+--- A column of buttons beside a hero, one for each action, in UI coordinates
 ---@class ActionMenu
 ---@field _buttons Button[] In the order of ACTIONS
 ---@field _current UnitAction Highlighted
@@ -22,17 +21,19 @@ local HEIGHT = 28
 local GAP = 24
 
 --- Opens to the right of the point, or to the left where that would leave the window
----@param x number The hero's screen position
+---@param x number The hero's position
 ---@param y number
 ---@param current UnitAction
+---@param windowWidth number
+---@param windowHeight number
 ---@return ActionMenu
-function ActionMenu.new(x, y, current)
+function ActionMenu.new(x, y, current, windowWidth, windowHeight)
 	local left = x + GAP
-	if left + WIDTH > Constants.WINDOW_WIDTH then
+	if left + WIDTH > windowWidth then
 		left = x - GAP - WIDTH
 	end
 	local height = HEIGHT * #ACTIONS
-	local top = math.max(0, math.min(y - height / 2, Constants.WINDOW_HEIGHT - height))
+	local top = math.max(0, math.min(y - height / 2, windowHeight - height))
 
 	local buttons = {}
 	for index, entry in ipairs(ACTIONS) do

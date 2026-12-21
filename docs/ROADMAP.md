@@ -107,12 +107,8 @@ Each checkpoint is one PR.
 - To decide: whether logs also go to a file, and whether tweaked values are saved. Looks and layout
   constants at the top of files can't be tweaked unless moved into config.
 
-### Window resizing and scaling
+### Window resizing and scaling (done)
 
-The window can be resized, and the game scales to fit it. Today it is a fixed 1280 by 720
-(`constants.lua`), and screens are laid out from that size.
-
-- Mouse positions have to match what is drawn, at any size.
-- To decide: whether the whole picture is scaled, with bars where the shape differs, or screens lay
-  themselves out again to use the space. Also whether pixel art only scales by whole numbers, whether
-  there is fullscreen, and whether the debug windows scale with the game.
+The window can be resized or made fullscreen. A camera zooms the world so that 1280 by 720 of it
+fits, showing more where the shape differs. Text and controls stay at the window's edges and never
+shrink. The debug windows are not scaled.

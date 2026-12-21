@@ -2,6 +2,9 @@ local class = require("core.class")
 local look = require("game.config.look")
 local Scene = require("core.nodes.scene")
 local characters = require("game.config.characters")
+local Constants = require("constants")
+local Camera = require("core.nodes.camera")
+local UiLayer = require("core.ui.ui_layer")
 
 local MissionMapView = require("game.mission_map.mission_map_view")
 
@@ -11,10 +14,14 @@ local MissionMapView = require("game.mission_map.mission_map_view")
 ---@field _onStopEntered fun(stop: MissionStop)
 ---@field _view MissionMapView
 ---@field _hovered MissionStop?
+---@field _camera Camera
+---@field _ui UiLayer
 local MissionMapScene = class(Scene)
 
 local MARGIN = 24
 local LINE_HEIGHT = 20
+local LABEL_WIDTH = 80
+local LABEL_GAP = 8
 
 ---@param map MissionMap
 ---@param squad Squad
@@ -25,6 +32,8 @@ function MissionMapScene.new(map, squad, onStopEntered)
 	self._map = map
 	self._squad = squad
 	self._onStopEntered = onStopEntered
+	self._camera = Camera.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
+	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
 	return self
 end
 
@@ -35,8 +44,32 @@ function MissionMapScene:onEnter()
 end
 
 ---@param self MissionMapScene
+---@param width number
+---@param height number
+function MissionMapScene:resize(width, height)
+	self._camera:resize(width, height)
+	self._ui:resize(width, height)
+end
+
+---@param self MissionMapScene
 function MissionMapScene:draw()
-	self._view:draw(self._hovered)
+	self._camera:draw(function()
+		self._view:draw(self._hovered)
+	end)
+	self._ui:draw(function()
+		self:_drawUi()
+	end)
+end
+
+---@param self MissionMapScene
+function MissionMapScene:_drawUi()
+	if self._hovered then
+		local name, worldX, worldY = self._view:getLabel(self._hovered)
+		local x, y = self._ui:fromScreen(self._camera:toScreen(worldX, worldY))
+		local textHeight = love.graphics.getFont():getHeight()
+		love.graphics.setColor(look.textColour)
+		love.graphics.printf(name, x - LABEL_GAP - LABEL_WIDTH, y - textHeight / 2, LABEL_WIDTH, "right")
+	end
 
 	love.graphics.setColor(look.textColour)
 	love.graphics.print("Squad", MARGIN, MARGIN)
@@ -53,7 +86,7 @@ function MissionMapScene:command(command)
 		return
 	end
 
-	local stop = self._view:stopAt(command.x, command.y)
+	local stop = self._view:stopAt(self._camera:toWorld(command.x, command.y))
 
 	if stop and self._map:moveTo(stop.id) then
 		self._onStopEntered(stop)
@@ -66,7 +99,7 @@ end
 ---@param _dx number
 ---@param _dy number
 function MissionMapScene:mousemoved(x, y, _dx, _dy)
-	self._hovered = self._view:stopAt(x, y)
+	self._hovered = self._view:stopAt(self._camera:toWorld(x, y))
 end
 
 return MissionMapScene
