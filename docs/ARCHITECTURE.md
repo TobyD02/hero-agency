@@ -23,7 +23,8 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 `main.lua` picks a seed for each mission and logs it. The mission map is generated from it, and each
 stop's layout from the seed derived from it and the stop's ID, so a layout does not depend on the
 order stops are played in. Only what is generated is reproduced: patrols use `math.random`, and a
-fight also depends on frame timing and the player's orders.
+fight also depends on frame timing and the player's orders. When debugging a layout, note the logged
+seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
 
 ## Core
 
