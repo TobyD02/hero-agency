@@ -7,4 +7,9 @@ return {
 	--- For every floor between the start and the boss
 	minStopsPerFloor = 2,
 	maxStopsPerFloor = 4,
+	--- How often a stop is each type, one against the other. The floor of rescues is on top of these.
+	combatWeight = 3,
+	rescueWeight = 1,
+	--- A map has one supply stop for every this many floors, and at least one
+	floorsPerSupply = 4,
 }

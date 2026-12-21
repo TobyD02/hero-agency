@@ -1,14 +1,36 @@
+local config = require("game.config.mission")
 local MissionMap = require("game.mission_map.mission_map")
 
 local FLOOR_COUNT = 8
 
 --- Calls `check` with many different generated maps
 ---@param check fun(map: MissionMap)
-local function forManyMaps(check)
+---@param floorCount integer?
+local function forManyMaps(check, floorCount)
 	for seed = 1, 200 do
 		math.randomseed(seed)
-		check(MissionMap.new(FLOOR_COUNT, math.random))
+		check(MissionMap.new(floorCount or FLOOR_COUNT, math.random))
 	end
+end
+
+--- The most supply stops any route through the map passes, checking none has two in a row
+---@param map MissionMap
+---@return integer
+local function mostSupplies(map)
+	---@param stop MissionStop
+	---@return integer
+	local function from(stop)
+		local most = 0
+		for _, id in ipairs(stop.connections) do
+			local after = map:getStop(id)
+			assert.is_false(stop.type == "supply" and after.type == "supply")
+			most = math.max(most, from(after))
+		end
+
+		return most + (stop.type == "supply" and 1 or 0)
+	end
+
+	return from(map:getFloors()[1][1])
 end
 
 describe("MissionMap", function()
@@ -76,6 +98,36 @@ describe("MissionMap", function()
 
 			assert.is_true(found)
 		end)
+	end)
+
+	it("lets a route pass no more supply stops than its size allows, never two in a row", function()
+		for _, floorCount in ipairs({ 5, FLOOR_COUNT, 12 }) do
+			local allowed = math.floor(floorCount / config.floorsPerSupply)
+			local highest = 0
+
+			forManyMaps(function(map)
+				local most = mostSupplies(map)
+				assert.is_true(most <= allowed)
+				highest = math.max(highest, most)
+			end, floorCount)
+
+			assert.are.equal(allowed, highest)
+		end
+	end)
+
+	it("has more combat than rescues, and more rescues than supply stops", function()
+		local counts = { combat = 0, rescue = 0, supply = 0 }
+
+		forManyMaps(function(map)
+			for _, floor in ipairs(map:getFloors()) do
+				for _, stop in ipairs(floor) do
+					counts[stop.type] = (counts[stop.type] or 0) + 1
+				end
+			end
+		end)
+
+		assert.is_true(counts.combat > counts.rescue)
+		assert.is_true(counts.rescue > counts.supply)
 	end)
 
 	it("moves only to stops connected to the current one", function()

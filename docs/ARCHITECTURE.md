@@ -75,7 +75,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   something in the world, and converts mouse positions to whichever it is testing. It reports what
   happened through a callback given to `new` and does not load other scenes itself.
 - `mission_map/`: `MissionMap` generates the stops, arranged in floors from a start to a boss, and
-  holds the current one and each stop's incident outcome. One floor is all rescues. It draws nothing, so it is tested. `MissionMapView` draws it in the world
+  holds the current one and each stop's incident outcome. One floor is all rescues. Supply stops
+  go one to a floor, on floors that aren't next to each other, and the rest are combat or rescue by
+  their weights in `game/config/mission.lua`. It draws nothing, so it is tested. `MissionMapView` draws it in the world
   and finds the stop under the mouse, which it labels with its type.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested. It sets up the units, passes orders and questions on, and runs the parts below, each with
