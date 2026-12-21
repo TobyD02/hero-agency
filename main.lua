@@ -8,13 +8,11 @@ local debugConfig = require("game.config.debug")
 local Log = require("core.log")
 local Input = require("core.input.input")
 local SceneManager = require("core.scene_manager")
-local Viewport = require("core.graphics.viewport")
 local MissionMap = require("game.mission_map.mission_map")
 local MissionFlow = require("game.mission_flow")
 local Squad = require("game.squad")
 local Scorer = require("game.scorer")
 
-local viewport = Viewport.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
 ---@type SceneManager
 local sceneManager
 
@@ -25,7 +23,7 @@ local function toggleFullscreen()
 end
 
 local input = Input.new(bindings, love.keyboard.isDown)
-sceneManager = SceneManager.new(input, viewport, { fullscreen = toggleFullscreen })
+sceneManager = SceneManager.new(input, { fullscreen = toggleFullscreen })
 
 --- What the LÖVE callbacks go to: the scenes, or in debug mode the overlay in front of them. The
 --- overlay also uses the arguments that the scenes ignore.

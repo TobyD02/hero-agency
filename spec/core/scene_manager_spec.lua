@@ -1,7 +1,6 @@
 local Input = require("core.input.input")
 local SceneManager = require("core.scene_manager")
 local Scene = require("core.nodes.scene")
-local Viewport = require("core.graphics.viewport")
 
 ---@param appCommands table<string, fun()>?
 ---@return SceneManager
@@ -14,7 +13,7 @@ local function newManager(appCommands)
 	local input = Input.new(bindings, function()
 		return false
 	end)
-	return SceneManager.new(input, Viewport.new(100, 100), appCommands)
+	return SceneManager.new(input, appCommands)
 end
 
 describe("SceneManager input", function()
@@ -78,32 +77,16 @@ describe("SceneManager input", function()
 end)
 
 describe("SceneManager window size", function()
-	--- A manager in a window where the picture is twice the size, 50 from the left
-	---@return SceneManager manager
-	---@return Scene scene
-	local function newResized()
-		local manager, scene = newManager(), Scene.new()
-		manager:load(scene)
+	it("tells the current scene of a new size, and each scene loaded after", function()
+		local manager, first, second = newManager(), Scene.new(), Scene.new()
+		local firstResize, secondResize = spy.on(first, "resize"), spy.on(second, "resize")
+		manager:load(first)
+
 		manager:resize(300, 200)
-		return manager, scene
-	end
+		manager:load(second)
 
-	it("gives scenes mouse movement in the picture's coordinates", function()
-		local manager, scene = newResized()
-		local handler = spy.on(scene, "mousemoved")
-
-		manager:mousemoved(70, 40, 10, -6)
-
-		assert.spy(handler).was.called_with(scene, 10, 20, 5, -3)
-	end)
-
-	it("gives commands the pointer's place in the picture", function()
-		local manager, scene = newResized()
-		local handler = spy.on(scene, "command")
-
-		manager:mousepressed(70, 40, 1)
-
-		assert.spy(handler).was.called_with(scene, { name = "travel", x = 10, y = 20, fromX = 10, fromY = 20 })
+		assert.spy(firstResize).was.called_with(first, 300, 200)
+		assert.spy(secondResize).was.called_with(second, 300, 200)
 	end)
 
 	it("keeps an app command from the scene", function()

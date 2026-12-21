@@ -109,5 +109,6 @@ Each checkpoint is one PR.
 
 ### Window resizing and scaling (done)
 
-The window can be resized or made fullscreen, and the whole picture scales to fit it, with bars
-where the shape differs. It scales by fractions too, and the debug windows are not scaled.
+The window can be resized or made fullscreen. A camera zooms the world so that 1280 by 720 of it
+fits, showing more where the shape differs. Text and controls stay at the window's edges and never
+shrink. The debug windows are not scaled.

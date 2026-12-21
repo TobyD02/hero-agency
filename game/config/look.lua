@@ -8,6 +8,7 @@ return {
 	dangerColour = { 0.85, 0.3, 0.3 },
 	---@type Colour
 	textColour = { 1, 1, 1 },
+	fontSize = 12,
 
 	---@type ButtonColours
 	buttonColours = {

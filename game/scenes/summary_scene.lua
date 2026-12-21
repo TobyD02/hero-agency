@@ -4,6 +4,7 @@ local look = require("game.config.look")
 local Scene = require("core.nodes.scene")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
+local UiLayer = require("core.ui.ui_layer")
 
 --- How a finished mission went
 ---@class SummaryScene : Scene
@@ -13,14 +14,16 @@ local Rect = require("core.math.rect")
 ---@field _button Button
 ---@field _mouseX number
 ---@field _mouseY number
+---@field _ui UiLayer The whole screen is UI
 local SummaryScene = class(Scene)
 
 local BUTTON_WIDTH = 160
 local BUTTON_HEIGHT = 48
-local TITLE_TOP = 200
-local RESULTS_TOP = 260
+-- Tops are measured from the middle of the window
+local TITLE_TOP = -160
+local RESULTS_TOP = -100
 local LINE_HEIGHT = 28
-local BUTTON_TOP = 400
+local BUTTON_TOP = 40
 
 ---@param completed boolean Whether the boss was beaten, rather than the squad going down
 ---@param scorer Scorer
@@ -32,22 +35,42 @@ function SummaryScene.new(completed, scorer, onNewMission)
 	self._scorer = scorer
 	self._onNewMission = onNewMission
 
-	local left = (Constants.GAME_WIDTH - BUTTON_WIDTH) / 2
-	local bounds = Rect.new(left, BUTTON_TOP, BUTTON_WIDTH, BUTTON_HEIGHT)
-	self._button = Button.new(bounds, "New mission", look.buttonColours)
+	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
+	self:resize(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
 	self._mouseX, self._mouseY = 0, 0
 
 	return self
 end
 
 function SummaryScene:draw()
+	self._ui:draw(function()
+		self:_drawUi()
+	end)
+end
+
+---@param self SummaryScene
+---@param width number
+---@param height number
+function SummaryScene:resize(width, height)
+	self._ui:resize(width, height)
+
+	local uiWidth, uiHeight = self._ui:getSize()
+	local bounds = Rect.new((uiWidth - BUTTON_WIDTH) / 2, uiHeight / 2 + BUTTON_TOP, BUTTON_WIDTH, BUTTON_HEIGHT)
+	self._button = Button.new(bounds, "New mission", look.buttonColours)
+end
+
+---@param self SummaryScene
+function SummaryScene:_drawUi()
+	local width, height = self._ui:getSize()
+	local middle = height / 2
+
 	if self._completed then
 		love.graphics.setColor(look.highlightColour)
 	else
 		love.graphics.setColor(look.dangerColour)
 	end
 	local title = self._completed and "Mission complete" or "Mission failed"
-	love.graphics.printf(title, 0, TITLE_TOP, Constants.GAME_WIDTH, "center")
+	love.graphics.printf(title, 0, middle + TITLE_TOP, width, "center")
 
 	love.graphics.setColor(look.textColour)
 	local results = {
@@ -56,16 +79,16 @@ function SummaryScene:draw()
 		"Villains defeated: " .. self._scorer:getVillainsDefeated(),
 	}
 	for index, line in ipairs(results) do
-		love.graphics.printf(line, 0, RESULTS_TOP + (index - 1) * LINE_HEIGHT, Constants.GAME_WIDTH, "center")
+		love.graphics.printf(line, 0, middle + RESULTS_TOP + (index - 1) * LINE_HEIGHT, width, "center")
 	end
 
-	self._button:draw(self._button:contains(self._mouseX, self._mouseY))
+	self._button:draw(self._button:contains(self._ui:fromScreen(self._mouseX, self._mouseY)))
 end
 
 ---@param self SummaryScene
 ---@param command Command
 function SummaryScene:command(command)
-	if command.name == "confirm" and self._button:contains(command.x, command.y) then
+	if command.name == "confirm" and self._button:contains(self._ui:fromScreen(command.x, command.y)) then
 		self._onNewMission()
 	end
 end

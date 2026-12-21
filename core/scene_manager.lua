@@ -3,18 +3,17 @@ local Log = require("core.log")
 
 ---@class SceneManager
 ---@field _input Input
----@field _viewport Viewport
+---@field _width number? The window's size, once known
+---@field _height number?
 ---@field _appCommands table<string, fun()> Commands handled here, whatever the scene
 ---@field _current Scene?
 local SceneManager = class()
 
---- Scenes draw and get the mouse in the viewport's picture, whatever the window's size
 ---@param input Input
----@param viewport Viewport
 ---@param appCommands table<string, fun()>? By command name. Scenes are not given these.
 ---@return SceneManager
-function SceneManager.new(input, viewport, appCommands)
-	local self = setmetatable({ _input = input, _viewport = viewport, _appCommands = appCommands or {} }, SceneManager)
+function SceneManager.new(input, appCommands)
+	local self = setmetatable({ _input = input, _appCommands = appCommands or {} }, SceneManager)
 	return self --[[@as SceneManager]]
 end
 
@@ -28,6 +27,9 @@ function SceneManager:load(scene)
 	self._input:reset()
 	self._current = scene
 	self._current:onEnter(self._input)
+	if self._width and self._height then
+		self._current:resize(self._width, self._height)
+	end
 end
 
 ---@param dt number
@@ -39,9 +41,7 @@ end
 
 function SceneManager:draw()
 	if self._current then
-		self._viewport:draw(function()
-			self._current:draw()
-		end)
+		self._current:draw()
 	end
 end
 
@@ -49,7 +49,10 @@ end
 ---@param width number
 ---@param height number
 function SceneManager:resize(width, height)
-	self._viewport:resize(width, height)
+	self._width, self._height = width, height
+	if self._current then
+		self._current:resize(width, height)
+	end
 end
 
 ---@param command Command?
@@ -84,7 +87,6 @@ end
 ---@param y number
 ---@param button integer
 function SceneManager:mousepressed(x, y, button)
-	x, y = self._viewport:toPicture(x, y)
 	self:_send(self._input:mousepressed(x, y, button))
 end
 
@@ -92,7 +94,6 @@ end
 ---@param y number
 ---@param button integer
 function SceneManager:mousereleased(x, y, button)
-	x, y = self._viewport:toPicture(x, y)
 	self:_send(self._input:mousereleased(x, y, button))
 end
 
@@ -101,12 +102,9 @@ end
 ---@param dx number
 ---@param dy number
 function SceneManager:mousemoved(x, y, dx, dy)
-	local pictureX, pictureY = self._viewport:toPicture(x, y)
-	self._input:mousemoved(pictureX, pictureY)
+	self._input:mousemoved(x, y)
 	if self._current then
-		-- A distance is the difference of two points, so the bars don't count
-		local fromX, fromY = self._viewport:toPicture(x - dx, y - dy)
-		self._current:mousemoved(pictureX, pictureY, pictureX - fromX, pictureY - fromY)
+		self._current:mousemoved(x, y, dx, dy)
 	end
 end
 
