@@ -33,10 +33,10 @@ function Navigator:inReach(unit, target)
 		and self._layout:isWalkable(math.floor(targetX + 0.5), math.floor(y + 0.5))
 end
 
---- How far it is to walk from one unit to another, ignoring units in the way
+--- How far it is to walk from a unit to another or to a civilian, ignoring units in the way
 ---@param self Navigator
 ---@param unit Unit
----@param other Unit
+---@param other Unit|Civilian
 ---@param limit number
 ---@return number? distance Nil if there is no way there within the limit
 function Navigator:walkingDistance(unit, other, limit)

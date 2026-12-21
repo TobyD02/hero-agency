@@ -70,8 +70,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Characters act on their own from priorities and skills. The player steps in with orders such as
   "guard this civilian" or "attack this villain". An order comes before a character's own choices
   until it is done, and then they act on their own again. Several heroes can be ordered at once.
-- A hero who goes down stays down until someone gives them first aid (Abilities and priorities,
-  below; not built yet) or they are revived at a resupply.
+- A hero who goes down stays down until someone gives them first aid or they are revived at a
+  resupply.
 - A supply stop revives the squad and restores it to full health. It has no incident to play.
 - A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
   has a time limit, longer for bigger layouts. Villains ignore civilians for now.
@@ -137,18 +137,18 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
   potential is in abilities they cannot yet make the most of.
 - Everyone can save civilians and has three basic abilities: a strike, a block and first aid. They
   are the weakest there are, the least that does each job.
-- A person's other abilities are generated. These tend to lean them towards a speciality, though
-  not always, and everyone can still do the basics of every job.
+- A person also has 1 to 3 other abilities, picked at random. These tend to lean them towards a
+  speciality, though not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
 - What they do by themselves is a **priority**: fight, support, or the objective (such as saving
-  civilians). Support covers every ability used on friendlies, such as first aid, healing and buffs. This replaces the actions below.
+  civilians). See Priorities, below.
 - The priority says what to do, and the player picks which ability does it. Each hero has one active
   ability for fighting and one for support, which the player can change during an incident.
 - Blocking is not a priority. A fighting hero's active ability may be an attack or a defensive one,
   so a player might make a block active while the resource builds, then switch to a costly attack.
 - Basic first aid only stabilises: it gets a downed person back up on 1 health. Every other healing
-  ability does that too, and also restores health, and may give buffs.
+  ability does that too, and also restores health, and may give buffs (not built yet).
 
 ### Growth
 
@@ -163,44 +163,59 @@ stats, and milestones, or chance on levelling up, can teach a new ability or cha
 - Later they have several parts (see Consequences), and meeting an old team mate as an enemy can
   give both sides new traits and objections.
 
-## Character actions
+## Priorities
 
-How incidents play now. Abilities and priorities (above) will replace this.
-
-A hero is always doing one action, which stays until the player changes it. Anyone can attack, and
-guarding or healing takes the ability for it. A bar at the bottom of
-the screen sets the selected heroes' action, as do the 1, 2 and 3 keys. It shows how many of them are
-doing each, and is greyed out with none selected. An
-action that none of the selected heroes can do is greyed out too.
+A hero always has one priority, which stays until the player changes it. A bar at the bottom of the
+screen sets the selected heroes' priority, as do the 1, 2 and 3 keys. It shows how many of them have
+each, and is greyed out with none selected. A priority that none of the selected heroes can take is
+greyed out too.
 
 Clicking a hero selects only them. Shift click adds or removes one, dragging selects several, and `a`
-selects every hero, or none if all are already selected.
+selects every hero, or none if all are already selected. With one hero selected, their abilities show
+above the bar, and clicking one makes it active.
 
-| Action | Effect |
+| Priority | Effect |
 | --- | --- |
-| **Attack** (the default) | Goes after villains and damages them, as now. |
-| **Guard** | Does not attack, and avoids hits more often. |
-| **Heal** | Restores health to a friendly hero, which can be themselves. |
+| **Fight** (the default) | Goes after villains and uses the active fighting ability. A defensive one deals no damage and avoids hits more often. |
+| **Support** | Gets downed friends up and heals damaged ones with the active support ability. |
+| **Objective** | Saves civilians. With none to save, fights. |
 
-An action is something a character does, not a role they have: there are no "healers" or
-"blockers". This may change.
-
-- With several heroes selected, the chosen action applies to all of them who can do it.
-- Move orders work with every action. Ordering an attack switches back to attack.
-- A guarding hero still goes after villains, but deals no damage.
-- Heal picks its own target for now: the most damaged hero within sight, themselves included, or
-  the nearest of those equally damaged. The healer walks up to them, and only leaves them for
-  someone much worse off. It restores 8 health a second at a Wisdom of 10.
-- With nobody to heal, a healer stays near the closest hero who is not healing.
-- Healing does not revive a downed hero; that needs a resupply.
+- With several heroes selected, the chosen priority applies to all of them who can take it.
+- A hero starts with their strongest attack and strongest support ability active.
+- Move orders work with every priority. Ordering an attack switches to fighting, with the strongest
+  attack if a defensive ability was active.
+- Support picks its own target: a downed friend first, or else the most damaged, themselves
+  included, within sight. It only leaves them for someone much worse off.
+- First aid takes 3 seconds to get someone up, and then heals them if the ability does.
+- With nobody to support, a hero stays near the closest one who is not supporting.
+- A hero saving civilians by themselves takes the nearest in a room already entered that nobody
+  else is saving.
 - Villains only attack.
 
 ### Later
 
 - More UI for controlling what characters do.
-- Directing any action at any recipient, including damaging allies or civilians. This opens up
+- Directing any ability at any recipient, including damaging allies or civilians. This opens up
   villainous behaviour, which would tie into morality.
-- Characters have their own abilities. Some may be all offence, others all defence.
+
+## Hero panel (not built)
+
+Replaces the rows of ability names above the priority bar. The bar stays for setting the priority of
+several heroes at once, and the panel puts each one's own abilities within reach.
+
+Each hero has a panel: a portrait, a health bar and a resource bar, and beside them their abilities
+as icons.
+
+- The icons are the abilities for the hero's current priority: offensive and defensive ones when
+  fighting, support ones when supporting. The active one is bright and the others dimmed. Clicking
+  one makes it active.
+- Hovering the portrait shows the name, and health and resource as numbers. The panel itself need
+  not show the name.
+- Hovering an ability shows its name, power, what it does, what it costs, and the damage, healing or
+  chance of avoiding a hit it is expected to give that hero.
+
+*Proposed:* every hero in the squad has a panel, selected or not, and clicking a portrait selects
+them.
 
 ## Game log
 
@@ -304,6 +319,11 @@ These keep the short-term work open to the later systems.
 
 ## Open questions
 
+- Where the hero panels go, and whether they fit a squad of 8.
+- What a panel shows for a hero whose priority is the objective. *Proposed:* the fighting abilities,
+  which are used when there is nobody to save.
+- Whether damage, healing and blocking vary at random. They are fixed now, apart from the chance of
+  avoiding a hit. If they do, a tooltip shows a range.
 - Could abilities be generated, rather than only written by hand? A save holds an ability's ID, so
   a generated one would have to be saved whole.
 - Whether armour and other things add to defence, or reduce damage in their own way.

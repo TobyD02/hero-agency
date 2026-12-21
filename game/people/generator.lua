@@ -29,14 +29,6 @@ local function draw(pool, list, random)
 	return table.remove(pool, random(1, #pool))
 end
 
----@generic T
----@param list T[]
----@param random RandomInteger
----@return T
-local function pick(list, random)
-	return list[random(1, #list)]
-end
-
 ---@param random RandomInteger
 ---@return Stats
 local function rollStats(random)
@@ -50,6 +42,23 @@ local function rollStats(random)
 	end
 
 	return stats
+end
+
+--- The basic abilities and then the others, none twice
+---@param random RandomInteger
+---@return AbilityId[]
+local function rollAbilities(random)
+	local abilities = {}
+	for _, id in ipairs(config.basicAbilities) do
+		table.insert(abilities, id)
+	end
+
+	local pool = {}
+	for _ = 1, random(config.fewestExtraAbilities, config.mostExtraAbilities) do
+		table.insert(abilities, draw(pool, config.abilityChoices, random))
+	end
+
+	return abilities
 end
 
 --- New heroes, who share no name or look while there are enough to go round
@@ -66,7 +75,7 @@ function Generator.generate(count, random)
 			lastName = draw(lastNames, names.last, random),
 			look = draw(looks, config.looks, random),
 			stats = rollStats(random),
-			abilities = { config.basicAbility, id == 1 and config.firstAbility or pick(config.abilityChoices, random) },
+			abilities = rollAbilities(random),
 		}
 	end
 

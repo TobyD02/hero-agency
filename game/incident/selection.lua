@@ -144,29 +144,29 @@ function Selection:selectWithin(x, y, otherX, otherY)
 	end
 end
 
---- How many of the selected heroes are doing each action. Actions none are doing are left out.
+--- How many of the selected heroes have each priority. Those none have are left out.
 ---@param self Selection
----@return table<UnitAction, integer>
-function Selection:countActions()
+---@return table<UnitPriority, integer>
+function Selection:countPriorities()
 	local counts = {}
 	for _, hero in ipairs(self._selected) do
 		if hero:isAlive() then
-			local action = hero:getAction()
-			counts[action] = (counts[action] or 0) + 1
+			local priority = hero:getPriority()
+			counts[priority] = (counts[priority] or 0) + 1
 		end
 	end
 
 	return counts
 end
 
---- The actions that at least one of the selected heroes can do
+--- The priorities that at least one of the selected heroes can take
 ---@param self Selection
----@return table<UnitAction, boolean>
-function Selection:availableActions()
+---@return table<UnitPriority, boolean>
+function Selection:availablePriorities()
 	local available = {}
 	for _, hero in ipairs(self._selected) do
-		for _, action in ipairs({ "attack", "block", "heal" }) do
-			available[action] = available[action] or (hero:isAlive() and hero:can(action)) or nil
+		for _, priority in ipairs({ "fight", "support", "objective" }) do
+			available[priority] = available[priority] or (hero:isAlive() and hero:can(priority)) or nil
 		end
 	end
 

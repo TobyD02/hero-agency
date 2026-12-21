@@ -53,6 +53,13 @@ function Civilian:getProgress()
 	return self._progress / config.saveTime
 end
 
+---@param self Civilian
+---@param hero Unit
+---@return boolean
+function Civilian:isBeingSavedByOther(hero)
+	return self._saver ~= nil and self._saver ~= hero
+end
+
 --- Spends time saving them. Only one hero's save runs at a time: others add nothing to it.
 --- Reach is not checked.
 ---@param self Civilian

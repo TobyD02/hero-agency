@@ -80,13 +80,13 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
-  `abilities.lua` the abilities, each offensive, defensive or support.
-- `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and abilities: the basic
-  strike and one other), with no
-  name or look shared while there are enough. `Profile.derive` works out what an incident needs to
-  play one: health, speed, damage, the chance of avoiding a hit and, for those with
-  the ability, the chance while guarding and the heal rate. Both are plain Lua and tested.
-  Intelligence and Charisma do nothing yet, and there is no accuracy. Each mission gets new heroes.
+  `abilities.lua` the abilities, each offensive, defensive or support, with a power and often the
+  stat that scales it.
+- `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and
+  abilities: the basic ones and 1 to 3 others), with no name or look shared while there are enough.
+  `Profile.derive` works out what an incident needs to play one: health, speed, the chance of
+  avoiding a hit, and each ability with its stat counted. Both are plain Lua and tested. Charisma
+  only scales abilities, and there is no accuracy. Each mission gets new heroes.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A supply stop restores
   the squad and has no incident. The summary follows the boss incident, or any incident that leaves
@@ -110,25 +110,31 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   and finds the stop under the mouse, which it labels with its type. `SquadPanel` lists each
   hero's name, health and stats.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
-  tested. `Cast` sets up the units. `Incident` passes orders and questions on, and runs the parts below, each with
-  one job: `Selection` (the heroes orders go to), `Orders`, `Behaviour` (what a unit does each
-  moment), `Healing`, `Patrol` (with each unit's `PatrolState`), `Navigator` (walking distance, steps and reach), `Occupancy` (who is
-  on or bound for a tile), `Visibility` (which rooms are shown), `Picker` (what is under a point),
-  `Objective` (time limit, outcome and events) and `Clock` (pause and slow). Other code and tests
-  go through `Incident`, not the parts.
+  tested. `Cast` sets up the units and `Parts` wires up the parts below. `Incident` passes orders
+  and questions on to them, and each has one job: `Selection` (the heroes orders go to), `Orders`,
+  `Behaviour` (what a unit does each moment), `Attack`, `Healing` (the support priority),
+  `Rescuing` (saving civilians), `Patrol` (with each unit's `PatrolState`), `Navigator` (walking
+  distance, steps and reach), `Walk` (moving along a path), `Occupancy` (who is on or bound for a
+  tile), `Visibility` (which rooms are shown), `Picker` (what is under a point), `Objective` (time
+  limit, outcome and events) and `Clock` (pause and slow). Each unit has a `Loadout`: its abilities,
+  and the one in use for fighting and for support. Other code and tests go through `Incident`, not
+  the parts.
 
   An incident has heroes and villains (`Unit`), the selection (none, one hero or several, by click,
-  drag, shift click, or all at once), move and attack orders, each hero's action (attack, block, which the player sees as Guard, or heal; a hero
-  without the ability for one ignores it), fighting
-  and healing, the outcome, and pause and slow. A unit under a move order only walks. Otherwise it goes after its
-  ordered target, or else the nearest enemy within sight (measured as walking distance), and hits
-  it when next to it unless it is blocking. Each attack may be avoided, by the same random
-  function as patrols use. A healer goes to a damaged friend instead, or else
-  stays near one. A villain other than
+  drag, shift click, or all at once), move and attack orders, each hero's priority (fight, support or
+  objective; only those with a support ability can support) and active abilities, fighting, healing,
+  the outcome, and pause and slow. A unit under a move order only walks. A save order comes next,
+  and so does a hero with the objective priority while there is a civilian they can save. A
+  supporting unit goes to a downed or damaged friend, or else stays near one. Otherwise a unit goes
+  after its ordered target, or else the nearest enemy within sight (measured as walking distance),
+  and hits it when next to it unless its fighting ability is a defensive one. Each attack may be
+  avoided, by the same random function as patrols use. A downed hero takes no part until given
+  first aid for long enough. A villain other than
   the boss has the room it starts in as home: with no enemy in sight it strolls a tile at a time to
   a random floor tile of it, rests, and picks another. `Incident.new` can be given the random
-  function this uses. `ActionBar` is the three buttons along the bottom that set the
-  selected heroes' action, counting how many are doing each. `Layout` reads a
+  function this uses. `Controls` holds what is along the bottom: `PriorityBar`, three
+  buttons that set the selected heroes' priority and count how many have each, and above it
+  `AbilityBar`, which with one hero selected shows their abilities and chooses the active ones. `Layout` reads a
   grid of walls, starting tiles and the space outside from text rows, and knows which room each
   tile is in. `Generator` makes
   those rows at random for each incident: a start room, then more rooms from `room_set.lua` (written
@@ -143,7 +149,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   everyone is saved or time runs out, won if enough were. The boss incident adds a boss to the
   layout's villains. `getEvents` reports what has happened (villains defeated, civilians saved,
   a rescue finished) without scoring it. `takeCombatEvents` hands over each hit, miss, block and heal
-  since it was last asked, naming the ability. The scene gives them to `GameLog`, which words them as
+  since it was last asked, and each downed hero got up, naming the ability. The scene gives them to `GameLog`, which words them as
   lines that `GameLogPanel` draws, and to `HitEffects`, which holds the flashes and floating words.
   Both go by the incident's time, so they hold while paused. Positions are in tiles. `IncidentView` draws it all in the world, with each
   hero's name under them. `Incident:update` is the only place time is scaled, by `Clock`'s scale. The scene shows Continue once the

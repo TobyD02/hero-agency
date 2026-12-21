@@ -1,15 +1,18 @@
 local class = require("core.class")
+local Loadout = require("game.incident.loadout")
 local Log = require("core.log")
 local PatrolState = require("game.incident.patrol_state")
 local config = require("game.config.incident")
 local Vec2 = require("core.math.vec2")
+local Walk = require("game.incident.walk")
 
---- What a unit is doing until told otherwise. Villains only attack.
----@alias UnitAction "attack"|"block"|"heal"
+--- What a unit does by itself until told otherwise. The objective is saving civilians. Villains
+--- only fight.
+---@alias UnitPriority "fight"|"support"|"objective"
 
 --- Something one unit did to another, for showing the player
 ---@class CombatEvent
----@field kind "hit"|"miss"|"blocked"|"heal"
+---@field kind "hit"|"miss"|"blocked"|"heal"|"revive"
 ---@field by Unit
 ---@field target Unit
 ---@field ability string The name of the ability used
@@ -25,9 +28,11 @@ local Vec2 = require("core.math.vec2")
 ---@field _path Vec2[] Tiles still to step through, next one first
 ---@field _moveOrdered boolean Whether the path was ordered by the player
 ---@field _target Unit? The enemy the player ordered this unit to attack
----@field _action UnitAction
----@field _patient Unit? The friend this unit is healing or on its way to heal
----@field _rescue Civilian? The civilian the player ordered this unit to save
+---@field _priority UnitPriority
+---@field _loadout Loadout
+---@field _patient Unit? The friend this unit is supporting or on its way to
+---@field _revived number Seconds of first aid had while down
+---@field _rescue Civilian? The civilian this unit is saving or on its way to
 ---@field _patrol PatrolState? Without one it does not patrol
 ---@field _strolling boolean Whether the path is a step of its patrol, taken at a slower pace
 local Unit = class()
@@ -47,7 +52,9 @@ function Unit.new(tile, character, health, name)
 		_cooldown = 0,
 		_path = {},
 		_moveOrdered = false,
-		_action = "attack",
+		_priority = "fight",
+		_loadout = Loadout.new(character.abilities),
+		_revived = 0,
 		_strolling = false,
 	}, Unit)
 	return self --[[@as Unit]]
@@ -77,18 +84,11 @@ function Unit:getSight()
 	return self._character.sight
 end
 
---- The name of the ability it heals with
+--- Its abilities and which are in use
 ---@param self Unit
----@return string
-function Unit:getHealName()
-	return self._character.healName or ""
-end
-
---- Health a second this unit restores when healing
----@param self Unit
----@return number
-function Unit:getHealRate()
-	return self._character.healRate or 0
+---@return Loadout
+function Unit:getLoadout()
+	return self._loadout
 end
 
 ---@param self Unit
@@ -175,52 +175,47 @@ end
 function Unit:orderAttack(target)
 	self:follow({})
 	self._moveOrdered = false
-	self._action = "attack"
+	self._priority = "fight"
+	self._loadout:chooseAttack()
 	self._patient = nil
 	self._target = target
 	self:_dropRescue()
 end
 
 ---@param self Unit
----@return UnitAction
-function Unit:getAction()
-	return self._action
+---@return UnitPriority
+function Unit:getPriority()
+	return self._priority
 end
 
---- Whether its abilities allow an action. Anyone can attack.
+--- Whether its abilities allow a priority. Anyone can fight and save civilians.
 ---@param self Unit
----@param action UnitAction
+---@param priority UnitPriority
 ---@return boolean
-function Unit:can(action)
-	if action == "block" then
-		return self._character.guardedAvoidChance ~= nil
-	elseif action == "heal" then
-		return self._character.healRate ~= nil
-	end
-
-	return true
+function Unit:can(priority)
+	return priority ~= "support" or self._loadout:getActive("support") ~= nil
 end
 
---- Changes what the unit does, dropping any attack order. A move order carries on. An action the
---- unit cannot do is ignored.
+--- Changes what the unit does, dropping any attack order. A move order carries on. A priority the
+--- unit cannot take is ignored.
 ---@param self Unit
----@param action UnitAction
-function Unit:setAction(action)
-	if action == self._action or not self:can(action) then
+---@param priority UnitPriority
+function Unit:setPriority(priority)
+	if priority == self._priority or not self:can(priority) then
 		return
 	end
 
 	if not self:isUnderMoveOrder() then
 		self:follow({})
 	end
-	self._action = action
+	self._priority = priority
 	self._patient = nil
 	self._target = nil
 	self:_dropRescue()
 end
 
---- Sends the unit to save a civilian, finishing any step under way first. Its action is kept, to go
---- back to afterwards.
+--- Sends the unit to save a civilian, finishing any step under way first. Its priority is kept, to
+--- go back to afterwards.
 ---@param self Unit
 ---@param civilian Civilian
 function Unit:orderSave(civilian)
@@ -237,7 +232,17 @@ function Unit:orderSave(civilian)
 	self._rescue = civilian
 end
 
---- The civilian under a save order, until they are saved
+--- Takes on saving a civilian without being ordered to, keeping what else it was doing
+---@param self Unit
+---@param civilian Civilian?
+function Unit:setRescue(civilian)
+	if civilian ~= self._rescue then
+		self:_dropRescue()
+		self._rescue = civilian
+	end
+end
+
+--- The civilian it is saving, until they are saved
 ---@param self Unit
 ---@return Civilian?
 function Unit:getRescue()
@@ -288,12 +293,20 @@ function Unit:getOrderedTarget()
 	return self._target
 end
 
+--- Whether it is fighting with a defensive ability, which deals no damage
+---@param self Unit
+---@return boolean
+function Unit:isGuarding()
+	local ability = self._loadout:getFighting()
+	return ability.kind == "defensive" and self._priority ~= "support" and not self._rescue
+end
+
 --- The chance, from 0 to 1, that a hit on this unit misses
 ---@param self Unit
 ---@return number
 function Unit:getAvoidChance()
-	local guarded = self._action == "block" and self._character.guardedAvoidChance
-	return guarded or self._character.avoidChance
+	local chance = self._character.avoidChance
+	return self:isGuarding() and Loadout.guardedChance(chance, self._loadout:getFighting()) or chance
 end
 
 ---@param self Unit
@@ -303,6 +316,10 @@ function Unit:takeDamage(amount)
 	self._health = math.max(0, self._health - amount)
 	if not self:isAlive() then
 		self:_dropRescue()
+		-- Only the step under way is left, to be finished if it gets up
+		self._path = { self._path[1] }
+		self._moveOrdered = false
+		self._target = nil
 		if wasAlive then
 			Log.info("Unit down", { unit = self._name })
 		end
@@ -323,31 +340,43 @@ function Unit:heal(amount)
 	return self._health - before
 end
 
---- Attacks the target if enough time has passed since the last attack. The target may avoid it.
---- Reach is not checked.
+--- Gives first aid to a unit that is down, which gets up on 1 health once it has had enough
 ---@param self Unit
----@param target Unit
----@param random fun(): number From 0 up to 1, as math.random gives
----@return CombatEvent? event Nil if it is too soon to attack
-function Unit:attack(target, random)
-	if self._cooldown > 0 then
-		return
+---@param seconds number
+---@return boolean revived
+function Unit:tendDowned(seconds)
+	if self:isAlive() then
+		return false
 	end
 
-	local before = target:getHealth()
-	local avoided = random() < target:getAvoidChance()
-	local kind = "hit"
-	if avoided then
-		kind = target:getAction() == "block" and "blocked" or "miss"
-	else
-		target:takeDamage(self._character.damage)
+	self._revived = self._revived + seconds
+	if self._revived < config.reviveTime then
+		return false
 	end
-	local data = { by = self._name, target = target:getName(), targetHealth = target:getHealth() }
-	Log.debug(avoided and "Attack avoided" or "Attack", data)
+
+	self._health, self._revived = 1, 0
+	Log.info("Unit revived", { unit = self._name })
+	return true
+end
+
+--- How far first aid has got with a unit that is down, from 0 to 1
+---@param self Unit
+---@return number
+function Unit:getReviveProgress()
+	return self._revived / config.reviveTime
+end
+
+--- Whether enough time has passed since its last attack to make another
+---@param self Unit
+---@return boolean
+function Unit:isReady()
+	return self._cooldown <= 0
+end
+
+--- Starts the wait after an attack
+---@param self Unit
+function Unit:startCooldown()
 	self._cooldown = self._character.attackInterval
-
-	local amount = before - target:getHealth()
-	return { kind = kind, by = self, target = target, ability = self._character.attackName, amount = amount }
 end
 
 ---@param self Unit
@@ -358,23 +387,7 @@ function Unit:update(dt)
 	if self._strolling then
 		speed = speed * config.patrolSpeedShare
 	end
-	local remaining = speed * dt
-
-	while remaining > 0 and self._path[1] do
-		local targetX, targetY = self._path[1]:xy()
-		local x, y = self._position:xy()
-		local dx, dy = targetX - x, targetY - y
-		local length = math.sqrt(dx * dx + dy * dy)
-
-		if length <= remaining then
-			self._position = Vec2.new(targetX, targetY)
-			table.remove(self._path, 1)
-		else
-			self._position = Vec2.new(x + dx / length * remaining, y + dy / length * remaining)
-		end
-
-		remaining = remaining - length
-	end
+	self._position = Walk.along(self._position, self._path, speed * dt)
 end
 
 return Unit

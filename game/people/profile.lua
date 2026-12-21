@@ -8,30 +8,19 @@ local config = require("game.config.people")
 
 local Profile = {}
 
----@param ability Ability
+--- An ability with its stat already counted
+---@param id AbilityId
 ---@param stats Stats
----@return number
-local function strengthOf(ability, stats)
-	return ability.power * stats[ability.stat] / config.averageStat
-end
+---@return CharacterAbility
+local function workOut(id, stats)
+	local ability = assert(abilities[id], "unknown ability")
+	local strength = ability.power
+	if ability.stat then
+		strength = ability.power * stats[ability.stat] / config.averageStat
+	end
 
---- What each kind of ability adds to a profile
----@type table<AbilityKind, fun(profile: Profile, ability: Ability, stats: Stats)>
-local KINDS = {
-	-- The strongest attack is the one used
-	offensive = function(profile, ability, stats)
-		local damage = strengthOf(ability, stats)
-		if damage > profile.damage then
-			profile.damage, profile.attackName = damage, ability.name
-		end
-	end,
-	defensive = function(profile, ability)
-		profile.guardedAvoidChance = math.min(config.mostGuardedAvoid, profile.avoidChance * ability.power)
-	end,
-	support = function(profile, ability, stats)
-		profile.healRate, profile.healName = strengthOf(ability, stats), ability.name
-	end,
-}
+	return { id = id, name = ability.name, kind = ability.kind, strength = strength }
+end
 
 ---@param person Person
 ---@return Profile
@@ -39,23 +28,21 @@ function Profile.derive(person)
 	local stats = person.stats
 	local defence = math.max(stats.dexterity, (stats.strength + stats.constitution) / 2)
 
+	local known = {}
+	for index, id in ipairs(person.abilities) do
+		known[index] = workOut(id, stats)
+	end
+
 	---@type Profile
-	local profile = {
+	return {
 		person = person,
 		health = stats.constitution * config.healthPerConstitution,
 		speed = config.baseSpeed + stats.dexterity * config.speedPerDexterity,
-		damage = 0,
-		attackName = "",
 		avoidChance = math.min(config.mostAvoid, defence * config.avoidPerDefence),
 		attackInterval = characters.hero.attackInterval,
 		sight = characters.hero.sight,
+		abilities = known,
 	}
-	for _, id in ipairs(person.abilities) do
-		local ability = assert(abilities[id], "unknown ability")
-		KINDS[ability.kind](profile, ability, stats)
-	end
-
-	return profile
 end
 
 return Profile

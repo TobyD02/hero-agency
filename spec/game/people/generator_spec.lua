@@ -27,16 +27,27 @@ describe("people Generator", function()
 		end
 	end)
 
-	it("gives the basic strike and one other, a punch for the first", function()
-		local others = {}
-		for seed = 1, 50 do
-			local first, second = unpack(generate(seed, 2))
-			assert.are.same({ "basic_strike", "punch" }, first.abilities)
-			assert.are.equal("basic_strike", second.abilities[1])
-			assert.are.equal(2, #second.abilities)
-			others[second.abilities[2]] = true
+	it("gives the basic abilities and one to three others, none twice", function()
+		local counts, others = {}, {}
+		for seed = 1, 200 do
+			local abilities = generate(seed, 1)[1].abilities
+			assert.are.same({ "basic_strike", "guard", "first_aid" }, { unpack(abilities, 1, 3) })
+			counts[#abilities - 3] = true
+
+			local seen = {}
+			for _, id in ipairs(abilities) do
+				assert.is_nil(seen[id])
+				seen[id] = true
+			end
+			for index = 4, #abilities do
+				others[abilities[index]] = true
+			end
 		end
-		assert.are.same({ punch = true, guard = true, first_aid = true }, others)
+
+		assert.are.same({ true, true, true }, counts)
+		for _, id in ipairs(require("game.config.people").abilityChoices) do
+			assert.is_true(others[id])
+		end
 	end)
 
 	it("shares no name or look within a squad", function()

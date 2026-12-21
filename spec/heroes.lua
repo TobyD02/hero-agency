@@ -5,7 +5,8 @@ local statList = require("game.people.stats")
 
 local heroes = {}
 
---- A hero with every stat at 10 and every ability, unless given otherwise
+--- A hero with every stat at 10, the basic abilities, Punch and Field medicine, unless given
+--- otherwise
 ---@param stats table<StatName, integer>?
 ---@param abilities AbilityId[]?
 ---@return Profile
@@ -15,7 +16,7 @@ function heroes.profile(stats, abilities)
 		all[stat.name] = stats and stats[stat.name] or 10
 	end
 
-	abilities = abilities or { "basic_strike", "punch", "guard", "first_aid" }
+	abilities = abilities or { "basic_strike", "punch", "guard", "first_aid", "field_medicine" }
 
 	return Profile.derive({
 		id = 1,

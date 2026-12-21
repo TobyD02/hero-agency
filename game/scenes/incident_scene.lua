@@ -1,5 +1,5 @@
 local class = require("core.class")
-local ActionBar = require("game.incident.action_bar")
+local Controls = require("game.incident.controls")
 local Scene = require("core.nodes.scene")
 local Constants = require("constants")
 local GameLog = require("game.incident.game_log")
@@ -32,12 +32,12 @@ local Scorer = require("game.scorer")
 ---@field _mouseY number
 ---@field _input Input
 ---@field _incident Incident
----@field _actionBar ActionBar Hidden once the incident is decided
+---@field _controls Controls Hidden once the incident is decided
 ---@field _view IncidentView
 ---@field _gameLog GameLog
 ---@field _effects HitEffects
 ---@field _camera Camera
----@field _ui UiLayer Its coordinates are used for the action bar, the buttons and the text
+---@field _ui UiLayer Its coordinates are used for the priority bar, the buttons and the text
 local IncidentScene = class(Scene)
 
 local BUTTON_WIDTH = 160
@@ -45,7 +45,7 @@ local BUTTON_HEIGHT = 48
 local BUTTON_GAP = 24
 local CENTRE_WIDTH = 110
 local CENTRE_HEIGHT = 40
---- From the window's right and bottom edges, in line with the action bar
+--- From the window's right and bottom edges, in line with the priority bar
 local CENTRE_GAP = 16
 local TITLE_TOP = 20
 local STATUS_TOP = 34
@@ -106,6 +106,7 @@ function IncidentScene:onEnter(input)
 	local generated = Generator.generate(self._stopType, roomSet, self._layoutRandom)
 	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
 	self._view = IncidentView.new(self._incident, self._squad)
+	self._controls = Controls.new(self._incident, self._ui:getSize())
 	self._sounds = IncidentSounds.new(self._incident, self._audio)
 	self._gameLog = GameLog.new()
 	self._effects = HitEffects.new()
@@ -144,7 +145,10 @@ function IncidentScene:resize(width, height)
 	self._ui:resize(width, height)
 
 	local uiWidth, uiHeight = self._ui:getSize()
-	self._actionBar = ActionBar.new(uiWidth, uiHeight)
+	-- There is no incident until the scene is entered
+	if self._incident then
+		self._controls = Controls.new(self._incident, uiWidth, uiHeight)
+	end
 	local bounds = Rect.new((uiWidth - BUTTON_WIDTH) / 2, uiHeight - BUTTON_HEIGHT - BUTTON_GAP, BUTTON_WIDTH, BUTTON_HEIGHT)
 	self._continueButton = Button.new(bounds, "Continue", look.buttonColours)
 	local centreLeft, centreTop = uiWidth - CENTRE_WIDTH - CENTRE_GAP, uiHeight - CENTRE_HEIGHT - CENTRE_GAP
@@ -208,12 +212,11 @@ function IncidentScene:_drawUi()
 		self._continueButton:draw(self._continueButton:contains(mouseX, mouseY))
 	else
 		local keys = {
-			attack = self._input:nameOf("attack"),
-			block = self._input:nameOf("block"),
-			heal = self._input:nameOf("heal"),
+			fight = self._input:nameOf("fight"),
+			support = self._input:nameOf("support"),
+			objective = self._input:nameOf("objective"),
 		}
-		local counts, available = self._incident:countSelectedActions(), self._incident:availableSelectedActions()
-		self._actionBar:draw(counts, available, keys, mouseX, mouseY)
+		self._controls:draw(keys, mouseX, mouseY)
 
 		local key = self._input:nameOf("centre")
 		local disabled = not self._incident:getSelectedCentre()
@@ -242,15 +245,6 @@ function IncidentScene:_drawUi()
 	GameLogPanel.draw(self._gameLog:getLines(), HELP_MARGIN, helpTop - LOG_GAP)
 end
 
---- Sets what the selected heroes do, while there is still something to do
----@param self IncidentScene
----@param action UnitAction
-function IncidentScene:_setAction(action)
-	if not self._incident:getOutcome() then
-		self._incident:setAction(action)
-	end
-end
-
 --- Whether a window position is on a control, so that a click there is not one on the world
 ---@param self IncidentScene
 ---@param x number
@@ -258,7 +252,7 @@ end
 ---@return boolean
 function IncidentScene:_onControls(x, y)
 	local uiX, uiY = self._ui:fromScreen(x, y)
-	return self._actionBar:covers(uiX, uiY) or self._centreButton:contains(uiX, uiY)
+	return self._controls:covers(uiX, uiY) or self._centreButton:contains(uiX, uiY)
 end
 
 --- A click uses a control, selects or gives an order
@@ -272,10 +266,8 @@ function IncidentScene:_click(x, y)
 
 	if self:_onControls(x, y) then
 		local uiX, uiY = self._ui:fromScreen(x, y)
-		local action = self._actionBar:actionAt(uiX, uiY)
-		if action then
+		if self._controls:click(uiX, uiY) then
 			self._audio:play("click")
-			self:_setAction(action)
 		elseif self._centreButton:contains(uiX, uiY) then
 			self._audio:play("click")
 			self:_centreOnSelected()
@@ -333,8 +325,10 @@ function IncidentScene:command(command)
 		self:_centreOnSelected()
 	elseif name == "select_all" then
 		self._incident:toggleSelectAll()
-	elseif name == "attack" or name == "block" or name == "heal" then
-		self:_setAction(name --[[@as UnitAction]])
+	elseif name == "fight" or name == "support" or name == "objective" then
+		if not self._incident:getOutcome() then
+			self._incident:setPriority(name --[[@as UnitPriority]])
+		end
 	elseif name == "confirm" then
 		local outcome = self._incident:getOutcome()
 		if outcome and self._continueButton:contains(self._ui:fromScreen(command.x, command.y)) then

@@ -1,17 +1,7 @@
-local Behaviour = require("game.incident.behaviour")
 local Cast = require("game.incident.cast")
 local class = require("core.class")
-local Clock = require("game.incident.clock")
-local Healing = require("game.incident.healing")
 local Log = require("core.log")
-local Navigator = require("game.incident.navigator")
-local Objective = require("game.incident.objective")
-local Occupancy = require("game.incident.occupancy")
-local Orders = require("game.incident.orders")
-local Patrol = require("game.incident.patrol")
-local Picker = require("game.incident.picker")
-local Selection = require("game.incident.selection")
-local Visibility = require("game.incident.visibility")
+local Parts = require("game.incident.parts")
 
 --- The rules of one incident, made of parts that each do one job. It sets them up, passes orders
 --- and questions on to them and runs them as time passes. It draws nothing.
@@ -46,11 +36,7 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 	local heroes, villains, boss, civilians = cast.heroes, cast.villains, cast.boss, cast.civilians
 	local timeLimit = stopType == "rescue" and assert(rescueTime, "rescue has no time limit") or nil
 
-	local visibility = Visibility.new(layout)
-	local selection = Selection.new(heroes)
-	local occupancy = Occupancy.new(heroes, villains, civilians)
-	local navigator = Navigator.new(layout, occupancy)
-	local patrol = Patrol.new(layout, occupancy, random or math.random)
+	local parts = Parts.new(layout, cast, timeLimit, random)
 
 	local self = setmetatable({
 		_layout = layout,
@@ -59,23 +45,23 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 		_villains = villains,
 		_boss = boss,
 		_civilians = civilians,
-		_picker = Picker.new(heroes, villains, civilians, visibility),
-		_visibility = visibility,
-		_selection = selection,
-		_orders = Orders.new(layout, occupancy, selection),
-		_behaviour = Behaviour.new(navigator, visibility, Healing.new(navigator), patrol, random or math.random),
-		_objective = Objective.new(heroes, villains, civilians, timeLimit),
-		_clock = Clock.new(),
+		_picker = parts.picker,
+		_visibility = parts.visibility,
+		_selection = parts.selection,
+		_orders = parts.orders,
+		_behaviour = parts.behaviour,
+		_objective = parts.objective,
+		_clock = parts.clock,
 		_combatEvents = {},
 	}, Incident)
 	for _, villain in ipairs(villains) do
 		if villain ~= boss then
-			patrol:settle(villain)
+			parts.patrol:settle(villain)
 		end
 	end
 	Log.info("Incident started", { type = stopType, villains = #villains, civilians = #civilians })
-	visibility:reveal(heroes)
-	selection:selectFirstStanding()
+	parts.visibility:reveal(heroes)
+	parts.selection:selectFirstStanding()
 
 	return self --[[@as Incident]]
 end
@@ -205,18 +191,23 @@ function Incident:toggleSelectAll()
 	self._selection:toggleAll()
 end
 
---- How many of the selected heroes are doing each action. Actions none are doing are left out.
+--- How many of the selected heroes have each priority. Those none have are left out.
 ---@param self Incident
----@return table<UnitAction, integer>
-function Incident:countSelectedActions()
-	return self._selection:countActions()
+---@return table<UnitPriority, integer>
+function Incident:countSelectedPriorities()
+	return self._selection:countPriorities()
 end
 
---- The actions that at least one of the selected heroes can do
+--- The priorities that at least one of the selected heroes can take. The objective is only one
+--- while there is a civilian to save.
 ---@param self Incident
----@return table<UnitAction, boolean>
-function Incident:availableSelectedActions()
-	return self._selection:availableActions()
+---@return table<UnitPriority, boolean>
+function Incident:availableSelectedPriorities()
+	local available = self._selection:availablePriorities()
+	if not self._objective:hasCivilianWaiting() then
+		available.objective = nil
+	end
+	return available
 end
 
 --- Adds a hero who is still up to the selection, or takes them out of it
@@ -255,9 +246,16 @@ end
 
 --- Sets what the selected heroes do until told otherwise
 ---@param self Incident
----@param action UnitAction
-function Incident:setAction(action)
-	self._orders:setAction(action)
+---@param priority UnitPriority
+function Incident:setPriority(priority)
+	self._orders:setPriority(priority)
+end
+
+--- Changes which ability the one selected hero uses for its job
+---@param self Incident
+---@param id AbilityId
+function Incident:chooseAbility(id)
+	self._orders:chooseAbility(id)
 end
 
 --- Orders the selected heroes to attack a villain
