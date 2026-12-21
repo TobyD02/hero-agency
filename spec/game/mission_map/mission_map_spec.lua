@@ -1,5 +1,6 @@
 local config = require("game.config.mission")
 local MissionMap = require("game.mission_map.mission_map")
+local Random = require("core.random")
 
 local FLOOR_COUNT = 8
 
@@ -128,6 +129,15 @@ describe("MissionMap", function()
 
 		assert.is_true(counts.combat > counts.rescue)
 		assert.is_true(counts.rescue > counts.supply)
+	end)
+
+	it("makes the same map from the same seed", function()
+		local first = MissionMap.new(FLOOR_COUNT, Random.new(5):asFunction())
+		local again = MissionMap.new(FLOOR_COUNT, Random.new(5):asFunction())
+		local other = MissionMap.new(FLOOR_COUNT, Random.new(6):asFunction())
+
+		assert.are.same(first:getFloors(), again:getFloors())
+		assert.are_not.same(first:getFloors(), other:getFloors())
 	end)
 
 	it("moves only to stops connected to the current one", function()

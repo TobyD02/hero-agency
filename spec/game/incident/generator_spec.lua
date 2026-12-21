@@ -4,6 +4,7 @@ local Generator = require("game.incident.generator")
 local grid = require("game.incident.room")
 local Layout = require("game.incident.layout")
 local Pathfinding = require("core.math.pathfinding")
+local Random = require("core.random")
 local roomSet = require("game.incident.room_set")
 
 --- Enough layouts to meet every room in many places
@@ -116,6 +117,15 @@ describe("Generator", function()
 		end)
 
 		assert.are.equal((config.minRooms - 1) * room.time, generated.rescueTime)
+	end)
+
+	it("makes the same layout from the same seed", function()
+		for _, stopType in ipairs({ "combat", "rescue", "boss" }) do
+			local first = Generator.generate(stopType, roomSet, Random.new(5):asFunction())
+			local again = Generator.generate(stopType, roomSet, Random.new(5):asFunction())
+
+			assert.are.same(first, again)
+		end
 	end)
 
 	it("makes different layouts", function()

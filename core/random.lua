@@ -13,6 +13,7 @@ local MULTIPLIER = 48271
 --- Spreads neighbouring IDs apart before they are mixed into a seed
 local ID_MULTIPLIER = 69621
 
+---@type integer
 Random.largestSeed = MODULUS - 1
 
 ---@param state integer

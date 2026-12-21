@@ -11,13 +11,13 @@ local class = require("core.class")
 ---| "lost"
 
 ---@class MissionStop
----@field id number
+---@field id integer
 ---@field type MissionStopType
 ---@field connections number[] Ids of the stops on the next floor that this one leads to
 ---@field outcome IncidentOutcome? Unset until its incident has been played
 local MissionStop = class()
 
----@param id number
+---@param id integer
 ---@param type MissionStopType
 ---@param connections number[]
 ---@return MissionStop

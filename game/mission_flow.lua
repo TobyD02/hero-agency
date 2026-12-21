@@ -1,5 +1,6 @@
 local class = require("core.class")
 local Log = require("core.log")
+local Random = require("core.random")
 local MissionMapScene = require("game.scenes.mission_map_scene")
 local IncidentScene = require("game.scenes.incident_scene")
 local SummaryScene = require("game.scenes.summary_scene")
@@ -8,6 +9,7 @@ local SummaryScene = require("game.scenes.summary_scene")
 ---@class MissionFlow
 ---@field _sceneManager SceneManager
 ---@field _map MissionMap
+---@field _seed integer The mission's, which each stop's own seed is made from
 ---@field _squad Squad
 ---@field _scorer Scorer
 ---@field _audio Audio
@@ -16,15 +18,17 @@ local MissionFlow = class()
 
 ---@param sceneManager SceneManager
 ---@param map MissionMap
+---@param seed integer The one the map was made from
 ---@param squad Squad
 ---@param scorer Scorer
 ---@param audio Audio
 ---@param onNewMission fun() Called when the player asks for another mission
 ---@return MissionFlow
-function MissionFlow.new(sceneManager, map, squad, scorer, audio, onNewMission)
+function MissionFlow.new(sceneManager, map, seed, squad, scorer, audio, onNewMission)
 	local self = setmetatable({
 		_sceneManager = sceneManager,
 		_map = map,
+		_seed = seed,
 		_squad = squad,
 		_scorer = scorer,
 		_audio = audio,
@@ -52,7 +56,8 @@ function MissionFlow:_enterStop(stop)
 		return
 	end
 
-	self._sceneManager:load(IncidentScene.new(stop.type, self._squad, self._audio, function(outcome, events)
+	local random = Random.new(Random.derive(self._seed, stop.id)):asFunction()
+	self._sceneManager:load(IncidentScene.new(stop.type, random, self._squad, self._audio, function(outcome, events)
 		self._map:finishCurrentStop(outcome)
 		self._scorer:record(events)
 
