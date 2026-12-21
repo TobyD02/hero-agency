@@ -79,6 +79,21 @@ only restore health and revive. How layouts are made is decided later.
 
 Wanted, but not yet ordered or dated.
 
+### Character control
+
+Picking heroes and choosing their action changes, as the current way is awkward.
+
+- An on-screen control sets the selected heroes' action. Clicking a selected hero no longer opens a
+  menu.
+- Clicking a hero selects only that hero. Shift click adds or removes one, and dragging selects
+  several, as now.
+- A "select all" command, bound to `a`, selects every hero, or deselects them all if all are already
+  selected. It replaces Esc's deselect.
+- To decide: where the control goes and how it looks, and what it shows when the selected heroes
+  have different actions or none is selected.
+
+`DESIGN.md` (Character actions) describes the current way, so it changes with this.
+
 ### Debug tools
 
 An engine feature: it lives in `core/`, and the game only writes logs, supplies the settings and
