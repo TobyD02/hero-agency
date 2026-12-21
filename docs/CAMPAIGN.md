@@ -100,7 +100,7 @@ haymaker = { kind = "offensive", stat = "strength", power = 30, range = 1, secon
 
 `power × stat ÷ 10` gives its strength. A defensive ability instead multiplies the chance of
 avoiding a hit by its power. An ability that behaves in a new way adds a new effect
-module; one that only differs in numbers is just data. The action bar becomes the priority bar.
+module; one that only differs in numbers is just data.
 
 ## Random seeds
 
@@ -139,15 +139,25 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 
 **Abilities**
 
-| Ability | Kind | Stat | Power | Effect |
-| --- | --- | --- | --- | --- |
-| Basic strike | Everyone has it | Strength | 6 | A weak hit |
-| Punch | Offensive | Strength | 12 | Today's attack |
-| Guard | Defensive | None | 3 | Multiplies the chance of avoiding a hit, to a most of 75% |
-| First aid | Support | Wisdom | 8 | Today's heal, in health a second. Milestone 4 makes it stabilise only |
+| Ability | Kind | Stat | Power |
+| --- | --- | --- | --- |
+| Basic strike | Offensive, everyone has it | Strength | 6 |
+| Jab | Offensive | Dexterity | 9 |
+| Punch | Offensive | Strength | 12 |
+| Shock palm | Offensive | Intelligence | 15 |
+| Haymaker | Offensive | Strength | 18 |
+| Guard | Defensive, everyone has it | None | 2 |
+| Parry | Defensive | None | 2.5 |
+| Iron guard | Defensive | None | 3 |
+| Stone skin | Defensive | None | 4 |
+| First aid | Support, everyone has it | None | 0 (only gets the downed up) |
+| Bandage | Support | Wisdom | 5 |
+| Field medicine | Support | Wisdom | 8 |
+| Mending touch | Support | Charisma | 12 |
 
-The first hero has Punch. Later heroes have one of the three at random. Milestone 4 gives every hero a
-basic strike, block and first aid, so these have to be revisited then.
+An offensive power is damage a hit, a support one health restored a second, and a defensive one
+multiplies the chance of avoiding a hit, to a most of 75%. Heroes have 1 to 3 abilities besides the
+basic ones. Until abilities cost a resource, the stronger of two is always the better.
 
 **Calls**
 
