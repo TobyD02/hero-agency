@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Strategy is done, in a PR from `chore/strategy`.
-- Next: milestone 1, Seeds (`docs/ROADMAP.md`, The plan; `docs/CAMPAIGN.md`, Random seeds).
+- Milestone 1, Seeds, is done, in a PR from `feat/seeds`.
+- Next: milestone 2, People (`docs/ROADMAP.md`, The plan; `docs/CAMPAIGN.md`, Starting values).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

@@ -18,6 +18,13 @@ Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
 In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in front of the
 `SceneManager` instead. Outside it, neither the overlay nor Slab is loaded.
 
+## Randomness
+
+`main.lua` picks a seed for each mission and logs it. The mission map is generated from it, and each
+stop's layout from the seed derived from it and the stop's ID, so a layout does not depend on the
+order stops are played in. Only what is generated is reproduced: patrols use `math.random`, and a
+fight also depends on frame timing and the player's orders.
+
 ## Core
 
 - `class.lua`: creates class tables with single inheritance.
@@ -29,6 +36,9 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
   `error` take a message and optional data. It keeps a capped history of every level, and prints
   those at or above its level once `main.lua` gives it an output, so it is silent in tests.
   Code logs changes rather than frames; `.claude/rules/lua.md` says which level to use.
+- `random.lua`: `Random` is a seeded stream of whole numbers in plain Lua, so a seed gives the same
+  numbers on any machine and in tests. `Random.derive` makes a separate seed for each ID from one
+  seed.
 - `audio/`: `Audio` plays named sounds, overlapping up to each one's voices, and loops one music track
   in place of any other. It is given the sounds with their files and volumes, and what to play them
   with (`love.audio`, or a fake in tests). A file that cannot be loaded is warned of and silent. Mute

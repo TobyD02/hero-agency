@@ -1,6 +1,6 @@
 # Campaign technical design
 
-How the agency in `DESIGN.md` is to be built. None of it exists yet: as each part is built, what it
+How the agency in `DESIGN.md` is to be built. Only what `ARCHITECTURE.md` describes exists: as each part is built, what it
 says moves to `ARCHITECTURE.md`.
 
 ## Saved data
@@ -104,12 +104,9 @@ three abilities, and the action bar becomes the priority bar.
 
 ## Random seeds
 
-- `core/random.lua`: a small seeded generator in plain Lua, so tests can use it without LÖVE.
+- Missions are already seeded (`ARCHITECTURE.md`, Randomness).
 - The campaign has one stream, whose state is saved.
-- Each call gets its own seed when it arrives. The mission map and each stop's layout come from that
-  seed and the stop's ID, so they don't depend on the order things are played in.
-- This reproduces what is generated, not how a fight goes, which also depends on frame timing and
-  the player's orders.
+- Each call gets its own seed when it arrives, and that is its mission's seed.
 
 ## Saving
 
