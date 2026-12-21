@@ -103,7 +103,8 @@ starts with.
 | 2 | **People** (done) | Heroes are generated with names and six stats, incidents play them from profiles, and the two heroes can be told apart and their stats read. |
 | 3 | **Abilities** (done) | Attack, block and heal are abilities in data. A hero has the basic strike and one other, and can only do what those allow. |
 | - | **Game log** (done) | An incident shows a log of what happens, naming who did what to whom, with which ability and how much it did, such as "Toby used Punch on villain 3 for 12". Hits, misses, blocks and healing also show on the characters. |
-| 4 | **Priorities** | The action bar is a priority bar (fight, objective, support), and heroes pick abilities and targets to suit. |
+| 4 | **Priorities** | The action bar is a priority bar (attack, block, first aid, objective). Every hero has the three basic abilities, uses the active one of the priority's kind and picks targets to suit. |
+| - | **Ability resource** | Abilities cost a resource that builds back, and the player chooses each hero's active ability of each kind (After the MVP, Ability resource). |
 | 5 | **Saving** | The heroes are in a campaign state that is saved, belonging to the player's organisation, and are the same after quitting. |
 
 **Phase 3, Agency**: ends with the whole loop, from a solo hero to a team.
@@ -140,14 +141,14 @@ over time, so a powerful ability can't be used all the time.
 - The basic strike is an ordinary ability that every hero is given, with a cost and scaling like any
   other. Nothing is free.
 - A hero can have several abilities of one kind, such as two attacks. The player assigns which is
-  active, which needs more UI than the action bar.
+  active (`DESIGN.md`, Abilities and priorities), which needs more UI than the action bar.
+- Blocking while the resource builds is meant to be a tactic, so blocking has to leave it building.
 - It shows as a second bar by the health bar, in its own colour.
 - A hero with too little for their ability queues it until they have enough, much as in World of
   Warcraft. Villains are held back the same way, so running dry needs no free attack.
 - To decide: its name, which stat, what guarding costs (once, or while held), whether villains have
   it, and whether it carries over between incidents.
-- To decide: when. It bears on Priorities (milestone 4 of the plan), where heroes start picking
-  abilities for themselves.
+- Comes after Priorities (milestone 4 of the plan), which doesn't depend on costs.
 
 ### Ability experience
 

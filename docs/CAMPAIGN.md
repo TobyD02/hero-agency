@@ -144,9 +144,10 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | Basic strike | Everyone has it | Strength | 6 | A weak hit |
 | Punch | Offensive | Strength | 12 | Today's attack |
 | Guard | Defensive | None | 3 | Multiplies the chance of avoiding a hit, to a most of 75% |
-| First aid | Support | Wisdom | 8 | Today's heal, in health a second |
+| First aid | Support | Wisdom | 8 | Today's heal, in health a second. Milestone 4 makes it stabilise only |
 
-The first hero has Punch. Later heroes have one of the three at random.
+The first hero has Punch. Later heroes have one of the three at random. Milestone 4 gives every hero a
+basic strike, block and first aid, so these have to be revisited then.
 
 **Calls**
 

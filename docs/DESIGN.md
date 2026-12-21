@@ -70,7 +70,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Characters act on their own from priorities and skills. The player steps in with orders such as
   "guard this civilian" or "attack this villain". An order comes before a character's own choices
   until it is done, and then they act on their own again. Several heroes can be ordered at once.
-- A hero who goes down stays down, and can be revived later at a resupply.
+- A hero who goes down stays down until someone gives them first aid (Abilities and priorities,
+  below; not built yet) or they are revived at a resupply.
 - A supply stop revives the squad and restores it to full health. It has no incident to play.
 - A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
   has a time limit, longer for bigger layouts. Villains ignore civilians for now.
@@ -132,12 +133,20 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
 - An ability has a power, and the stats of whoever uses it decide how much it does. A powerful
   punch does little for a weak hero, and a great deal once their Strength has grown. A recruit's
   potential is in abilities they cannot yet make the most of.
-- Everyone has a weak basic strike and can save civilians. Anything more takes an ability, so not
-  everyone can do everything, and who is on the team matters.
+- Everyone can save civilians and has three basic abilities: a strike, a block and first aid. They
+  are the weakest there are, the least that does each job.
+- A person's other abilities are generated. These tend to lean them towards a speciality, though
+  not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
-- What they choose to do by themselves is a **priority**: fighting villains, the objective (such as
-  saving civilians) or supporting other heroes. This replaces the actions below.
+- What they do by themselves is a **priority**: attack, block, first aid, or the objective (such as
+  saving civilians). This replaces the actions below.
+- The priority picks the kind of thing to do, and the player picks which ability does it. Each hero
+  has one active ability of each kind, which the player can change during an incident. So a player
+  might make a costly attack active, have the hero block while its resource builds, then switch
+  them to attack.
+- Basic first aid only stabilises: it gets a downed person back up on 1 health. Every other healing
+  ability does that too, and also restores health, and may give buffs.
 
 ### Growth
 
