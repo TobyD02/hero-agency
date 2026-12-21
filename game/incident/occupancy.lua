@@ -1,6 +1,7 @@
 local class = require("core.class")
 
---- Who is on which tile, or bound for it
+--- Who is on which tile, or bound for it. A downed hero keeps theirs, to get up on; a downed villain
+--- does not.
 ---@class Occupancy
 ---@field _heroes Unit[]
 ---@field _villains Unit[]
@@ -30,6 +31,14 @@ function Occupancy:hasCivilianOn(tile)
 	return false
 end
 
+---@param self Occupancy
+---@param unit Unit
+---@param units Unit[] The side it is on
+---@return boolean
+function Occupancy:_isThere(unit, units)
+	return unit:isAlive() or units == self._heroes
+end
+
 --- Whether a unit other than those left out is on its way to the tile or standing on it, or a
 --- civilian is waiting there
 ---@param self Occupancy
@@ -48,7 +57,7 @@ function Occupancy:isTaken(tile, leftOut)
 
 	for _, units in ipairs({ self._heroes, self._villains }) do
 		for _, unit in ipairs(units) do
-			if not ignored[unit] and unit:isAlive() and unit:getDestination() == tile then
+			if not ignored[unit] and self:_isThere(unit, units) and unit:getDestination() == tile then
 				return true
 			end
 		end
@@ -71,7 +80,7 @@ function Occupancy:isFree(tile, unit, target)
 
 	for _, units in ipairs({ self._heroes, self._villains }) do
 		for _, other in ipairs(units) do
-			if other ~= unit and other ~= target and other:isAlive() then
+			if other ~= unit and other ~= target and self:_isThere(other, units) then
 				if other:getNextTile() == tile or other:getDestination() == tile then
 					return false
 				end

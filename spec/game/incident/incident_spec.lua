@@ -431,6 +431,13 @@ describe("Incident priorities", function()
 		assert.is_true(friend:getHealth() > 1)
 	end)
 
+	it("keeps a downed hero's tile for them", function()
+		local incident = newIncident({ "@@..." })
+		incident:getHeroes()[2]:takeDamage(200)
+
+		assert.is_false(incident:orderMove(Vec2.new(2, 1)))
+	end)
+
 	it("only gets a downed hero up with basic first aid", function()
 		local layout = Layout.new({ "@@..." })
 		local squad = Squad.new({ testHeroes.profile(nil, { "basic_strike", "first_aid" }), testHeroes.profile() })
