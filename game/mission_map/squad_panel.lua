@@ -4,6 +4,8 @@ local Vec2 = require("core.math.vec2")
 local Sprite = require("core.nodes.sprite")
 local SpriteSheet = require("core.graphics.sprite_sheet")
 local class = require("core.class")
+local abilities = require("game.content.abilities")
+local config = require("game.config.people")
 local statList = require("game.people.stats")
 
 --- Who is in the squad, with their health and stats, in UI coordinates
@@ -21,6 +23,12 @@ local MEMBER_GAP = 12
 --- Few enough to keep the panel clear of the map in the smallest window
 local STATS_PER_LINE = 3
 
+---@param chance number From 0 to 1
+---@return string
+local function percent(chance)
+	return math.floor(chance * 100 + 0.5) .. "%"
+end
+
 --- The lines written about a member
 ---@param member SquadMember
 ---@return string[]
@@ -37,6 +45,22 @@ function SquadPanel.describe(member)
 		end
 		table.insert(lines, table.concat(parts, "   "))
 	end
+
+	local profile = member.profile
+	local avoid = "Avoid hits: " .. percent(profile.avoidChance)
+	if profile.guardedAvoidChance then
+		avoid = avoid .. ", guarding " .. percent(profile.guardedAvoidChance)
+	end
+	table.insert(lines, avoid)
+
+	-- Everyone has the basic ability, so only the others tell heroes apart
+	local names = {}
+	for _, id in ipairs(person.abilities) do
+		if id ~= config.basicAbility then
+			table.insert(names, abilities[id].name)
+		end
+	end
+	table.insert(lines, "Abilities: " .. table.concat(names, ", "))
 
 	return lines
 end

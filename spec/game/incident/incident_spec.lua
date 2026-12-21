@@ -340,6 +340,7 @@ describe("Incident actions", function()
 		incident:setAction("heal")
 
 		assert.are.equal("attack", incident:getHeroes()[1]:getAction())
+		assert.are.same({ attack = true }, incident:availableSelectedActions())
 	end)
 
 	it("goes back to attacking when ordered to attack", function()

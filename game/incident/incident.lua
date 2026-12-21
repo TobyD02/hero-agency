@@ -246,6 +246,13 @@ function Incident:countSelectedActions()
 	return self._selection:countActions()
 end
 
+--- The actions that at least one of the selected heroes can do
+---@param self Incident
+---@return table<UnitAction, boolean>
+function Incident:availableSelectedActions()
+	return self._selection:availableActions()
+end
+
 --- Adds a hero who is still up to the selection, or takes them out of it
 ---@param self Incident
 ---@param hero Unit

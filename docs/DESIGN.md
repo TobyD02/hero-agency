@@ -116,6 +116,15 @@ Traits are what someone is like, good or bad, such as refusing to kill.
 A person panics when their nerve fails, which Wisdom and level resist. They are not out of the player's control, but fail more
 often or take longer at whatever they are doing. Heroes never disobey an order.
 
+### Avoiding hits
+
+- Every attack may be avoided altogether. The chance comes from **defence**, which is derived: the
+  better of Dexterity (evasion) and the average of Strength and Constitution (toughness), so there
+  is more than one way to be hard to hurt.
+- A defensive ability, such as Guard, multiplies the chance.
+- Villains avoid hits too, less often than a typical hero. Later the difference comes from their
+  levels.
+
 ### Abilities and priorities
 
 - A person's abilities decide what they can do. The first kinds are offensive, defensive and
@@ -147,9 +156,11 @@ stats, and milestones, or chance on levelling up, can teach a new ability or cha
 
 How incidents play now. Abilities and priorities (above) will replace this.
 
-A hero is always doing one action, which stays until the player changes it. A bar at the bottom of
+A hero is always doing one action, which stays until the player changes it. Anyone can attack, and
+guarding or healing takes the ability for it. A bar at the bottom of
 the screen sets the selected heroes' action, as do the 1, 2 and 3 keys. It shows how many of them are
-doing each, and is greyed out with none selected. Every hero has the same three at first.
+doing each, and is greyed out with none selected. An
+action that none of the selected heroes can do is greyed out too.
 
 Clicking a hero selects only them. Shift click adds or removes one, dragging selects several, and `a`
 selects every hero, or none if all are already selected.
@@ -157,18 +168,18 @@ selects every hero, or none if all are already selected.
 | Action | Effect |
 | --- | --- |
 | **Attack** (the default) | Goes after villains and damages them, as now. |
-| **Block** | Does not attack, and takes less damage. |
+| **Guard** | Does not attack, and avoids hits more often. |
 | **Heal** | Restores health to a friendly hero, which can be themselves. |
 
 An action is something a character does, not a role they have: there are no "healers" or
 "blockers". This may change.
 
-- With several heroes selected, the chosen action applies to all of them, whatever each was doing.
+- With several heroes selected, the chosen action applies to all of them who can do it.
 - Move orders work with every action. Ordering an attack switches back to attack.
-- A blocking hero still goes after villains, but deals no damage and takes half.
+- A guarding hero still goes after villains, but deals no damage.
 - Heal picks its own target for now: the most damaged hero within sight, themselves included, or
   the nearest of those equally damaged. The healer walks up to them, and only leaves them for
-  someone much worse off. It restores 8 health a second.
+  someone much worse off. It restores 8 health a second at a Wisdom of 10.
 - With nobody to heal, a healer stays near the closest hero who is not healing.
 - Healing does not revive a downed hero; that needs a resupply.
 - Villains only attack.
@@ -271,10 +282,7 @@ These keep the short-term work open to the later systems.
 
 ## Open questions
 
-- **To plan:** how damage is reduced. We probably want a stat for blocking or avoiding it, but not
-  plain armour, as there are many reasons in the world for taking less: armour, evasiveness and
-  others. Also undecided: whether it is derived from the six stats or added to them. Now only the
-  block action does, by Constitution.
+- Whether armour and other things add to defence, or reduce damage in their own way.
 - Can villains be captured as well as killed in the first version? *Proposed:* defeat only.
 - How far should a hero look for villains by themselves? Now 7 tiles of walking
   (`game/incident/characters.lua`). Not settled: they could also hunt across the whole layout, or

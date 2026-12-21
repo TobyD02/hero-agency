@@ -72,7 +72,7 @@ report = {
 ```
 
 - A **profile** is what an incident needs to play someone: ID, look, maximum health, speed,
-  accuracy and abilities with their numbers already worked out. One function derives it from a
+  chance of avoiding hits and abilities with their numbers already worked out. One function derives it from a
   person.
 - One place applies a report to the campaign: pay, Hope, Chaos, experience, injuries and
   relationships. This extends how `Scorer` reads events now.
@@ -98,9 +98,9 @@ stops.
 haymaker = { kind = "offensive", stat = "strength", power = 30, range = 1, seconds = 1.6 }
 ```
 
-`power × stat ÷ 10` gives its strength. An ability that behaves in a new way adds a new effect
-module; one that only differs in numbers is just data. Attack, block and heal become the first
-three abilities, and the action bar becomes the priority bar.
+`power × stat ÷ 10` gives its strength. A defensive ability instead multiplies the chance of
+avoiding a hit by its power. An ability that behaves in a new way adds a new effect
+module; one that only differs in numbers is just data. The action bar becomes the priority bar.
 
 ## Random seeds
 
@@ -131,6 +131,8 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 
 - A new hero has 8 in each stat and 12 more points spread at random. 10 plays like today.
 - Maximum health is Constitution × 10. Speed in tiles a second is 4 + Dexterity ÷ 10.
+- Defence is the better of Dexterity and the average of Strength and Constitution. The chance of
+  avoiding a hit is defence × 1.5%, to a most of 50%. A villain's is 7% and a boss's 12%.
 - A level gives 2 points. Reaching the next level takes 100 × the current level in experience.
 - Experience is what the mission scores, shared among the heroes on it.
 - Levels 5, 10, 15 and 20 offer a new ability.
@@ -141,7 +143,7 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | --- | --- | --- | --- | --- |
 | Basic strike | Everyone has it | Strength | 6 | A weak hit |
 | Punch | Offensive | Strength | 12 | Today's attack |
-| Guard | Defensive | Constitution | 50 | Takes that per cent off each hit, by the same formula, to a most of 75 |
+| Guard | Defensive | None | 3 | Multiplies the chance of avoiding a hit, to a most of 75% |
 | First aid | Support | Wisdom | 8 | Today's heal, in health a second |
 
 The first hero has Punch. Later heroes have one of the three at random.
