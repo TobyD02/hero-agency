@@ -154,10 +154,15 @@ function Log.getEntries()
 	return entries
 end
 
+--- Forgets the history
+function Log.clear()
+	history, oldest = {}, 1
+end
+
 --- Forgets the history and settings
 function Log.reset()
 	minLevel, output, clock = "DEBUG", nil, os.time
-	history, oldest = {}, 1
+	Log.clear()
 end
 
 ---@param settings LogSettings

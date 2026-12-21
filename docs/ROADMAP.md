@@ -93,7 +93,7 @@ Each checkpoint is one PR.
 | --- | --- | --- |
 | 1 | **Logger** (done) | `core/log.lua` records entries with a time, level, message and data, filtered by the config's level, and prints them to the terminal. |
 | 2 | **Debug overlay** (done) | In debug mode, `core/debug/` shows a menu bar listing the debug windows, hidden by the backtick key. Input the GUI uses doesn't reach the game. |
-| 3 | **Console window** | Logs show with time, coloured level (grey, light blue, orange, red), message and data, with a level dropdown, auto-scroll and clear. |
+| 3 | **Console window** (done) | Logs show with time, coloured level (grey, light blue, orange, red), message and data, with a level dropdown, auto-scroll and clear. |
 | 4 | **Game logging** | The codebase logs what it does, and `.claude/rules/lua.md` says which level to use. |
 | 5 | **Performance window** (optional) | Shows FPS and memory. |
 | - | **Live tweaking** (maybe) | Values in `game/config/` can be changed while the game runs. |

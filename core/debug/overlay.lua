@@ -1,5 +1,8 @@
 local class = require("core.class")
 
+--- Where a window opens, before it is dragged
+local WINDOW_X, WINDOW_Y = 50, 50
+
 --- What the overlay uses of the GUI library (Slab), which must be initialised to have its events
 --- forwarded rather than to hook them itself
 ---@class OverlayGui
@@ -13,6 +16,15 @@ local class = require("core.class")
 ---@field EndMenu fun()
 ---@field MenuItem fun(label: string, options: table): boolean
 ---@field MenuItemChecked fun(label: string, checked: boolean): boolean
+---@field BeginComboBox fun(id: string, options: table): boolean
+---@field EndComboBox fun()
+---@field TextSelectable fun(label: string): boolean
+---@field Text fun(label: string, options: table?)
+---@field CheckBox fun(checked: boolean, label: string): boolean
+---@field Button fun(label: string): boolean
+---@field SameLine fun()
+---@field BeginListBox fun(id: string, options: table)
+---@field EndListBox fun()
 ---@field BeginWindow fun(id: string, options: table): boolean
 ---@field EndWindow fun()
 ---@field OnKeyPressed fun(key: string, scancode: string, isRepeat: boolean)
@@ -107,7 +119,8 @@ function Overlay:update(dt)
 	for _, window in ipairs(self._windows) do
 		if window.open then
 			-- The GUI sets IsOpen to false when the window's close button is clicked
-			local options = { Title = window.title, IsOpen = true }
+			-- X and Y are needed to undock: Slab saves them on docking, and crashes if they are nil
+			local options = { Title = window.title, X = WINDOW_X, Y = WINDOW_Y, IsOpen = true }
 			if gui.BeginWindow(window.title, options) then
 				window.draw(gui)
 			end
