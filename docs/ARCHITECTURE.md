@@ -21,6 +21,9 @@ Loading a scene calls `onExit` on the old one and `onEnter` on the new one.
 - `scene_manager.lua`: switches scenes and forwards `update`, `draw`, `wheelmoved` and `mousemoved`.
   Keys and mouse buttons go through `Input` first, and the scene gets the resulting command. Mouse
   positions are in screen coordinates.
+- `log.lua`: `Log`, the one logger, required wherever it is used. `Log.debug`, `info`, `warning` and
+  `error` take a message and optional data. It keeps a capped history of every level, and prints
+  those at or above its level once `main.lua` gives it an output, so it is silent in tests.
 - `input/`: `Input` turns keys and mouse buttons into named commands, as its bindings say. It tells
   a click from a drag, describes the bindings for on-screen help, and carries the pointer position
   with every command. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.
@@ -36,8 +39,8 @@ in place of `Scene` if it gives commands.
 ## Game
 
 - `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `incident.lua`
-  (healing, blocking, slow motion, rescue, boss escorts), `mission.lua` (squad and map size) and
-  `score.lua` (points and rescue ratings). `bindings.lua` says which
+  (healing, blocking, slow motion, rescue, boss escorts), `mission.lua` (squad and map size),
+  `score.lua` (points and rescue ratings) and `debug.lua` (log level). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
