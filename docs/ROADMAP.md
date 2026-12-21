@@ -117,3 +117,29 @@ Each checkpoint is one PR.
 The window can be resized or made fullscreen. A camera zooms the world so that 1280 by 720 of it
 fits, showing more where the shape differs. Text and controls stay at the window's edges and never
 shrink. The debug windows are not scaled.
+
+### Incident generation
+
+More depth to incidents, which all use one hand-made layout now.
+
+- Layouts are generated.
+- The number of hero and villain starting places varies from incident to incident.
+- To decide: how layouts are generated (from nothing, or assembled from hand-made pieces), how
+  stop types differ, what sets the numbers, and what happens when there are fewer hero places than
+  heroes in the squad.
+
+### Telling sides apart
+
+Heroes, villains and civilians can be told apart at a glance in an incident: green for heroes,
+yellow for civilians and red for villains.
+
+- To decide: how it is shown, such as an outline or tint by a shader.
+
+### Visual upgrades
+
+The game looks more exciting.
+
+- Asset packs replace the placeholder sprites, and the shapes drawn with `love.graphics`
+  (`TECHNICAL_DEBT.md`).
+- Effects such as particles and camera shake.
+- To decide: which asset packs, what art style, and which events get effects.

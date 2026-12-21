@@ -53,5 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- `docs/ROADMAP.md` has only optional or maybe items left, so ask what is next.
-- Boss stats and points are first guesses, not yet play-tested (`game/config/`).
+- Next: plan with the user, starting with Incident generation (`docs/ROADMAP.md`). Don't build yet.
+- Telling sides apart and Visual upgrades are also there; no order is agreed.
+- Balancing is parked: the MVP was about the game loop.
