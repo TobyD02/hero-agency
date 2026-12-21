@@ -8,6 +8,7 @@ return {
 
 	-- Anywhere
 	{ command = "fullscreen", key = "f" },
+	{ command = "mute", key = "m" },
 
 	-- Incident
 	{ command = "select", button = 1 },

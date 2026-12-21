@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- `Incident` is split into parts (`docs/ARCHITECTURE.md`, Game). Next: audio in `core/`, not yet
-  designed (`docs/ROADMAP.md`, Next).
-- After that, the long-term plan is a draft to work through (`docs/ROADMAP.md`).
+- Audio is on `feat/audio`, in a PR (`docs/ARCHITECTURE.md`, Core and Game). Its sounds are
+  placeholders, and the music file is local only (`assets/audio/README.md`).
+- Next: work through the draft long-term plan, starting with Strategy (`docs/ROADMAP.md`).

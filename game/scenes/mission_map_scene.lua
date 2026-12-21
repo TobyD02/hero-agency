@@ -11,6 +11,7 @@ local MissionMapView = require("game.mission_map.mission_map_view")
 ---@class MissionMapScene : Scene
 ---@field _map MissionMap
 ---@field _squad Squad
+---@field _audio Audio
 ---@field _onStopEntered fun(stop: MissionStop)
 ---@field _view MissionMapView
 ---@field _hovered MissionStop?
@@ -25,12 +26,14 @@ local LABEL_GAP = 8
 
 ---@param map MissionMap
 ---@param squad Squad
+---@param audio Audio
 ---@param onStopEntered fun(stop: MissionStop) Called after moving to a stop
 ---@return MissionMapScene
-function MissionMapScene.new(map, squad, onStopEntered)
+function MissionMapScene.new(map, squad, audio, onStopEntered)
 	local self = setmetatable(Scene.new(), MissionMapScene) --[[@as MissionMapScene]]
 	self._map = map
 	self._squad = squad
+	self._audio = audio
 	self._onStopEntered = onStopEntered
 	self._camera = Camera.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
@@ -89,6 +92,7 @@ function MissionMapScene:command(command)
 	local stop = self._view:stopAt(self._camera:toWorld(command.x, command.y))
 
 	if stop and self._map:moveTo(stop.id) then
+		self._audio:play("click")
 		self._onStopEntered(stop)
 	end
 end

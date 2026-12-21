@@ -4,8 +4,10 @@
 local Constants = require("constants")
 local config = require("game.config.mission")
 local bindings = require("game.config.bindings")
+local sounds = require("game.config.sounds")
 local debugConfig = require("game.config.debug")
 local Log = require("core.log")
+local Audio = require("core.audio.audio")
 local Input = require("core.input.input")
 local SceneManager = require("core.scene_manager")
 local MissionMap = require("game.mission_map.mission_map")
@@ -15,6 +17,8 @@ local Scorer = require("game.scorer")
 
 ---@type SceneManager
 local sceneManager
+---@type Audio
+local audio
 
 local function toggleFullscreen()
 	love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
@@ -22,8 +26,12 @@ local function toggleFullscreen()
 	Log.info("Fullscreen", { on = love.window.getFullscreen() })
 end
 
+local function toggleMute()
+	audio:toggleMute()
+end
+
 local input = Input.new(bindings, love.keyboard.isDown)
-sceneManager = SceneManager.new(input, { fullscreen = toggleFullscreen })
+sceneManager = SceneManager.new(input, { fullscreen = toggleFullscreen, mute = toggleMute })
 
 --- What the LÖVE callbacks go to: the scenes, or in debug mode the overlay in front of them. The
 --- overlay also uses the arguments that the scenes ignore.
@@ -43,7 +51,7 @@ local app = sceneManager --[[@as App]]
 local function startMission()
 	Log.info("Mission started", { squadSize = config.squadSize, floors = config.mapFloors })
 	local map = MissionMap.new(config.mapFloors, love.math.random)
-	MissionFlow.new(sceneManager, map, Squad.new(config.squadSize), Scorer.new(), startMission):showMap()
+	MissionFlow.new(sceneManager, map, Squad.new(config.squadSize), Scorer.new(), audio, startMission):showMap()
 end
 
 ---@return number kilobytes
@@ -109,6 +117,9 @@ function love.load()
 	if debugConfig.debugMode then
 		addDebugOverlay()
 	end
+
+	audio = Audio.new(love.audio --[[@as AudioBackend]], sounds)
+	audio:playMusic("theme")
 
 	startMission()
 end

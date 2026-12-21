@@ -10,6 +10,7 @@ local SummaryScene = require("game.scenes.summary_scene")
 ---@field _map MissionMap
 ---@field _squad Squad
 ---@field _scorer Scorer
+---@field _audio Audio
 ---@field _onNewMission fun()
 local MissionFlow = class()
 
@@ -17,14 +18,16 @@ local MissionFlow = class()
 ---@param map MissionMap
 ---@param squad Squad
 ---@param scorer Scorer
+---@param audio Audio
 ---@param onNewMission fun() Called when the player asks for another mission
 ---@return MissionFlow
-function MissionFlow.new(sceneManager, map, squad, scorer, onNewMission)
+function MissionFlow.new(sceneManager, map, squad, scorer, audio, onNewMission)
 	local self = setmetatable({
 		_sceneManager = sceneManager,
 		_map = map,
 		_squad = squad,
 		_scorer = scorer,
+		_audio = audio,
 		_onNewMission = onNewMission,
 	}, MissionFlow)
 	return self --[[@as MissionFlow]]
@@ -33,7 +36,7 @@ end
 ---@param self MissionFlow
 function MissionFlow:showMap()
 	Log.debug("Showing the map")
-	self._sceneManager:load(MissionMapScene.new(self._map, self._squad, function(stop)
+	self._sceneManager:load(MissionMapScene.new(self._map, self._squad, self._audio, function(stop)
 		self:_enterStop(stop)
 	end))
 end
@@ -49,7 +52,7 @@ function MissionFlow:_enterStop(stop)
 		return
 	end
 
-	self._sceneManager:load(IncidentScene.new(stop.type, self._squad, function(outcome, events)
+	self._sceneManager:load(IncidentScene.new(stop.type, self._squad, self._audio, function(outcome, events)
 		self._map:finishCurrentStop(outcome)
 		self._scorer:record(events)
 
@@ -61,7 +64,7 @@ function MissionFlow:_enterStop(stop)
 				civiliansSaved = self._scorer:getCiviliansSaved(),
 				villainsDefeated = self._scorer:getVillainsDefeated(),
 			})
-			self._sceneManager:load(SummaryScene.new(not down, self._scorer, self._onNewMission))
+			self._sceneManager:load(SummaryScene.new(not down, self._scorer, self._audio, self._onNewMission))
 		else
 			self:showMap()
 		end

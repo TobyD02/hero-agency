@@ -10,6 +10,7 @@ local UiLayer = require("core.ui.ui_layer")
 ---@class SummaryScene : Scene
 ---@field _completed boolean
 ---@field _scorer Scorer
+---@field _audio Audio
 ---@field _onNewMission fun()
 ---@field _button Button
 ---@field _mouseX number
@@ -27,12 +28,14 @@ local BUTTON_TOP = 40
 
 ---@param completed boolean Whether the boss was beaten, rather than the squad going down
 ---@param scorer Scorer
+---@param audio Audio
 ---@param onNewMission fun()
 ---@return SummaryScene
-function SummaryScene.new(completed, scorer, onNewMission)
+function SummaryScene.new(completed, scorer, audio, onNewMission)
 	local self = setmetatable(Scene.new(), SummaryScene) --[[@as SummaryScene]]
 	self._completed = completed
 	self._scorer = scorer
+	self._audio = audio
 	self._onNewMission = onNewMission
 
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
@@ -89,6 +92,7 @@ end
 ---@param command Command
 function SummaryScene:command(command)
 	if command.name == "confirm" and self._button:contains(self._ui:fromScreen(command.x, command.y)) then
+		self._audio:play("click")
 		self._onNewMission()
 	end
 end

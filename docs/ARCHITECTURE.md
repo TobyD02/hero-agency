@@ -23,12 +23,16 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 - `class.lua`: creates class tables with single inheritance.
 - `scene_manager.lua`: switches scenes and forwards `update`, `draw`, `wheelmoved` and `mousemoved`.
   Keys and mouse buttons go through `Input` first, and the scene gets the resulting command, unless
-  `main.lua` gave the manager its own function for that command (`fullscreen`). Mouse positions
+  `main.lua` gave the manager its own function for that command (`fullscreen`, `mute`). Mouse positions
   are in window coordinates, and scenes are told the window's size.
 - `log.lua`: `Log`, the one logger, required wherever it is used. `Log.debug`, `info`, `warning` and
   `error` take a message and optional data. It keeps a capped history of every level, and prints
   those at or above its level once `main.lua` gives it an output, so it is silent in tests.
   Code logs changes rather than frames; `.claude/rules/lua.md` says which level to use.
+- `audio/`: `Audio` plays named sounds, overlapping up to each one's voices, and loops one music track
+  in place of any other. It is given the sounds with their files and volumes, and what to play them
+  with (`love.audio`, or a fake in tests). A file that cannot be loaded is warned of and silent. Mute
+  silences everything.
 - `debug/`: `Overlay` draws a menu bar over the game listing the debug windows; a window is a title
   and a draw function given to `addWindow`. A key the game chooses hides it all. It takes events first
   and passes on those the GUI does not use: the mouse is the GUI's over it or while its menu is
@@ -59,13 +63,17 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 
 - `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `incident.lua`
   (healing, blocking, slow motion, rescue, rooms in a layout, patrols), `mission.lua` (squad and map size),
-  `score.lua` (points and rescue ratings) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
+  `score.lua` (points and rescue ratings), `sounds.lua` (sound and music files and volumes) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A supply stop restores
   the squad and has no incident. The summary follows the boss incident, or any incident that leaves
   the squad down; `main.lua` makes a new mission from it.
+- Sounds: `main.lua` makes one `Audio`, starts the music and passes it through `MissionFlow` to the
+  scenes, which play a click for their buttons. In an incident, `IncidentSounds` compares health,
+  saved civilians and the outcome with what it last saw, and plays what has changed, so the rules
+  know nothing of sound. The files are in `assets/audio/`.
 - `scorer.lua`: `Scorer` turns the events an incident reports into the mission's points and counts,
   and rates rescues. It is tested.
 - `squad.lua`: `Squad` is each hero's health between incidents. Once every hero is down the mission
