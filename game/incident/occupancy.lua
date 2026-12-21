@@ -1,0 +1,85 @@
+local class = require("core.class")
+
+--- Who is on which tile, or bound for it
+---@class Occupancy
+---@field _heroes Unit[]
+---@field _villains Unit[]
+---@field _civilians Civilian[]
+local Occupancy = class()
+
+---@param heroes Unit[]
+---@param villains Unit[]
+---@param civilians Civilian[]
+---@return Occupancy
+function Occupancy.new(heroes, villains, civilians)
+	local self = { _heroes = heroes, _villains = villains, _civilians = civilians }
+	return setmetatable(self, Occupancy) --[[@as Occupancy]]
+end
+
+--- Whether a civilian still waiting is on the tile
+---@param self Occupancy
+---@param tile Vec2
+---@return boolean
+function Occupancy:hasCivilianOn(tile)
+	for _, civilian in ipairs(self._civilians) do
+		if not civilian:isSaved() and civilian:getPosition() == tile then
+			return true
+		end
+	end
+
+	return false
+end
+
+--- Whether a unit other than those left out is on its way to the tile or standing on it, or a
+--- civilian is waiting there
+---@param self Occupancy
+---@param tile Vec2
+---@param leftOut Unit[]
+---@return boolean
+function Occupancy:isTaken(tile, leftOut)
+	if self:hasCivilianOn(tile) then
+		return true
+	end
+
+	local ignored = {}
+	for _, unit in ipairs(leftOut) do
+		ignored[unit] = true
+	end
+
+	for _, units in ipairs({ self._heroes, self._villains }) do
+		for _, unit in ipairs(units) do
+			if not ignored[unit] and unit:isAlive() and unit:getDestination() == tile then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+--- Whether no unit other than these two is on the tile or bound for it
+---@param self Occupancy
+---@param tile Vec2
+---@param unit Unit
+---@param target (Unit|Civilian)?
+---@return boolean
+function Occupancy:isFree(tile, unit, target)
+	-- The civilian being saved is the goal, so their tile stays open to the search
+	if not (target and tile == target:getNextTile()) and self:hasCivilianOn(tile) then
+		return false
+	end
+
+	for _, units in ipairs({ self._heroes, self._villains }) do
+		for _, other in ipairs(units) do
+			if other ~= unit and other ~= target and other:isAlive() then
+				if other:getNextTile() == tile or other:getDestination() == tile then
+					return false
+				end
+			end
+		end
+	end
+
+	return true
+end
+
+return Occupancy

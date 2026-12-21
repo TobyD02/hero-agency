@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Coding standards are in (`.claude/rules/architecture.md`). Next: split `game/incident/incident.lua`
-  and remove its exception in `scripts/check.sh`.
-- Then audio in `core/`. The long-term plan is a draft to work through (`docs/ROADMAP.md`).
+- `Incident` is split into parts (`docs/ARCHITECTURE.md`, Game). Next: audio in `core/`, not yet
+  designed (`docs/ROADMAP.md`, Next).
+- After that, the long-term plan is a draft to work through (`docs/ROADMAP.md`).
