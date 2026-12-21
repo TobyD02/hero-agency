@@ -53,8 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Answering calls is done (milestone 7, PR open). Not yet played by hand: the clock, answering, and incident sizes by difficulty (`docs/CAMPAIGN.md`, Calls).
+- Milestone 7, Answering calls, is done with fixes from play (PR #53). Unconfirmed in play: the blocked-route fix, incident sizes by difficulty (`docs/CAMPAIGN.md`, Calls), Focus costs, priorities, the log, avoid chances, tooltips (no expected damage yet).
 - Next: milestone 8, Stakes (`docs/ROADMAP.md`). Discuss design first, as with 6 and 7.
 - Standings and Management panels are mocks, listed in `docs/ROADMAP.md`. Calls have no effect yet (milestone 8).
-- Unconfirmed in play: Focus costs, hero range, priorities, the log, avoid chances, and tooltips (no expected damage yet).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).
