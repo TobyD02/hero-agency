@@ -8,6 +8,8 @@ local Log = require("core.log")
 
 ---@class GeneratedLayout
 ---@field rows string[] As Layout.new reads them
+---@field cells table<string, integer> Which room has each cell, as Layout.new reads it. The start
+--- room is number 1.
 ---@field rescueTime integer Seconds, the rooms' times added together
 
 ---@alias Side "left"|"right"|"up"|"down"
@@ -248,7 +250,8 @@ function Generator.generate(stopType, rooms, random)
 	moveToOrigin(placed, doors)
 	Log.debug("Layout generated", { rooms = #placed, rescueTime = rescueTime })
 
-	return { rows = Arrangement.join(placed, doors), rescueTime = rescueTime }
+	local rows, cells = Arrangement.join(placed, doors)
+	return { rows = rows, cells = cells, rescueTime = rescueTime }
 end
 
 return Generator

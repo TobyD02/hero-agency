@@ -17,6 +17,8 @@ local Vec2 = require("core.math.vec2")
 ---@field _boss Unit? Only the boss incident has one
 ---@field _civilians Civilian[] Only rescues have any
 ---@field _timeLeft number? Seconds left, in a rescue
+---@field _revealed table<integer, boolean> The rooms a hero has entered
+---@field _glimpsed table<integer, boolean> The rooms next to one of those, entered or not
 ---@field _selected Unit[] The heroes that orders go to
 ---@field _paused boolean
 ---@field _slowed boolean
@@ -116,12 +118,15 @@ function Incident.new(layout, squad, stopType, rescueTime)
 		_boss = boss,
 		_civilians = civilians,
 		_timeLeft = timeLeft,
+		_revealed = {},
+		_glimpsed = {},
 		_selected = {},
 		_paused = false,
 		_slowed = false,
 		_decided = false,
 	}, Incident)
 	Log.info("Incident started", { type = stopType, villains = #villains, civilians = #civilians })
+	self:_revealRooms()
 	self:_selectFirstStanding()
 
 	return self --[[@as Incident]]
@@ -197,6 +202,45 @@ function Incident:getSelectedCentre()
 	end
 end
 
+--- Whether a hero has entered the room that a point given in tiles is in. Whoever is in any other
+--- room is not shown, does nothing and cannot be picked out.
+---@param self Incident
+---@param x number
+---@param y number
+---@return boolean
+function Incident:isRevealed(x, y)
+	local room = self._layout:getRoom(math.floor(x + 0.5), math.floor(y + 0.5))
+	return room ~= nil and self._revealed[room] == true
+end
+
+--- Whether the room at a point given in tiles can be walked into from a revealed one but has not
+--- been entered, so only its walls and floor are shown
+---@param self Incident
+---@param x number
+---@param y number
+---@return boolean
+function Incident:isGlimpsed(x, y)
+	local room = self._layout:getRoom(math.floor(x + 0.5), math.floor(y + 0.5))
+	return room ~= nil and self._glimpsed[room] == true and not self._revealed[room]
+end
+
+--- Reveals the rooms the heroes are in
+---@param self Incident
+function Incident:_revealRooms()
+	for _, hero in ipairs(self._heroes) do
+		local x, y = hero:getPosition():xy()
+		local room = self._layout:getRoom(math.floor(x + 0.5), math.floor(y + 0.5))
+
+		if room and not self._revealed[room] then
+			self._revealed[room] = true
+			for neighbour in pairs(self._layout:getNeighbours(room)) do
+				self._glimpsed[neighbour] = true
+			end
+			Log.debug("Room revealed", { room = room, by = hero:getName() })
+		end
+	end
+end
+
 --- The hero still up covering a point given in tiles
 ---@param self Incident
 ---@param x number
@@ -206,16 +250,19 @@ function Incident:heroAt(x, y)
 	return unitAt(self._heroes, x, y)
 end
 
---- The villain still up covering a point given in tiles
+--- The villain still up and in a revealed room covering a point given in tiles
 ---@param self Incident
 ---@param x number
 ---@param y number
 ---@return Unit?
 function Incident:villainAt(x, y)
-	return unitAt(self._villains, x, y)
+	local villain = unitAt(self._villains, x, y)
+	if villain and self:isRevealed(villain:getPosition():xy()) then
+		return villain
+	end
 end
 
---- The civilian still waiting who covers a point given in tiles
+--- The civilian still waiting, in a revealed room, who covers a point given in tiles
 ---@param self Incident
 ---@param x number
 ---@param y number
@@ -223,7 +270,8 @@ end
 function Incident:civilianAt(x, y)
 	for _, civilian in ipairs(self._civilians) do
 		local civilianX, civilianY = civilian:getPosition():xy()
-		if not civilian:isSaved() and math.abs(x - civilianX) <= 0.5 and math.abs(y - civilianY) <= 0.5 then
+		local covers = math.abs(x - civilianX) <= 0.5 and math.abs(y - civilianY) <= 0.5
+		if covers and not civilian:isSaved() and self:isRevealed(civilianX, civilianY) then
 			return civilian
 		end
 	end
@@ -561,7 +609,7 @@ function Incident:_walkingDistance(unit, other, limit)
 	end
 end
 
---- The enemy with the shortest walk to it, if any is within sight
+--- The enemy with the shortest walk to it, if any is within sight and in a revealed room
 ---@param self Incident
 ---@param unit Unit
 ---@param enemies Unit[]
@@ -570,7 +618,8 @@ function Incident:_nearestInSight(unit, enemies)
 	local best, bestLength = nil, unit:getSight()
 
 	for _, enemy in ipairs(enemies) do
-		local length = enemy:isAlive() and self:_walkingDistance(unit, enemy, bestLength)
+		local seen = enemy:isAlive() and self:isRevealed(enemy:getPosition():xy())
+		local length = seen and self:_walkingDistance(unit, enemy, bestLength)
 		if length then
 			best, bestLength = enemy, length
 		end
@@ -939,7 +988,9 @@ function Incident:_advance(dt)
 		self:_act(hero, self._heroes, self._villains, scaled)
 	end
 	for _, villain in ipairs(self._villains) do
-		self:_act(villain, self._villains, self._heroes, scaled)
+		if self:isRevealed(villain:getPosition():xy()) then
+			self:_act(villain, self._villains, self._heroes, scaled)
+		end
 	end
 
 	for _, units in ipairs({ self._heroes, self._villains }) do
@@ -950,6 +1001,7 @@ function Incident:_advance(dt)
 		end
 	end
 
+	self:_revealRooms()
 	self:_dropDownedFromSelection()
 end
 
