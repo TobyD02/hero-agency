@@ -129,7 +129,9 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
 ### Abilities and priorities
 
 - A person's abilities decide what they can do. The first kinds are offensive, defensive and
-  support (such as healing).
+  support (such as healing). Later there is utility too, such as a taunt that makes enemies go for
+  the user, or a buff to someone's defence or damage.
+- New abilities should be easy to add.
 - An ability has a power, and the stats of whoever uses it decide how much it does. A powerful
   punch does little for a weak hero, and a great deal once their Strength has grown. A recruit's
   potential is in abilities they cannot yet make the most of.
@@ -302,6 +304,8 @@ These keep the short-term work open to the later systems.
 
 ## Open questions
 
+- Could abilities be generated, rather than only written by hand? A save holds an ability's ID, so
+  a generated one would have to be saved whole.
 - Whether armour and other things add to defence, or reduce damage in their own way.
 - Can villains be captured as well as killed in the first version? *Proposed:* defeat only.
 - How far should a hero look for villains by themselves? Now 7 tiles of walking

@@ -142,12 +142,13 @@ over time, so a powerful ability can't be used all the time.
   other. Nothing is free.
 - A hero can have several abilities of one kind, such as two attacks. The player assigns which is
   active (`DESIGN.md`, Abilities and priorities), which needs more UI than the action bar.
-- Blocking while the resource builds is meant to be a tactic, so blocking has to leave it building.
+- Blocking costs the resource only when it mitigates a hit, and less than attacking does. It doesn't
+  slow the building back, so a hero can still block while it builds.
 - It shows as a second bar by the health bar, in its own colour.
 - A hero with too little for their ability queues it until they have enough, much as in World of
   Warcraft. Villains are held back the same way, so running dry needs no free attack.
-- To decide: its name, which stat, what guarding costs (once, or while held), whether villains have
-  it, and whether it carries over between incidents.
+- To decide: its name, which stat, whether villains have it, and whether it carries over between
+  incidents.
 - Comes after Priorities (milestone 4 of the plan), which doesn't depend on costs.
 
 ### Ability experience
