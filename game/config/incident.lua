@@ -15,4 +15,9 @@ return {
 	--- Fewest and most rooms in a layout, the start room included
 	minRooms = 3,
 	maxRooms = 6,
+	--- Shortest and longest rest, in seconds, of a patrolling villain that has got where it was going
+	patrolShortestRest = 1,
+	patrolLongestRest = 3,
+	--- How fast a villain walks on patrol, compared with its speed
+	patrolSpeedShare = 0.4,
 }

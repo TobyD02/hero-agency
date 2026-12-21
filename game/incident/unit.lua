@@ -19,6 +19,10 @@ local Vec2 = require("core.math.vec2")
 ---@field _action UnitAction
 ---@field _patient Unit? The friend this unit is healing or on its way to heal
 ---@field _rescue Civilian? The civilian the player ordered this unit to save
+---@field _home integer? The room this unit patrols. Without one it does not patrol.
+---@field _patrolTile Vec2? Where it is walking to on patrol
+---@field _rest number Seconds before it sets off on patrol again
+---@field _strolling boolean Whether the path is a step of its patrol, taken at a slower pace
 local Unit = class()
 
 ---@param tile Vec2
@@ -37,6 +41,8 @@ function Unit.new(tile, character, health, name)
 		_path = {},
 		_moveOrdered = false,
 		_action = "attack",
+		_rest = 0,
+		_strolling = false,
 	}, Unit)
 	return self --[[@as Unit]]
 end
@@ -107,6 +113,63 @@ function Unit:follow(path)
 		table.insert(newPath, tile)
 	end
 	self._path = newPath
+	self._strolling = false
+end
+
+--- Makes the unit patrol a room, setting off after a first rest
+---@param self Unit
+---@param room integer
+---@param rest number Seconds
+function Unit:setHome(room, rest)
+	self._home = room
+	self._rest = rest
+end
+
+---@param self Unit
+---@return integer?
+function Unit:getHome()
+	return self._home
+end
+
+---@param self Unit
+---@return Vec2?
+function Unit:getPatrolTile()
+	return self._patrolTile
+end
+
+---@param self Unit
+---@param tile Vec2
+function Unit:setPatrolTile(tile)
+	self._patrolTile = tile
+end
+
+--- Gives up on the patrol tile and waits before picking another
+---@param self Unit
+---@param seconds number
+function Unit:rest(seconds)
+	self._patrolTile = nil
+	self._rest = seconds
+end
+
+--- Lets time pass for a resting unit
+---@param self Unit
+---@param dt number
+---@return boolean resting Whether it was still resting
+function Unit:waitOut(dt)
+	if self._rest <= 0 then
+		return false
+	end
+
+	self._rest = self._rest - dt
+	return true
+end
+
+--- Takes one step of a patrol, more slowly than it would otherwise walk
+---@param self Unit
+---@param tile Vec2 Next to the unit
+function Unit:stroll(tile)
+	self:follow({ tile })
+	self._strolling = true
 end
 
 --- Follows the path without attacking on the way, dropping any attack order
@@ -264,7 +327,11 @@ end
 ---@param dt number
 function Unit:update(dt)
 	self._cooldown = math.max(0, self._cooldown - dt)
-	local remaining = self._character.speed * dt
+	local speed = self._character.speed
+	if self._strolling then
+		speed = speed * config.patrolSpeedShare
+	end
+	local remaining = speed * dt
 
 	while remaining > 0 and self._path[1] do
 		local targetX, targetY = self._path[1]:xy()
