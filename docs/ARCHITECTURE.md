@@ -45,7 +45,7 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
   in place of any other. It is given the sounds with their files and volumes, and what to play them
   with (`love.audio`, or a fake in tests). A file that cannot be loaded is warned of and silent. Mute
   silences everything.
-- `debug/`: `Overlay` draws a menu bar over the game listing the debug windows; a window is a title
+- `debug/`: `Overlay` draws a menu bar listing the debug windows along the top, and the game below it in a window of its own (moved down, resized and clipped, with the pointer moved up to match); a window is a title
   and a draw function given to `addWindow`. A key the game chooses hides it all. It takes events first
   and passes on those the GUI does not use: the mouse is the GUI's over it or while its menu is
   open, a drag stays with whichever it began on, and keys are the GUI's while a field has focus. The
@@ -140,9 +140,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   first aid for long enough. A villain other than
   the boss has the room it starts in as home: with no enemy in sight it strolls a tile at a time to
   a random floor tile of it, rests, and picks another. `Incident.new` can be given the random
-  function this uses. `Controls` holds what is along the bottom: `PriorityBar`, three
-  buttons that set the selected heroes' priority and count how many have each, and above it
-  `AbilityBar`, which with one hero selected shows their abilities and chooses the active ones. `Layout` reads a
+  function this uses. `Controls` holds `PriorityBar`, three buttons along the bottom that set the selected
+  heroes' priority and count how many have each, and `HeroPanel`, a panel for each hero down the right: portrait (click
+  to select), health and Focus bars, and the abilities for their priority, which a click puts in use. `Layout` reads a
   grid of walls, starting tiles and the space outside from text rows, and knows which room each
   tile is in. `Generator` makes
   those rows at random for each incident: a start room, then more rooms from `room_set.lua` (written

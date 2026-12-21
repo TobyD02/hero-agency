@@ -1,45 +1,29 @@
 local class = require("core.class")
-local AbilityBar = require("game.incident.ability_bar")
+local HeroPanel = require("game.incident.hero_panel")
 local PriorityBar = require("game.incident.priority_bar")
 
---- The controls for what the selected heroes do, in UI coordinates: the priority bar, and above it
---- the abilities of a hero selected on their own
+--- The controls for what the heroes do, in UI coordinates: the priority bar along the bottom, and
+--- a panel for each hero down the side
 ---@class Controls
 ---@field _incident Incident
 ---@field _priorityBar PriorityBar
----@field _abilityBar AbilityBar
+---@field _heroPanel HeroPanel
+---@field _portraits table<Unit, Sprite>
 local Controls = class()
 
 ---@param incident Incident
 ---@param windowWidth number
 ---@param windowHeight number
+---@param portraits table<Unit, Sprite> Each hero's, drawn at the size they have in their panel
 ---@return Controls
-function Controls.new(incident, windowWidth, windowHeight)
+function Controls.new(incident, windowWidth, windowHeight, portraits)
 	local self = setmetatable({
 		_incident = incident,
 		_priorityBar = PriorityBar.new(windowWidth, windowHeight),
-		_abilityBar = AbilityBar.new(windowWidth, windowHeight),
+		_heroPanel = HeroPanel.new(windowWidth),
+		_portraits = portraits,
 	}, Controls)
 	return self --[[@as Controls]]
-end
-
---- The abilities of the hero selected, if there is just one
----@param self Controls
----@return Loadout?
-function Controls:_shownLoadout()
-	local selected = self._incident:getSelected()
-	if #selected == 1 and selected[1]:isAlive() then
-		return selected[1]:getLoadout()
-	end
-end
-
----@param self Controls
----@param x number
----@param y number
----@return AbilityId?
-function Controls:_abilityAt(x, y)
-	local loadout = self:_shownLoadout()
-	return loadout and self._abilityBar:abilityAt(loadout:getAll(), x, y)
 end
 
 --- Whether the point is on a control, so that a click there is not one on the world
@@ -48,18 +32,28 @@ end
 ---@param y number
 ---@return boolean
 function Controls:covers(x, y)
-	return self._priorityBar:covers(x, y) or self:_abilityAt(x, y) ~= nil
+	return self._priorityBar:covers(x, y) or self._heroPanel:covers(#self._incident:getHeroes(), x, y)
 end
 
---- Does what the control at the point is for
+--- Does what the control at the point is for. Anywhere on a hero's panel but its abilities selects
+--- the hero, or with `add` adds them to those selected, or takes them out if they were.
 ---@param self Controls
 ---@param x number
 ---@param y number
+---@param add boolean? Whether the click adds to the selection
 ---@return boolean used Whether there was one
-function Controls:click(x, y)
-	local ability = self:_abilityAt(x, y)
-	if ability then
-		self._incident:chooseAbility(ability)
+function Controls:click(x, y, add)
+	local hit = self._heroPanel:hitAt(self._incident:getHeroes(), x, y)
+	if hit then
+		if hit.ability then
+			self._incident:chooseAbility(hit.hero, hit.ability.id)
+		elseif not hit.hero:isAlive() then
+			return false
+		elseif add then
+			self._incident:toggleSelected(hit.hero)
+		else
+			self._incident:select(hit.hero)
+		end
 		return true
 	end
 
@@ -80,10 +74,11 @@ function Controls:draw(keys, mouseX, mouseY)
 	local counts, available = self._incident:countSelectedPriorities(), self._incident:availableSelectedPriorities()
 	self._priorityBar:draw(counts, available, keys, mouseX, mouseY)
 
-	local loadout = self:_shownLoadout()
-	if loadout then
-		self._abilityBar:draw(loadout, mouseX, mouseY)
+	local selected = {}
+	for _, hero in ipairs(self._incident:getSelected()) do
+		selected[hero] = true
 	end
+	self._heroPanel:draw(self._incident:getHeroes(), selected, self._portraits, mouseX, mouseY)
 end
 
 return Controls

@@ -106,7 +106,8 @@ function IncidentScene:onEnter(input)
 	local generated = Generator.generate(self._stopType, roomSet, self._layoutRandom)
 	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
 	self._view = IncidentView.new(self._incident, self._squad)
-	self._controls = Controls.new(self._incident, self._ui:getSize())
+	local uiWidth, uiHeight = self._ui:getSize()
+	self._controls = Controls.new(self._incident, uiWidth, uiHeight, self._view:getPortraits())
 	self._sounds = IncidentSounds.new(self._incident, self._audio)
 	self._gameLog = GameLog.new()
 	self._effects = HitEffects.new()
@@ -147,7 +148,7 @@ function IncidentScene:resize(width, height)
 	local uiWidth, uiHeight = self._ui:getSize()
 	-- There is no incident until the scene is entered
 	if self._incident then
-		self._controls = Controls.new(self._incident, uiWidth, uiHeight)
+		self._controls = Controls.new(self._incident, uiWidth, uiHeight, self._view:getPortraits())
 	end
 	local bounds = Rect.new((uiWidth - BUTTON_WIDTH) / 2, uiHeight - BUTTON_HEIGHT - BUTTON_GAP, BUTTON_WIDTH, BUTTON_HEIGHT)
 	self._continueButton = Button.new(bounds, "Continue", look.buttonColours)
@@ -259,14 +260,15 @@ end
 ---@param self IncidentScene
 ---@param x number
 ---@param y number
-function IncidentScene:_click(x, y)
+---@param add boolean? Whether a click on a hero's panel adds them to the selection
+function IncidentScene:_click(x, y, add)
 	if self._incident:getOutcome() then
 		return
 	end
 
 	if self:_onControls(x, y) then
 		local uiX, uiY = self._ui:fromScreen(x, y)
-		if self._controls:click(uiX, uiY) then
+		if self._controls:click(uiX, uiY, add) then
 			self._audio:play("click")
 		elseif self._centreButton:contains(uiX, uiY) then
 			self._audio:play("click")
@@ -298,7 +300,7 @@ end
 function IncidentScene:_toggleSelect(x, y)
 	local hero = self._incident:heroAt(self:_toTiles(x, y))
 	if not hero or self:_onControls(x, y) then
-		self:_click(x, y)
+		self:_click(x, y, true)
 		return
 	end
 

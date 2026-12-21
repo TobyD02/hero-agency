@@ -205,7 +205,7 @@ above the bar, and clicking one makes it active.
 - Directing any ability at any recipient, including damaging allies or civilians. This opens up
   villainous behaviour, which would tie into morality.
 
-## Hero panel (not built)
+## Hero panel
 
 Replaces the rows of ability names above the priority bar. The bar stays for setting the priority of
 several heroes at once, and the panel puts each one's own abilities within reach.
@@ -221,8 +221,10 @@ as icons.
 - Hovering an ability shows its name, power, what it does, what it costs, and the damage, healing or
   chance of avoiding a hit it is expected to give that hero.
 
-*Proposed:* every hero in the squad has a panel, selected or not, and clicking a portrait selects
-them.
+Built: every hero in the squad has a panel, in a column down the right, selected or not, and
+clicking a portrait selects them. The icons are the first word of the ability's name, ending "..." where cut, until there
+is art. The tooltip shows the name, power, cost and, for a guard, the chance of avoiding a hit; it
+does not yet show expected damage or healing.
 
 ## Game log
 

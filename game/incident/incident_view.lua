@@ -11,6 +11,7 @@ local Rect = require("core.math.rect")
 ---@field _incident Incident
 ---@field _heroSprites table<Unit, Sprite> Moved before each draw
 ---@field _heroNames table<Unit, string>
+---@field _portraits table<Unit, Sprite> Bigger copies for the hero panels
 ---@field _villainSprite Sprite Shared by all villains, moved before each draw
 ---@field _bossSprite Sprite
 ---@field _civilianSprite Sprite Shared by all civilians, moved before each draw
@@ -24,6 +25,7 @@ local FOCUS_BAR_HEIGHT = 3
 local FOCUS_SPENT_COLOUR = { 0.12, 0.18, 0.32 }
 local FOCUS_COLOUR = { 0.3, 0.6, 0.95 }
 local UNIT_SCALE = 2
+local PORTRAIT_SCALE = 3
 local VILLAIN_SPRITE = 11
 local BOSS_SPRITE = 14
 local BOSS_SCALE = 3
@@ -62,12 +64,14 @@ local PRIORITY_MARKS = { support = "Aid", objective = "Save" }
 function IncidentView.new(incident, squad)
 	local sheet = look.characterSheet
 	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. sheet.file, sheet.tileWidth, sheet.tileHeight, sheet.margin, sheet.spacing)
-	local heroSprites, heroNames = {}, {}
+	local heroSprites, heroNames, portraits = {}, {}, {}
 	for index, member in ipairs(squad:getMembers()) do
 		local hero = incident:getHeroes()[index]
 		heroSprites[hero] = Sprite.new(spriteSheet:getRegion(member.profile.person.look))
 		heroSprites[hero]:setScale(Vec2.ONE * UNIT_SCALE)
 		heroNames[hero] = member.profile.person.firstName
+		portraits[hero] = Sprite.new(spriteSheet:getRegion(member.profile.person.look))
+		portraits[hero]:setScale(Vec2.ONE * PORTRAIT_SCALE)
 	end
 	local villainSprite = Sprite.new(spriteSheet:getRegion(VILLAIN_SPRITE))
 	villainSprite:setScale(Vec2.ONE * UNIT_SCALE)
@@ -83,6 +87,7 @@ function IncidentView.new(incident, squad)
 		_incident = incident,
 		_heroSprites = heroSprites,
 		_heroNames = heroNames,
+		_portraits = portraits,
 		_villainSprite = villainSprite,
 		_bossSprite = bossSprite,
 		_civilianSprite = civilianSprite,
@@ -90,6 +95,13 @@ function IncidentView.new(incident, squad)
 		_top = math.floor((Constants.GAME_HEIGHT - height * TILE) / 2),
 	}, IncidentView)
 	return self --[[@as IncidentView]]
+end
+
+--- Each hero's portrait, to be placed by whoever draws it
+---@param self IncidentView
+---@return table<Unit, Sprite>
+function IncidentView:getPortraits()
+	return self._portraits
 end
 
 --- The part of the world the layout covers

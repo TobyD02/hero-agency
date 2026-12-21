@@ -28,7 +28,7 @@ local audio
 
 local function toggleFullscreen()
 	love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
-	sceneManager:resize(love.graphics.getDimensions())
+	love.resize(love.graphics.getDimensions())
 	Log.info("Fullscreen", { on = love.window.getFullscreen() })
 end
 
@@ -85,8 +85,22 @@ local function addDebugOverlay()
 	Slab.SetINIStatePath(nil) -- Don't save window positions to a file
 	Slab.Initialize({}, true) -- We forward the events, rather than Slab hooking them
 
-	local overlay = require("core.debug.overlay").new(Slab, sceneManager, debugConfig.toggleKey)
+	local style = Slab.GetStyle()
+	local barHeight = style.Font:getHeight() + style.MenuPadH
+	--- The game's window is the part below the menu bar, so what it draws stays inside it
+	---@param offset number
+	---@param drawGame fun()
+	local function place(offset, drawGame)
+		love.graphics.push()
+		love.graphics.translate(0, offset)
+		love.graphics.setScissor(0, offset, love.graphics.getWidth(), love.graphics.getHeight() - offset)
+		drawGame()
+		love.graphics.setScissor()
+		love.graphics.pop()
+	end
+	local overlay = require("core.debug.overlay").new(Slab, sceneManager, debugConfig.toggleKey, barHeight, place)
 	app = overlay --[[@as App]]
+	app:resize(love.graphics.getDimensions()) -- The game now has less of the window
 
 	local scroll = require("core.debug.slab_scroll")
 	local console = require("core.debug.console").new(scroll --[[@as ListScroll]])
