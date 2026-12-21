@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Window resizing and scaling is done. What is left in `docs/ROADMAP.md` is optional
-  (performance window) or a maybe (live tweaking), so ask what comes next.
+- Next: character control (`docs/ROADMAP.md`); its open questions need answers before building.
+- After that, `docs/ROADMAP.md` has only optional or maybe items, so ask.
 - Boss stats and points are first guesses, not yet play-tested (`game/config/`).
