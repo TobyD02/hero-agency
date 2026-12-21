@@ -198,6 +198,25 @@ above the bar, and clicking one makes it active.
 - Directing any ability at any recipient, including damaging allies or civilians. This opens up
   villainous behaviour, which would tie into morality.
 
+## Hero panel (not built)
+
+Replaces the rows of ability names above the priority bar. The bar stays for setting the priority of
+several heroes at once, and the panel puts each one's own abilities within reach.
+
+Each hero has a panel: a portrait, a health bar and a resource bar, and beside them their abilities
+as icons.
+
+- The icons are the abilities for the hero's current priority: offensive and defensive ones when
+  fighting, support ones when supporting. The active one is bright and the others dimmed. Clicking
+  one makes it active.
+- Hovering the portrait shows the name, and health and resource as numbers. The panel itself need
+  not show the name.
+- Hovering an ability shows its name, power, what it does, what it costs, and the damage, healing or
+  chance of avoiding a hit it is expected to give that hero.
+
+*Proposed:* every hero in the squad has a panel, selected or not, and clicking a portrait selects
+them.
+
 ## Game log
 
 The player can see what characters are doing: a log in the incident, like a chat window, saying who
@@ -300,6 +319,11 @@ These keep the short-term work open to the later systems.
 
 ## Open questions
 
+- Where the hero panels go, and whether they fit a squad of 8.
+- What a panel shows for a hero whose priority is the objective. *Proposed:* the fighting abilities,
+  which are used when there is nobody to save.
+- Whether damage, healing and blocking vary at random. They are fixed now, apart from the chance of
+  avoiding a hit. If they do, a tooltip shows a range.
 - Could abilities be generated, rather than only written by hand? A save holds an ability's ID, so
   a generated one would have to be saved whole.
 - Whether armour and other things add to defence, or reduce damage in their own way.
