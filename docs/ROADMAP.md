@@ -122,11 +122,40 @@ shrink. The debug windows are not scaled.
 
 More depth to incidents, which all use one hand-made layout now.
 
-- Layouts are generated.
-- The number of hero and villain starting places varies from incident to incident.
-- To decide: how layouts are generated (from nothing, or assembled from hand-made pieces), how
-  stop types differ, what sets the numbers, and what happens when there are fewer hero places than
-  heroes in the squad.
+Each milestone is one PR, with a commit for each step in it.
+
+| # | Milestone | Done when |
+| --- | --- | --- |
+| 1 | **Panning camera** | The arrow keys and dragging with the middle or right button pan an incident, a button returns to the selected heroes, and a layout bigger than the window can be played. |
+| 2 | **Rooms** | Rooms are written by hand and joined at their doorways into one layout, with unused doorways walled up. An incident plays on a fixed arrangement of several shapes. |
+| 3 | **Generation** | Each incident gets a random arrangement, for every stop type, and there are enough rooms for them to feel different. The warehouse is removed. |
+
+**Rooms**
+
+- A room covers one or more cells of a grid, all the same size (about 12 by 10 tiles), and can be
+  any shape inside them: small, square, long or L-shaped.
+- A doorway can only be in the middle of a cell's outer edge, so any two rooms line up. A small room
+  has a passage out to the edge of its cell.
+- New sets of rooms can give other settings, such as streets, skyscrapers or wilderness.
+- Each room has its own stats, kept with it: the time it allows, and later a difficulty score. Its
+  number of villains is the number of villain places drawn in it, not a separate value.
+
+**Generation**
+
+- 3 to 6 rooms in a branching tree. The generator starts with the start room, then adds rooms at
+  free doorways where they don't overlap.
+- Heroes start at one end, and the boss is in the room furthest from them. Doorways are open, and
+  villains wait until a hero comes near.
+- Stop types share the generator. The type decides what goes in, such as civilians or the boss.
+- Rooms carry their own villain and civilian places, and every villain place is filled. The boss
+  incident has the boss and the other rooms' villains.
+- A rescue's time limit is its rooms' times added together, in place of the fixed 60 seconds.
+- Start rooms are their own set, with 8 hero places (`DESIGN.md`, Incident).
+
+### Incident difficulty
+
+A stop has a difficulty, and harder ones give higher rewards. It is its rooms' difficulty scores
+added together, and the stop type may add to it (a rescue is harder).
 
 ### Telling sides apart
 
