@@ -113,7 +113,7 @@ function IncidentView:_drawLayout()
 		for x = 1, width do
 			local left, top = self._left + (x - 1) * TILE, self._top + (y - 1) * TILE
 
-			if not layout:isOutside(x, y) then
+			if self._incident:isRevealed(x, y) then
 				love.graphics.setColor(layout:isWalkable(x, y) and FLOOR_COLOUR or WALL_COLOUR)
 				love.graphics.rectangle("fill", left, top, TILE, TILE)
 			end
@@ -202,13 +202,14 @@ function IncidentView:_drawCivilian(civilian)
 	end
 end
 
---- Units that are down and civilians who are saved are not drawn
+--- Units that are down, civilians who are saved and anything in a room not yet revealed are not
+--- drawn
 ---@param self IncidentView
 function IncidentView:draw()
 	self:_drawLayout()
 
 	for _, civilian in ipairs(self._incident:getCivilians()) do
-		if not civilian:isSaved() then
+		if not civilian:isSaved() and self._incident:isRevealed(civilian:getPosition():xy()) then
 			self:_drawCivilian(civilian)
 		end
 	end
@@ -235,7 +236,7 @@ function IncidentView:draw()
 	end
 
 	for _, villain in ipairs(self._incident:getVillains()) do
-		if villain:isAlive() then
+		if villain:isAlive() and self._incident:isRevealed(villain:getPosition():xy()) then
 			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprite
 			self:_drawUnit(villain, sprite)
 		end

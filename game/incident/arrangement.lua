@@ -79,10 +79,12 @@ local function edgeKey(column, row, otherColumn, otherRow)
 end
 
 --- The rows of the layout the placed rooms make. A doorway between rooms is walled up unless it is
---- one of those to open and has a doorway facing it.
+--- one of those to open and has a doorway facing it. Also says which room has each cell, for
+--- Layout.new.
 ---@param placements RoomPlacement[] Rooms that do not overlap
 ---@param doors ArrangementDoor[] The ways through to open
----@return string[]
+---@return string[] rows
+---@return table<string, integer> cells The number of the placement in each cell, keyed "column,row"
 function Arrangement.join(placements, doors)
 	local tiles, owners = place(placements)
 
@@ -142,7 +144,7 @@ function Arrangement.join(placements, doors)
 		rows[y] = table.concat(joined)
 	end
 
-	return rows
+	return rows, owners
 end
 
 return Arrangement

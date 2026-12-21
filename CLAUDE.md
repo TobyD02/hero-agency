@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Next: Incident generation milestone 4, Hidden rooms (`docs/ROADMAP.md`). Settle its "To decide" first.
-- Generation is done; its room times and villain numbers are untuned guesses.
+- Next: Incident generation milestone 5, Patrols (`docs/ROADMAP.md`). Settle its "To decide" first.
+- Generation and hidden rooms are done; its room times and villain numbers are untuned guesses.
 - Combat timer, Incident difficulty, Telling sides apart and Visual upgrades are there too, unordered.
 - Balancing is parked: the MVP was about the game loop.

@@ -84,7 +84,7 @@ end
 function IncidentScene:onEnter(input)
 	self._input = input
 	local generated = Generator.generate(self._stopType, roomSet, love.math.random)
-	self._incident = Incident.new(Layout.new(generated.rows), self._squad, self._stopType, generated.rescueTime)
+	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
 	self._view = IncidentView.new(self._incident)
 
 	local bounds = self._view:getBounds()

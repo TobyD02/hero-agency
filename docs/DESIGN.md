@@ -57,6 +57,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Real time, with the ability to pause and slow time.
 - Each incident's layout is random: 3 to 6 rooms in a branching tree, with the heroes at one end
   and any boss in the room furthest from them.
+- A room is hidden until a hero enters it, then stays shown. Nobody in a hidden room does anything,
+  and heroes don't go after them by themselves, so exploring is up to the player.
 - A layout may be bigger than the window. The arrow keys, or dragging with the middle or right
   button, pan it, and a button or `c` returns to the selected heroes.
 - Characters act on their own from priorities and skills. The player steps in with orders such as

@@ -1,11 +1,13 @@
 local class = require("core.class")
+local grid = require("game.incident.room")
 local Vec2 = require("core.math.vec2")
 
---- The walls and starting tiles of an incident. Tiles are counted from (1, 1).
+--- The walls, rooms and starting tiles of an incident. Tiles are counted from (1, 1).
 ---@class Layout
 ---@field _width integer
 ---@field _height integer
 ---@field _rows string[]
+---@field _cells table<string, integer>? Which room has each cell. Without it, all is one room.
 ---@field _starts Vec2[]
 ---@field _villainStarts Vec2[]
 ---@field _civilianStarts Vec2[]
@@ -22,8 +24,10 @@ local BOSS_START = "B"
 ---@param rows string[] One string per row: "#" wall, "." floor, "@" floor where a hero starts,
 --- "v" floor where a villain starts, "c" floor where a civilian waits in a rescue, "B" floor where
 --- the boss starts in the boss incident, " " outside the building
+---@param cells table<string, integer>? Which room has each cell of the grid in room.lua, keyed
+--- "column,row" from "1,1". Left out, the whole layout is one room.
 ---@return Layout
-function Layout.new(rows)
+function Layout.new(rows, cells)
 	local starts, villainStarts, civilianStarts = {}, {}, {}
 	local bossStart
 
@@ -48,6 +52,7 @@ function Layout.new(rows)
 		_width = #rows[1],
 		_height = #rows,
 		_rows = rows,
+		_cells = cells,
 		_starts = starts,
 		_villainStarts = villainStarts,
 		_civilianStarts = civilianStarts,
@@ -106,6 +111,24 @@ end
 ---@return boolean
 function Layout:isOutside(x, y)
 	return x < 1 or x > self._width or y < 1 or y > self._height or self:_tileAt(x, y) == OUTSIDE
+end
+
+--- The number of the room the tile is in
+---@param self Layout
+---@param x number Whole
+---@param y number Whole
+---@return integer? room Nil outside the building
+function Layout:getRoom(x, y)
+	if self:isOutside(x, y) then
+		return
+	end
+	if not self._cells then
+		return 1
+	end
+
+	local column = math.floor((x - 1) / grid.cellWidth) + 1
+	local row = math.floor((y - 1) / grid.cellHeight) + 1
+	return self._cells[column .. "," .. row]
 end
 
 ---@param self Layout

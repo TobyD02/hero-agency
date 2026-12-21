@@ -592,3 +592,66 @@ describe("Incident logging", function()
 		assert.are.equal(1, #logged("Incident decided"))
 	end)
 end)
+
+describe("Incident hidden rooms", function()
+	local grid = require("game.incident.room")
+
+	--- Two rooms side by side with a way between them: a hero near it in the first, and a villain
+	--- and a civilian just beyond it in the second
+	---@return Incident
+	local function twoRooms()
+		local width = grid.cellWidth
+		local rows = {
+			string.rep(".", width - 2) .. "@." .. ".v" .. string.rep(".", width - 2),
+			string.rep(".", width) .. ".c" .. string.rep(".", width - 2),
+		}
+		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2 })
+		return Incident.new(layout, Squad.new(1), "rescue", 60)
+	end
+
+	local incident, hero, villain, villainX
+
+	before_each(function()
+		incident = twoRooms()
+		hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
+		villainX = villain:getPosition():xy()
+	end)
+
+	it("shows only the rooms a hero is in at first", function()
+		assert.is_true(incident:isRevealed(1, 1))
+		assert.is_false(incident:isRevealed(villainX, 1))
+	end)
+
+	it("keeps those in a hidden room still, unnoticed and not to be picked out", function()
+		incident:update(5)
+
+		assert.are.equal(hero:getMaxHealth(), hero:getHealth())
+		assert.are.same(Vec2.new(villainX, 1), villain:getPosition())
+		assert.are.same({}, hero:getPath())
+		assert.is_nil(incident:villainAt(villainX, 1))
+		assert.is_nil(incident:civilianAt(villainX, 2))
+	end)
+
+	it("reveals a room once a hero enters it, and keeps it shown after they leave", function()
+		incident:orderMove(Vec2.new(grid.cellWidth + 1, 1))
+		incident:update(1)
+
+		assert.is_true(incident:isRevealed(villainX, 1))
+		assert.are.equal(villain, incident:villainAt(villain:getPosition():xy()))
+		assert.is_not_nil(incident:civilianAt(villainX, 2))
+
+		incident:orderMove(Vec2.new(1, 1))
+		incident:update(10)
+
+		assert.is_true(incident:isRevealed(villainX, 1))
+	end)
+
+	it("lets villains act once their room is revealed", function()
+		incident:orderMove(Vec2.new(grid.cellWidth + 1, 1))
+		for _ = 1, 40 do
+			incident:update(0.1)
+		end
+
+		assert.is_true(hero:getHealth() < hero:getMaxHealth())
+	end)
+end)
