@@ -25,6 +25,20 @@ local function newGui()
 	return gui
 end
 
+--- Stands in for Slab's scrolling: tests set `up`, and `count` is how often it went to the bottom
+---@return table<string, any> scroll
+local function newScroll()
+	---@type table<string, any>
+	local scroll = { up = false, count = 0 }
+	scroll.toBottom = function()
+		scroll.count = scroll.count + 1
+	end
+	scroll.isScrollingUp = function()
+		return scroll.up
+	end
+	return scroll
+end
+
 --- One frame, returning the text of its rows
 ---@param console Console
 ---@param gui table
@@ -42,13 +56,13 @@ describe("Console", function()
 	it("shows each entry's level, message and data", function()
 		Log.info("Door opened", { id = 3 })
 
-		assert.matches("%d%d:%d%d:%d%d INFO Door opened  {id=3}", draw(Console.new(function() end), newGui()))
+		assert.matches("%d%d:%d%d:%d%d INFO Door opened  {id=3}", draw(Console.new(newScroll() --[[@as ListScroll]]), newGui()))
 	end)
 
 	it("sets the level from the dropdown, hiding lower entries", function()
 		Log.debug("small")
 		Log.error("big")
-		local console, gui = Console.new(function() end), newGui()
+		local console, gui = Console.new(newScroll() --[[@as ListScroll]]), newGui()
 
 		draw(console, gui, "WARNING")
 		local text = draw(console, gui)
@@ -60,7 +74,7 @@ describe("Console", function()
 
 	it("clears the log", function()
 		Log.info("old")
-		local console, gui = Console.new(function() end), newGui()
+		local console, gui = Console.new(newScroll() --[[@as ListScroll]]), newGui()
 
 		draw(console, gui, "Clear")
 
@@ -68,16 +82,25 @@ describe("Console", function()
 	end)
 
 	it("scrolls to the bottom until auto-scroll is turned off", function()
-		local scroll = spy.new(function() end)
-		local gui = newGui()
-		local console = Console.new(function(id)
-			scroll(id)
-		end)
+		local scroll, gui = newScroll(), newGui()
+		local console = Console.new(scroll --[[@as ListScroll]])
 
 		draw(console, gui)
 		draw(console, gui, "Auto-scroll")
 		draw(console, gui)
 
-		assert.spy(scroll).was.called(1)
+		assert.are.equal(1, scroll.count)
+	end)
+
+	it("stops following the bottom once the player scrolls up", function()
+		local scroll, gui = newScroll(), newGui()
+		local console = Console.new(scroll --[[@as ListScroll]])
+
+		scroll.up = true
+		draw(console, gui)
+		scroll.up = false
+		draw(console, gui)
+
+		assert.are.equal(0, scroll.count)
 	end)
 end)
