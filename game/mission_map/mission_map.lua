@@ -1,4 +1,5 @@
 local class = require("core.class")
+local Log = require("core.log")
 local config = require("game.config.mission")
 local MissionStop = require("game.mission_map.mission_stop")
 
@@ -93,6 +94,7 @@ function MissionMap.new(floorCount, random)
 	end
 
 	self._currentStop = self._floors[1][1]
+	Log.debug("Map generated", { floors = floorCount, stops = nextStopId - 1 })
 
 	return self
 end

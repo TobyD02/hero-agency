@@ -1,4 +1,5 @@
 local class = require("core.class")
+local Log = require("core.log")
 local config = require("game.config.score")
 
 --- A fact an incident reports
@@ -48,6 +49,7 @@ function Scorer:record(events)
 			self._points = self._points + Scorer.rate(event.saved, event.total).bonus
 		end
 	end
+	Log.debug("Score", { points = self._points })
 end
 
 ---@param self Scorer

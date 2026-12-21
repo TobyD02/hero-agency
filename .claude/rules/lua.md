@@ -40,6 +40,20 @@ return Enemy
 - Fields starting with `_` belong to the class: other classes use methods.
   Plain data records may have public fields without `_`.
 
+## Logging
+
+Log what happens with `core/log.lua`: a short fixed message, with the values in the data table.
+
+| Level | For |
+| --- | --- |
+| `DEBUG` | Things that happen often in play: commands, orders, attacks, selection. |
+| `INFO` | Occasional events: a mission or incident starting and ending, a unit going down. |
+| `WARNING` | Something wrong that the game can carry on from. |
+| `ERROR` | A failure that leaves something not working. |
+
+- Log when something changes, never every frame: data is formatted even below the shown level.
+- A player's order being refused is normal play, so it is `DEBUG`, not `WARNING`.
+
 ## General
 
 - Everything is `local`; no new globals.

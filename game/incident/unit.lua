@@ -1,4 +1,5 @@
 local class = require("core.class")
+local Log = require("core.log")
 local config = require("game.config.incident")
 local Vec2 = require("core.math.vec2")
 
@@ -7,6 +8,7 @@ local Vec2 = require("core.math.vec2")
 
 --- A character in an incident. Positions are in tiles; whole numbers are tile centres.
 ---@class Unit
+---@field _name string What the logs call it
 ---@field _position Vec2
 ---@field _character Character
 ---@field _health number
@@ -22,10 +24,12 @@ local Unit = class()
 ---@param tile Vec2
 ---@param character Character
 ---@param health number? Full health if left out
+---@param name string? What the logs call it
 ---@return Unit
-function Unit.new(tile, character, health)
+function Unit.new(tile, character, health, name)
 	local x, y = tile:xy()
 	local self = setmetatable({
+		_name = name or "unit",
 		_position = Vec2.new(x, y),
 		_character = character,
 		_health = health or character.health,
@@ -35,6 +39,12 @@ function Unit.new(tile, character, health)
 		_action = "attack",
 	}, Unit)
 	return self --[[@as Unit]]
+end
+
+---@param self Unit
+---@return string
+function Unit:getName()
+	return self._name
 end
 
 ---@param self Unit
@@ -191,6 +201,9 @@ end
 ---@param self Unit
 ---@param patient Unit?
 function Unit:setPatient(patient)
+	if patient and patient ~= self._patient then
+		Log.debug("Healing", { by = self._name, patient = patient:getName() })
+	end
 	self._patient = patient
 end
 
@@ -217,9 +230,13 @@ function Unit:takeDamage(amount)
 	if self._action == "block" then
 		amount = amount * (1 - config.blockReduction)
 	end
+	local wasAlive = self:isAlive()
 	self._health = math.max(0, self._health - amount)
 	if not self:isAlive() then
 		self:_dropRescue()
+		if wasAlive then
+			Log.info("Unit down", { unit = self._name })
+		end
 	end
 end
 
@@ -238,6 +255,7 @@ end
 function Unit:attack(target)
 	if self._cooldown <= 0 then
 		target:takeDamage(self._character.damage)
+		Log.debug("Attack", { by = self._name, target = target:getName(), targetHealth = target:getHealth() })
 		self._cooldown = self._character.attackInterval
 	end
 end

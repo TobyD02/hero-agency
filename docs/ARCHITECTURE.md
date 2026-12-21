@@ -27,6 +27,7 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 - `log.lua`: `Log`, the one logger, required wherever it is used. `Log.debug`, `info`, `warning` and
   `error` take a message and optional data. It keeps a capped history of every level, and prints
   those at or above its level once `main.lua` gives it an output, so it is silent in tests.
+  Code logs changes rather than frames; `.claude/rules/lua.md` says which level to use.
 - `debug/`: `Overlay` draws a menu bar over the game listing the debug windows; a window is a title
   and a draw function given to `addWindow`. A key the game chooses hides it all. It takes events first
   and passes on those the GUI does not use: the mouse is the GUI's over it or while its menu is

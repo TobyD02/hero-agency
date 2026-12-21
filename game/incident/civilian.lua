@@ -1,9 +1,11 @@
 local class = require("core.class")
 local config = require("game.config.incident")
+local Log = require("core.log")
 local Vec2 = require("core.math.vec2")
 
 --- Someone for the heroes to save. They stay on their tile until they are.
 ---@class Civilian
+---@field _name string What the logs call them
 ---@field _position Vec2
 ---@field _saver Unit? The hero whose save is under way
 ---@field _progress number Seconds spent on that save
@@ -11,11 +13,18 @@ local Vec2 = require("core.math.vec2")
 local Civilian = class()
 
 ---@param tile Vec2
+---@param name string? What the logs call them
 ---@return Civilian
-function Civilian.new(tile)
+function Civilian.new(tile, name)
 	local x, y = tile:xy()
-	local self = setmetatable({ _position = Vec2.new(x, y), _progress = 0, _saved = false }, Civilian)
+	local self = setmetatable({ _name = name or "civilian", _position = Vec2.new(x, y), _progress = 0, _saved = false }, Civilian)
 	return self --[[@as Civilian]]
+end
+
+---@param self Civilian
+---@return string
+function Civilian:getName()
+	return self._name
 end
 
 ---@param self Civilian
@@ -50,13 +59,22 @@ end
 ---@param saver Unit
 ---@param dt number
 function Civilian:save(saver, dt)
-	self._saver = self._saver or saver
-	if self._saver ~= saver or self._saved then
+	if self._saved then
+		return
+	end
+	if not self._saver then
+		self._saver = saver
+		Log.debug("Save started", { civilian = self._name, by = saver:getName() })
+	end
+	if self._saver ~= saver then
 		return
 	end
 
 	self._progress = math.min(config.saveTime, self._progress + dt)
 	self._saved = self._progress >= config.saveTime
+	if self._saved then
+		Log.info("Civilian saved", { civilian = self._name, by = saver:getName() })
+	end
 end
 
 --- Loses the progress made, if it was this hero's save
@@ -64,6 +82,9 @@ end
 ---@param saver Unit
 function Civilian:release(saver)
 	if self._saver == saver then
+		if not self._saved then
+			Log.debug("Save interrupted", { civilian = self._name, by = saver:getName() })
+		end
 		self._saver = nil
 		self._progress = 0
 	end

@@ -1,4 +1,5 @@
 local class = require("core.class")
+local Log = require("core.log")
 local MissionMapScene = require("game.scenes.mission_map_scene")
 local IncidentScene = require("game.scenes.incident_scene")
 local SummaryScene = require("game.scenes.summary_scene")
@@ -31,6 +32,7 @@ end
 
 ---@param self MissionFlow
 function MissionFlow:showMap()
+	Log.debug("Showing the map")
 	self._sceneManager:load(MissionMapScene.new(self._map, self._squad, function(stop)
 		self:_enterStop(stop)
 	end))
@@ -41,6 +43,7 @@ end
 ---@param self MissionFlow
 ---@param stop MissionStop
 function MissionFlow:_enterStop(stop)
+	Log.info("Entered stop", { id = stop.id, type = stop.type })
 	if stop.type == "supply" then
 		self._squad:restore()
 		return
@@ -52,6 +55,12 @@ function MissionFlow:_enterStop(stop)
 
 		local down = self._squad:isDown()
 		if down or stop.type == "boss" then
+			Log.info("Mission ended", {
+				completed = not down,
+				points = self._scorer:getPoints(),
+				civiliansSaved = self._scorer:getCiviliansSaved(),
+				villainsDefeated = self._scorer:getVillainsDefeated(),
+			})
 			self._sceneManager:load(SummaryScene.new(not down, self._scorer, self._onNewMission))
 		else
 			self:showMap()

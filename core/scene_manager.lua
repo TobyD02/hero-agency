@@ -1,4 +1,6 @@
 local class = require("core.class")
+local Log = require("core.log")
+
 ---@class SceneManager
 ---@field _input Input
 ---@field _current Scene?
@@ -39,6 +41,7 @@ end
 ---@param command Command?
 function SceneManager:_send(command)
 	if command and self._current then
+		Log.debug("Command", { name = command.name, x = command.x, y = command.y })
 		self._current:command(command)
 	end
 end
