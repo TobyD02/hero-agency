@@ -7,6 +7,7 @@ local class = require("core.class")
 ---@field hover Colour
 ---@field line Colour The outline
 ---@field text Colour The label
+---@field disabled Colour? The outline and label of a button that can't be used
 
 --- A clickable labelled box in its UI layer's coordinates
 ---@class Button
@@ -14,7 +15,6 @@ local class = require("core.class")
 ---@field _label string
 ---@field _colours ButtonColours
 local Button = class()
-
 
 ---@param bounds Rect
 ---@param label string
@@ -34,8 +34,16 @@ function Button:contains(x, y)
 end
 
 ---@param self Button
+---@param label string
+function Button:setLabel(label)
+	self._label = label
+end
+
+---@param self Button
 ---@param hovered boolean
-function Button:draw(hovered)
+---@param disabled boolean? Drawn in the disabled colour, if the button was given one
+function Button:draw(hovered, disabled)
+	local disabledColour = disabled and self._colours.disabled
 	local x, y, width, height = self._bounds:getValues()
 	local textHeight = love.graphics.getFont():getHeight()
 
@@ -46,9 +54,9 @@ function Button:draw(hovered)
 	end
 	love.graphics.rectangle("fill", x, y, width, height)
 
-	love.graphics.setColor(self._colours.line)
+	love.graphics.setColor(disabledColour or self._colours.line)
 	love.graphics.rectangle("line", x, y, width, height)
-	love.graphics.setColor(self._colours.text)
+	love.graphics.setColor(disabledColour or self._colours.text)
 	love.graphics.printf(self._label, x, y + (height - textHeight) / 2, width, "center")
 end
 

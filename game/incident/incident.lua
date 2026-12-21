@@ -232,6 +232,41 @@ function Incident:clearSelection()
 	self:_logSelection()
 end
 
+--- Selects every hero still up, or none if they are all selected already
+---@param self Incident
+function Incident:toggleSelectAll()
+	local standing = {}
+	for _, hero in ipairs(self._heroes) do
+		if hero:isAlive() then
+			table.insert(standing, hero)
+		end
+	end
+
+	-- Only heroes still up are ever selected, so the same number means the same heroes
+	if #self._selected == #standing then
+		self:clearSelection()
+		return
+	end
+
+	self._selected = standing
+	self:_logSelection()
+end
+
+--- How many of the selected heroes are doing each action. Actions none are doing are left out.
+---@param self Incident
+---@return table<UnitAction, integer>
+function Incident:countSelectedActions()
+	local counts = {}
+	for _, hero in ipairs(self._selected) do
+		if hero:isAlive() then
+			local action = hero:getAction()
+			counts[action] = (counts[action] or 0) + 1
+		end
+	end
+
+	return counts
+end
+
 --- Adds a hero who is still up to the selection, or takes them out of it
 ---@param self Incident
 ---@param hero Unit

@@ -77,11 +77,12 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   and finds the stop under the mouse, which it labels with its type.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested: heroes and villains (`Unit`), the selection (none, one hero or several, by click,
-  drag, shift click or Esc by default), move and attack orders, each hero's action (attack, block or heal), fighting
+  drag, shift click, or all at once), move and attack orders, each hero's action (attack, block or heal), fighting
   and healing, the outcome, and pause and slow. A unit under a move order only walks. Otherwise it goes after its
   ordered target, or else the nearest enemy within sight (measured as walking distance), and hits
   it when next to it unless it is blocking. A healer goes to a damaged friend instead, or else
-  stays near one. `ActionMenu` is the three buttons the scene opens on a selected hero. `Layout` reads a
+  stays near one. `ActionBar` is the three buttons along the bottom that set the
+  selected heroes' action, counting how many are doing each. `Layout` reads a
   grid of walls and starting tiles from text rows in `layouts/`; every incident uses the warehouse
   for now. A rescue also has `Civilian`s and a time
   limit: a save order sends a hero to stand next to one until the save is done, and it ends when

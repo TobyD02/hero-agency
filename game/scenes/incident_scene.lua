@@ -1,5 +1,5 @@
 local class = require("core.class")
-local ActionMenu = require("game.incident.action_menu")
+local ActionBar = require("game.incident.action_bar")
 local Scene = require("core.nodes.scene")
 local Constants = require("constants")
 local look = require("game.config.look")
@@ -23,10 +23,10 @@ local Scorer = require("game.scorer")
 ---@field _mouseY number
 ---@field _input Input
 ---@field _incident Incident
----@field _menu ActionMenu? Open after clicking a hero who is already selected
+---@field _actionBar ActionBar Hidden once the incident is decided
 ---@field _view IncidentView
 ---@field _camera Camera
----@field _ui UiLayer Its coordinates are used for the menu, the button and the text
+---@field _ui UiLayer Its coordinates are used for the action bar, the button and the text
 local IncidentScene = class(Scene)
 
 local BUTTON_WIDTH = 160
@@ -41,12 +41,14 @@ local ACTION_MARK_WIDTH = 64
 local OUTCOME_TEXT = { won = "Victory", lost = "Defeat" }
 ---@type HelpEntry[][]
 local HELP = {
-	{ { command = "select", text = "select, move, attack or save" }, { command = "select", suffix = "a selected hero", text = "actions" } },
+	{ { command = "select", text = "select, move, attack or save" } },
 	{ { command = "drag_select", text = "select several" }, { command = "toggle_select", text = "add or remove" } },
 	{
 		{ command = "pause", text = "pause" },
 		{ command = "slow", text = "slow" },
-		{ command = "cancel", text = "deselect" },
+	},
+	{
+		{ command = "select_all", text = "select all or none" },
 		{ command = "fullscreen", text = "fullscreen" },
 	},
 }
@@ -76,16 +78,15 @@ function IncidentScene:onEnter(input)
 	self._view = IncidentView.new(self._incident)
 end
 
---- An open menu is closed, as its hero moves on the screen
 ---@param self IncidentScene
 ---@param width number
 ---@param height number
 function IncidentScene:resize(width, height)
 	self._camera:resize(width, height)
 	self._ui:resize(width, height)
-	self._menu = nil
 
 	local uiWidth, uiHeight = self._ui:getSize()
+	self._actionBar = ActionBar.new(uiWidth, uiHeight)
 	local bounds = Rect.new((uiWidth - BUTTON_WIDTH) / 2, uiHeight - BUTTON_HEIGHT - BUTTON_GAP, BUTTON_WIDTH, BUTTON_HEIGHT)
 	self._continueButton = Button.new(bounds, "Continue", look.buttonColours)
 end
@@ -130,11 +131,15 @@ function IncidentScene:_drawUi()
 	end
 
 	local outcome = self._incident:getOutcome()
-	if self._menu and not outcome then
-		self._menu:draw(mouseX, mouseY)
-	end
 	if outcome then
 		self._continueButton:draw(self._continueButton:contains(mouseX, mouseY))
+	else
+		local keys = {
+			attack = self._input:nameOf("attack"),
+			block = self._input:nameOf("block"),
+			heal = self._input:nameOf("heal"),
+		}
+		self._actionBar:draw(self._incident:countSelectedActions(), keys, mouseX, mouseY)
 	end
 
 	love.graphics.setColor(look.textColour)
@@ -156,8 +161,16 @@ function IncidentScene:_drawUi()
 	love.graphics.print(self._input:describe(HELP), HELP_MARGIN, height - helpHeight - HELP_MARGIN)
 end
 
---- A click selects, opens the action menu or gives an order. While the menu is open a click only
---- picks from it or closes it.
+--- Sets what the selected heroes do, while there is still something to do
+---@param self IncidentScene
+---@param action UnitAction
+function IncidentScene:_setAction(action)
+	if not self._incident:getOutcome() then
+		self._incident:setAction(action)
+	end
+end
+
+--- A click uses the action bar, selects or gives an order
 ---@param self IncidentScene
 ---@param x number
 ---@param y number
@@ -166,13 +179,11 @@ function IncidentScene:_click(x, y)
 		return
 	end
 
-	local menu = self._menu
-	self._menu = nil
-
-	if menu then
-		local action = menu:actionAt(self._ui:fromScreen(x, y))
+	local uiX, uiY = self._ui:fromScreen(x, y)
+	if self._actionBar:covers(uiX, uiY) then
+		local action = self._actionBar:actionAt(uiX, uiY)
 		if action then
-			self._incident:setAction(action)
+			self:_setAction(action)
 		end
 		return
 	end
@@ -182,10 +193,7 @@ function IncidentScene:_click(x, y)
 	local villain = self._incident:villainAt(tileX, tileY)
 	local civilian = self._incident:civilianAt(tileX, tileY)
 
-	if hero and self._incident:isSelected(hero) then
-		local heroX, heroY = self._ui:fromScreen(self._camera:toScreen(self._view:toWorld(hero:getPosition())))
-		self._menu = ActionMenu.new(heroX, heroY, hero:getAction(), self._ui:getSize())
-	elseif hero then
+	if hero then
 		self._incident:select(hero)
 	elseif villain then
 		self._incident:orderAttack(villain)
@@ -207,7 +215,6 @@ function IncidentScene:_toggleSelect(x, y)
 		return
 	end
 
-	self._menu = nil
 	self._incident:toggleSelected(hero)
 end
 
@@ -221,16 +228,16 @@ function IncidentScene:command(command)
 	elseif name == "toggle_select" then
 		self:_toggleSelect(command.x, command.y)
 	elseif name == "drag_select" then
-		self._menu = nil
 		local fromX, fromY = self:_toTiles(command.fromX, command.fromY)
 		self._incident:selectWithin(fromX, fromY, self:_toTiles(command.x, command.y))
 	elseif name == "pause" then
 		self._incident:togglePause()
 	elseif name == "slow" then
 		self._incident:toggleSlow()
-	elseif name == "cancel" then
-		self._menu = nil
-		self._incident:clearSelection()
+	elseif name == "select_all" then
+		self._incident:toggleSelectAll()
+	elseif name == "attack" or name == "block" or name == "heal" then
+		self:_setAction(name --[[@as UnitAction]])
 	elseif name == "confirm" then
 		local outcome = self._incident:getOutcome()
 		if outcome and self._continueButton:contains(self._ui:fromScreen(command.x, command.y)) then

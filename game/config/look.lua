@@ -16,6 +16,7 @@ return {
 		hover = { 0.45, 0.38, 0.15 },
 		line = { 1, 1, 1 },
 		text = { 1, 1, 1 },
+		disabled = { 0.45, 0.45, 0.45 },
 	},
 
 	characterSheet = { file = "Dungeon_Character_2.png", tileWidth = 16, tileHeight = 15, margin = 0, spacing = 1 },
