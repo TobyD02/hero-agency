@@ -129,6 +129,7 @@ Each milestone is one PR, with a commit for each step in it.
 | 1 | **Panning camera** (done) | The arrow keys and dragging with the middle or right button pan an incident, a button returns to the selected heroes, and a layout bigger than the window can be played. |
 | 2 | **Rooms** | Rooms are written by hand and joined at their doorways into one layout, with unused doorways walled up. An incident plays on a fixed arrangement of several shapes. |
 | 3 | **Generation** | Each incident gets a random arrangement, for every stop type, and there are enough rooms for them to feel different. The warehouse is removed. |
+| 4 | **Hidden rooms** | A room is hidden until a hero has entered it, as a kind of fog of war. |
 
 **Rooms**
 
@@ -151,6 +152,18 @@ Each milestone is one PR, with a commit for each step in it.
   incident has the boss and the other rooms' villains.
 - A rescue's time limit is its rooms' times added together, in place of the fixed 60 seconds.
 - Start rooms are their own set, with 8 hero places (`DESIGN.md`, Incident).
+
+**Hidden rooms**
+
+- To decide: whether an open doorway shows anything of the room beyond, whether a room stays shown
+  once the heroes leave, and what the villains in a hidden room can do.
+
+### Combat timer
+
+Something that encourages the player to finish a combat incident quickly, such as a timer that counts
+up rather than down. A rescue keeps its time limit. To look into once generation has started.
+
+- To decide: whether a timer is the right incentive, and what being quick is worth.
 
 ### Incident difficulty
 
