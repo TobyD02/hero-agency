@@ -1,17 +1,8 @@
 local Arrangement = require("game.incident.arrangement")
-local config = require("game.config.incident")
-local fixedArrangement = require("game.incident.fixed_arrangement")
 local grid = require("game.incident.room")
 local Layout = require("game.incident.layout")
-local Pathfinding = require("core.math.pathfinding")
-local Vec2 = require("core.math.vec2")
 
-local ROOMS = {
-	corner = require("game.incident.rooms.corner"),
-	long = require("game.incident.rooms.long"),
-	small = require("game.incident.rooms.small"),
-	start = require("game.incident.rooms.start"),
-}
+local roomSet = require("game.incident.room_set")
 
 --- The first tile of a doorway along a cell's edge
 local DOOR_X = math.floor((grid.cellWidth - grid.doorwayWidth) / 2) + 1
@@ -46,13 +37,13 @@ local function openRoom()
 end
 
 describe("Arrangement", function()
-	it("opens doorways that face each other and walls up the rest", function()
+	it("opens the doorways asked for and walls up the rest", function()
 		local room = openRoom()
 
 		local layout = Layout.new(Arrangement.join({
 			{ room = room, column = 1, row = 1 },
 			{ room = room, column = 2, row = 1 },
-		}))
+		}, { { column = 1, row = 1, side = "right" } }))
 
 		assert.is_true(layout:isWalkable(grid.cellWidth, DOOR_Y))
 		assert.is_true(layout:isWalkable(grid.cellWidth + 1, DOOR_Y))
@@ -62,13 +53,25 @@ describe("Arrangement", function()
 		assert.is_false(layout:isWalkable(DOOR_X, grid.cellHeight))
 	end)
 
+	it("walls up doorways that face each other unless asked to open them", function()
+		local room = openRoom()
+
+		local layout = Layout.new(Arrangement.join({
+			{ room = room, column = 1, row = 1 },
+			{ room = room, column = 2, row = 1 },
+		}, {}))
+
+		assert.is_false(layout:isWalkable(grid.cellWidth, DOOR_Y))
+		assert.is_false(layout:isWalkable(grid.cellWidth + 1, DOOR_Y))
+	end)
+
 	it("leaves the cells without a room outside", function()
 		local room = openRoom()
 
 		local layout = Layout.new(Arrangement.join({
 			{ room = room, column = 1, row = 1 },
 			{ room = room, column = 2, row = 2 },
-		}))
+		}, {}))
 
 		assert.is_true(layout:isOutside(grid.cellWidth + 1, 1))
 		assert.is_false(layout:isOutside(1, 1))
@@ -78,14 +81,21 @@ describe("Arrangement", function()
 		local room = openRoom()
 
 		assert.has_error(function()
-			Arrangement.join({ { room = room, column = 1, row = 1 }, { room = room, column = 1, row = 1 } })
+			Arrangement.join({ { room = room, column = 1, row = 1 }, { room = room, column = 1, row = 1 } }, {})
 		end)
 	end)
 end)
 
 describe("Rooms", function()
+	local allRooms = {}
+	for _, set in ipairs({ roomSet.start, roomSet.ordinary }) do
+		for _, room in ipairs(set) do
+			table.insert(allRooms, room)
+		end
+	end
+
 	it("are a whole number of cells, open to the outside only at doorways", function()
-		for name, room in pairs(ROOMS) do
+		for name, room in ipairs(allRooms) do
 			local width, height = #room.rows[1], #room.rows
 			assert.are.equal(0, width % grid.cellWidth, name)
 			assert.are.equal(0, height % grid.cellHeight, name)
@@ -111,33 +121,28 @@ describe("Rooms", function()
 			end
 		end
 	end)
-end)
 
-describe("Fixed arrangement", function()
-	local layout = Layout.new(Arrangement.join(fixedArrangement))
+	---@param room Room
+	---@param place string
+	---@return integer
+	local function count(room, place)
+		local _, found = table.concat(room.rows):gsub(place, "")
+		return found
+	end
 
-	it("has places for every kind of incident", function()
-		assert.are.equal(8, #layout:getStarts())
-		assert.is_true(#layout:getVillainStarts() >= config.bossEscorts)
-		assert.is_true(#layout:getCivilianStarts() > 0)
-		assert.is_not_nil(layout:getBossStart())
+	it("have places for eight heroes in a start room", function()
+		for _, room in ipairs(roomSet.start) do
+			assert.are.equal(8, count(room, "@"))
+			assert.are.equal(0, count(room, "[vcB]"))
+		end
 	end)
 
-	it("has heroes who can reach every floor tile", function()
-		---@param x number
-		---@param y number
-		---@return boolean
-		local function isWalkable(x, y)
-			return layout:isWalkable(x, y)
-		end
-		local width, height = layout:getSize()
-
-		for y = 1, height do
-			for x = 1, width do
-				if isWalkable(x, y) then
-					assert.is_not_nil(Pathfinding.find(layout:getStarts()[1], Vec2.new(x, y), isWalkable))
-				end
-			end
+	it("have villain, civilian and boss places in any other room", function()
+		for index, room in ipairs(roomSet.ordinary) do
+			assert.are.equal(true, count(room, "v") > 0, index)
+			assert.are.equal(true, count(room, "c") > 0, index)
+			assert.are.equal(1, count(room, "B"), index)
+			assert.are.equal(0, count(room, "@"), index)
 		end
 	end)
 end)

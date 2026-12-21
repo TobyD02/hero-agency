@@ -74,13 +74,14 @@ local function anyAlive(units)
 end
 
 --- The squad's members take the starting tiles in order. Those that are down stay down.
---- A rescue has the layout's civilians and a time limit. The boss incident has the boss and only
---- some of the layout's villains.
+--- A rescue has the layout's civilians and a time limit. The boss incident has the boss as well as
+--- the layout's villains.
 ---@param layout Layout Must have a hero starting tile for each member of the squad
 ---@param squad Squad Must have a member who is still up
 ---@param stopType MissionStopType
+---@param rescueTime number? Seconds a rescue lasts. A rescue must have it.
 ---@return Incident
-function Incident.new(layout, squad, stopType)
+function Incident.new(layout, squad, stopType, rescueTime)
 	local starts = layout:getStarts()
 	local members = squad:getMembers()
 	assert(#members <= #starts, "layout has too few hero starting tiles")
@@ -96,14 +97,12 @@ function Incident.new(layout, squad, stopType)
 			civilians[index] = Civilian.new(tile, "civilian " .. index)
 		end
 		assert(#civilians > 0, "rescue layout has no civilians")
-		timeLeft = config.rescueTimeLimit
+		timeLeft = assert(rescueTime, "rescue has no time limit")
 	end
 
 	local villainStarts, boss = layout:getVillainStarts(), nil
 	if stopType == "boss" then
 		local bossStart = assert(layout:getBossStart(), "boss layout has no boss starting tile")
-		assert(#villainStarts >= config.bossEscorts, "boss layout has too few villain starting tiles")
-		villainStarts = { unpack(villainStarts, 1, config.bossEscorts) }
 		boss = Unit.new(bossStart, characters.boss, nil, "boss")
 	end
 	local villains = unitsAt(villainStarts, characters.villain, "villain")

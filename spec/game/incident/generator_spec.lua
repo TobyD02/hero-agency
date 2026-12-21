@@ -1,0 +1,127 @@
+local characters = require("game.config.characters")
+local config = require("game.config.incident")
+local Generator = require("game.incident.generator")
+local grid = require("game.incident.room")
+local Layout = require("game.incident.layout")
+local Pathfinding = require("core.math.pathfinding")
+local roomSet = require("game.incident.room_set")
+
+--- Enough layouts to meet every room in many places
+local SEEDS = 200
+
+---@param stopType MissionStopType
+---@param seed integer
+---@return Layout
+---@return GeneratedLayout
+local function generate(stopType, seed)
+	math.randomseed(seed)
+	local generated = Generator.generate(stopType, roomSet, math.random)
+	return Layout.new(generated.rows), generated
+end
+
+--- The tiles walked from one tile to another
+---@param layout Layout
+---@param from Vec2
+---@param to Vec2
+---@return integer?
+local function stepsBetween(layout, from, to)
+	local path = Pathfinding.find(from, to, function(x, y)
+		return layout:isWalkable(x, y)
+	end)
+	return path and #path
+end
+
+describe("Generator", function()
+	it("has heroes who can reach every floor tile", function()
+		for seed = 1, SEEDS do
+			local layout = generate("combat", seed)
+			local width, height = layout:getSize()
+
+			-- A flood fill, as searching for a path to every tile would be slow
+			local start = layout:getStarts()[1]
+			local x, y = start:xy()
+			local queue, seen = { { x, y } }, { [x .. "," .. y] = true }
+			local next = 1
+			while queue[next] do
+				for _, step in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) do
+					local stepX, stepY = queue[next][1] + step[1], queue[next][2] + step[2]
+					if not seen[stepX .. "," .. stepY] and layout:isWalkable(stepX, stepY) then
+						seen[stepX .. "," .. stepY] = true
+						table.insert(queue, { stepX, stepY })
+					end
+				end
+				next = next + 1
+			end
+
+			for tileY = 1, height do
+				for tileX = 1, width do
+					if layout:isWalkable(tileX, tileY) then
+						local where = "seed " .. seed .. " at " .. tileX .. "," .. tileY
+						assert.are.equal(true, seen[tileX .. "," .. tileY], where)
+					end
+				end
+			end
+		end
+	end)
+
+	it("has eight hero places, and places for villains and civilians", function()
+		for seed = 1, SEEDS do
+			local layout = generate("rescue", seed)
+
+			assert.are.equal(8, #layout:getStarts())
+			assert.is_true(#layout:getVillainStarts() >= config.minRooms - 1)
+			assert.is_true(#layout:getCivilianStarts() >= config.minRooms - 1)
+			assert.is_nil(layout:getBossStart())
+		end
+	end)
+
+	it("has no villain within sight of the heroes at the start", function()
+		for seed = 1, SEEDS do
+			local layout = generate("combat", seed)
+
+			for _, villain in ipairs(layout:getVillainStarts()) do
+				for _, hero in ipairs(layout:getStarts()) do
+					local steps = assert(stepsBetween(layout, hero, villain))
+					assert.are.equal(true, steps > characters.villain.sight, "seed " .. seed)
+				end
+			end
+		end
+	end)
+
+	it("puts the boss in a room of its own, away from the start", function()
+		for seed = 1, SEEDS do
+			local layout = generate("boss", seed)
+			local boss = assert(layout:getBossStart())
+			local bossX, bossY = boss:xy()
+
+			assert.is_true(#layout:getVillainStarts() > 0)
+			assert.is_true(stepsBetween(layout, layout:getStarts()[1], boss) > grid.cellHeight)
+			for _, villain in ipairs(layout:getVillainStarts()) do
+				local x, y = villain:xy()
+				local sameCell = math.floor((x - 1) / grid.cellWidth) == math.floor((bossX - 1) / grid.cellWidth)
+					and math.floor((y - 1) / grid.cellHeight) == math.floor((bossY - 1) / grid.cellHeight)
+				assert.are.equal(false, sameCell, "seed " .. seed)
+			end
+		end
+	end)
+
+	it("adds up the rooms' times for a rescue", function()
+		local room = roomSet.ordinary[1]
+		local set = { start = roomSet.start, ordinary = { room } }
+		math.randomseed(1)
+
+		-- The fewest rooms, then the first of every choice
+		local generated = Generator.generate("rescue", set, function(min)
+			return min
+		end)
+
+		assert.are.equal((config.minRooms - 1) * room.time, generated.rescueTime)
+	end)
+
+	it("makes different layouts", function()
+		local _, first = generate("combat", 1)
+		local _, second = generate("combat", 2)
+
+		assert.are_not.same(first.rows, second.rows)
+	end)
+end)

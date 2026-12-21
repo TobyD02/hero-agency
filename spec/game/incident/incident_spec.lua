@@ -409,7 +409,7 @@ describe("Incident rescue", function()
 	---@param rows string[]
 	local function start(rows)
 		local layout = Layout.new(rows)
-		incident = Incident.new(layout, Squad.new(#layout:getStarts()), "rescue")
+		incident = Incident.new(layout, Squad.new(#layout:getStarts()), "rescue", 60)
 		hero = incident:getHeroes()[1]
 		civilian = incident:getCivilians()[1]
 	end
@@ -541,11 +541,11 @@ end)
 describe("Incident boss", function()
 	local layout = Layout.new({ "@......B", "v.v.v.v." })
 
-	it("has the boss and three ordinary villains", function()
+	it("has the boss as well as every ordinary villain", function()
 		local incident = Incident.new(layout, Squad.new(1), "boss")
 		local boss = assert(incident:getBoss())
 
-		assert.are.equal(4, #incident:getVillains())
+		assert.are.equal(5, #incident:getVillains())
 		assert.are.same(Vec2.new(8, 1), boss:getPosition())
 		assert.is_true(boss:getMaxHealth() > incident:getVillains()[1]:getMaxHealth())
 	end)

@@ -58,7 +58,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 ## Game
 
 - `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `incident.lua`
-  (healing, blocking, slow motion, rescue, boss escorts), `mission.lua` (squad and map size),
+  (healing, blocking, slow motion, rescue, rooms in a layout), `mission.lua` (squad and map size),
   `score.lua` (points and rescue ratings) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
@@ -85,13 +85,16 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   it when next to it unless it is blocking. A healer goes to a damaged friend instead, or else
   stays near one. `ActionBar` is the three buttons along the bottom that set the
   selected heroes' action, counting how many are doing each. `Layout` reads a
-  grid of walls, starting tiles and the space outside from text rows. `Arrangement` makes those rows
-  by joining hand-written rooms (`rooms/`, in the format of `room.lua`) placed on a grid of cells,
-  walling up each doorway with no doorway facing it. Every incident uses `fixed_arrangement.lua`
-  for now. A rescue also has `Civilian`s and a time
-  limit: a save order sends a hero to stand next to one until the save is done, and it ends when
-  everyone is saved or time runs out, won if enough were. The boss incident adds a boss to a few of
-  the layout's villains. `getEvents` reports what has happened (villains defeated, civilians saved,
+  grid of walls, starting tiles and the space outside from text rows. `Generator` makes
+  those rows at random for each incident: a start room, then more rooms from `room_set.lua` (written
+  by hand in `rooms/`, in the format of `room.lua`), each added at a free doorway of one already
+  placed, on a grid of cells. Only one room is added to the start room. It keeps the boss place in
+  one of the rooms furthest from the start, only in the boss incident, and that room has no villains.
+  `Arrangement` joins the placed rooms, opening the doorways that make up the tree and walling up the
+  rest. A rescue also has `Civilian`s and a time
+  limit, the rooms' times added together: a save order sends a hero to stand next to one until the save is done, and it ends when
+  everyone is saved or time runs out, won if enough were. The boss incident adds a boss to the
+  layout's villains. `getEvents` reports what has happened (villains defeated, civilians saved,
   a rescue finished) without scoring it. Positions are in tiles. `IncidentView` draws it all in the world. `Incident:update` is the only place time is scaled. The scene shows Continue once the
   incident is won or lost, and
   stores the heroes' health in the squad on the way out. The arrow keys and dragging with the
