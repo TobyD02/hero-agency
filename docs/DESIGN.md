@@ -271,6 +271,10 @@ These keep the short-term work open to the later systems.
 
 ## Open questions
 
+- **To plan:** how damage is reduced. We probably want a stat for blocking or avoiding it, but not
+  plain armour, as there are many reasons in the world for taking less: armour, evasiveness and
+  others. Also undecided: whether it is derived from the six stats or added to them. Now only the
+  block action does, by Constitution.
 - Can villains be captured as well as killed in the first version? *Proposed:* defeat only.
 - How far should a hero look for villains by themselves? Now 7 tiles of walking
   (`game/incident/characters.lua`). Not settled: they could also hunt across the whole layout, or
