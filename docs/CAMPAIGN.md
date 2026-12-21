@@ -1,0 +1,169 @@
+# Campaign technical design
+
+How the agency in `DESIGN.md` is to be built. None of it exists yet: as each part is built, what it
+says moves to `ARCHITECTURE.md`.
+
+## Saved data
+
+One plain table with no functions or object references, so it can be written out as it is.
+Everything refers to everything else by ID.
+
+```lua
+{
+  version = 1,
+  nextId = 14,
+  randomState = 8812734,
+  time = 2310,            -- in-game minutes since the start
+  hope = 70, chaos = 20,  -- the world's
+  playerId = 1,           -- the player's organisation
+  organisations = { [1] = organisation },
+  people = { [3] = person },
+  calls = { [12] = call },
+  relationships = { [3] = { [7] = 0.4, [1] = -0.1 } },  -- from, then to
+}
+```
+
+```lua
+person = {
+  id = 3, name = "...", look = 6,
+  organisationId = 1,     -- nil for someone who belongs to none
+  alignment = 0.6,        -- morality, from -1 to 1
+  level = 2, experience = 40, unspentPoints = 0,
+  stats = { strength = 8, dexterity = 12, constitution = 10,
+            intelligence = 9, wisdom = 11, charisma = 10 },
+  abilities = { "basic_strike", "haymaker" },
+  traits = { "refuses_to_kill" },
+  injuredUntil = nil,     -- in-game minutes
+  record = { missions = 1, villainsDefeated = 3, civiliansSaved = 0, timesDowned = 0 },
+}
+
+organisation = {
+  id = 1, name = "...",
+  alignment = 0.6,
+  money = 500,
+  priorities = { money = 0.3, hope = 0.6, chaos = 0.1 },  -- how much it cares about each
+  statWeights = { strength = 1, charisma = 2 },           -- what it looks for in people
+}
+
+call = { id = 12, kind = "robbery", place = "docks", difficulty = 2,
+         expiresAt = 2400, seed = 5519, escalation = 0 }
+```
+
+- Hero agencies, villain groups and bodies such as a government are all organisations. They differ
+  in alignment, priorities and people, not in kind. The player's is one of them.
+- People and organisations take IDs from the same `nextId`, so a relationship can join any two.
+- Health, damage and speed are not saved. They are derived from stats.
+- Abilities and traits are definitions in `game/content/`, saved only by ID. An ID is never reused
+  or renamed.
+- `version` lets a later game convert an older save.
+
+## Between agency and mission
+
+A mission is given a **brief** and hands back a **report**. It never changes the campaign itself.
+
+```lua
+brief = { seed = 5519, kind = "robbery", difficulty = 2, heroes = { profile } }
+
+report = {
+  outcome = "won",
+  minutes = 45,
+  events = { { type = "villain_defeated", by = 3 }, { type = "hero_downed", id = 3 } },
+}
+```
+
+- A **profile** is what an incident needs to play someone: ID, look, maximum health, speed,
+  accuracy and abilities with their numbers already worked out. One function derives it from a
+  person.
+- One place applies a report to the campaign: pay, Hope, Chaos, experience, injuries and
+  relationships. This extends how `Scorer` reads events now.
+
+## Calls and difficulty
+
+A call has a difficulty from 1 to 5, which sets how many stops are played on a route through it.
+
+| Difficulty | Stops | |
+| --- | --- | --- |
+| 1 | 1 | One combat or rescue incident, with no map |
+| 2 | 2 to 3 | |
+| 3 | 3 to 5 | |
+| 4 | 5 to 7 | |
+| 5 | 7 to 9 | Master plans |
+
+Only difficulty 4 and 5 end in a boss, and only calls of 4 or more stops have supply
+stops.
+
+## Abilities
+
+```lua
+haymaker = { kind = "offensive", stat = "strength", power = 30, range = 1, seconds = 1.6 }
+```
+
+`power × stat ÷ 10` gives its strength. An ability that behaves in a new way adds a new effect
+module; one that only differs in numbers is just data. Attack, block and heal become the first
+three abilities, and the action bar becomes the priority bar.
+
+## Random seeds
+
+- `core/random.lua`: a small seeded generator in plain Lua, so tests can use it without LÖVE.
+- The campaign has one stream, whose state is saved.
+- Each call gets its own seed when it arrives. The mission map and each stop's layout come from that
+  seed and the stop's ID, so they don't depend on the order things are played in.
+- This reproduces what is generated, not how a fight goes, which also depends on frame timing and
+  the player's orders.
+
+## Saving
+
+- A Lua file, loaded as data with no access to the game.
+- `core/save.lua` reads and writes tables, and is given the file functions.
+- One save only, written automatically after each mission and on quitting, so results stick. No saving during a mission.
+
+## Modules
+
+| Path | Job |
+| --- | --- |
+| `core/random.lua`, `core/save.lua` | Seeded random numbers; saving tables |
+| `game/content/` | Ability, trait and call definitions |
+| `game/people/` | Generating people, deriving profiles, levelling |
+| `game/campaign/` | The saved state, the clock, calls, and applying reports |
+
+## Starting values
+
+First guesses, so that building needn't wait on them. All go in `game/config/`.
+
+**People**
+
+- A new hero has 8 in each stat and 12 more points spread at random. 10 plays like today.
+- Maximum health is Constitution × 10. Speed in tiles a second is 4 + Dexterity ÷ 10.
+- A level gives 2 points. Reaching the next level takes 100 × the current level in experience.
+- Experience is what the mission scores, shared among the heroes on it.
+- Levels 5, 10, 15 and 20 offer a new ability.
+
+**Abilities**
+
+| Ability | Kind | Stat | Power | Effect |
+| --- | --- | --- | --- | --- |
+| Basic strike | Everyone has it | Strength | 6 | A weak hit |
+| Punch | Offensive | Strength | 12 | Today's attack |
+| Guard | Defensive | Constitution | 50 | Takes that per cent off each hit, by the same formula, to a most of 75 |
+| First aid | Support | Wisdom | 8 | Today's heal, in health a second |
+
+The first hero has Punch. Later heroes have one of the three at random.
+
+**Calls**
+
+- A real second is an in-game minute, and fast forward is 8 times that.
+- A call arrives every 3 to 6 hours at Chaos 0, shrinking evenly to every 1 to 2 hours at Chaos
+  100. It lasts 6 hours. A stop takes an hour.
+- The highest difficulty on offer is 1 + Chaos ÷ 25, to a most of 5.
+- Difficulty sets the size of each incident too. At 1 it has 3 rooms and no more than 3 villains.
+- A squad is at most 4.
+
+**The agency**
+
+| | Starts | Changes |
+| --- | --- | --- |
+| Money | 500 | A won mission pays 100 × difficulty². Hiring costs 300, and a wage is 50 a day. |
+| Hope, 0 to 100 | 50 | Won +2 × difficulty, failed −4 × difficulty, ignored −2 × difficulty |
+| Chaos, 0 to 100 | 10 | Won −2 × difficulty, failed +4 × difficulty, ignored +2 × difficulty |
+
+A downed hero is injured for a day, or two if the mission failed.

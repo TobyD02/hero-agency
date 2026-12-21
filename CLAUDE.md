@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Audio is on `feat/audio`, in a PR (`docs/ARCHITECTURE.md`, Core and Game). Its sounds are
-  placeholders, and the music file is local only (`assets/audio/README.md`).
-- Next: work through the draft long-term plan, starting with Strategy (`docs/ROADMAP.md`).
+- Strategy is done, in a PR from `chore/strategy`.
+- Next: milestone 1, Seeds (`docs/ROADMAP.md`, The plan; `docs/CAMPAIGN.md`, Random seeds).
+- Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

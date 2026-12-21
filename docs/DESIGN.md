@@ -11,9 +11,10 @@ with staff, side kicks, several hero teams and serious surveillance.
 
 ## Pillars
 
-The player balances three things:
+The player balances these:
 
 - **Hope**: the public's faith in heroes.
+- **Chaos**: the confidence of villains.
 - **Relationships**: between your heroes, and with other agencies, police, governments, civilians
   and villains.
 - **Economics**: money.
@@ -77,7 +78,74 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   abilities to pass.
 - Performance is scored.
 
+## Organisations
+
+The world has other organisations besides yours: other hero agencies, villain groups, and morally
+mixed ones such as a government. They are the same kind of thing, and differ in their morality, the
+people in them, the stats they look for and what they put first. A mixed one might let Chaos rise
+or Hope fall to make more money. Any of them can have relationships, with people or each other.
+
+## Characters
+
+Heroes, villains, civilians and officials are all **people**, the same kind of record. Which side
+someone is on can change: a captured hero may return as a villain, keeping their history and
+relationships.
+
+- Only people who matter are saved. A passing thug or bystander exists for one incident, unless
+  something makes them matter.
+- Saved data is plain tables that refer to each other by stable ID. It holds what makes a person who
+  they are, and everything else is worked out from that, so rebalancing does not break saves.
+- A person has a name, look, stats, condition, record of what they have done, abilities and traits.
+- Heroes are generated. A team is a balance of strengths and weaknesses, so a dim but violent hero
+  can be worth hiring.
+
+### Stats and traits
+
+Six core stats in the style of D&D. There are no others: everything else is derived from them.
+Traits are what someone is like, good or bad, such as refusing to kill.
+
+| Stat | Used for |
+| --- | --- |
+| Strength | Power of physical attacks |
+| Dexterity | Accuracy, movement and attack speed |
+| Constitution | Health |
+| Intelligence | How well they pick targets and who to help, and how fast they learn |
+| Wisdom | Resisting panic, and noticing danger |
+| Charisma | How much Hope their successes gain |
+
+A person panics when their nerve fails, which Wisdom and level resist. They are not out of the player's control, but fail more
+often or take longer at whatever they are doing. Heroes never disobey an order.
+
+### Abilities and priorities
+
+- A person's abilities decide what they can do. The first kinds are offensive, defensive and
+  support (such as healing).
+- An ability has a power, and the stats of whoever uses it decide how much it does. A powerful
+  punch does little for a weak hero, and a great deal once their Strength has grown. A recruit's
+  potential is in abilities they cannot yet make the most of.
+- Everyone has a weak basic strike and can save civilians. Anything more takes an ability, so not
+  everyone can do everything, and who is on the team matters.
+- A new hero on their own is very limited, and early incidents are small to match, such as a few
+  thugs.
+- What they choose to do by themselves is a **priority**: fighting villains, the objective (such as
+  saving civilians) or supporting other heroes. This replaces the actions below.
+
+### Growth
+
+Training and missions give experience, up to level 20. Each level gives points for the player to put into the six
+stats, and milestones, or chance on levelling up, can teach a new ability or change one they have.
+
+### Relationships
+
+- Any person can have one with any other, from -1 to 1. It is one-way, so two people need not feel
+  the same about each other.
+- Low enough, they will not work together, and lower still is hatred. High values work likewise.
+- Later they have several parts (see Consequences), and meeting an old team mate as an enemy can
+  give both sides new traits and objections.
+
 ## Character actions
+
+How incidents play now. Abilities and priorities (above) will replace this.
 
 A hero is always doing one action, which stays until the player changes it. A bar at the bottom of
 the screen sets the selected heroes' action, as do the 1, 2 and 3 keys. It shows how many of them are
@@ -132,7 +200,47 @@ The score starts as a single number. It is intended to grow to cover:
 A villain's profile may affect what they do. A psychopath might attack civilians once they know
 heroes are near, which would reward a stealthy approach.
 
-## Management (later)
+## Agency (next)
+
+The agency is about watching over an area, which grows from a neighbourhood to a city to a country.
+
+### Time and calls
+
+- A real-time clock that can be paused and fast-forwarded, and pauses when something important
+  happens. Tasks take in-game minutes or hours.
+- Calls come in every so often, with a difficulty from 1 to 5. A harder one is a longer mission,
+  from a single incident up to a master plan.
+- Starting a mission stops the clock, which then jumps forward by the mission's length.
+- A call that is ignored lowers Hope, by less than a failed mission does.
+- An ignored call or failed mission can come back harder. At first that means a higher difficulty in
+  the same place.
+
+### Money, Hope and Chaos
+
+The agency keeps track of three numbers:
+
+- **Money**: the agency's finances. Missions pay, and hiring and wages cost.
+- **Hope**: the faith of civilians and the public in heroes as a whole, not only this agency.
+- **Chaos**: the confidence of villains. The higher it is, the more often they attack and the more
+  of it is dangerous, up to master plans. It rises with ignored calls and failed missions, and falls
+  with successful ones.
+
+### Losing
+
+The first version is lost when Hope runs out. Running out of money only stops hiring. Later there are several ways to lose, such as hero
+culture ending as support for heroes falls, or villains completing a master plan.
+
+### Heroes' condition
+
+A downed hero who is not revived is injured, and unavailable for a while. Later the outcome varies,
+RimWorld-style: injury, death, or capture after a failed mission.
+
+### The agency and its heroes
+
+Each hero has a relationship with the agency. Making them act against their principles lowers it,
+and low enough they leave.
+
+### Later
 
 - A base that grows from a bedroom to a skyscraper with satellites.
 - Monitoring crime with equipment you buy or take, which is how missions start.
