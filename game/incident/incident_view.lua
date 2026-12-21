@@ -182,11 +182,12 @@ end
 ---@param self IncidentView
 ---@param unit Unit
 ---@param sprite Sprite
-function IncidentView:_drawUnit(unit, sprite)
+---@param tint Colour? Colours the sprite while it flashes
+function IncidentView:_drawUnit(unit, sprite, tint)
 	local x, y = self:toWorld(unit:getPosition())
 
 	sprite:setPosition(Vec2.new(x, y))
-	love.graphics.setColor(look.textColour)
+	love.graphics.setColor(tint or look.textColour)
 	sprite:draw()
 
 	local left, top = x - TILE / 2, y - TILE / 2 - HEALTH_BAR_HEIGHT
@@ -220,7 +221,8 @@ end
 --- Units that are down, civilians who are saved and anything in a room not yet revealed are not
 --- drawn
 ---@param self IncidentView
-function IncidentView:draw()
+---@param effects HitEffects
+function IncidentView:draw(effects)
 	self:_drawLayout()
 
 	for _, civilian in ipairs(self._incident:getCivilians()) do
@@ -253,13 +255,13 @@ function IncidentView:draw()
 	for _, villain in ipairs(self._incident:getVillains()) do
 		if villain:isAlive() and self._incident:isRevealed(villain:getPosition():xy()) then
 			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprite
-			self:_drawUnit(villain, sprite)
+			self:_drawUnit(villain, sprite, effects:getTint(villain))
 		end
 	end
 
 	for _, hero in ipairs(self._incident:getHeroes()) do
 		if hero:isAlive() then
-			self:_drawUnit(hero, self._heroSprites[hero])
+			self:_drawUnit(hero, self._heroSprites[hero], effects:getTint(hero))
 		end
 	end
 end

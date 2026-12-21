@@ -1,0 +1,61 @@
+local characters = require("game.config.characters")
+local Civilian = require("game.incident.civilian")
+local Unit = require("game.incident.unit")
+
+--- Everyone in an incident as it starts
+---@class Cast
+---@field heroes Unit[]
+---@field villains Unit[] Including the boss
+---@field boss Unit? Only the boss incident has one
+---@field civilians Civilian[] Only rescues have any
+
+local Cast = {}
+
+---@param tiles Vec2[]
+---@param character Character
+---@param kind string Numbered to name each unit
+---@return Unit[]
+local function unitsAt(tiles, character, kind)
+	local units = {}
+	for index, tile in ipairs(tiles) do
+		table.insert(units, Unit.new(tile, character, nil, kind .. " " .. index))
+	end
+	return units
+end
+
+--- The squad's members take the starting tiles in order. Those that are down stay down. A rescue
+--- has the layout's civilians, and the boss incident has the boss as well as the layout's villains.
+---@param layout Layout Must have a hero starting tile for each member of the squad
+---@param squad Squad
+---@param stopType MissionStopType
+---@return Cast
+function Cast.new(layout, squad, stopType)
+	local starts = layout:getStarts()
+	local members = squad:getMembers()
+	assert(#members <= #starts, "layout has too few hero starting tiles")
+
+	local heroes = {}
+	for index, member in ipairs(members) do
+		heroes[index] = Unit.new(starts[index], member.profile, member.health, member.profile.person.firstName)
+	end
+
+	local civilians = {}
+	if stopType == "rescue" then
+		for index, tile in ipairs(layout:getCivilianStarts()) do
+			civilians[index] = Civilian.new(tile, "civilian " .. index)
+		end
+		assert(#civilians > 0, "rescue layout has no civilians")
+	end
+
+	local villainStarts, boss = layout:getVillainStarts(), nil
+	if stopType == "boss" then
+		local bossStart = assert(layout:getBossStart(), "boss layout has no boss starting tile")
+		boss = Unit.new(bossStart, characters.boss, nil, "boss")
+	end
+	local villains = unitsAt(villainStarts, characters.villain, "villain")
+	table.insert(villains, boss)
+
+	return { heroes = heroes, villains = villains, boss = boss, civilians = civilians }
+end
+
+return Cast

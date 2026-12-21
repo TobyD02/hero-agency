@@ -20,13 +20,16 @@ end
 local KINDS = {
 	-- The strongest attack is the one used
 	offensive = function(profile, ability, stats)
-		profile.damage = math.max(profile.damage, strengthOf(ability, stats))
+		local damage = strengthOf(ability, stats)
+		if damage > profile.damage then
+			profile.damage, profile.attackName = damage, ability.name
+		end
 	end,
 	defensive = function(profile, ability)
 		profile.guardedAvoidChance = math.min(config.mostGuardedAvoid, profile.avoidChance * ability.power)
 	end,
 	support = function(profile, ability, stats)
-		profile.healRate = strengthOf(ability, stats)
+		profile.healRate, profile.healName = strengthOf(ability, stats), ability.name
 	end,
 }
 
@@ -42,6 +45,7 @@ function Profile.derive(person)
 		health = stats.constitution * config.healthPerConstitution,
 		speed = config.baseSpeed + stats.dexterity * config.speedPerDexterity,
 		damage = 0,
+		attackName = "",
 		avoidChance = math.min(config.mostAvoid, defence * config.avoidPerDefence),
 		attackInterval = characters.hero.attackInterval,
 		sight = characters.hero.sight,

@@ -2,6 +2,9 @@ local class = require("core.class")
 local ActionBar = require("game.incident.action_bar")
 local Scene = require("core.nodes.scene")
 local Constants = require("constants")
+local GameLog = require("game.incident.game_log")
+local GameLogPanel = require("game.incident.game_log_panel")
+local HitEffects = require("game.incident.hit_effects")
 local look = require("game.config.look")
 local Incident = require("game.incident.incident")
 local IncidentSounds = require("game.incident.incident_sounds")
@@ -31,6 +34,8 @@ local Scorer = require("game.scorer")
 ---@field _incident Incident
 ---@field _actionBar ActionBar Hidden once the incident is decided
 ---@field _view IncidentView
+---@field _gameLog GameLog
+---@field _effects HitEffects
 ---@field _camera Camera
 ---@field _ui UiLayer Its coordinates are used for the action bar, the buttons and the text
 local IncidentScene = class(Scene)
@@ -47,6 +52,12 @@ local STATUS_TOP = 34
 local TIME_LEFT_TOP = 48
 local HELP_MARGIN = 8
 local HERO_LABEL_WIDTH = 128
+local FLOATING_WIDTH = 80
+--- How far above a character's middle words start, in the world, to clear their health bar
+local FLOATING_RAISE = 36
+local SHADOW_COLOUR = { 0, 0, 0 }
+--- Between the game log and the help under it
+local LOG_GAP = 8
 --- How far the arrow keys pan each second, in the world
 local PAN_SPEED = 600
 ---@type table<IncidentOutcome, string>
@@ -96,6 +107,8 @@ function IncidentScene:onEnter(input)
 	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
 	self._view = IncidentView.new(self._incident, self._squad)
 	self._sounds = IncidentSounds.new(self._incident, self._audio)
+	self._gameLog = GameLog.new()
+	self._effects = HitEffects.new()
 
 	local bounds = self._view:getBounds()
 	self._camera:setLimits(bounds)
@@ -152,7 +165,7 @@ end
 ---@param self IncidentScene
 function IncidentScene:draw()
 	self._camera:draw(function()
-		self._view:draw()
+		self._view:draw(self._effects)
 	end)
 	self._ui:draw(function()
 		self:_drawUi()
@@ -169,6 +182,18 @@ function IncidentScene:_drawUi()
 		local x, y = self._ui:fromScreen(self._camera:toScreen(label.x, label.y))
 		love.graphics.printf(label.text, x - HERO_LABEL_WIDTH / 2, y, HERO_LABEL_WIDTH, "center")
 	end
+
+	for _, floating in ipairs(self._effects:getFloating()) do
+		local worldX, worldY = self._view:toWorld(floating.position)
+		local x, y = self._ui:fromScreen(self._camera:toScreen(worldX, worldY - FLOATING_RAISE))
+		local left, top = x - FLOATING_WIDTH / 2, y - floating.rise
+		-- A shadow keeps it readable over the floor and sprites
+		love.graphics.setColor(SHADOW_COLOUR)
+		love.graphics.printf(floating.text, left + 1, top + 1, FLOATING_WIDTH, "center")
+		love.graphics.setColor(floating.colour)
+		love.graphics.printf(floating.text, left, top, FLOATING_WIDTH, "center")
+	end
+	love.graphics.setColor(look.highlightColour)
 
 	local fromX, fromY, toX, toY = self._input:getDrag("drag_select")
 	if fromX and fromY and toX and toY then
@@ -212,7 +237,9 @@ function IncidentScene:_drawUi()
 	end
 
 	local helpHeight = #HELP * love.graphics.getFont():getHeight()
-	love.graphics.print(self._input:describe(HELP), HELP_MARGIN, height - helpHeight - HELP_MARGIN)
+	local helpTop = height - helpHeight - HELP_MARGIN
+	love.graphics.print(self._input:describe(HELP), HELP_MARGIN, helpTop)
+	GameLogPanel.draw(self._gameLog:getLines(), HELP_MARGIN, helpTop - LOG_GAP)
 end
 
 --- Sets what the selected heroes do, while there is still something to do
@@ -338,6 +365,12 @@ end
 function IncidentScene:update(dt)
 	self:_panByKeys(dt)
 	self._incident:update(dt)
+
+	-- Goes by the incident's time, so that pausing holds what is on screen
+	local scaled = dt * self._incident:getTimeScale()
+	local events = self._incident:takeCombatEvents()
+	self._gameLog:update(scaled, events)
+	self._effects:update(scaled, events)
 	self._sounds:update()
 end
 

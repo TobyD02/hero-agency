@@ -40,16 +40,16 @@ end
 ---@param unit Unit
 ---@param dt number
 function Patrol:walk(unit, dt)
-	local home = unit:getHome()
-	if not home or unit:waitOut(dt) then
+	local patrol = unit:getPatrol()
+	if not patrol or patrol:waitOut(dt) then
 		return
 	end
 
-	local goal = unit:getPatrolTile()
+	local goal = patrol:getTile()
 	if not goal then
-		local floor = self._layout:getFloor(home)
+		local floor = self._layout:getFloor(patrol:getHome())
 		goal = floor[self._random(#floor)] --[[@as Vec2]]
-		unit:setPatrolTile(goal)
+		patrol:setTile(goal)
 	end
 
 	---@param x number
@@ -66,7 +66,7 @@ function Patrol:walk(unit, dt)
 	if step and self._occupancy:isFree(step, unit) then
 		unit:stroll(step)
 	else
-		unit:rest(self:_restTime())
+		patrol:rest(self:_restTime())
 	end
 end
 
