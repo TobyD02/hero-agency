@@ -260,14 +260,15 @@ end
 ---@param self IncidentScene
 ---@param x number
 ---@param y number
-function IncidentScene:_click(x, y)
+---@param add boolean? Whether a click on a hero's panel adds them to the selection
+function IncidentScene:_click(x, y, add)
 	if self._incident:getOutcome() then
 		return
 	end
 
 	if self:_onControls(x, y) then
 		local uiX, uiY = self._ui:fromScreen(x, y)
-		if self._controls:click(uiX, uiY) then
+		if self._controls:click(uiX, uiY, add) then
 			self._audio:play("click")
 		elseif self._centreButton:contains(uiX, uiY) then
 			self._audio:play("click")
@@ -299,7 +300,7 @@ end
 function IncidentScene:_toggleSelect(x, y)
 	local hero = self._incident:heroAt(self:_toTiles(x, y))
 	if not hero or self:_onControls(x, y) then
-		self:_click(x, y)
+		self:_click(x, y, true)
 		return
 	end
 

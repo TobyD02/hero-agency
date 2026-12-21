@@ -21,8 +21,7 @@ local HeroPanel = class()
 
 ---@class HeroPanelHit
 ---@field hero Unit
----@field ability CharacterAbility? Set if the point is on an ability, and not on the portrait or elsewhere on the panel
----@field portrait boolean
+---@field ability CharacterAbility? Set if the point is on an ability, and not elsewhere on the panel
 
 local WIDTH = 250
 local HEIGHT = 76
@@ -184,10 +183,10 @@ function HeroPanel:hitAt(heroes, x, y)
 		if layout.bounds:contains(x, y) then
 			for _, entry in ipairs(layout.abilities) do
 				if entry.bounds:contains(x, y) then
-					return { hero = hero, ability = entry.ability, portrait = false }
+					return { hero = hero, ability = entry.ability }
 				end
 			end
-			return { hero = hero, portrait = layout.portrait:contains(x, y) }
+			return { hero = hero }
 		end
 	end
 end

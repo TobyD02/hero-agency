@@ -35,20 +35,24 @@ function Controls:covers(x, y)
 	return self._priorityBar:covers(x, y) or self._heroPanel:covers(#self._incident:getHeroes(), x, y)
 end
 
---- Does what the control at the point is for
+--- Does what the control at the point is for. Anywhere on a hero's panel but its abilities selects
+--- the hero, or with `add` adds them to those selected, or takes them out if they were.
 ---@param self Controls
 ---@param x number
 ---@param y number
+---@param add boolean? Whether the click adds to the selection
 ---@return boolean used Whether there was one
-function Controls:click(x, y)
+function Controls:click(x, y, add)
 	local hit = self._heroPanel:hitAt(self._incident:getHeroes(), x, y)
 	if hit then
 		if hit.ability then
 			self._incident:chooseAbility(hit.hero, hit.ability.id)
-		elseif hit.portrait and hit.hero:isAlive() then
-			self._incident:select(hit.hero)
-		else
+		elseif not hit.hero:isAlive() then
 			return false
+		elseif add then
+			self._incident:toggleSelected(hit.hero)
+		else
+			self._incident:select(hit.hero)
 		end
 		return true
 	end
