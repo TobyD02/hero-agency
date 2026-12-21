@@ -182,6 +182,22 @@ function Incident:getSelected()
 	return self._selected
 end
 
+--- The middle of the area the selected heroes are spread over, in tiles
+---@param self Incident
+---@return Vec2? centre Nil with none selected
+function Incident:getSelectedCentre()
+	local left, top, right, bottom = math.huge, math.huge, -math.huge, -math.huge
+	for _, hero in ipairs(self._selected) do
+		local x, y = hero:getPosition():xy()
+		left, top = math.min(left, x), math.min(top, y)
+		right, bottom = math.max(right, x), math.max(bottom, y)
+	end
+
+	if #self._selected > 0 then
+		return Vec2.new((left + right) / 2, (top + bottom) / 2)
+	end
+end
+
 --- The hero still up covering a point given in tiles
 ---@param self Incident
 ---@param x number

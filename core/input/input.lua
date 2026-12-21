@@ -180,6 +180,20 @@ function Input:mousemoved(x, y)
 	self._x, self._y = x, y
 end
 
+--- Whether a key bound to the command is down now, for what goes on as long as it is
+---@param self Input
+---@param command string
+---@return boolean
+function Input:isHeld(command)
+	for _, binding in ipairs(self._bindings) do
+		if binding.command == command and binding.key and self._isDown(binding.key) then
+			return true
+		end
+	end
+
+	return false
+end
+
 --- Forgets the held buttons, so that releasing them gives no command
 ---@param self Input
 function Input:reset()

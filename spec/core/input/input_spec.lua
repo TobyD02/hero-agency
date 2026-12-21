@@ -67,6 +67,15 @@ describe("Input", function()
 		assert.are.equal("pause", nameOf(input:keypressed("space")))
 	end)
 
+	it("says whether a command's key is held", function()
+		assert.is_false(input:isHeld("pause"))
+
+		held.space = true
+
+		assert.is_true(input:isHeld("pause"))
+		assert.is_false(input:isHeld("select"))
+	end)
+
 	it("gives nothing on release after a reset", function()
 		input:mousepressed(10, 10, 1)
 		input:reset()

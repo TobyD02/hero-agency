@@ -37,6 +37,8 @@ local STATUS_TOP = 34
 local TIME_LEFT_TOP = 48
 local HELP_MARGIN = 8
 local ACTION_MARK_WIDTH = 64
+--- How far the arrow keys pan each second, in the world
+local PAN_SPEED = 600
 ---@type table<IncidentOutcome, string>
 local OUTCOME_TEXT = { won = "Victory", lost = "Defeat" }
 ---@type HelpEntry[][]
@@ -76,6 +78,31 @@ function IncidentScene:onEnter(input)
 	self._input = input
 	self._incident = Incident.new(Layout.new(warehouse), self._squad, self._stopType)
 	self._view = IncidentView.new(self._incident)
+
+	local bounds = self._view:getBounds()
+	self._camera:setLimits(bounds)
+	local _, _, width, height = bounds:getValues()
+	if width > Constants.GAME_WIDTH or height > Constants.GAME_HEIGHT then
+		self:_centreOnSelected()
+	end
+end
+
+---@param self IncidentScene
+function IncidentScene:_centreOnSelected()
+	local centre = self._incident:getSelectedCentre()
+	if centre then
+		self._camera:centreOn(self._view:toWorld(centre))
+	end
+end
+
+--- Pans while the keys for it are held, paused or not
+---@param self IncidentScene
+---@param dt number
+function IncidentScene:_panByKeys(dt)
+	local input = self._input
+	local x = (input:isHeld("pan_right") and 1 or 0) - (input:isHeld("pan_left") and 1 or 0)
+	local y = (input:isHeld("pan_down") and 1 or 0) - (input:isHeld("pan_up") and 1 or 0)
+	self._camera:pan(x * PAN_SPEED * dt, y * PAN_SPEED * dt)
 end
 
 ---@param self IncidentScene
@@ -258,6 +285,7 @@ end
 
 ---@param dt number
 function IncidentScene:update(dt)
+	self:_panByKeys(dt)
 	self._incident:update(dt)
 end
 

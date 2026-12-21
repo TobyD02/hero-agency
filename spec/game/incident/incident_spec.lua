@@ -22,6 +22,16 @@ describe("Incident", function()
 		first, second = incident:getHeroes()[1], incident:getHeroes()[2]
 	end)
 
+	it("finds the middle of the selected heroes", function()
+		assert.are.same(Vec2.new(1, 1), incident:getSelectedCentre())
+
+		incident:toggleSelected(second)
+		assert.are.same(Vec2.new(1, 2), incident:getSelectedCentre())
+
+		incident:clearSelection()
+		assert.is_nil(incident:getSelectedCentre())
+	end)
+
 	it("moves only the selected hero, a few tiles each second", function()
 		incident:select(second)
 		assert.is_true(incident:orderMove(Vec2.new(5, 3)))

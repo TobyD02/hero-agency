@@ -10,6 +10,7 @@ local Vec2 = require("core.math.vec2")
 ---@field _areaHeight number
 ---@field _width number The window's size
 ---@field _height number
+---@field _limits Rect? What its position is kept inside
 local Camera = class(Node)
 
 --- Starts centred on the area from (0, 0), for a window its size
@@ -28,6 +29,36 @@ end
 ---@param height number
 function Camera:resize(width, height)
 	self._width, self._height = width, height
+end
+
+--- Keeps the position inside a part of the world, so that it is never lost from view
+---@param self Camera
+---@param limits Rect In the world
+function Camera:setLimits(limits)
+	self._limits = limits
+	self:centreOn(self:getPosition():xy())
+end
+
+--- Puts a point of the world at the middle of the window, or as near as the limits allow
+---@param self Camera
+---@param x number
+---@param y number
+function Camera:centreOn(x, y)
+	if self._limits then
+		local left, top, width, height = self._limits:getValues()
+		x = math.max(left, math.min(x, left + width))
+		y = math.max(top, math.min(y, top + height))
+	end
+	self:setPosition(Vec2.new(x, y))
+end
+
+--- Moves what is shown by a distance in the world
+---@param self Camera
+---@param dx number
+---@param dy number
+function Camera:pan(dx, dy)
+	local x, y = self:getPosition():xy()
+	self:centreOn(x + dx, y + dy)
 end
 
 --- Window pixels to a unit of the world
