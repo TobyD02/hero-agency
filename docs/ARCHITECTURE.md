@@ -78,7 +78,14 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   holds the current one and each stop's incident outcome. One floor is all rescues. It draws nothing, so it is tested. `MissionMapView` draws it in the world
   and finds the stop under the mouse, which it labels with its type.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
-  tested: heroes and villains (`Unit`), the selection (none, one hero or several, by click,
+  tested. It sets up the units, passes orders and questions on, and runs the parts below, each with
+  one job: `Selection` (the heroes orders go to), `Orders`, `Behaviour` (what a unit does each
+  moment), `Healing`, `Patrol`, `Navigator` (walking distance, steps and reach), `Occupancy` (who is
+  on or bound for a tile), `Visibility` (which rooms are shown), `Picker` (what is under a point),
+  `Objective` (time limit, outcome and events) and `Clock` (pause and slow). Other code and tests
+  go through `Incident`, not the parts.
+
+  An incident has heroes and villains (`Unit`), the selection (none, one hero or several, by click,
   drag, shift click, or all at once), move and attack orders, each hero's action (attack, block or heal), fighting
   and healing, the outcome, and pause and slow. A unit under a move order only walks. Otherwise it goes after its
   ordered target, or else the nearest enemy within sight (measured as walking distance), and hits
@@ -95,13 +102,13 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   placed, on a grid of cells. Only one room is added to the start room. It keeps the boss place in
   one of the rooms furthest from the start, only in the boss incident, and that room has no villains.
   `Arrangement` joins the placed rooms, opening the doorways that make up the tree and walling up the
-  rest. `Incident` records the rooms a hero has been in: those next to them are drawn dimmed and the rest
+  rest. `Visibility` records the rooms a hero has been in: those next to them are drawn dimmed and the rest
   not at all. In a room not entered, nobody is drawn, villains
   don't act, and neither a click nor a hero's own choice of enemy finds anyone there. A rescue also has `Civilian`s and a time
   limit, the rooms' times added together: a save order sends a hero to stand next to one until the save is done, and it ends when
   everyone is saved or time runs out, won if enough were. The boss incident adds a boss to the
   layout's villains. `getEvents` reports what has happened (villains defeated, civilians saved,
-  a rescue finished) without scoring it. Positions are in tiles. `IncidentView` draws it all in the world. `Incident:update` is the only place time is scaled. The scene shows Continue once the
+  a rescue finished) without scoring it. Positions are in tiles. `IncidentView` draws it all in the world. `Incident:update` is the only place time is scaled, by `Clock`'s scale. The scene shows Continue once the
   incident is won or lost, and
   stores the heroes' health in the squad on the way out. The arrow keys and dragging with the
   middle or right button pan the scene's camera, whose position stays inside the layout. A layout too big to fit starts centred on the selection, and a button

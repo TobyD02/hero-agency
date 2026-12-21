@@ -29,12 +29,10 @@ missing=$(find . -name '*.lua' -not -path './lib/*' -not -path './lua_modules/*'
 lost=$(for section in Commands Layout Rules Sessions 'Technical debt' Git Now; do
 	grep -qx "## $section" CLAUDE.md || echo "CLAUDE.md: section '$section' is missing"
 done)
-# Size and layer rules from .claude/rules/architecture.md. incident.lua may not grow until it is split.
+# Size and layer rules from .claude/rules/architecture.md.
 long=$(find . -name '*.lua' -not -path './lib/*' -not -path './lua_modules/*' -not -path './spec/*' | sed 's|^\./||' | while read -r file; do
-	limit=400
-	[ "$file" = game/incident/incident.lua ] && limit=1067
 	lines=$(wc -l <"$file")
-	[ "$lines" -le "$limit" ] || echo "$file: $((lines)) lines, over the limit of $limit"
+	[ "$lines" -le 400 ] || echo "$file: $((lines)) lines, over the limit of 400"
 done)
 upward=$(grep -rnE "require[ (]*[\"'](game|constants)\b" core | sed 's|$| (core/ may not require the game)|')
 

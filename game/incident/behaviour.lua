@@ -1,0 +1,101 @@
+local class = require("core.class")
+
+--- Chooses what a unit does each moment, by itself or under an attack or save order
+---@class Behaviour
+---@field _navigator Navigator
+---@field _visibility Visibility
+---@field _healing Healing
+---@field _patrol Patrol
+local Behaviour = class()
+
+---@param navigator Navigator
+---@param visibility Visibility
+---@param healing Healing
+---@param patrol Patrol
+---@return Behaviour
+function Behaviour.new(navigator, visibility, healing, patrol)
+	local self = { _navigator = navigator, _visibility = visibility, _healing = healing, _patrol = patrol }
+	return setmetatable(self, Behaviour) --[[@as Behaviour]]
+end
+
+--- The enemy with the shortest walk to it, if any is within sight and in a revealed room
+---@param self Behaviour
+---@param unit Unit
+---@param enemies Unit[]
+---@return Unit?
+function Behaviour:_nearestInSight(unit, enemies)
+	local best, bestLength = nil, unit:getSight()
+
+	for _, enemy in ipairs(enemies) do
+		local seen = enemy:isAlive() and self._visibility:isRevealed(enemy:getPosition():xy())
+		local length = seen and self._navigator:walkingDistance(unit, enemy, bestLength)
+		if length then
+			best, bestLength = enemy, length
+		end
+	end
+
+	return best
+end
+
+--- Goes to the civilian, then saves them
+---@param self Behaviour
+---@param hero Unit
+---@param civilian Civilian
+---@param dt number
+function Behaviour:_rescue(hero, civilian, dt)
+	-- A step under way is finished before anything else
+	if hero:getPath()[1] then
+		return
+	end
+
+	if self._navigator:inReach(hero, civilian) then
+		civilian:save(hero, dt)
+	else
+		self._navigator:stepTowards(hero, civilian)
+	end
+end
+
+--- What a unit does by itself or under an attack or save order. A move order comes before both.
+---@param self Behaviour
+---@param unit Unit
+---@param friends Unit[]
+---@param enemies Unit[]
+---@param dt number
+function Behaviour:act(unit, friends, enemies, dt)
+	if not unit:isAlive() or unit:isUnderMoveOrder() then
+		return
+	end
+
+	local civilian = unit:getRescue()
+	if civilian then
+		self:_rescue(unit, civilian, dt)
+		return
+	end
+
+	if unit:getAction() == "heal" then
+		self._healing:tend(unit, friends, dt)
+		return
+	end
+
+	local target = unit:getOrderedTarget() or self:_nearestInSight(unit, enemies)
+
+	-- A unit that has chased someone sets off home without resting first
+	if target then
+		unit:rest(0)
+	end
+
+	-- A step under way is finished before anything else
+	if unit:getPath()[1] then
+		return
+	end
+
+	if not target then
+		self._patrol:walk(unit, dt)
+	elseif not self._navigator:inReach(unit, target) then
+		self._navigator:stepTowards(unit, target)
+	elseif unit:getAction() == "attack" then
+		unit:attack(target)
+	end
+end
+
+return Behaviour
