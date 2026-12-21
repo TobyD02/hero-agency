@@ -161,4 +161,20 @@ describe("Overlay windows", function()
 		overlay:update(0.1)
 		assert.spy(draw).was.called(1)
 	end)
+
+	it("gives windows a position, which Slab needs to undock them", function()
+		local overlay, gui = newOverlay()
+		local options
+		gui.BeginWindow = function(_, given)
+			options = given
+			return true
+		end
+		overlay:addWindow("Test", function() end)
+		gui.menuOpen, gui.clicked = true, "Test"
+
+		overlay:update(0.1)
+
+		assert.is_number(options.X)
+		assert.is_number(options.Y)
+	end)
 end)
