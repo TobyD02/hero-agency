@@ -194,7 +194,13 @@ An action is something a character does, not a role they have: there are no "hea
 ## Game log (next)
 
 The player can see what characters are doing: a log in the incident, like a chat window, saying who
-used which ability on whom, and what came of it. Later it may carry dialogue too.
+used which ability on whom, and how much damage or healing it did. Later it may carry dialogue too.
+
+It also shows on the characters:
+
+- a small damage number on a hit, and the character flashes;
+- "miss" on an avoided attack, or "blocked" if the target was guarding;
+- a green flash on being healed.
 
 ## Consequences (later)
 
