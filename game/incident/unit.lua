@@ -1,10 +1,19 @@
 local class = require("core.class")
 local Log = require("core.log")
+local PatrolState = require("game.incident.patrol_state")
 local config = require("game.config.incident")
 local Vec2 = require("core.math.vec2")
 
 --- What a unit is doing until told otherwise. Villains only attack.
 ---@alias UnitAction "attack"|"block"|"heal"
+
+--- Something one unit did to another, for showing the player
+---@class CombatEvent
+---@field kind "hit"|"miss"|"blocked"|"heal"
+---@field by Unit
+---@field target Unit
+---@field ability string The name of the ability used
+---@field amount number Health taken off or restored
 
 --- A character in an incident. Positions are in tiles; whole numbers are tile centres.
 ---@class Unit
@@ -19,9 +28,7 @@ local Vec2 = require("core.math.vec2")
 ---@field _action UnitAction
 ---@field _patient Unit? The friend this unit is healing or on its way to heal
 ---@field _rescue Civilian? The civilian the player ordered this unit to save
----@field _home integer? The room this unit patrols. Without one it does not patrol.
----@field _patrolTile Vec2? Where it is walking to on patrol
----@field _rest number Seconds before it sets off on patrol again
+---@field _patrol PatrolState? Without one it does not patrol
 ---@field _strolling boolean Whether the path is a step of its patrol, taken at a slower pace
 local Unit = class()
 
@@ -41,7 +48,6 @@ function Unit.new(tile, character, health, name)
 		_path = {},
 		_moveOrdered = false,
 		_action = "attack",
-		_rest = 0,
 		_strolling = false,
 	}, Unit)
 	return self --[[@as Unit]]
@@ -69,6 +75,13 @@ end
 ---@return number
 function Unit:getSight()
 	return self._character.sight
+end
+
+--- The name of the ability it heals with
+---@param self Unit
+---@return string
+function Unit:getHealName()
+	return self._character.healName or ""
 end
 
 --- Health a second this unit restores when healing
@@ -128,47 +141,13 @@ end
 ---@param room integer
 ---@param rest number Seconds
 function Unit:setHome(room, rest)
-	self._home = room
-	self._rest = rest
+	self._patrol = PatrolState.new(room, rest)
 end
 
 ---@param self Unit
----@return integer?
-function Unit:getHome()
-	return self._home
-end
-
----@param self Unit
----@return Vec2?
-function Unit:getPatrolTile()
-	return self._patrolTile
-end
-
----@param self Unit
----@param tile Vec2
-function Unit:setPatrolTile(tile)
-	self._patrolTile = tile
-end
-
---- Gives up on the patrol tile and waits before picking another
----@param self Unit
----@param seconds number
-function Unit:rest(seconds)
-	self._patrolTile = nil
-	self._rest = seconds
-end
-
---- Lets time pass for a resting unit
----@param self Unit
----@param dt number
----@return boolean resting Whether it was still resting
-function Unit:waitOut(dt)
-	if self._rest <= 0 then
-		return false
-	end
-
-	self._rest = self._rest - dt
-	return true
+---@return PatrolState? patrol Nil if it has no home
+function Unit:getPatrol()
+	return self._patrol
 end
 
 --- Takes one step of a patrol, more slowly than it would otherwise walk
@@ -333,10 +312,15 @@ end
 --- Restores health, up to the most the unit can have. A unit that is down stays down.
 ---@param self Unit
 ---@param amount number
+---@return number restored
 function Unit:heal(amount)
-	if self:isAlive() then
-		self._health = math.min(self._character.health, self._health + amount)
+	if not self:isAlive() then
+		return 0
 	end
+
+	local before = self._health
+	self._health = math.min(self._character.health, before + amount)
+	return self._health - before
 end
 
 --- Attacks the target if enough time has passed since the last attack. The target may avoid it.
@@ -344,18 +328,26 @@ end
 ---@param self Unit
 ---@param target Unit
 ---@param random fun(): number From 0 up to 1, as math.random gives
+---@return CombatEvent? event Nil if it is too soon to attack
 function Unit:attack(target, random)
 	if self._cooldown > 0 then
 		return
 	end
 
+	local before = target:getHealth()
 	local avoided = random() < target:getAvoidChance()
-	if not avoided then
+	local kind = "hit"
+	if avoided then
+		kind = target:getAction() == "block" and "blocked" or "miss"
+	else
 		target:takeDamage(self._character.damage)
 	end
 	local data = { by = self._name, target = target:getName(), targetHealth = target:getHealth() }
 	Log.debug(avoided and "Attack avoided" or "Attack", data)
 	self._cooldown = self._character.attackInterval
+
+	local amount = before - target:getHealth()
+	return { kind = kind, by = self, target = target, ability = self._character.attackName, amount = amount }
 end
 
 ---@param self Unit

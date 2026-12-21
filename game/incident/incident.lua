@@ -1,6 +1,5 @@
 local Behaviour = require("game.incident.behaviour")
-local characters = require("game.config.characters")
-local Civilian = require("game.incident.civilian")
+local Cast = require("game.incident.cast")
 local class = require("core.class")
 local Clock = require("game.incident.clock")
 local Healing = require("game.incident.healing")
@@ -12,7 +11,6 @@ local Orders = require("game.incident.orders")
 local Patrol = require("game.incident.patrol")
 local Picker = require("game.incident.picker")
 local Selection = require("game.incident.selection")
-local Unit = require("game.incident.unit")
 local Visibility = require("game.incident.visibility")
 
 --- The rules of one incident, made of parts that each do one job. It sets them up, passes orders
@@ -31,19 +29,8 @@ local Visibility = require("game.incident.visibility")
 ---@field _behaviour Behaviour
 ---@field _objective Objective
 ---@field _clock Clock
+---@field _combatEvents CombatEvent[] Those not yet taken
 local Incident = class()
-
----@param tiles Vec2[]
----@param character Character
----@param kind string Numbered to name each unit
----@return Unit[]
-local function unitsAt(tiles, character, kind)
-	local units = {}
-	for index, tile in ipairs(tiles) do
-		table.insert(units, Unit.new(tile, character, nil, kind .. " " .. index))
-	end
-	return units
-end
 
 --- The squad's members take the starting tiles in order. Those that are down stay down.
 --- A rescue has the layout's civilians and a time limit. The boss incident has the boss as well as
@@ -55,31 +42,9 @@ end
 ---@param random (fun(m: integer?): number)? Used in place of math.random
 ---@return Incident
 function Incident.new(layout, squad, stopType, rescueTime, random)
-	local starts = layout:getStarts()
-	local members = squad:getMembers()
-	assert(#members <= #starts, "layout has too few hero starting tiles")
-
-	local heroes = {}
-	for index, member in ipairs(members) do
-		heroes[index] = Unit.new(starts[index], member.profile, member.health, member.profile.person.firstName)
-	end
-
-	local civilians, timeLimit = {}, nil
-	if stopType == "rescue" then
-		for index, tile in ipairs(layout:getCivilianStarts()) do
-			civilians[index] = Civilian.new(tile, "civilian " .. index)
-		end
-		assert(#civilians > 0, "rescue layout has no civilians")
-		timeLimit = assert(rescueTime, "rescue has no time limit")
-	end
-
-	local villainStarts, boss = layout:getVillainStarts(), nil
-	if stopType == "boss" then
-		local bossStart = assert(layout:getBossStart(), "boss layout has no boss starting tile")
-		boss = Unit.new(bossStart, characters.boss, nil, "boss")
-	end
-	local villains = unitsAt(villainStarts, characters.villain, "villain")
-	table.insert(villains, boss)
+	local cast = Cast.new(layout, squad, stopType)
+	local heroes, villains, boss, civilians = cast.heroes, cast.villains, cast.boss, cast.civilians
+	local timeLimit = stopType == "rescue" and assert(rescueTime, "rescue has no time limit") or nil
 
 	local visibility = Visibility.new(layout)
 	local selection = Selection.new(heroes)
@@ -101,6 +66,7 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 		_behaviour = Behaviour.new(navigator, visibility, Healing.new(navigator), patrol, random or math.random),
 		_objective = Objective.new(heroes, villains, civilians, timeLimit),
 		_clock = Clock.new(),
+		_combatEvents = {},
 	}, Incident)
 	for _, villain in ipairs(villains) do
 		if villain ~= boss then
@@ -332,6 +298,15 @@ function Incident:getOutcome()
 	return self._objective:getOutcome()
 end
 
+--- What units have done to each other since this was last asked, oldest first
+---@param self Incident
+---@return CombatEvent[]
+function Incident:takeCombatEvents()
+	local events = self._combatEvents
+	self._combatEvents = {}
+	return events
+end
+
 ---@param self Incident
 function Incident:togglePause()
 	self._clock:togglePause()
@@ -368,6 +343,19 @@ function Incident:update(dt)
 	self._objective:logOutcome()
 end
 
+--- Lets a unit act, keeping what it did to report
+---@param self Incident
+---@param unit Unit
+---@param friends Unit[]
+---@param enemies Unit[]
+---@param dt number
+function Incident:_act(unit, friends, enemies, dt)
+	local event = self._behaviour:act(unit, friends, enemies, dt)
+	if event then
+		table.insert(self._combatEvents, event)
+	end
+end
+
 ---@param self Incident
 ---@param dt number Real seconds
 function Incident:_advance(dt)
@@ -377,11 +365,11 @@ function Incident:_advance(dt)
 	end
 
 	for _, hero in ipairs(self._heroes) do
-		self._behaviour:act(hero, self._heroes, self._villains, scaled)
+		self:_act(hero, self._heroes, self._villains, scaled)
 	end
 	for _, villain in ipairs(self._villains) do
 		if self:isRevealed(villain:getPosition():xy()) then
-			self._behaviour:act(villain, self._villains, self._heroes, scaled)
+			self:_act(villain, self._villains, self._heroes, scaled)
 		end
 	end
 

@@ -102,7 +102,7 @@ starts with.
 | 1 | **Seeds** (done) | All generation uses `core/random.lua`, and a seed gives the same map and layouts every time. |
 | 2 | **People** (done) | Heroes are generated with names and six stats, incidents play them from profiles, and the two heroes can be told apart and their stats read. |
 | 3 | **Abilities** (done) | Attack, block and heal are abilities in data. A hero has the basic strike and one other, and can only do what those allow. |
-| - | **Game log** | An incident shows a log of what happens, naming who did what to whom, with which ability and how much it did, such as "Toby used Punch on villain 3 for 12". Hits, misses, blocks and healing also show on the characters. |
+| - | **Game log** (done) | An incident shows a log of what happens, naming who did what to whom, with which ability and how much it did, such as "Toby used Punch on villain 3 for 12". Hits, misses, blocks and healing also show on the characters. |
 | 4 | **Priorities** | The action bar is a priority bar (fight, objective, support), and heroes pick abilities and targets to suit. |
 | 5 | **Saving** | The heroes are in a campaign state that is saved, belonging to the player's organisation, and are the same after quitting. |
 

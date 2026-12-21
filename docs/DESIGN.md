@@ -191,7 +191,7 @@ An action is something a character does, not a role they have: there are no "hea
   villainous behaviour, which would tie into morality.
 - Characters have their own abilities. Some may be all offence, others all defence.
 
-## Game log (next)
+## Game log
 
 The player can see what characters are doing: a log in the incident, like a chat window, saying who
 used which ability on whom, and how much damage or healing it did. Later it may carry dialogue too.

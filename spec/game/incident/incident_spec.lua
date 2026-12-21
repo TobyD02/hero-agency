@@ -93,6 +93,18 @@ describe("Incident combat", function()
 		end
 	end
 
+	it("reports what units do to each other, once", function()
+		local incident = newIncident({ "@v" })
+
+		incident:update(0.05)
+
+		local hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
+		local events = incident:takeCombatEvents()
+		assert.are.same({ kind = "hit", by = hero, target = villain, ability = "Punch", amount = 12 }, events[1])
+		assert.are.equal("Basic strike", events[2].ability)
+		assert.are.same({}, incident:takeCombatEvents())
+	end)
+
 	it("has units close in and fight until one side is down", function()
 		local incident = newIncident({ "@...v" })
 		assert.is_nil(incident:getOutcome())

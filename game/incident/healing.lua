@@ -72,6 +72,7 @@ end
 ---@param healer Unit
 ---@param friends Unit[]
 ---@param dt number
+---@return CombatEvent? event Nil unless health was restored
 function Healing:tend(healer, friends, dt)
 	local patient = self:_choosePatient(healer, friends)
 	healer:setPatient(patient)
@@ -85,7 +86,10 @@ function Healing:tend(healer, friends, dt)
 	if target ~= healer and not self._navigator:inReach(healer, target) then
 		self._navigator:stepTowards(healer, target)
 	elseif patient then
-		patient:heal(healer:getHealRate() * dt)
+		local amount = patient:heal(healer:getHealRate() * dt)
+		if amount > 0 then
+			return { kind = "heal", by = healer, target = patient, ability = healer:getHealName(), amount = amount }
+		end
 	end
 end
 

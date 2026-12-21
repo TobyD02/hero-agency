@@ -9,6 +9,8 @@ local Node = require("core.nodes.node")
 ---@field _region TextureRegion
 local Sprite = class(Node)
 
+local WHITE = { 1, 1, 1 }
+
 ---@param region TextureRegion
 ---@param position Vec2?
 ---@return Sprite
@@ -44,7 +46,8 @@ function Sprite:setRotation(rotation)
 end
 
 ---@param self Sprite
-function Sprite:draw()
+---@param tint Colour? Multiplies the image's colours. Drawn as it is if left out.
+function Sprite:draw(tint)
 	local x, y = self._position:xy()
 	local sx, sy = self._scale:xy()
 	local ox, oy = self._originOffset:xy()
@@ -52,7 +55,7 @@ function Sprite:draw()
 	local image = self._region:getImage()
 	local quad = self._region:getQuad()
 
-	love.graphics.setColor(1, 1, 1) -- Set to white
+	love.graphics.setColor(tint or WHITE)
 	love.graphics.draw(image, quad, x, y, self._rotation, sx, sy, ox, oy)
 end
 

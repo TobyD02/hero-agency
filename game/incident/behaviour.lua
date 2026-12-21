@@ -69,6 +69,7 @@ end
 ---@param friends Unit[]
 ---@param enemies Unit[]
 ---@param dt number
+---@return CombatEvent? event What it did to another unit or itself, if anything
 function Behaviour:act(unit, friends, enemies, dt)
 	if not unit:isAlive() or unit:isUnderMoveOrder() then
 		return
@@ -81,15 +82,15 @@ function Behaviour:act(unit, friends, enemies, dt)
 	end
 
 	if unit:getAction() == "heal" then
-		self._healing:tend(unit, friends, dt)
-		return
+		return self._healing:tend(unit, friends, dt)
 	end
 
 	local target = unit:getOrderedTarget() or self:_nearestInSight(unit, enemies)
 
 	-- A unit that has chased someone sets off home without resting first
-	if target then
-		unit:rest(0)
+	local patrol = unit:getPatrol()
+	if target and patrol then
+		patrol:rest(0)
 	end
 
 	-- A step under way is finished before anything else
@@ -102,7 +103,7 @@ function Behaviour:act(unit, friends, enemies, dt)
 	elseif not self._navigator:inReach(unit, target) then
 		self._navigator:stepTowards(unit, target)
 	elseif unit:getAction() == "attack" then
-		unit:attack(target, self._random)
+		return unit:attack(target, self._random)
 	end
 end
 
