@@ -4,6 +4,7 @@ local look = require("game.config.look")
 local Sprite = require("core.nodes.sprite")
 local SpriteSheet = require("core.graphics.sprite_sheet")
 local Vec2 = require("core.math.vec2")
+local Rect = require("core.math.rect")
 
 --- Draws an incident in the world, with its layout centred in the camera's starting area
 ---@class IncidentView
@@ -73,6 +74,14 @@ function IncidentView.new(incident)
 		_top = math.floor((Constants.GAME_HEIGHT - height * TILE) / 2),
 	}, IncidentView)
 	return self --[[@as IncidentView]]
+end
+
+--- The part of the world the layout covers
+---@param self IncidentView
+---@return Rect
+function IncidentView:getBounds()
+	local width, height = self._incident:getLayout():getSize()
+	return Rect.new(self._left, self._top, width * TILE, height * TILE)
 end
 
 --- Converts a world position to tiles, where whole numbers are tile centres

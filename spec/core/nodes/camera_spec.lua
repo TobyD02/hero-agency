@@ -1,4 +1,5 @@
 local Camera = require("core.nodes.camera")
+local Rect = require("core.math.rect")
 
 describe("Camera", function()
 	local cases = {
@@ -18,4 +19,22 @@ describe("Camera", function()
 			assert.are.same(case.screen, { camera:toScreen(unpack(case.world)) })
 		end)
 	end
+
+	it("pans what is shown", function()
+		local camera = Camera.new(100, 50)
+		camera:pan(10, -5)
+
+		assert.are.same({ 10, -5 }, { camera:toWorld(0, 0) })
+	end)
+
+	it("keeps its position inside its limits", function()
+		local camera = Camera.new(100, 50)
+		camera:setLimits(Rect.new(0, 0, 200, 80))
+
+		camera:pan(500, 500)
+		assert.are.same({ 200, 80 }, { camera:getPosition():xy() })
+
+		camera:centreOn(-10, 30)
+		assert.are.same({ 0, 30 }, { camera:getPosition():xy() })
+	end)
 end)

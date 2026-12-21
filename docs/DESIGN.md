@@ -55,6 +55,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Incidents have their own fail conditions. Failing one does not necessarily fail the mission, but
   counts against the mission's score. The mission fails only if the whole squad goes down.
 - Real time, with the ability to pause and slow time.
+- A layout may be bigger than the window. The arrow keys, or dragging with the middle or right
+  button, pan it, and a button or `c` returns to the selected heroes.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
   "guard this civilian" or "attack this villain". An order comes before a character's own choices
   until it is done, and then they act on their own again. Several heroes can be ordered at once.

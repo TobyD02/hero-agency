@@ -24,11 +24,18 @@ local class = require("core.class")
 ---@field text string What the command does
 ---@field suffix string? Follows the input's name, to say what it is used on
 
+--- Where a mouse button that is still down was pressed
+---@class HeldButton
+---@field [1] number
+---@field [2] number
+---@field takenX number? Where the pointer was when `takeDrag` last gave its movement
+---@field takenY number?
+
 --- Turns keys and mouse buttons into named commands, as its bindings say
 ---@class Input
 ---@field _bindings Binding[]
 ---@field _isDown fun(...: string): boolean Whether any of the keys is held
----@field _held table<integer, {[1]: number, [2]: number}> Where each held mouse button went down
+---@field _held table<integer, HeldButton>
 ---@field _x number Last known pointer position
 ---@field _y number
 local Input = class()
@@ -180,6 +187,20 @@ function Input:mousemoved(x, y)
 	self._x, self._y = x, y
 end
 
+--- Whether a key bound to the command is down now, for what goes on as long as it is
+---@param self Input
+---@param command string
+---@return boolean
+function Input:isHeld(command)
+	for _, binding in ipairs(self._bindings) do
+		if binding.command == command and binding.key and self._isDown(binding.key) then
+			return true
+		end
+	end
+
+	return false
+end
+
 --- Forgets the held buttons, so that releasing them gives no command
 ---@param self Input
 function Input:reset()
@@ -200,6 +221,26 @@ function Input:getDrag(command)
 			return from[1], from[2], self._x, self._y
 		end
 	end
+end
+
+--- How far a drag under way has moved since this was last asked, for what follows the pointer. The
+--- first answer is measured from where the button went down.
+---@param self Input
+---@param command string
+---@return number? dx Nil if there is no such drag, as is dy
+---@return number? dy
+function Input:takeDrag(command)
+	local dx, dy
+
+	for button, from in pairs(self._held) do
+		local binding = self:_findButton(button, "drag")
+		if binding and binding.command == command and (from.takenX or self:_isDragFrom(from[1], from[2])) then
+			dx, dy = self._x - (from.takenX or from[1]), self._y - (from.takenY or from[2])
+			from.takenX, from.takenY = self._x, self._y
+		end
+	end
+
+	return dx, dy
 end
 
 --- How the inputs bound to a command are written, as in the help

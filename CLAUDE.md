@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Next: build Incident generation milestone 1, Panning camera (`docs/ROADMAP.md`). It is planned.
-- Incident difficulty, Telling sides apart and Visual upgrades are also there; no order is agreed.
+- Next: build Incident generation milestone 2, Rooms (`docs/ROADMAP.md`). Panning camera is done.
+- Combat timer, Incident difficulty, Telling sides apart and Visual upgrades are there too, unordered.
 - Balancing is parked: the MVP was about the game loop.

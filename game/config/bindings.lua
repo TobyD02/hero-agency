@@ -19,4 +19,12 @@ return {
 	{ command = "attack", key = "1" },
 	{ command = "block", key = "2" },
 	{ command = "heal", key = "3" },
+	{ command = "centre", key = "c" },
+	-- These pan for as long as they are held
+	{ command = "pan", button = 2, gesture = "drag" },
+	{ command = "pan", button = 3, gesture = "drag" },
+	{ command = "pan_left", key = "left" },
+	{ command = "pan_right", key = "right" },
+	{ command = "pan_up", key = "up" },
+	{ command = "pan_down", key = "down" },
 }
