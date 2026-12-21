@@ -53,7 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 2, People, is done, in a PR from `feat/people`.
-- Next: milestone 3, Abilities (`docs/ROADMAP.md`, The plan; `docs/CAMPAIGN.md`, Abilities).
-- Before building Guard, ask about damage reduction (`docs/DESIGN.md`, Open questions).
+- Milestone 3, Abilities, is done, in a PR from `feat/abilities`. Avoid chances are untested in play.
+- Next: the game log, then milestone 4, Priorities (`docs/ROADMAP.md`, The plan).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

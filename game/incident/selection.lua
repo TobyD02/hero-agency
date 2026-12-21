@@ -159,6 +159,20 @@ function Selection:countActions()
 	return counts
 end
 
+--- The actions that at least one of the selected heroes can do
+---@param self Selection
+---@return table<UnitAction, boolean>
+function Selection:availableActions()
+	local available = {}
+	for _, hero in ipairs(self._selected) do
+		for _, action in ipairs({ "attack", "block", "heal" }) do
+			available[action] = available[action] or (hero:isAlive() and hero:can(action)) or nil
+		end
+	end
+
+	return available
+end
+
 --- Takes heroes that are down out of the selection, moving it to another if that leaves none.
 --- A selection the player cleared stays empty.
 ---@param self Selection

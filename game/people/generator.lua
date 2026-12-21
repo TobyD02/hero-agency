@@ -9,6 +9,7 @@ local statList = require("game.people.stats")
 ---@field lastName string
 ---@field look integer Sprite number
 ---@field stats Stats
+---@field abilities AbilityId[]
 
 local Generator = {}
 
@@ -26,6 +27,14 @@ local function draw(pool, list, random)
 	end
 
 	return table.remove(pool, random(1, #pool))
+end
+
+---@generic T
+---@param list T[]
+---@param random RandomInteger
+---@return T
+local function pick(list, random)
+	return list[random(1, #list)]
 end
 
 ---@param random RandomInteger
@@ -57,6 +66,7 @@ function Generator.generate(count, random)
 			lastName = draw(lastNames, names.last, random),
 			look = draw(looks, config.looks, random),
 			stats = rollStats(random),
+			abilities = { config.basicAbility, id == 1 and config.firstAbility or pick(config.abilityChoices, random) },
 		}
 	end
 

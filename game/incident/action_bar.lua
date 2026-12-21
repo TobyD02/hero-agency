@@ -13,7 +13,7 @@ local ActionBar = class()
 ---@type { action: UnitAction, label: string }[]
 local ACTIONS = {
 	{ action = "attack", label = "Attack" },
-	{ action = "block", label = "Block" },
+	{ action = "block", label = "Guard" },
 	{ action = "heal", label = "Heal" },
 }
 local WIDTH = 110
@@ -69,18 +69,18 @@ function ActionBar.describe(label, key, count)
 	return count > 0 and text .. " (" .. count .. ")" or text
 end
 
---- Highlights the actions that selected heroes are doing. With none selected it is greyed out.
+--- Highlights the actions that selected heroes are doing. Those none of them can do are greyed out.
 ---@param self ActionBar
 ---@param counts table<UnitAction, integer> Selected heroes doing each action
+---@param available table<UnitAction, boolean> Those some selected hero can do
 ---@param keys table<UnitAction, string> The name of the input for each action
 ---@param mouseX number
 ---@param mouseY number
-function ActionBar:draw(counts, keys, mouseX, mouseY)
-	local disabled = next(counts) == nil
-
+function ActionBar:draw(counts, available, keys, mouseX, mouseY)
 	for index, button in ipairs(self._buttons) do
 		local entry = ACTIONS[index]
 		local count = counts[entry.action] or 0
+		local disabled = not available[entry.action]
 		button:setLabel(ActionBar.describe(entry.label, keys[entry.action], count))
 		button:draw(count > 0 or (not disabled and button:contains(mouseX, mouseY)), disabled)
 	end

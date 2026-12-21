@@ -187,7 +187,8 @@ function IncidentScene:_drawUi()
 			block = self._input:nameOf("block"),
 			heal = self._input:nameOf("heal"),
 		}
-		self._actionBar:draw(self._incident:countSelectedActions(), keys, mouseX, mouseY)
+		local counts, available = self._incident:countSelectedActions(), self._incident:availableSelectedActions()
+		self._actionBar:draw(counts, available, keys, mouseX, mouseY)
 
 		local key = self._input:nameOf("centre")
 		local disabled = not self._incident:getSelectedCentre()

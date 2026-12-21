@@ -27,6 +27,18 @@ describe("people Generator", function()
 		end
 	end)
 
+	it("gives the basic strike and one other, a punch for the first", function()
+		local others = {}
+		for seed = 1, 50 do
+			local first, second = unpack(generate(seed, 2))
+			assert.are.same({ "basic_strike", "punch" }, first.abilities)
+			assert.are.equal("basic_strike", second.abilities[1])
+			assert.are.equal(2, #second.abilities)
+			others[second.abilities[2]] = true
+		end
+		assert.are.same({ punch = true, guard = true, first_aid = true }, others)
+	end)
+
 	it("shares no name or look within a squad", function()
 		for seed = 1, 50 do
 			local first, second = unpack(generate(seed, 2))

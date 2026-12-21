@@ -98,7 +98,7 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 		_visibility = visibility,
 		_selection = selection,
 		_orders = Orders.new(layout, occupancy, selection),
-		_behaviour = Behaviour.new(navigator, visibility, Healing.new(navigator), patrol),
+		_behaviour = Behaviour.new(navigator, visibility, Healing.new(navigator), patrol, random or math.random),
 		_objective = Objective.new(heroes, villains, civilians, timeLimit),
 		_clock = Clock.new(),
 	}, Incident)
@@ -244,6 +244,13 @@ end
 ---@return table<UnitAction, integer>
 function Incident:countSelectedActions()
 	return self._selection:countActions()
+end
+
+--- The actions that at least one of the selected heroes can do
+---@param self Incident
+---@return table<UnitAction, boolean>
+function Incident:availableSelectedActions()
+	return self._selection:availableActions()
 end
 
 --- Adds a hero who is still up to the selection, or takes them out of it

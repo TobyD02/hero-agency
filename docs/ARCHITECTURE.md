@@ -23,7 +23,7 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 `main.lua` picks a seed for each mission and logs it. The mission map is generated from it, the
 heroes from a stream derived from it, and each
 stop's layout from the seed derived from it and the stop's ID, so a layout does not depend on the
-order stops are played in. Only what is generated is reproduced: patrols use `math.random`, and a
+order stops are played in. Only what is generated is reproduced: patrols and avoided hits use `math.random`, and a
 fight also depends on frame timing and the player's orders. When debugging a layout, note the logged
 seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
 
@@ -79,10 +79,13 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `score.lua` (points and rescue ratings), `sounds.lua` (sound and music files and volumes) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
-- `content/`: definitions and word lists. `names.lua` holds the names people are given.
-- `people/`: `Generator` makes a `Person` (id, name, look and the six stats in `stats.lua`), with no
+- `content/`: definitions and word lists. `names.lua` holds the names people are given, and
+  `abilities.lua` the abilities, each offensive, defensive or support.
+- `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and abilities: the basic
+  strike and one other), with no
   name or look shared while there are enough. `Profile.derive` works out what an incident needs to
-  play one: health, speed, damage, heal rate and block reduction. Both are plain Lua and tested.
+  play one: health, speed, damage, the chance of avoiding a hit and, for those with
+  the ability, the chance while guarding and the heal rate. Both are plain Lua and tested.
   Intelligence and Charisma do nothing yet, and there is no accuracy. Each mission gets new heroes.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A supply stop restores
@@ -115,10 +118,12 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   go through `Incident`, not the parts.
 
   An incident has heroes and villains (`Unit`), the selection (none, one hero or several, by click,
-  drag, shift click, or all at once), move and attack orders, each hero's action (attack, block or heal), fighting
+  drag, shift click, or all at once), move and attack orders, each hero's action (attack, block, which the player sees as Guard, or heal; a hero
+  without the ability for one ignores it), fighting
   and healing, the outcome, and pause and slow. A unit under a move order only walks. Otherwise it goes after its
   ordered target, or else the nearest enemy within sight (measured as walking distance), and hits
-  it when next to it unless it is blocking. A healer goes to a damaged friend instead, or else
+  it when next to it unless it is blocking. Each attack may be avoided, by the same random
+  function as patrols use. A healer goes to a damaged friend instead, or else
   stays near one. A villain other than
   the boss has the room it starts in as home: with no enemy in sight it strolls a tile at a time to
   a random floor tile of it, rests, and picks another. `Incident.new` can be given the random

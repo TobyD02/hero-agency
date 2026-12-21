@@ -5,16 +5,36 @@ local statList = require("game.people.stats")
 
 local heroes = {}
 
---- A hero with every stat at 10, unless given otherwise
+--- A hero with every stat at 10 and every ability, unless given otherwise
 ---@param stats table<StatName, integer>?
+---@param abilities AbilityId[]?
 ---@return Profile
-function heroes.profile(stats)
+function heroes.profile(stats, abilities)
 	local all = {}
 	for _, stat in ipairs(statList) do
 		all[stat.name] = stats and stats[stat.name] or 10
 	end
 
-	return Profile.derive({ id = 1, firstName = "Test", lastName = "Hero", look = 6, stats = all })
+	abilities = abilities or { "basic_strike", "punch", "guard", "first_aid" }
+
+	return Profile.derive({
+		id = 1,
+		firstName = "Test",
+		lastName = "Hero",
+		look = 6,
+		stats = all,
+		abilities = abilities,
+	})
+end
+
+--- In place of math.random: nobody avoids a hit, and everything else stays random
+---@param ... integer
+---@return number
+function heroes.noLuck(...)
+	if ... then
+		return math.random(...)
+	end
+	return 1
 end
 
 ---@param size integer

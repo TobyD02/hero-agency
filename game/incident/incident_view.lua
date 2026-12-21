@@ -49,7 +49,7 @@ local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
 local HEALTH_COLOUR = { 0.3, 0.75, 0.3 }
 --- Added to the name of a hero doing something other than attacking
 ---@type table<UnitAction, string>
-local ACTION_MARKS = { block = "Block", heal = "Heal" }
+local ACTION_MARKS = { block = "Guard", heal = "Heal" }
 
 ---@param incident Incident
 ---@param squad Squad The one the incident was made with
