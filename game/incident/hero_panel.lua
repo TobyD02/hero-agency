@@ -23,7 +23,7 @@ local HeroPanel = class()
 ---@field ability CharacterAbility? Set if the point is on an ability, and not on the portrait or elsewhere on the panel
 ---@field portrait boolean
 
-local WIDTH = 230
+local WIDTH = 250
 local HEIGHT = 62
 local GAP = 6
 local MARGIN = 8
@@ -33,11 +33,12 @@ local PORTRAIT_SIZE = 48
 local BAR_LEFT = PADDING + PORTRAIT_SIZE + PADDING
 local HEALTH_HEIGHT = 8
 local FOCUS_HEIGHT = 6
-local ABILITY_WIDTH = 52
+--- Icons shrink to fit when there are more than fit at this width
+local ABILITY_WIDTH = 44
 local ABILITY_HEIGHT = 22
 local ABILITY_GAP = 3
 --- Longest label on an ability's icon, as there is no art for them yet
-local LABEL_LENGTH = 6
+local LABEL_LENGTH = 5
 local PORTRAIT_COLOUR = { 0.08, 0.08, 0.1 }
 local PANEL_COLOUR = { 0.1, 0.1, 0.12 }
 local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
@@ -93,9 +94,11 @@ function HeroPanel:arrange(index, abilities)
 	local left, top = self._left, TOP + (index - 1) * (HEIGHT + GAP)
 	local barLeft, barWidth = left + BAR_LEFT, WIDTH - BAR_LEFT - PADDING
 	local entries = {}
+	local fitting = (barWidth - (#abilities - 1) * ABILITY_GAP) / math.max(1, #abilities)
+	local iconWidth = math.min(ABILITY_WIDTH, fitting)
 	for column, ability in ipairs(abilities) do
-		local x = barLeft + (column - 1) * (ABILITY_WIDTH + ABILITY_GAP)
-		entries[column] = { ability = ability, bounds = Rect.new(x, top + HEIGHT - PADDING - ABILITY_HEIGHT, ABILITY_WIDTH, ABILITY_HEIGHT) }
+		local x = barLeft + (column - 1) * (iconWidth + ABILITY_GAP)
+		entries[column] = { ability = ability, bounds = Rect.new(x, top + HEIGHT - PADDING - ABILITY_HEIGHT, iconWidth, ABILITY_HEIGHT) }
 	end
 
 	return {

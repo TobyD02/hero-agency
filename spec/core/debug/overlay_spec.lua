@@ -187,3 +187,29 @@ describe("Overlay windows", function()
 		assert.is_number(options.Y)
 	end)
 end)
+
+describe("Overlay layout", function()
+	---@return Overlay overlay
+	---@return table target
+	local function newBarOverlay()
+		local overlay, gui, target = newOverlay()
+		overlay = Overlay.new(gui --[[@as OverlayGui]], target --[[@as SceneManager]], "`", 20)
+		return overlay, target
+	end
+
+	it("gives the game the window below the menu bar", function()
+		local overlay, target = newBarOverlay()
+		overlay:resize(800, 600)
+		assert.spy(target.resize).was.called_with(target, 800, 580)
+
+		overlay:keypressed("`", "`", false)
+		assert.spy(target.resize).was.called_with(target, 800, 600)
+	end)
+
+	it("tells the game where the pointer is within its own window", function()
+		local overlay, target = newBarOverlay()
+		overlay:resize(800, 600)
+		overlay:mousepressed(100, 70, 1, false, 1)
+		assert.spy(target.mousepressed).was.called_with(target, 100, 50, 1)
+	end)
+end)

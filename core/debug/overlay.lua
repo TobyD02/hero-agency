@@ -41,12 +41,17 @@ local WINDOW_X, WINDOW_Y = 50, 50
 ---@field draw fun(gui: OverlayGui) Adds the window's contents
 ---@field open boolean
 
---- The debug GUI, drawn over the game. It takes the game's events first and passes on those the GUI
---- does not use.
+--- The debug GUI. Its menu bar takes a strip along the top of the window, and the game fills the rest
+--- as a window of its own, so nothing of the game is hidden. It takes the game's events first and
+--- passes on those the GUI does not use.
 ---@class Overlay
 ---@field _gui OverlayGui
 ---@field _target SceneManager
 ---@field _toggleKey string
+---@field _place fun(offset: number, drawGame: fun()) Draws the game that far down the window
+---@field _barHeight number The height of the menu bar, which the game is moved down by
+---@field _width number? The window's size, once known
+---@field _height number?
 ---@field _visible boolean
 ---@field _windows DebugWindow[]
 ---@field _menuOpen boolean
@@ -57,12 +62,18 @@ local Overlay = class()
 ---@param gui OverlayGui
 ---@param target SceneManager
 ---@param toggleKey string A LÖVE key name, which shows and hides the overlay
+---@param barHeight number? Of the menu bar. Nothing is made room for if it is nil.
+---@param place (fun(offset: number, drawGame: fun()))? Draws the game moved down and cut off at the window's edge. Draws it where it is if nil.
 ---@return Overlay
-function Overlay.new(gui, target, toggleKey)
+function Overlay.new(gui, target, toggleKey, barHeight, place)
 	local self = setmetatable({
 		_gui = gui,
 		_target = target,
 		_toggleKey = toggleKey,
+		_barHeight = barHeight or 0,
+		_place = place or function(_, drawGame)
+			drawGame()
+		end,
 		_visible = true,
 		_windows = {},
 		_menuOpen = false,
@@ -131,8 +142,28 @@ function Overlay:update(dt)
 	end
 end
 
+--- How far down the game starts
+---@param self Overlay
+---@return number
+function Overlay:_offset()
+	return self._visible and self._barHeight or 0
+end
+
+--- Gives the game the window below the menu bar
+---@param self Overlay
+function Overlay:_resizeTarget()
+	local width, height = self._width, self._height
+	if width and height then
+		self._target:resize(width, height - self:_offset())
+	end
+end
+
 function Overlay:draw()
-	self._target:draw()
+	local target = self._target
+	local offset = self:_offset()
+	self._place(offset, function()
+		target:draw()
+	end)
 	if self._visible then
 		self._gui.Draw()
 	end
@@ -150,7 +181,8 @@ end
 ---@param width number
 ---@param height number
 function Overlay:resize(width, height)
-	self._target:resize(width, height)
+	self._width, self._height = width, height
+	self:_resizeTarget()
 end
 
 ---@param key string
@@ -159,6 +191,7 @@ end
 function Overlay:keypressed(key, scancode, isRepeat)
 	if key == self._toggleKey then
 		self._visible = not self._visible
+		self:_resizeTarget()
 		Log.debug("Debug overlay", { visible = self._visible })
 		return
 	end
@@ -213,7 +246,7 @@ function Overlay:mousepressed(x, y, button, isTouch, presses)
 		self._guiButtons[button] = true
 	else
 		self._targetButtons[button] = true
-		self._target:mousepressed(x, y, button)
+		self._target:mousepressed(x, y - self:_offset(), button)
 	end
 end
 
@@ -229,7 +262,7 @@ function Overlay:mousereleased(x, y, button, isTouch, presses)
 	end
 
 	if self._targetButtons[button] then
-		self._target:mousereleased(x, y, button)
+		self._target:mousereleased(x, y - self:_offset(), button)
 	end
 	self._guiButtons[button], self._targetButtons[button] = nil, nil
 end
@@ -246,7 +279,7 @@ function Overlay:mousemoved(x, y, dx, dy, isTouch)
 	end
 
 	if next(self._targetButtons) or not (next(self._guiButtons) or self:_wantsPointer()) then
-		self._target:mousemoved(x, y, dx, dy)
+		self._target:mousemoved(x, y - self:_offset(), dx, dy)
 	end
 end
 
