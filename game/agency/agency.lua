@@ -1,0 +1,225 @@
+local class = require("core.class")
+local Log = require("core.log")
+local Random = require("core.random")
+local SimClock = require("core.time.sim_clock")
+local Schedule = require("core.time.schedule")
+local CallGenerator = require("game.agency.call_generator")
+local eventKinds = require("game.agency.event_kinds")
+
+--- What is saved of the agency: plain data
+---@class AgencyData
+---@field time number Minutes since the start
+---@field randomState integer
+---@field calls table<integer, Call> The open ones
+---@field schedule ScheduleData
+
+--- The agency's time, and what happens in it: the clock, what is scheduled and the open calls.
+--- It draws nothing. It works on the data it is given, which is always what to save.
+---@class Agency
+---@field _data AgencyData
+---@field _config table
+---@field _clock SimClock
+---@field _schedule Schedule
+---@field _random Random
+---@field _generator CallGenerator
+---@field _takeId fun(): integer
+---@field _notice AgencyNotice? The last thing to happen, until the player moves on
+local Agency = class()
+
+---@param seed integer
+---@return AgencyData
+function Agency.newData(seed)
+	return {
+		time = 0,
+		randomState = Random.new(seed):getState(),
+		calls = {},
+		schedule = Schedule.emptyData(),
+	}
+end
+
+--- Why saved data can't be played, or nil if it can
+---@param data any
+---@return string?
+function Agency.problemWith(data)
+	if type(data) ~= "table" then
+		return "the save has no agency"
+	end
+	if type(data.time) ~= "number" or type(data.randomState) ~= "number" then
+		return "the agency has no time or random state"
+	end
+	if type(data.calls) ~= "table" or type(data.schedule) ~= "table" then
+		return "the agency has no calls or schedule"
+	end
+	if type(data.schedule.entries) ~= "table" or type(data.schedule.nextSeq) ~= "number" then
+		return "the schedule is damaged"
+	end
+end
+
+---@param data AgencyData
+---@param config table `game/config/agency.lua`
+---@param area AreaMap
+---@param takeId fun(): integer Gives the next ID, which the campaign shares among everything
+---@return Agency
+function Agency.new(data, config, area, takeId)
+	local random = Random.new(data.randomState)
+	local self = setmetatable({
+		_data = data,
+		_config = config,
+		_clock = SimClock.new(data.time, config.minutesPerSecond),
+		_schedule = Schedule.new(data.schedule),
+		_random = random,
+		_generator = CallGenerator.new(config, area, random:asFunction()),
+		_takeId = takeId,
+	}, Agency) --[[@as Agency]]
+
+	if not self._schedule:has("call_arrives") then
+		self:scheduleNextCall()
+	end
+	return self
+end
+
+---@param self Agency
+---@return number minutes
+function Agency:getTime()
+	return self._clock:getTime()
+end
+
+--- Speeds are 0 (paused) or one of the config's
+---@param self Agency
+---@param speed number
+function Agency:setSpeed(speed)
+	self._clock:setSpeed(speed)
+	self._notice = nil
+	Log.debug("Clock speed", { speed = speed })
+end
+
+---@param self Agency
+---@return number
+function Agency:getSpeed()
+	return self._clock:getSpeed()
+end
+
+--- The last event worth telling the player of, which stays until they set a speed
+---@param self Agency
+---@return AgencyNotice?
+function Agency:getNotice()
+	return self._notice
+end
+
+--- The open calls, oldest first
+---@param self Agency
+---@return Call[]
+function Agency:getCalls()
+	local calls = {}
+	for _, call in pairs(self._data.calls) do
+		table.insert(calls, call)
+	end
+	table.sort(calls, function(a, b)
+		return a.id < b.id
+	end)
+
+	return calls
+end
+
+---@param self Agency
+---@param id integer
+---@return Call?
+function Agency:getCall(id)
+	return self._data.calls[id]
+end
+
+--- Schedules the next call to come in, after the usual wait
+---@param self Agency
+function Agency:scheduleNextCall()
+	self._schedule:add(self._clock:getTime() + self._generator:nextInterval(), "call_arrives")
+	self:_keepRandomState()
+end
+
+--- Brings in a call now, unless there are too many open, and schedules its expiry
+---@param self Agency
+---@return Call? call
+function Agency:openCall()
+	if #self:getCalls() >= self._config.maxOpenCalls then
+		Log.debug("Call missed, too many open")
+		return nil
+	end
+
+	local call = self._generator:make(self._clock:getTime())
+	self:_keepRandomState()
+	if not call then
+		Log.warning("No spot found for a call")
+		return nil
+	end
+
+	call.id = self._takeId()
+	self._data.calls[call.id] = call
+	self._schedule:add(call.expiresAt, "call_expires", { callId = call.id })
+	Log.info("Call arrived", { id = call.id, difficulty = call.difficulty, expiresAt = call.expiresAt })
+	return call
+end
+
+--- Removes a call, which is nothing if it has gone already
+---@param self Agency
+---@param id integer
+---@return boolean closed
+function Agency:closeCall(id)
+	if not self._data.calls[id] then
+		return false
+	end
+
+	self._data.calls[id] = nil
+	Log.info("Call closed", { id = id })
+	return true
+end
+
+---@param self Agency
+function Agency:_keepRandomState()
+	self._data.randomState = self._random:getState()
+end
+
+---@param self Agency
+---@param event ScheduledEvent
+function Agency:_fire(event)
+	local kind = eventKinds[event.kind]
+	if not kind then
+		Log.warning("Unknown event", { kind = event.kind })
+		return
+	end
+
+	local notice = kind.handle(self, event.data)
+	if notice then
+		self._notice = notice
+		if kind.pauses then
+			self._clock:setSpeed(0)
+		end
+	end
+end
+
+--- Lets real time pass. Events fall due at their own moment, and one that pauses the clock
+--- stops it there, dropping the rest of the time.
+---@param self Agency
+---@param dt number Seconds
+function Agency:update(dt)
+	local remaining = self._clock:minutesIn(dt)
+	while remaining > 0 do
+		local next = self._schedule:peek()
+		local now = self._clock:getTime()
+		if next and next.at <= now + remaining then
+			local step = math.max(0, next.at - now)
+			self._clock:advance(step)
+			remaining = remaining - step
+			self._schedule:pop()
+			self:_fire(next)
+			if self._clock:isPaused() then
+				break
+			end
+		else
+			self._clock:advance(remaining)
+			remaining = 0
+		end
+	end
+
+	self._data.time = self._clock:getTime()
+end
+
+return Agency

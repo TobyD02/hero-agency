@@ -68,8 +68,12 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
   reads it back, through file functions it is given (`main.lua` gives it `love.filesystem`'s). Keys
   are sorted so the same table gives the same text. Reading runs the text with no access to
   anything, refuses compiled code, and gives nil, with a warning, for a damaged file.
-- `math/`: `Vec2`, `Rect`, and `Pathfinding` (A* on a square grid, eight directions, no cutting
-  past a blocked tile).
+- `math/`: `Vec2`, `Rect`, `Polygon` (whether a point is inside, and a bounding box), and
+  `Pathfinding` (A* on a square grid, eight directions, no cutting past a blocked tile).
+- `time/`: `SimClock` counts game minutes at a speed of 0 (paused) or a multiple of a base rate,
+  and starts paused. `Schedule` is a queue of events, each with a time, a kind (a name) and plain
+  data, earliest first and in the order added for the same time. It works on a data table it is
+  given, so it is saved as it is. Neither knows what the events are.
 
 A new LÖVE callback (such as `keyreleased`) needs three additions: `main.lua`, `SceneManager` and `Scene`, or `Input`
 in place of `Scene` if it gives commands. `Overlay` needs it too.
@@ -99,8 +103,21 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `toData` gives what to write. Only the player's heroes, in the order they joined, are played, up to
   the squad size. `main.lua` loads it at the start, or makes a new one, and writes it at the start of each
   mission, which is when the next mission's seed is taken, and on quitting. Nothing in it changes during a mission.
-  The save is `campaign.lua` in LÖVE's save folder (`config/campaign.lua`). There are no calls,
-  clock or money yet.
+  The save is `campaign.lua` in LÖVE's save folder (`config/campaign.lua`). It also holds the
+  agency's clock and calls (see `agency/`), so quitting mid-clock carries on from the same time. An
+  older save version is not played: a new campaign starts. There is no money yet.
+- `agency/`: the agency's time and calls (`DESIGN.md`, Agency). `Agency` holds a `SimClock`, a
+  `Schedule` and the open calls, all in a data table that is part of the campaign's save. `update`
+  lets time pass: an event falls due at its own moment, is handled by its kind in
+  `event_kinds.lua` (`call_arrives`, which pauses the clock, and `call_expires`; another kind is
+  another entry), and a notice from a kind that pauses stops the clock there. `CallGenerator`
+  makes a call (difficulty by weight, a random spot inside the land polygons, a lifetime from its
+  difficulty) and the wait to the next. The agency keeps its own random stream, saved with it, so a
+  reload carries on with the same calls. A game loaded mid-clock starts paused. `GameTime` words
+  times, and `CallColour` gives a call's colour from the share of its time left. The rest draw:
+  `MapPanel` (the map and its dots, and which dot is under a point), `ClockBar` (time, speed
+  buttons, the last notice), `CallDetails`, `MockPanel` for panels not built yet, and
+  `PanelFrame`. The map is data in `content/maps/`, and the numbers are in `config/agency.lua`.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A supply stop restores
   the squad and has no incident. The summary follows the boss incident, or any incident that leaves
@@ -113,7 +130,10 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   and rates rescues. It is tested.
 - `squad.lua`: `Squad` is each hero's profile and their health between incidents. Once every hero is down the mission
   has failed.
-- `scenes/`: one file per scene. A scene owns its camera and world objects. It draws the world
+- `scenes/`: one file per scene. `AgencyScene` is where the game starts, with the map, standings
+  and management panels, and the mission scenes return to it. Until calls can be answered
+  (`ROADMAP.md`, milestone 7), its management panel has a button that starts a mission. A mission
+  scene owns its camera and world objects. It draws the world
   through the camera and its text and controls through a `UiLayer`, including words that belong to
   something in the world, and converts mouse positions to whichever it is testing. It reports what
   happened through a callback given to `new` and does not load other scenes itself.

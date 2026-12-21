@@ -1,0 +1,16 @@
+local GameTime = require("game.agency.game_time")
+
+describe("GameTime", function()
+	it("reads the clock from the start hour", function()
+		assert.are.equal("Day 1, 08:00", GameTime.clock(0, 8))
+		assert.are.equal("Day 1, 09:30", GameTime.clock(90.7, 8))
+		assert.are.equal("Day 2, 02:00", GameTime.clock(18 * 60, 8))
+	end)
+
+	it("words a length of time", function()
+		assert.are.equal("40m", GameTime.length(40))
+		assert.are.equal("5h 20m", GameTime.length(320))
+		assert.are.equal("1h 00m", GameTime.length(60))
+		assert.are.equal("0m", GameTime.length(-5))
+	end)
+end)

@@ -13,7 +13,7 @@ local SummaryScene = require("game.scenes.summary_scene")
 ---@field _squad Squad
 ---@field _scorer Scorer
 ---@field _audio Audio
----@field _onNewMission fun()
+---@field _onMissionDone fun()
 local MissionFlow = class()
 
 ---@param sceneManager SceneManager
@@ -22,9 +22,9 @@ local MissionFlow = class()
 ---@param squad Squad
 ---@param scorer Scorer
 ---@param audio Audio
----@param onNewMission fun() Called when the player asks for another mission
+---@param onMissionDone fun() Called when the player is done with the mission summary
 ---@return MissionFlow
-function MissionFlow.new(sceneManager, map, seed, squad, scorer, audio, onNewMission)
+function MissionFlow.new(sceneManager, map, seed, squad, scorer, audio, onMissionDone)
 	local self = setmetatable({
 		_sceneManager = sceneManager,
 		_map = map,
@@ -32,7 +32,7 @@ function MissionFlow.new(sceneManager, map, seed, squad, scorer, audio, onNewMis
 		_squad = squad,
 		_scorer = scorer,
 		_audio = audio,
-		_onNewMission = onNewMission,
+		_onMissionDone = onMissionDone,
 	}, MissionFlow)
 	return self --[[@as MissionFlow]]
 end
@@ -69,7 +69,7 @@ function MissionFlow:_enterStop(stop)
 				civiliansSaved = self._scorer:getCiviliansSaved(),
 				villainsDefeated = self._scorer:getVillainsDefeated(),
 			})
-			self._sceneManager:load(SummaryScene.new(not down, self._scorer, self._audio, self._onNewMission))
+			self._sceneManager:load(SummaryScene.new(not down, self._scorer, self._audio, self._onMissionDone))
 		else
 			self:showMap()
 		end

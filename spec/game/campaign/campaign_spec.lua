@@ -98,10 +98,39 @@ describe("Campaign", function()
 		noPlayer.playerId = 1234
 		local noPeople = Campaign.new(7):toData()
 		noPeople.people = nil
+		local noAgency = Campaign.new(7):toData()
+		noAgency.agency = nil
 
 		assert.is_nil(Campaign.restore(wrongVersion))
 		assert.is_nil(Campaign.restore(noPlayer))
 		assert.is_nil(Campaign.restore(noPeople))
+		assert.is_nil(Campaign.restore(noAgency))
 		assert.is_not_nil(Campaign.restore(good))
+	end)
+
+	it("keeps the clock and calls through saving and loading", function()
+		local campaign = Campaign.new(7)
+		local agency = campaign:getAgency()
+		agency:setSpeed(5)
+		agency:update(60) -- Until the first call arrives
+		assert.are.equal(1, #agency:getCalls())
+
+		local loaded = throughFile(campaign):getAgency()
+
+		assert.are.equal(agency:getTime(), loaded:getTime())
+		assert.are.same(agency:getCalls(), loaded:getCalls())
+	end)
+
+	it("gives calls IDs that no person or organisation has", function()
+		local campaign = Campaign.new(7)
+		local agency = campaign:getAgency()
+		agency:setSpeed(5)
+		agency:update(60)
+
+		local callId = agency:getCalls()[1].id
+		for _, person in ipairs(campaign:getPlayerPeople()) do
+			assert.are_not.equal(callId, person.id)
+		end
+		assert.are_not.equal(callId, campaign:getPlayerOrganisation().id)
 	end)
 end)

@@ -264,13 +264,33 @@ The agency is about watching over an area, which grows from a neighbourhood to a
 ### Time and calls
 
 - A real-time clock that can be paused and fast-forwarded, and pauses when something important
-  happens. Tasks take in-game minutes or hours.
+  happens. Tasks take in-game minutes or hours. A real second is an in-game minute, and the speeds
+  are pause, normal, 5 times and 20 times, shown as a pause symbol and one, two or three play
+  triangles, with more possible later.
+- Anything that happens at a future time is an event on one schedule: a call arriving or
+  expiring now, and later training, research, scouting or automated missions finishing. Each kind
+  of event says whether it pauses the clock.
 - Calls come in every so often, with a difficulty from 1 to 5. A harder one is a longer mission,
-  from a single incident up to a master plan.
+  from a single incident up to a master plan, and stays open longer: a mugging for hours, a bank
+  heist for about a day.
 - Starting a mission stops the clock, which then jumps forward by the mission's length.
 - A call that is ignored lowers Hope, by less than a failed mission does.
 - An ignored call or failed mission can come back harder. At first that means a higher difficulty in
   the same place.
+
+### The agency screen
+
+A scene of its own, from which missions are started. It is in panels:
+
+- **Map** (top left, the largest): a static map of the area the agency watches, which grows from
+  a neighbourhood to a city to a country. A call is a dot at a random spot on the land. Its size
+  shows its difficulty, and its colour shows how long it has left, from yellow when new through
+  orange to red when about to expire. Selecting it shows its details.
+- **Standings** (bottom left): Hope, Chaos and money, and the other agencies in the area, good and
+  bad, with their standing in the community.
+- **Management** (right): facilities, scouting, training and hiring.
+
+Standings and Management are mocked until the milestones that fill them in (`ROADMAP.md`, Phase 3).
 
 ### Money, Hope and Chaos
 

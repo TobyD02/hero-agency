@@ -13,12 +13,11 @@ Everything refers to everything else by ID.
   version = 1,
   nextId = 14,
   randomState = 8812734,
-  time = 2310,            -- in-game minutes since the start
-  hope = 70, chaos = 20,  -- the world's
+  agency = agency,        -- the clock, the schedule and the open calls
+  hope = 70, chaos = 20,  -- the world's (not built yet)
   playerId = 1,           -- the player's organisation
   organisations = { [1] = organisation },
   people = { [3] = person },
-  calls = { [12] = call },
   relationships = { [3] = { [7] = 0.4, [1] = -0.1 } },  -- from, then to
 }
 ```
@@ -45,8 +44,17 @@ organisation = {
   statWeights = { strength = 1, charisma = 2 },           -- what it looks for in people
 }
 
-call = { id = 12, kind = "robbery", place = "docks", difficulty = 2,
-         expiresAt = 2400, seed = 5519, escalation = 0 }
+agency = {
+  time = 2310,                 -- in-game minutes since the start
+  randomState = 5519,          -- its own random stream, for calls
+  calls = { [12] = call },     -- the open ones
+  schedule = { nextSeq = 3, entries = { event } },
+}
+
+call = { id = 12, difficulty = 2, x = 311.2, y = 140.5,  -- a spot on the area's map
+         arrivedAt = 2200, expiresAt = 2440 }            -- later: kind, seed, escalation
+
+event = { at = 2440, kind = "call_expires", data = { callId = 12 }, seq = 2 }
 ```
 
 - Hero agencies, villain groups and bodies such as a government are all organisations. They differ
@@ -177,9 +185,16 @@ attacks hits harder while there is Focus, and the cheaper does more over a long 
 
 **Calls**
 
-- A real second is an in-game minute, and fast forward is 8 times that.
-- A call arrives every 3 to 6 hours at Chaos 0, shrinking evenly to every 1 to 2 hours at Chaos
-  100. It lasts 6 hours. A stop takes an hour.
+- A real second is an in-game minute, and fast forward is 5 or 20 times that.
+- A call arrives every 1 to 3 hours, with at most 6 open. Chaos will shorten that, which comes with
+  milestone 8. Harder calls last longer and are rarer:
+
+| Difficulty | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Lasts (hours) | 2 | 4 | 8 | 16 | 24 |
+| Chance (weight) | 8 | 5 | 3 | 2 | 1 |
+
+- A stop takes an hour.
 - The highest difficulty on offer is 1 + Chaos ÷ 25, to a most of 5.
 - Difficulty sets the size of each incident too. At 1 it has 3 rooms and no more than 3 villains.
 - A squad is at most 4.
