@@ -28,8 +28,8 @@ local SAVE_RING_WIDTH = 4
 --- Where the ring starts filling: the top of the circle
 local SAVE_RING_START = -math.pi / 2
 local SAVE_COLOUR = { 0.3, 0.9, 0.3 }
---- Left between tiles so that the grid shows
-local TILE_GAP = 1
+local GRID_WIDTH = 1
+local GRID_COLOUR = { 0, 0, 0 }
 local PATH_END_RADIUS = 4
 --- A line needs two points, each an x and a y
 local MIN_LINE_COORDINATES = 4
@@ -110,9 +110,34 @@ function IncidentView:_drawLayout()
 			else
 				love.graphics.setColor(WALL_COLOUR)
 			end
-			love.graphics.rectangle("fill", left, top, TILE - TILE_GAP, TILE - TILE_GAP)
+			love.graphics.rectangle("fill", left, top, TILE, TILE)
 		end
 	end
+
+	self:_drawGrid(width, height)
+end
+
+--- Smoothed lines rather than gaps between the tiles, which a scaled window would draw unevenly
+---@param self IncidentView
+---@param width integer In tiles, as is height
+---@param height integer
+function IncidentView:_drawGrid(width, height)
+	local right, bottom = self._left + width * TILE, self._top + height * TILE
+	local lineWidth = love.graphics.getLineWidth()
+	love.graphics.setColor(GRID_COLOUR)
+	love.graphics.setLineWidth(GRID_WIDTH)
+
+	-- Each line lies just inside the right or bottom edge of its tiles
+	for x = 1, width do
+		local lineX = self._left + x * TILE - GRID_WIDTH / 2
+		love.graphics.line(lineX, self._top, lineX, bottom)
+	end
+	for y = 1, height do
+		local lineY = self._top + y * TILE - GRID_WIDTH / 2
+		love.graphics.line(self._left, lineY, right, lineY)
+	end
+
+	love.graphics.setLineWidth(lineWidth)
 end
 
 ---@param self IncidentView
