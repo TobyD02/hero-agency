@@ -114,6 +114,10 @@ function IncidentScene:onEnter(input)
 	self._sounds = IncidentSounds.new(self._incident, self._audio)
 	self._gameLog = GameLog.new()
 	self._effects = HitEffects.new()
+	-- A rescue's time limit should not run while the player is still looking around
+	if self._stopType == "rescue" then
+		self._incident:togglePause()
+	end
 
 	local bounds = self._view:getBounds()
 	self._camera:setLimits(bounds)

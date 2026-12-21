@@ -75,7 +75,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   resupply.
 - A supply stop revives the squad and restores it to full health. It has no incident to play.
 - A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
-  has a time limit, longer for bigger layouts. Villains ignore civilians for now.
+  has a time limit, longer for bigger layouts. It starts paused, so the time does not run until the
+  player is ready. Villains ignore civilians for now.
 - Layouts have obstacles that limit movement and possibly line of sight. Some may need particular
   abilities to pass.
 - Performance is scored.

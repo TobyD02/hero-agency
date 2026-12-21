@@ -199,7 +199,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   since it was last asked, and each downed hero got up, naming the ability. The scene gives them to `GameLog`, which words them as
   lines that `GameLogPanel` draws, and to `HitEffects`, which holds the flashes and floating words.
   Both go by the incident's time, so they hold while paused. Positions are in tiles. `IncidentView` draws it all in the world, with each
-  hero's name under them. `Incident:update` is the only place time is scaled, by `Clock`'s scale. The scene shows Continue once the
+  hero's name under them. `Incident:update` is the only place time is scaled, by `Clock`'s scale. A rescue's scene starts it paused. The scene shows Continue once the
   incident is won or lost, and
   stores the heroes' health in the squad on the way out. The arrow keys and dragging with the
   middle or right button pan the scene's camera, whose position stays inside the layout. A layout too big to fit starts centred on the selection, and a button
