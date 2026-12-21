@@ -14,6 +14,8 @@ local SpriteSheet = require("core.graphics.sprite_sheet")
 local MissionMapView = class()
 
 local FLOOR_SPACING = 90
+--- The most of the starting height that the floors spread over, so a long map still fits
+local MAP_HEIGHT = 630
 local STOP_SPACING = 180
 local STOP_RADIUS = 30
 local HERO_OFFSET = 40
@@ -64,12 +66,13 @@ function MissionMapView.new(map, heroLook)
 	self._hero = newSprite(spriteSheet, heroLook, HERO_SCALE)
 
 	local floors = map:getFloors()
-	local bottom = (Constants.GAME_HEIGHT + (#floors - 1) * FLOOR_SPACING) / 2
+	local spacing = math.min(FLOOR_SPACING, MAP_HEIGHT / (#floors - 1))
+	local bottom = (Constants.GAME_HEIGHT + (#floors - 1) * spacing) / 2
 
 	for floor, stops in ipairs(floors) do
 		for index, stop in ipairs(stops) do
 			local x = Constants.GAME_WIDTH / 2 + (index - (#stops + 1) / 2) * STOP_SPACING
-			local y = bottom - (floor - 1) * FLOOR_SPACING
+			local y = bottom - (floor - 1) * spacing
 
 			self._positions[stop.id] = Vec2.new(x, y)
 		end

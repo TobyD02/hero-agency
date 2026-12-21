@@ -20,7 +20,7 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 
 ## Randomness
 
-The campaign's own stream, saved with it, gives each mission a seed, which `main.lua` logs. The mission map is generated from it, and each
+Each call gets a seed from the agency's stream when it arrives, which `main.lua` logs when its mission starts. The mission map is generated from it, and each
 stop's layout from the seed derived from it and the stop's ID, so a layout does not depend on the
 order stops are played in. Only what is generated is reproduced: patrols and avoided hits use `math.random`, and a
 fight also depends on frame timing and the player's orders. When debugging a layout, note the logged
@@ -101,8 +101,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   organisation, the people and the campaign's random stream, with IDs taken from one counter. It
   is made from a seed or restored from a save (`restore` refuses one it cannot play), and
   `toData` gives what to write. Only the player's heroes, in the order they joined, are played, up to
-  the squad size. `main.lua` loads it at the start, or makes a new one, and writes it at the start of each
-  mission, which is when the next mission's seed is taken, and on quitting. Nothing in it changes during a mission.
+  the squad size. `main.lua` loads it at the start, or makes a new one, and writes it as each mission
+  starts (without the call answered, so quitting does not bring it back), as it ends and on quitting.
+  Nothing in it changes during a mission.
   The save is `campaign.lua` in LÖVE's save folder (`config/campaign.lua`). It also holds the
   agency's clock and calls (see `agency/`), so quitting mid-clock carries on from the same time. An
   older save version is not played: a new campaign starts. There is no money yet.
@@ -111,17 +112,22 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   lets time pass: an event falls due at its own moment, is handled by its kind in
   `event_kinds.lua` (`call_arrives`, which pauses the clock, and `call_expires`; another kind is
   another entry), and a notice from a kind that pauses stops the clock there. `CallGenerator`
-  makes a call (difficulty by weight, a random spot inside the land polygons, a lifetime from its
-  difficulty) and the wait to the next. The agency keeps its own random stream, saved with it, so a
-  reload carries on with the same calls. A game loaded mid-clock starts paused. `GameTime` words
+  makes a call (difficulty by weight, a kind of that difficulty from `content/calls.lua`, a seed for
+  its mission, a random spot inside the land polygons, a lifetime from its difficulty) and the wait to the next. The agency keeps its own random stream, saved with it, so a
+  reload carries on with the same calls. A game loaded mid-clock starts paused. `answerCall` takes a
+  call off the map, and `passTime` jumps the clock past a mission: everything due in that time
+  happens, nothing stops the clock, and the notice counts the calls that expired and arrived.
+  Calls in an older save that have no kind or seed are dropped. `GameTime` words
   times, and `CallColour` gives a call's colour from the share of its time left. The rest draw:
   `MapPanel` (the map and its dots, and which dot is under a point), `ClockBar` (time, speed
-  buttons, the last notice), `CallDetails`, `MockPanel` for panels not built yet, and
+  buttons, the last notice), `CallDetails` (with the Answer button's place), `MockPanel` for panels not built yet, and
   `PanelFrame`. The map is data in `content/maps/`, and the numbers are in `config/agency.lua`.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
-  the map, squad and scorer, so progress, health and score survive the switch. A supply stop restores
-  the squad and has no incident. The summary follows the boss incident, or any incident that leaves
-  the squad down; `main.lua` makes a new mission from it.
+  the map, squad and scorer, so progress, health and score survive the switch. A mission of a single
+  incident goes straight to it, with no map. A supply stop restores the squad and has no incident.
+  The summary follows the last stop, or any incident that leaves the squad down, and the mission has
+  failed if the squad is down or its single incident was lost. It reports the stops played as the
+  mission ends, from which `main.lua` moves the agency's clock on.
 - Sounds: `main.lua` makes one `Audio`, starts the music and passes it through `MissionFlow` to the
   scenes, which play a click for their buttons. In an incident, `IncidentSounds` compares health,
   saved civilians and the outcome with what it last saw, and plays what has changed, so the rules
@@ -131,15 +137,16 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `squad.lua`: `Squad` is each hero's profile and their health between incidents. Once every hero is down the mission
   has failed.
 - `scenes/`: one file per scene. `AgencyScene` is where the game starts, with the map, standings
-  and management panels, and the mission scenes return to it. Until calls can be answered
-  (`ROADMAP.md`, milestone 7), its management panel has a button that starts a mission. A mission
+  and management panels, and the mission scenes return to it. Answering the selected call starts its
+  mission. A mission
   scene owns its camera and world objects. It draws the world
   through the camera and its text and controls through a `UiLayer`, including words that belong to
   something in the world, and converts mouse positions to whichever it is testing. It reports what
   happened through a callback given to `new` and does not load other scenes itself.
-- `mission_map/`: `MissionMap` generates the stops, arranged in floors from a start to a boss, and
-  holds the current one and each stop's incident outcome. One floor is all rescues. Supply stops
-  go one to a floor, on floors that aren't next to each other, and the rest are combat or rescue by
+- `mission_map/`: `MissionPlan` turns a call into its map and incident size, by its difficulty
+  (`config/mission.lua`). `MissionMap` generates the stops, arranged in floors from a start to one
+  last stop (a boss at difficulty 4 and 5), and holds the current one and each stop's incident
+  outcome. One floor is all rescues. Maps long enough have supply stops, on floors that aren't next to each other, and the rest are combat or rescue by
   their weights in `game/config/mission.lua`. It draws nothing, so it is tested. `MissionMapView` draws it in the world
   and finds the stop under the mouse, which it labels with its type. `SquadPanel` lists each
   hero's name, health and stats.
@@ -178,7 +185,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   tile is in. `Generator` makes
   those rows at random for each incident: a start room, then more rooms from `room_set.lua` (written
   by hand in `rooms/`, in the format of `room.lua`), each added at a free doorway of one already
-  placed, on a grid of cells. Only one room is added to the start room. It keeps the boss place in
+  placed, on a grid of cells. The number of rooms and the most villains come from the call's
+  difficulty, and villain places over that are left as floor. Only one room is added to the start room. It keeps the boss place in
   one of the rooms furthest from the start, only in the boss incident, and that room has no villains.
   `Arrangement` joins the placed rooms, opening the doorways that make up the tree and walling up the
   rest. `Visibility` records the rooms a hero has been in: those next to them are drawn dimmed and the rest

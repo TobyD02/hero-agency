@@ -6,8 +6,8 @@ local MissionStop = require("game.mission_map.mission_stop")
 --- Returns a whole number from `min` to `max`, like `math.random`
 ---@alias RandomInteger fun(min: integer, max: integer): integer
 
---- A branching route of stops arranged in floors, from a single start to a single boss.
---- Holds no drawing state.
+--- A branching route of stops arranged in floors, from a single start to a single last stop, which
+--- may be a boss. Holds no drawing state.
 ---@class MissionMap
 ---@field _stops table<number, MissionStop>
 ---@field _floors MissionStop[][] Start floor first, each floor ordered left to right
@@ -78,18 +78,22 @@ local function connectFloors(lower, upper, random)
 end
 
 --- Generates a map with the current stop at the start
----@param floorCount integer Including the start and boss floors, at least 2
+---@param floorCount integer Including the start and last floors, at least 2
 ---@param random RandomInteger
+---@param lastType MissionStopType? What the last stop is. Left out, combat or rescue.
 ---@return MissionMap
-function MissionMap.new(floorCount, random)
+function MissionMap.new(floorCount, random, lastType)
 	local self = setmetatable({ _stops = {}, _floors = {} }, MissionMap) --[[@as MissionMap]]
 
 	local nextStopId = 1
 
-	-- One floor between start and boss is all rescues, so that every route has one
+	-- One floor between start and last is all rescues, so that every route has one
 	local rescueFloor = floorCount > 2 and random(2, floorCount - 1)
 	-- Only one stop on each of these, so a route can't have more supply stops than there are floors
-	local supplyFloors = chooseSupplyFloors(floorCount, rescueFloor, random)
+	local supplyFloors = {}
+	if floorCount - 1 >= config.minStopsForSupply then
+		supplyFloors = chooseSupplyFloors(floorCount, rescueFloor, random)
+	end
 
 	for floor = 1, floorCount do
 		local stopCount = 1
@@ -105,7 +109,7 @@ function MissionMap.new(floorCount, random)
 			if floor == 1 then
 				stopType = "start"
 			elseif floor == floorCount then
-				stopType = "boss"
+				stopType = lastType or randomStopType(random)
 			elseif floor == rescueFloor then
 				stopType = "rescue"
 			elseif index == supplyIndex then

@@ -1,5 +1,4 @@
 local characters = require("game.config.characters")
-local config = require("game.config.incident")
 local Generator = require("game.incident.generator")
 local grid = require("game.incident.room")
 local Layout = require("game.incident.layout")
@@ -10,13 +9,17 @@ local roomSet = require("game.incident.room_set")
 --- Enough layouts to meet every room in many places
 local SEEDS = 200
 
+--- Any number of rooms, with every villain place filled
+---@type MissionSize
+local SIZE = { minStops = 1, maxStops = 1, boss = false, minRooms = 3, maxRooms = 6, maxVillains = 1000 }
+
 ---@param stopType MissionStopType
 ---@param seed integer
 ---@return Layout
 ---@return GeneratedLayout
 local function generate(stopType, seed)
 	math.randomseed(seed)
-	local generated = Generator.generate(stopType, roomSet, math.random)
+	local generated = Generator.generate(stopType, roomSet, SIZE, math.random)
 	return Layout.new(generated.rows), generated
 end
 
@@ -70,8 +73,8 @@ describe("Generator", function()
 			local layout = generate("rescue", seed)
 
 			assert.are.equal(8, #layout:getStarts())
-			assert.is_true(#layout:getVillainStarts() >= config.minRooms - 1)
-			assert.is_true(#layout:getCivilianStarts() >= config.minRooms - 1)
+			assert.is_true(#layout:getVillainStarts() >= SIZE.minRooms - 1)
+			assert.is_true(#layout:getCivilianStarts() >= SIZE.minRooms - 1)
 			assert.is_nil(layout:getBossStart())
 		end
 	end)
@@ -112,17 +115,29 @@ describe("Generator", function()
 		math.randomseed(1)
 
 		-- The fewest rooms, then the first of every choice
-		local generated = Generator.generate("rescue", set, function(min)
+		local generated = Generator.generate("rescue", set, SIZE, function(min)
 			return min
 		end)
 
-		assert.are.equal((config.minRooms - 1) * room.time, generated.rescueTime)
+		assert.are.equal((SIZE.minRooms - 1) * room.time, generated.rescueTime)
+	end)
+
+	it("has no more villains than the size allows, besides the boss", function()
+		local size = { minStops = 1, maxStops = 1, boss = false, minRooms = 6, maxRooms = 6, maxVillains = 3 }
+
+		for seed = 1, SEEDS do
+			local generated = Generator.generate("boss", roomSet, size, Random.new(seed):asFunction())
+			local layout = Layout.new(generated.rows)
+
+			assert.are.equal(3, #layout:getVillainStarts(), "seed " .. seed)
+			assert.is_not_nil(layout:getBossStart())
+		end
 	end)
 
 	it("makes the same layout from the same seed", function()
 		for _, stopType in ipairs({ "combat", "rescue", "boss" }) do
-			local first = Generator.generate(stopType, roomSet, Random.new(5):asFunction())
-			local again = Generator.generate(stopType, roomSet, Random.new(5):asFunction())
+			local first = Generator.generate(stopType, roomSet, SIZE, Random.new(5):asFunction())
+			local again = Generator.generate(stopType, roomSet, SIZE, Random.new(5):asFunction())
 
 			assert.are.same(first, again)
 		end

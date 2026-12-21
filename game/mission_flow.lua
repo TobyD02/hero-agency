@@ -10,31 +10,52 @@ local SummaryScene = require("game.scenes.summary_scene")
 ---@field _sceneManager SceneManager
 ---@field _map MissionMap
 ---@field _seed integer The mission's, which each stop's own seed is made from
+---@field _size MissionSize
 ---@field _squad Squad
 ---@field _scorer Scorer
 ---@field _audio Audio
+---@field _onMissionEnd fun(stopsPlayed: integer)
 ---@field _onMissionDone fun()
+---@field _stopsPlayed integer Supply stops included
 local MissionFlow = class()
 
 ---@param sceneManager SceneManager
----@param map MissionMap
+---@param plan MissionPlan
 ---@param seed integer The one the map was made from
 ---@param squad Squad
 ---@param scorer Scorer
 ---@param audio Audio
+---@param onMissionEnd fun(stopsPlayed: integer) Called as the mission ends, before its summary
 ---@param onMissionDone fun() Called when the player is done with the mission summary
 ---@return MissionFlow
-function MissionFlow.new(sceneManager, map, seed, squad, scorer, audio, onMissionDone)
+function MissionFlow.new(sceneManager, plan, seed, squad, scorer, audio, onMissionEnd, onMissionDone)
 	local self = setmetatable({
 		_sceneManager = sceneManager,
-		_map = map,
+		_map = plan.map,
+		_size = plan.size,
 		_seed = seed,
 		_squad = squad,
 		_scorer = scorer,
 		_audio = audio,
+		_onMissionEnd = onMissionEnd,
 		_onMissionDone = onMissionDone,
+		_stopsPlayed = 0,
 	}, MissionFlow)
 	return self --[[@as MissionFlow]]
+end
+
+--- A mission of a single incident goes straight to it, and any other to its map
+---@param self MissionFlow
+function MissionFlow:begin()
+	local floors = self._map:getFloors()
+	if #floors > 2 then
+		self:showMap()
+		return
+	end
+
+	local stop = floors[2][1]
+	self._map:moveTo(stop.id)
+	self:_enterStop(stop)
 end
 
 ---@param self MissionFlow
@@ -46,30 +67,34 @@ function MissionFlow:showMap()
 end
 
 --- A supply stop restores the squad and stays on the map. Any other stop is an incident. The mission ends
---- with the boss incident, or once the squad is down.
+--- with the last stop, or once the squad is down. It is failed if the squad is down, or if it was a
+--- single incident and that was lost.
 ---@param self MissionFlow
 ---@param stop MissionStop
 function MissionFlow:_enterStop(stop)
 	Log.info("Entered stop", { id = stop.id, type = stop.type })
+	self._stopsPlayed = self._stopsPlayed + 1
 	if stop.type == "supply" then
 		self._squad:restore()
 		return
 	end
 
 	local random = Random.new(Random.derive(self._seed, stop.id)):asFunction()
-	self._sceneManager:load(IncidentScene.new(stop.type, random, self._squad, self._audio, function(outcome, events)
+	self._sceneManager:load(IncidentScene.new(stop.type, random, self._size, self._squad, self._audio, function(outcome, events)
 		self._map:finishCurrentStop(outcome)
 		self._scorer:record(events)
 
 		local down = self._squad:isDown()
-		if down or stop.type == "boss" then
+		if down or #stop.connections == 0 then
+			local completed = not down and (#self._map:getFloors() > 2 or outcome == "won")
 			Log.info("Mission ended", {
-				completed = not down,
+				completed = completed,
 				points = self._scorer:getPoints(),
 				civiliansSaved = self._scorer:getCiviliansSaved(),
 				villainsDefeated = self._scorer:getVillainsDefeated(),
 			})
-			self._sceneManager:load(SummaryScene.new(not down, self._scorer, self._audio, self._onMissionDone))
+			self._onMissionEnd(self._stopsPlayed)
+			self._sceneManager:load(SummaryScene.new(completed, self._scorer, self._audio, self._onMissionDone))
 		else
 			self:showMap()
 		end

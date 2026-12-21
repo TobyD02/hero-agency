@@ -22,6 +22,7 @@ local Scorer = require("game.scorer")
 ---@class IncidentScene : Scene
 ---@field _stopType MissionStopType
 ---@field _layoutRandom RandomInteger What the layout is generated with
+---@field _size MissionSize
 ---@field _squad Squad
 ---@field _audio Audio
 ---@field _sounds IncidentSounds
@@ -80,14 +81,16 @@ local HELP = {
 
 ---@param stopType MissionStopType
 ---@param layoutRandom RandomInteger Seeded for this stop
+---@param size MissionSize
 ---@param squad Squad
 ---@param audio Audio
 ---@param onFinished fun(outcome: IncidentOutcome, events: IncidentEvent[]) Called once the squad's health is stored
 ---@return IncidentScene
-function IncidentScene.new(stopType, layoutRandom, squad, audio, onFinished)
+function IncidentScene.new(stopType, layoutRandom, size, squad, audio, onFinished)
 	local self = setmetatable(Scene.new(), IncidentScene) --[[@as IncidentScene]]
 	self._stopType = stopType
 	self._layoutRandom = layoutRandom
+	self._size = size
 	self._squad = squad
 	self._audio = audio
 	self._onFinished = onFinished
@@ -103,7 +106,7 @@ end
 ---@param input Input
 function IncidentScene:onEnter(input)
 	self._input = input
-	local generated = Generator.generate(self._stopType, roomSet, self._layoutRandom)
+	local generated = Generator.generate(self._stopType, roomSet, self._size, self._layoutRandom)
 	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
 	self._view = IncidentView.new(self._incident, self._squad)
 	local uiWidth, uiHeight = self._ui:getSize()

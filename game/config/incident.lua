@@ -10,9 +10,6 @@ return {
 	saveTime = 4,
 	--- Share of the civilians that must be saved for a rescue to be won
 	rescuePassShare = 0.5,
-	--- Fewest and most rooms in a layout, the start room included
-	minRooms = 3,
-	maxRooms = 6,
 	--- Shortest and longest rest, in seconds, of a patrolling villain that has got where it was going
 	patrolShortestRest = 1,
 	patrolLongestRest = 3,

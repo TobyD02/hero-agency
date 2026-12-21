@@ -26,7 +26,7 @@ local RESULTS_TOP = -100
 local LINE_HEIGHT = 28
 local BUTTON_TOP = 40
 
----@param completed boolean Whether the boss was beaten, rather than the squad going down
+---@param completed boolean Whether the mission was won, rather than failed
 ---@param scorer Scorer
 ---@param audio Audio
 ---@param onMissionDone fun()
