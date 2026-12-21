@@ -156,7 +156,7 @@ Each milestone is one PR, with a commit for each step in it.
 
 **Hidden rooms**
 
-- An open doorway shows nothing of the room beyond.
+- The walls and floor of a room next to an entered one show dimmed, without who is in it.
 - A room stays shown once a hero has entered it.
 - Villains in a hidden room wait, and heroes don't go after them by themselves, so only the player's
   orders explore.

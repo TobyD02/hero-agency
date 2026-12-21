@@ -40,6 +40,9 @@ local ACTION_MARK_RAISE = 2
 
 local FLOOR_COLOUR = { 0.16, 0.16, 0.18 }
 local WALL_COLOUR = { 0.45, 0.42, 0.4 }
+--- For rooms seen from next door but not entered
+local DIM_FLOOR_COLOUR = { 0.09, 0.09, 0.1 }
+local DIM_WALL_COLOUR = { 0.22, 0.2, 0.2 }
 local TARGET_COLOUR = { 0.9, 0.25, 0.2 }
 local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
 local HEALTH_COLOUR = { 0.3, 0.75, 0.3 }
@@ -113,8 +116,12 @@ function IncidentView:_drawLayout()
 		for x = 1, width do
 			local left, top = self._left + (x - 1) * TILE, self._top + (y - 1) * TILE
 
-			if self._incident:isRevealed(x, y) then
-				love.graphics.setColor(layout:isWalkable(x, y) and FLOOR_COLOUR or WALL_COLOUR)
+			local revealed = self._incident:isRevealed(x, y)
+
+			if revealed or self._incident:isGlimpsed(x, y) then
+				local floor = revealed and FLOOR_COLOUR or DIM_FLOOR_COLOUR
+				local wall = revealed and WALL_COLOUR or DIM_WALL_COLOUR
+				love.graphics.setColor(layout:isWalkable(x, y) and floor or wall)
 				love.graphics.rectangle("fill", left, top, TILE, TILE)
 			end
 		end

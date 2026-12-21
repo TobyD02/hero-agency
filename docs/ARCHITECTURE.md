@@ -92,7 +92,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   placed, on a grid of cells. Only one room is added to the start room. It keeps the boss place in
   one of the rooms furthest from the start, only in the boss incident, and that room has no villains.
   `Arrangement` joins the placed rooms, opening the doorways that make up the tree and walling up the
-  rest. `Incident` records the rooms a hero has been in: the rest are not drawn, villains there
+  rest. `Incident` records the rooms a hero has been in: those next to them are drawn dimmed and the rest
+  not at all. In a room not entered, nobody is drawn, villains
   don't act, and neither a click nor a hero's own choice of enemy finds anyone there. A rescue also has `Civilian`s and a time
   limit, the rooms' times added together: a save order sends a hero to stand next to one until the save is done, and it ends when
   everyone is saved or time runs out, won if enough were. The boss incident adds a boss to the

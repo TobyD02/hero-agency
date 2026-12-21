@@ -18,6 +18,7 @@ local Vec2 = require("core.math.vec2")
 ---@field _civilians Civilian[] Only rescues have any
 ---@field _timeLeft number? Seconds left, in a rescue
 ---@field _revealed table<integer, boolean> The rooms a hero has entered
+---@field _glimpsed table<integer, boolean> The rooms next to one of those, entered or not
 ---@field _selected Unit[] The heroes that orders go to
 ---@field _paused boolean
 ---@field _slowed boolean
@@ -118,6 +119,7 @@ function Incident.new(layout, squad, stopType, rescueTime)
 		_civilians = civilians,
 		_timeLeft = timeLeft,
 		_revealed = {},
+		_glimpsed = {},
 		_selected = {},
 		_paused = false,
 		_slowed = false,
@@ -200,8 +202,8 @@ function Incident:getSelectedCentre()
 	end
 end
 
---- Whether a hero has entered the room that a point given in tiles is in. Nothing else of a layout
---- is shown, and whoever is there does nothing and cannot be picked out.
+--- Whether a hero has entered the room that a point given in tiles is in. Whoever is in any other
+--- room is not shown, does nothing and cannot be picked out.
 ---@param self Incident
 ---@param x number
 ---@param y number
@@ -209,6 +211,17 @@ end
 function Incident:isRevealed(x, y)
 	local room = self._layout:getRoom(math.floor(x + 0.5), math.floor(y + 0.5))
 	return room ~= nil and self._revealed[room] == true
+end
+
+--- Whether the room at a point given in tiles can be walked into from a revealed one but has not
+--- been entered, so only its walls and floor are shown
+---@param self Incident
+---@param x number
+---@param y number
+---@return boolean
+function Incident:isGlimpsed(x, y)
+	local room = self._layout:getRoom(math.floor(x + 0.5), math.floor(y + 0.5))
+	return room ~= nil and self._glimpsed[room] == true and not self._revealed[room]
 end
 
 --- Reveals the rooms the heroes are in
@@ -220,6 +233,9 @@ function Incident:_revealRooms()
 
 		if room and not self._revealed[room] then
 			self._revealed[room] = true
+			for neighbour in pairs(self._layout:getNeighbours(room)) do
+				self._glimpsed[neighbour] = true
+			end
 			Log.debug("Room revealed", { room = room, by = hero:getName() })
 		end
 	end

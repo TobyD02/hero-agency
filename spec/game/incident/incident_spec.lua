@@ -622,6 +622,23 @@ describe("Incident hidden rooms", function()
 		assert.is_false(incident:isRevealed(villainX, 1))
 	end)
 
+	it("glimpses only the rooms next to a revealed one", function()
+		local width = grid.cellWidth
+		local rows = { "@" .. string.rep(".", width * 3 - 1) }
+		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2, ["3,1"] = 3 })
+		local three = Incident.new(layout, Squad.new(1), "combat")
+
+		assert.is_false(three:isGlimpsed(1, 1))
+		assert.is_true(three:isGlimpsed(width + 1, 1))
+		assert.is_false(three:isGlimpsed(width * 2 + 1, 1))
+
+		three:orderMove(Vec2.new(width + 1, 1))
+		three:update(10)
+
+		assert.is_false(three:isGlimpsed(width + 1, 1))
+		assert.is_true(three:isGlimpsed(width * 2 + 1, 1))
+	end)
+
 	it("keeps those in a hidden room still, unnoticed and not to be picked out", function()
 		incident:update(5)
 
