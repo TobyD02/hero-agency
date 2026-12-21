@@ -17,10 +17,38 @@ local MissionMap = class()
 ---@param random RandomInteger
 ---@return MissionStopType
 local function randomStopType(random)
-	---@type MissionStopType[]
-	local stopTypes = { "combat", "rescue", "supply" }
+	local roll = random(1, config.combatWeight + config.rescueWeight)
 
-	return stopTypes[random(1, #stopTypes)]
+	return roll <= config.combatWeight and "combat" or "rescue"
+end
+
+--- The floors that get a supply stop. No two are next to each other, so no route has two in a row.
+--- The first floor after the start is left out, as the squad is still unhurt there.
+---@param floorCount integer
+---@param rescueFloor integer|false
+---@param random RandomInteger
+---@return table<integer, boolean>
+local function chooseSupplyFloors(floorCount, rescueFloor, random)
+	local candidates = {}
+	for floor = 3, floorCount - 1 do
+		if floor ~= rescueFloor then
+			table.insert(candidates, floor)
+		end
+	end
+
+	local chosen = {}
+	local wanted = math.max(1, math.floor(floorCount / config.floorsPerSupply))
+
+	while wanted > 0 and #candidates > 0 do
+		local floor = table.remove(candidates, random(1, #candidates)) --[[@as integer]]
+
+		if not chosen[floor - 1] and not chosen[floor + 1] then
+			chosen[floor] = true
+			wanted = wanted - 1
+		end
+	end
+
+	return chosen
 end
 
 --- Connects two neighbouring floors so that every stop has a way up and a way in,
@@ -60,6 +88,8 @@ function MissionMap.new(floorCount, random)
 
 	-- One floor between start and boss is all rescues, so that every route has one
 	local rescueFloor = floorCount > 2 and random(2, floorCount - 1)
+	-- Only one stop on each of these, so a route can't have more supply stops than there are floors
+	local supplyFloors = chooseSupplyFloors(floorCount, rescueFloor, random)
 
 	for floor = 1, floorCount do
 		local stopCount = 1
@@ -67,6 +97,7 @@ function MissionMap.new(floorCount, random)
 			stopCount = random(config.minStopsPerFloor, config.maxStopsPerFloor)
 		end
 
+		local supplyIndex = supplyFloors[floor] and random(1, stopCount)
 		self._floors[floor] = {}
 
 		for index = 1, stopCount do
@@ -77,6 +108,8 @@ function MissionMap.new(floorCount, random)
 				stopType = "boss"
 			elseif floor == rescueFloor then
 				stopType = "rescue"
+			elseif index == supplyIndex then
+				stopType = "supply"
 			else
 				stopType = randomStopType(random)
 			end

@@ -36,6 +36,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 
 - A generated, branching map in the style of Slay the Spire, ending in a final boss incident.
 - The player sees the whole map at the start and plans a route.
+- Combat is the most common stop and rescue less so. Supply stops are scarce: never two in a row,
+  and a route passes at most one or two, depending on the map's size.
 - Each stop has a type with its own character, such as:
   - **Combat**: fight villains.
   - **Rescue**: get civilians out of danger (a fire, or villains).
