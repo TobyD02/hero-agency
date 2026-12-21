@@ -19,6 +19,7 @@ local Scorer = require("game.scorer")
 ---@field _squad Squad
 ---@field _onFinished fun(outcome: IncidentOutcome, events: IncidentEvent[])
 ---@field _continueButton Button Shown once the incident is decided
+---@field _centreButton Button Returns the camera to the selected heroes. Hidden once the incident is decided.
 ---@field _mouseX number
 ---@field _mouseY number
 ---@field _input Input
@@ -26,12 +27,16 @@ local Scorer = require("game.scorer")
 ---@field _actionBar ActionBar Hidden once the incident is decided
 ---@field _view IncidentView
 ---@field _camera Camera
----@field _ui UiLayer Its coordinates are used for the action bar, the button and the text
+---@field _ui UiLayer Its coordinates are used for the action bar, the buttons and the text
 local IncidentScene = class(Scene)
 
 local BUTTON_WIDTH = 160
 local BUTTON_HEIGHT = 48
 local BUTTON_GAP = 24
+local CENTRE_WIDTH = 110
+local CENTRE_HEIGHT = 40
+--- From the window's right and bottom edges, in line with the action bar
+local CENTRE_GAP = 16
 local TITLE_TOP = 20
 local STATUS_TOP = 34
 local TIME_LEFT_TOP = 48
@@ -117,6 +122,9 @@ function IncidentScene:resize(width, height)
 	self._actionBar = ActionBar.new(uiWidth, uiHeight)
 	local bounds = Rect.new((uiWidth - BUTTON_WIDTH) / 2, uiHeight - BUTTON_HEIGHT - BUTTON_GAP, BUTTON_WIDTH, BUTTON_HEIGHT)
 	self._continueButton = Button.new(bounds, "Continue", look.buttonColours)
+	local centreLeft, centreTop = uiWidth - CENTRE_WIDTH - CENTRE_GAP, uiHeight - CENTRE_HEIGHT - CENTRE_GAP
+	local centreBounds = Rect.new(centreLeft, centreTop, CENTRE_WIDTH, CENTRE_HEIGHT)
+	self._centreButton = Button.new(centreBounds, "Centre", look.buttonColours)
 end
 
 --- A window position in tiles
@@ -168,6 +176,11 @@ function IncidentScene:_drawUi()
 			heal = self._input:nameOf("heal"),
 		}
 		self._actionBar:draw(self._incident:countSelectedActions(), keys, mouseX, mouseY)
+
+		local key = self._input:nameOf("centre")
+		local disabled = not self._incident:getSelectedCentre()
+		self._centreButton:setLabel(key and key .. ": Centre" or "Centre")
+		self._centreButton:draw(not disabled and self._centreButton:contains(mouseX, mouseY), disabled)
 	end
 
 	love.graphics.setColor(look.textColour)
@@ -198,7 +211,17 @@ function IncidentScene:_setAction(action)
 	end
 end
 
---- A click uses the action bar, selects or gives an order
+--- Whether a window position is on a control, so that a click there is not one on the world
+---@param self IncidentScene
+---@param x number
+---@param y number
+---@return boolean
+function IncidentScene:_onControls(x, y)
+	local uiX, uiY = self._ui:fromScreen(x, y)
+	return self._actionBar:covers(uiX, uiY) or self._centreButton:contains(uiX, uiY)
+end
+
+--- A click uses a control, selects or gives an order
 ---@param self IncidentScene
 ---@param x number
 ---@param y number
@@ -207,11 +230,13 @@ function IncidentScene:_click(x, y)
 		return
 	end
 
-	local uiX, uiY = self._ui:fromScreen(x, y)
-	if self._actionBar:covers(uiX, uiY) then
+	if self:_onControls(x, y) then
+		local uiX, uiY = self._ui:fromScreen(x, y)
 		local action = self._actionBar:actionAt(uiX, uiY)
 		if action then
 			self:_setAction(action)
+		elseif self._centreButton:contains(uiX, uiY) then
+			self:_centreOnSelected()
 		end
 		return
 	end
@@ -238,7 +263,7 @@ end
 ---@param y number
 function IncidentScene:_toggleSelect(x, y)
 	local hero = self._incident:heroAt(self:_toTiles(x, y))
-	if not hero then
+	if not hero or self:_onControls(x, y) then
 		self:_click(x, y)
 		return
 	end
@@ -262,6 +287,8 @@ function IncidentScene:command(command)
 		self._incident:togglePause()
 	elseif name == "slow" then
 		self._incident:toggleSlow()
+	elseif name == "centre" then
+		self:_centreOnSelected()
 	elseif name == "select_all" then
 		self._incident:toggleSelectAll()
 	elseif name == "attack" or name == "block" or name == "heal" then

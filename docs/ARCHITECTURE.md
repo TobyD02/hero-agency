@@ -93,7 +93,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   a rescue finished) without scoring it. Positions are in tiles. `IncidentView` draws it all in the world. `Incident:update` is the only place time is scaled. The scene shows Continue once the
   incident is won or lost, and
   stores the heroes' health in the squad on the way out. The arrow keys and dragging with the
-  middle or right button pan the scene's camera, whose position stays inside the layout. A layout too big to fit starts centred on the selection. A hero with no health starts down.
+  middle or right button pan the scene's camera, whose position stays inside the layout. A layout too big to fit starts centred on the selection, and a button
+  returns there. A hero with no health starts down.
 
 ## Tests
 
