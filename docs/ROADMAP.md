@@ -103,7 +103,8 @@ starts with.
 | 2 | **People** (done) | Heroes are generated with names and six stats, incidents play them from profiles, and the two heroes can be told apart and their stats read. |
 | 3 | **Abilities** (done) | Attack, block and heal are abilities in data. A hero has the basic strike and one other, and can only do what those allow. |
 | - | **Game log** (done) | An incident shows a log of what happens, naming who did what to whom, with which ability and how much it did, such as "Toby used Punch on villain 3 for 12". Hits, misses, blocks and healing also show on the characters. |
-| 4 | **Priorities** | The action bar is a priority bar (fight, objective, support), and heroes pick abilities and targets to suit. |
+| 4 | **Priorities** | The action bar is a priority bar (fight, support, objective). Every hero has the three basic abilities, uses the active one for the priority (to fight, an attack or a block) and picks targets to suit. |
+| - | **Ability resource** | Abilities cost a resource that builds back, and the player chooses each hero's active abilities (After the MVP, Ability resource). |
 | 5 | **Saving** | The heroes are in a campaign state that is saved, belonging to the player's organisation, and are the same after quitting. |
 
 **Phase 3, Agency**: ends with the whole loop, from a solo hero to a team.
@@ -116,6 +117,10 @@ starts with.
 | 9 | **Team** | Heroes can be hired, are paid wages, and are picked for each mission. |
 | 10 | **Growth** | Heroes gain experience and levels, the player spends stat points, and milestones offer abilities. |
 | 11 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
+
+Priorities also makes basic first aid only stabilise. Proposed, not yet agreed: it adds a stronger
+block and a real healing ability, and each new hero gets one of those or Punch, as Guard and First aid
+become basics.
 
 **Later phases**, each broken into milestones like these when the one before it is done.
 
@@ -139,15 +144,16 @@ over time, so a powerful ability can't be used all the time.
 - A powerful ability might cost something like 90.
 - The basic strike is an ordinary ability that every hero is given, with a cost and scaling like any
   other. Nothing is free.
-- A hero can have several abilities of one kind, such as two attacks. The player assigns which is
-  active, which needs more UI than the action bar.
+- A hero can have several abilities for one priority, such as two attacks and a block. The player
+  assigns which is active (`DESIGN.md`, Abilities and priorities), which needs more UI than the action bar.
+- Blocking costs the resource only when it mitigates a hit, and less than attacking does. It doesn't
+  slow the building back, so a hero can still block while it builds.
 - It shows as a second bar by the health bar, in its own colour.
 - A hero with too little for their ability queues it until they have enough, much as in World of
   Warcraft. Villains are held back the same way, so running dry needs no free attack.
-- To decide: its name, which stat, what guarding costs (once, or while held), whether villains have
-  it, and whether it carries over between incidents.
-- To decide: when. It bears on Priorities (milestone 4 of the plan), where heroes start picking
-  abilities for themselves.
+- To decide: its name, which stat, whether villains have it, and whether it carries over between
+  incidents.
+- Comes after Priorities (milestone 4 of the plan), which doesn't depend on costs.
 
 ### Ability experience
 

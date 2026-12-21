@@ -70,7 +70,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Characters act on their own from priorities and skills. The player steps in with orders such as
   "guard this civilian" or "attack this villain". An order comes before a character's own choices
   until it is done, and then they act on their own again. Several heroes can be ordered at once.
-- A hero who goes down stays down, and can be revived later at a resupply.
+- A hero who goes down stays down until someone gives them first aid (Abilities and priorities,
+  below; not built yet) or they are revived at a resupply.
 - A supply stop revives the squad and restores it to full health. It has no incident to play.
 - A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
   has a time limit, longer for bigger layouts. Villains ignore civilians for now.
@@ -128,16 +129,26 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
 ### Abilities and priorities
 
 - A person's abilities decide what they can do. The first kinds are offensive, defensive and
-  support (such as healing).
+  support (such as healing). Later there are buffs to someone's defence or damage, which are
+  support, and utility such as a taunt that makes enemies go for the user.
+- New abilities should be easy to add.
 - An ability has a power, and the stats of whoever uses it decide how much it does. A powerful
   punch does little for a weak hero, and a great deal once their Strength has grown. A recruit's
   potential is in abilities they cannot yet make the most of.
-- Everyone has a weak basic strike and can save civilians. Anything more takes an ability, so not
-  everyone can do everything, and who is on the team matters.
+- Everyone can save civilians and has three basic abilities: a strike, a block and first aid. They
+  are the weakest there are, the least that does each job.
+- A person's other abilities are generated. These tend to lean them towards a speciality, though
+  not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
-- What they choose to do by themselves is a **priority**: fighting villains, the objective (such as
-  saving civilians) or supporting other heroes. This replaces the actions below.
+- What they do by themselves is a **priority**: fight, support, or the objective (such as saving
+  civilians). Support covers every ability used on friendlies, such as first aid, healing and buffs. This replaces the actions below.
+- The priority says what to do, and the player picks which ability does it. Each hero has one active
+  ability for fighting and one for support, which the player can change during an incident.
+- Blocking is not a priority. A fighting hero's active ability may be an attack or a defensive one,
+  so a player might make a block active while the resource builds, then switch to a costly attack.
+- Basic first aid only stabilises: it gets a downed person back up on 1 health. Every other healing
+  ability does that too, and also restores health, and may give buffs.
 
 ### Growth
 
@@ -293,6 +304,8 @@ These keep the short-term work open to the later systems.
 
 ## Open questions
 
+- Could abilities be generated, rather than only written by hand? A save holds an ability's ID, so
+  a generated one would have to be saved whole.
 - Whether armour and other things add to defence, or reduce damage in their own way.
 - Can villains be captured as well as killed in the first version? *Proposed:* defeat only.
 - How far should a hero look for villains by themselves? Now 7 tiles of walking
