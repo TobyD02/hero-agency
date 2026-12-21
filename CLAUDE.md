@@ -8,7 +8,7 @@ Read `docs/DESIGN.md` before building a feature and `docs/ROADMAP.md` for what c
 
 - Run the game: `love .`
 - Run tests: `luarocks --lua-version=5.1 --tree=lua_modules test` (first time, add `--prepare` to install).
-- Check types, annotations and that this file has all its sections: `scripts/check.sh` (needs `lua-language-server` and `jq`).
+- Check types, annotations, code rules and that this file has all its sections: `scripts/check.sh` (needs `lua-language-server` and `jq`).
   `README.md` lists the type stubs it expects.
 
 ## Layout
@@ -24,7 +24,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Rules
 
-- Lua conventions are in `.claude/rules/lua.md`.
+- Lua conventions are in `.claude/rules/lua.md`, design rules in `.claude/rules/architecture.md`.
 - Run `scripts/check.sh` before saying work is done. It must print `check: ok`.
 - Run the tests before saying work is done. Tests run without LÖVE, so they can't call `love.*`.
 - For anything visible, run the game, or say that you haven't.
@@ -53,6 +53,6 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Incident generation is done (`docs/ROADMAP.md`); room times, villain numbers and patrols are untuned.
-- Next: unordered, so ask: Combat timer, Incident difficulty, Telling sides apart or Visual upgrades.
-- Balancing is parked: the MVP was about the game loop.
+- Coding standards are in (`.claude/rules/architecture.md`). Next: split `game/incident/incident.lua`
+  and remove its exception in `scripts/check.sh`.
+- Then audio in `core/`. The long-term plan is a draft to work through (`docs/ROADMAP.md`).
