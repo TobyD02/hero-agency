@@ -14,11 +14,47 @@ local Squad = require("game.squad")
 local Scorer = require("game.scorer")
 
 local sceneManager = SceneManager.new(Input.new(bindings, love.keyboard.isDown))
+--- What the LÖVE callbacks go to: the scenes, or in debug mode the overlay in front of them. The
+--- overlay also uses the arguments that the scenes ignore.
+---@class App
+---@field draw fun(self: App)
+---@field update fun(self: App, dt: number)
+---@field keypressed fun(self: App, key: string, scancode: string, isRepeat: boolean)
+---@field wheelmoved fun(self: App, x: number, y: number)
+---@field mousepressed fun(self: App, x: number, y: number, button: integer, isTouch: boolean, presses: integer)
+---@field mousereleased fun(self: App, x: number, y: number, button: integer, isTouch: boolean, presses: integer)
+---@field mousemoved fun(self: App, x: number, y: number, dx: number, dy: number, isTouch: boolean)
+
+---@type App
+local app = sceneManager --[[@as App]]
 
 local function startMission()
 	Log.info("Mission started", { squadSize = config.squadSize, floors = config.mapFloors })
 	local map = MissionMap.new(config.mapFloors, love.math.random)
 	MissionFlow.new(sceneManager, map, Squad.new(config.squadSize), Scorer.new(), startMission):showMap()
+end
+
+--- Puts the debug overlay in front of the scenes. Nothing of it is loaded otherwise.
+local function addDebugOverlay()
+	-- `any` because Slab's own type definitions don't match its code
+	local Slab = require("lib.Slab") --[[@as any]]
+	Slab.SetINIStatePath(nil) -- Don't save window positions to a file
+	Slab.Initialize({}, true) -- We forward the events, rather than Slab hooking them
+
+	local overlay = require("core.debug.overlay").new(Slab, sceneManager, debugConfig.toggleKey)
+	app = overlay --[[@as App]]
+
+	-- Events only the GUI uses
+	---@param key string
+	---@param scancode string
+	function love.keyreleased(key, scancode)
+		overlay:keyreleased(key, scancode)
+	end
+
+	---@param text string
+	function love.textinput(text)
+		overlay:textinput(text)
+	end
 end
 
 function love.load()
@@ -28,47 +64,60 @@ function love.load()
 	love.window.setMode(Constants.WINDOW_WIDTH, Constants.WINDOW_HEIGHT)
 	love.graphics.setDefaultFilter("nearest", "nearest", 0) -- Set filter to nearest neighbors
 
+	if debugConfig.debugMode then
+		addDebugOverlay()
+	end
+
 	startMission()
 end
 
 function love.draw()
-	sceneManager:draw()
+	love.graphics.push("all") -- Slab leaves its font set, which would change the game's text
+	app:draw()
+	love.graphics.pop()
 end
 
 ---@param dt number
 function love.update(dt)
-	sceneManager:update(dt)
+	app:update(dt)
 end
 
 ---@param key string
-function love.keypressed(key)
-	sceneManager:keypressed(key)
+---@param scancode string
+---@param isRepeat boolean
+function love.keypressed(key, scancode, isRepeat)
+	app:keypressed(key, scancode, isRepeat)
 end
 
 ---@param x number
 ---@param y number
 function love.wheelmoved(x, y)
-	sceneManager:wheelmoved(x, y)
+	app:wheelmoved(x, y)
 end
 
 ---@param x number
 ---@param y number
 ---@param button integer
-function love.mousepressed(x, y, button)
-	sceneManager:mousepressed(x, y, button)
+---@param isTouch boolean
+---@param presses integer
+function love.mousepressed(x, y, button, isTouch, presses)
+	app:mousepressed(x, y, button, isTouch, presses)
 end
 
 ---@param x number
 ---@param y number
 ---@param button integer
-function love.mousereleased(x, y, button)
-	sceneManager:mousereleased(x, y, button)
+---@param isTouch boolean
+---@param presses integer
+function love.mousereleased(x, y, button, isTouch, presses)
+	app:mousereleased(x, y, button, isTouch, presses)
 end
 
 ---@param x number
 ---@param y number
 ---@param dx number
 ---@param dy number
-function love.mousemoved(x, y, dx, dy)
-	sceneManager:mousemoved(x, y, dx, dy)
+---@param isTouch boolean
+function love.mousemoved(x, y, dx, dy, isTouch)
+	app:mousemoved(x, y, dx, dy, isTouch)
 end
