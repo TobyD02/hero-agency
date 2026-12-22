@@ -122,7 +122,10 @@ starts with.
 | 13 | **Targeting and taunt** | Villains act by a list too and choose whom to attack by more than distance. Everyone has a basic taunt, and there are stronger ones. A character going to treat a friend picks the side away from the attackers. |
 | 14 | **Roles** | Tank, damage and support set a character's default list from their stats and abilities. Villain types use them. |
 | 15 | **Buffs** | Buff is an action, everyone has a basic one, and support buffs those without one. |
-| 16 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
+| 16 | **Sight** | What heroes have discovered is tiles seen by line of sight, not rooms entered, and actions only reach what is on discovered tiles. |
+| 17 | **Explore** | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
+| 18 | **Stealth** | A character can explore without being seen, villains notice by their own line of sight, and there is a scout role. |
+| 19 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
 
 **Mocked in milestone 6**, to fill in later:
 
@@ -171,6 +174,13 @@ twice.
 - Every role needs a weak basic ability, as abilities are random and a team may lack one.
 - Left room for, not built yet: traits that bend the list, relationships that do, villains who
   remember a team, and actions opened by personality.
+
+### Exploration and stealth
+
+Scouting ahead becomes part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 16 to 18 of
+the plan, before Tuning, as sight changes how every incident plays.
+
+- Scouting a mission before it starts comes with the agency's scouting, in Phase 6.
 
 ### Hero panel details
 

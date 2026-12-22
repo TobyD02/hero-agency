@@ -340,6 +340,42 @@ The score starts as a single number. It is intended to grow to cover:
 A villain's profile may affect what they do. A psychopath might attack civilians once they know
 heroes are near, which would reward a stealthy approach.
 
+## Exploration and stealth (later)
+
+Sending someone ahead to look, ideally without being seen, becomes a job of its own.
+
+### Sight
+
+- Fog of war goes by tiles, not rooms: a tile is discovered once a hero has had a line of sight to it,
+  and walls block sight.
+- Characters act by their priorities only on what is on discovered tiles. This replaces going after
+  anyone in a room already entered.
+
+### Exploring
+
+- Explore is an action in the priority list. A character taking it goes to uncover undiscovered
+  tiles, and it has nothing to do once there are none it can reach.
+- It is how heroes come to explore by themselves. With it off, exploring is up to the player, as now.
+
+### Stealth
+
+- A scout explores without being seen. Villains notice by line of sight, and a stealthy character is
+  harder to notice.
+- *Proposed:* no new stat. Stealth comes from Dexterity and abilities, and noticing from Wisdom.
+- **Scout** is a role: it starts with explore high and fighting low or off.
+
+### Scouting a mission
+
+A hero can be sent to scout a call before anyone answers it, to learn more about it. The chance of
+success grows with the scout's level and falls with the mission's difficulty.
+
+### To decide
+
+- Whether enemies stay shown on a discovered tile nobody can see now, or only where last seen.
+- How far sight reaches, and whether villains only see the way they face.
+- What gives stealth away, such as attacking, and what villains do once they have noticed.
+- What scouting a mission reveals, how long it takes, and what failing it costs.
+
 ## Agency (next)
 
 The agency is about watching over an area, which grows from a neighbourhood to a city to a country.
