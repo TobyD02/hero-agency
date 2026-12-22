@@ -151,6 +151,7 @@ end
 ---@param completed boolean Whether it was won
 ---@param downed integer[] IDs of the heroes down at its end
 function Campaign:finishMission(call, completed, downed)
+	self._agency:closeCall(call.id)
 	if completed then
 		self._standings:missionWon(call.difficulty)
 	else

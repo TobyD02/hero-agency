@@ -95,11 +95,11 @@ end
 local function startMission(callId)
 	local agency = campaign:getAgency()
 	local heroes = campaign:getFitPeople()
-	local call = #heroes > 0 and agency:answerCall(callId)
+	local call = #heroes > 0 and agency:getCall(callId)
 	if not call then
 		return
 	end
-	saveCampaign() -- Without the call, so that quitting does not bring it back
+	saveCampaign() -- The call stays until its mission ends, so quitting or a crash leaves it to be played again
 
 	local plan = MissionPlan.new(call, Random.new(call.seed):asFunction())
 	local profiles = {}

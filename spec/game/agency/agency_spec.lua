@@ -94,12 +94,12 @@ describe("Agency", function()
 		assert.are.equal("call_expires", (agency:getNotice() --[[@as AgencyNotice]]).kind)
 	end)
 
-	it("reports a call that expires as ignored, but not one that is answered", function()
+	it("reports a call that expires as ignored, but not one that is closed first", function()
 		local ignored = {}
 		local agency = makeAgency(nil, ignored)
 		run(agency, 60)
-		agency:answerCall(agency:getCalls()[1].id)
-		run(agency, 60) -- Up to 120, when the answered call would have expired
+		agency:closeCall(agency:getCalls()[1].id)
+		run(agency, 60) -- Up to 120, when the closed call would have expired
 		run(agency, 60) -- The next arrives, at 120, and pauses
 		run(agency, 60) -- And expires, at 180
 
@@ -123,7 +123,8 @@ describe("Agency", function()
 		end)
 		local agency = makeAgency()
 		run(agency, 60)
-		local first = agency:answerCall(agency:getCalls()[1].id) --[[@as Call]]
+		local first = agency:getCalls()[1]
+		agency:closeCall(first.id)
 
 		agency:followUp(first)
 		run(agency, 10)
@@ -133,7 +134,7 @@ describe("Agency", function()
 		assert.are.same({ first.x, first.y }, { back.x, back.y })
 		assert.are.equal("call_returns", (agency:getNotice() --[[@as AgencyNotice]]).kind)
 
-		agency:answerCall(back.id)
+		agency:closeCall(back.id)
 		agency:followUp(back)
 		run(agency, 30)
 		assert.are.equal(0, #agency:getCalls())
@@ -183,16 +184,6 @@ describe("Agency", function()
 		local agency, data = makeAgency()
 		assert.is_true(agency:getSpeed() == 0)
 		assert.are.equal(1, #data.schedule.entries)
-	end)
-
-	it("takes an answered call off the map", function()
-		local agency = makeAgency()
-		run(agency, 60)
-		local call = agency:getCalls()[1]
-
-		assert.are.equal(call, agency:answerCall(call.id))
-		assert.are.equal(0, #agency:getCalls())
-		assert.is_nil(agency:answerCall(call.id))
 	end)
 
 	it("drops saved calls that have no kind or seed to answer them with", function()

@@ -109,7 +109,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   is made from a seed or restored from a save (`restore` refuses one it cannot play), and
   `toData` gives what to write. Only the player's fit heroes, in the order they joined, are played, up to
   the squad size. `main.lua` loads it at the start, or makes a new one, and writes it as each mission
-  starts (without the call answered, so quitting does not bring it back), as it ends and on quitting.
+  starts, as it ends and on quitting.
   Nothing in it changes during a mission.
   The save is `campaign.lua` in LÖVE's save folder (`config/campaign.lua`). It also holds the
   agency's clock and calls (see `agency/`), so quitting mid-clock carries on from the same time. An
@@ -122,8 +122,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   another entry), and a notice from a kind that pauses stops the clock there. `CallGenerator`
   makes a call (difficulty by weight, a kind of that difficulty from `content/calls.lua`, a seed for
   its mission, a random spot inside the land polygons, a lifetime from its difficulty) and the wait to the next. The agency keeps its own random stream, saved with it, so a
-  reload carries on with the same calls. A game loaded mid-clock starts paused. `answerCall` takes a
-  call off the map. No time passes during a mission. A call that expires is ignored, which
+  reload carries on with the same calls. A game loaded mid-clock starts paused. A call stays open
+  until its mission ends, so one quit part way is played again from the start, with the same seed.
+  No time passes during a mission. A call that expires is ignored, which
   costs Hope and raises Chaos. An ignored call or failed mission comes back half the time
   (`call_returns`): later, at the same spot, one difficulty harder, and only once. The more Chaos,
   the likelier a hard call and the shorter the wait for the next. The agency is given the next ID,

@@ -214,18 +214,6 @@ function Agency:expireCall(id)
 	return true
 end
 
---- Takes a call off the map to play its mission
----@param self Agency
----@param id integer
----@return Call? call Nil if it has gone
-function Agency:answerCall(id)
-	local call = self:getCall(id)
-	if call then
-		self:closeCall(id)
-	end
-	return call
-end
-
 ---@param self Agency
 function Agency:_keepRandomState()
 	self._data.randomState = self._random:getState()

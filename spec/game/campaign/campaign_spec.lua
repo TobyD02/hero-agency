@@ -141,6 +141,20 @@ describe("Campaign", function()
 		assert.are.equal(#people - 2, #throughFile(campaign):getFitPeople())
 	end)
 
+	it("keeps a call open until its mission has finished, through quitting", function()
+		local campaign = Campaign.new(7)
+		local agency = campaign:getAgency()
+		agency:setSpeed(5)
+		agency:update(60)
+		local call = agency:getCalls()[1]
+
+		local loaded = throughFile(campaign)
+		assert.are.same(call, loaded:getAgency():getCall(call.id))
+
+		loaded:finishMission(call, true, {})
+		assert.is_nil(loaded:getAgency():getCall(call.id))
+	end)
+
 	it("has a hero fit again once the injury has passed", function()
 		local data = Campaign.new(7):toData()
 		data.people[2].injuredUntil = 100
