@@ -53,8 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Open, to merge: [#54](https://github.com/TobyD02/hero-agency/pull/54) stops healing after a fight (not in `main` or `feat/zoom` until merged) and [#55](https://github.com/TobyD02/hero-agency/pull/55) zoom out, with these notes.
-- Unconfirmed in play: both PRs (wheel and clicks while zoomed), the blocked-route fix, incident sizes, Focus costs, priorities, log, avoid chances, tooltips.
-- Next: milestone 8, Stakes. Get the "proposed" points in `docs/CAMPAIGN.md` (Stakes) confirmed, then build.
-- Zoom: more steps (Retina) or smooth zoom was offered and left for later (`docs/ROADMAP.md`, Smooth zoom).
+- Open, to merge: [#56](https://github.com/TobyD02/hero-agency/pull/56) Stakes (save version 3, so a new campaign) and [#57](https://github.com/TobyD02/hero-agency/pull/57) acting while moving.
+- Unconfirmed in play: both PRs, zoom (wheel and clicks), healing stopping after a fight, blocked routes, Focus costs, priorities.
+- Next: milestone 9, Team (`docs/ROADMAP.md`). Until then, calls that arrive together can all be answered in turn, as missions take no time.
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

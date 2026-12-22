@@ -13,6 +13,12 @@ local eventKinds = require("game.agency.event_kinds")
 ---@field calls table<integer, Call> The open ones
 ---@field schedule ScheduleData
 
+--- What the agency needs of the world around it
+---@class AgencyHooks
+---@field takeId fun(): integer Gives the next ID, which the campaign shares among everything
+---@field callIgnored fun(call: Call) A call ran out unanswered
+---@field chaos fun(): number How much Chaos there is, from 0 to 1
+
 --- The agency's time, and what happens in it: the clock, what is scheduled and the open calls.
 --- It draws nothing. It works on the data it is given, which is always what to save.
 ---@class Agency
@@ -22,7 +28,7 @@ local eventKinds = require("game.agency.event_kinds")
 ---@field _schedule Schedule
 ---@field _random Random
 ---@field _generator CallGenerator
----@field _takeId fun(): integer
+---@field _hooks AgencyHooks
 ---@field _notice AgencyNotice? The last thing to happen, until the player moves on
 local Agency = class()
 
@@ -58,9 +64,9 @@ end
 ---@param data AgencyData
 ---@param config table `game/config/agency.lua`
 ---@param area AreaMap
----@param takeId fun(): integer Gives the next ID, which the campaign shares among everything
+---@param hooks AgencyHooks
 ---@return Agency
-function Agency.new(data, config, area, takeId)
+function Agency.new(data, config, area, hooks)
 	local random = Random.new(data.randomState)
 	local self = setmetatable({
 		_data = data,
@@ -68,8 +74,8 @@ function Agency.new(data, config, area, takeId)
 		_clock = SimClock.new(data.time, config.minutesPerSecond),
 		_schedule = Schedule.new(data.schedule),
 		_random = random,
-		_generator = CallGenerator.new(config, area, random:asFunction()),
-		_takeId = takeId,
+		_generator = CallGenerator.new(config, area, random:asFunction(), hooks.chaos),
+		_hooks = hooks,
 	}, Agency) --[[@as Agency]]
 
 	-- Calls saved before they could be answered can't be. Their expiry then finds nothing.
@@ -142,23 +148,39 @@ function Agency:scheduleNextCall()
 	self:_keepRandomState()
 end
 
+--- Brings in the calls that arrive together, as many of them as there is room for
+---@param self Agency
+---@return Call[] calls
+function Agency:openArrivals()
+	local calls = {}
+	for _ = 1, self._generator:callsAtOnce() do
+		local call = self:openCall()
+		if call then
+			table.insert(calls, call)
+		end
+	end
+	self:_keepRandomState()
+	return calls
+end
+
 --- Brings in a call now, unless there are too many open, and schedules its expiry
 ---@param self Agency
+---@param comeback Comeback? For a call that has come back, rather than a new one
 ---@return Call? call
-function Agency:openCall()
+function Agency:openCall(comeback)
 	if #self:getCalls() >= self._config.maxOpenCalls then
 		Log.debug("Call missed, too many open")
 		return nil
 	end
 
-	local call = self._generator:make(self._clock:getTime())
+	local call = self._generator:make(self._clock:getTime(), comeback)
 	self:_keepRandomState()
 	if not call then
 		Log.warning("No spot found for a call")
 		return nil
 	end
 
-	call.id = self._takeId()
+	call.id = self._hooks.takeId()
 	self._data.calls[call.id] = call
 	self._schedule:add(call.expiresAt, "call_expires", { callId = call.id })
 	Log.info("Call arrived", { id = call.id, difficulty = call.difficulty, expiresAt = call.expiresAt })
@@ -179,16 +201,32 @@ function Agency:closeCall(id)
 	return true
 end
 
---- Takes a call off the map to play its mission
+--- Schedules a call that was ignored, or whose mission failed, to come back, if it is going to
+---@param self Agency
+---@param call Call
+function Agency:followUp(call)
+	local comeback, wait = self._generator:comeback(call)
+	self:_keepRandomState()
+	if comeback then
+		self._schedule:add(self._clock:getTime() + wait, "call_returns", comeback)
+		Log.debug("Call will come back", { id = call.id, difficulty = comeback.difficulty, wait = wait })
+	end
+end
+
+--- Closes a call that has run out, which counts as ignoring it
 ---@param self Agency
 ---@param id integer
----@return Call? call Nil if it has gone
-function Agency:answerCall(id)
+---@return boolean expired False if it had gone already
+function Agency:expireCall(id)
 	local call = self:getCall(id)
-	if call then
-		self:closeCall(id)
+	if not call then
+		return false
 	end
-	return call
+
+	self:closeCall(id)
+	self._hooks.callIgnored(call)
+	self:followUp(call)
+	return true
 end
 
 ---@param self Agency
@@ -214,32 +252,6 @@ function Agency:_fire(event)
 		end
 	end
 	return notice
-end
-
---- Jumps the clock forward, as a mission does. Everything falls due as usual but nothing stops the
---- clock, which is left paused, with a notice counting the calls that expired and arrived.
----@param self Agency
----@param minutes number
-function Agency:passTime(minutes)
-	self._clock:setSpeed(0)
-	local target = self._clock:getTime() + minutes
-	local counts = { call_arrives = 0, call_expires = 0 }
-
-	local next = self._schedule:peek()
-	while next and next.at <= target do
-		self._clock:advance(math.max(0, next.at - self._clock:getTime()))
-		self._schedule:pop()
-		local notice = self:_fire(next)
-		if notice then
-			counts[notice.kind] = (counts[notice.kind] or 0) + 1
-		end
-		next = self._schedule:peek()
-	end
-
-	self._clock:advance(target - self._clock:getTime())
-	self._data.time = self._clock:getTime()
-	self._notice = { kind = "mission_over", arrived = counts.call_arrives, expired = counts.call_expires }
-	Log.info("Time passed", { minutes = minutes, arrived = counts.call_arrives, expired = counts.call_expires })
 end
 
 --- Lets real time pass. Events fall due at their own moment, and one that pauses the clock

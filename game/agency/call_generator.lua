@@ -13,16 +13,25 @@ local definitions = require("game.content.calls")
 ---@field y number
 ---@field arrivedAt number Minutes
 ---@field expiresAt number Minutes
+---@field returned boolean? Set on a call that has come back, which will not again
+
+--- A call that is coming back: how hard it is now, and where it was
+---@class Comeback
+---@field difficulty integer
+---@field x number
+---@field y number
 
 --- Makes the calls that come in, and says how long to wait for each
 ---@class CallGenerator
 ---@field _config table The agency's config
 ---@field _area AreaMap
 ---@field _random fun(min: integer, max: integer): integer
----@field _totalWeight integer
+---@field _chaos fun(): number How much Chaos there is, from 0 to 1
 local CallGenerator = class()
 
 local MINUTES_PER_HOUR = 60
+--- How finely the weights between calm and chaotic are cut, so that they stay whole numbers
+local WEIGHT_STEPS = 100
 --- Tries at finding a spot on land before giving up on a call
 local MAX_SPOT_TRIES = 200
 --- The finest the random numbers are cut when turned into a position
@@ -31,41 +40,67 @@ local SPOT_STEPS = 10000
 ---@param config table `game/config/agency.lua`
 ---@param area AreaMap
 ---@param random fun(min: integer, max: integer): integer
+---@param chaos fun(): number How much Chaos there is, from 0 to 1
 ---@return CallGenerator
-function CallGenerator.new(config, area, random)
-	local total = 0
-	for _, difficulty in ipairs(config.difficulties) do
-		total = total + difficulty.weight
-	end
-
+function CallGenerator.new(config, area, random, chaos)
 	local self = setmetatable({
 		_config = config,
 		_area = area,
 		_random = random,
-		_totalWeight = total,
+		_chaos = chaos,
 	}, CallGenerator)
 	return self --[[@as CallGenerator]]
 end
 
---- Minutes until the next call
+--- Minutes until the next call, which is sooner the more Chaos there is
 ---@param self CallGenerator
 ---@return integer
 function CallGenerator:nextInterval()
-	return self._random(self._config.callIntervalMin, self._config.callIntervalMax)
+	local wait = self._random(self._config.callIntervalMin, self._config.callIntervalMax)
+	local share = 1 - (1 - self._config.chaoticIntervalShare) * self._chaos()
+	return math.floor(wait * share)
 end
 
 ---@param self CallGenerator
 ---@return integer difficulty
 function CallGenerator:_pickDifficulty()
-	local roll = self._random(1, self._totalWeight)
+	local chaos = self._chaos()
+	local weights, total = {}, 0
 	for difficulty, entry in ipairs(self._config.difficulties) do
-		roll = roll - entry.weight
+		local weight = entry.calm + (entry.chaotic - entry.calm) * chaos
+		weights[difficulty] = math.floor(weight * WEIGHT_STEPS + 0.5)
+		total = total + weights[difficulty]
+	end
+
+	local roll = self._random(1, total)
+	for difficulty, weight in ipairs(weights) do
+		roll = roll - weight
 		if roll <= 0 then
 			return difficulty
 		end
 	end
 
 	return #self._config.difficulties
+end
+
+--- How many calls come in together
+---@param self CallGenerator
+---@return integer count
+function CallGenerator:callsAtOnce()
+	local total = 0
+	for _, weight in ipairs(self._config.callsAtOnceWeights) do
+		total = total + weight
+	end
+
+	local roll = self._random(1, total)
+	for count, weight in ipairs(self._config.callsAtOnceWeights) do
+		roll = roll - weight
+		if roll <= 0 then
+			return count
+		end
+	end
+
+	return #self._config.callsAtOnceWeights
 end
 
 --- A spot on the land, found by trying points in the box round one of its shapes
@@ -103,20 +138,42 @@ function CallGenerator:_pickKind(difficulty)
 	return ids[self._random(1, #ids)]
 end
 
+--- How a call comes back, if it does: one difficulty harder, at the same spot, after a wait
+---@param self CallGenerator
+---@param call Call
+---@return Comeback? comeback
+---@return integer? wait Minutes
+function CallGenerator:comeback(call)
+	if call.returned or self._random(1, 100) > self._config.comebackPercent then
+		return nil, nil
+	end
+
+	local difficulty = math.min(call.difficulty + 1, #self._config.difficulties)
+	local wait = self._random(self._config.comebackDelayMin, self._config.comebackDelayMax)
+	return { difficulty = difficulty, x = call.x, y = call.y }, wait
+end
+
 --- A call arriving now, without its ID, or nil if no spot on land was found
 ---@param self CallGenerator
 ---@param now number Minutes
+---@param comeback Comeback? For a call that has come back, rather than a new one
 ---@return Call?
-function CallGenerator:make(now)
-	local x, y = self:_pickSpot()
-	if not x or not y then
-		return nil
+function CallGenerator:make(now, comeback)
+	local x, y, difficulty
+	if comeback then
+		x, y, difficulty = comeback.x, comeback.y, comeback.difficulty
+	else
+		x, y = self:_pickSpot()
+		if not x or not y then
+			return nil
+		end
+		difficulty = self:_pickDifficulty()
 	end
 
-	local difficulty = self:_pickDifficulty()
 	local lasts = self._config.difficulties[difficulty].hours * MINUTES_PER_HOUR
 	return {
 		id = 0,
+		returned = comeback and true,
 		difficulty = difficulty,
 		kind = self:_pickKind(difficulty),
 		seed = self._random(1, Random.largestSeed),

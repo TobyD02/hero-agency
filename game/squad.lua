@@ -37,6 +37,20 @@ function Squad:restore()
 	Log.info("Squad restored")
 end
 
+--- IDs of the people who are down
+---@param self Squad
+---@return integer[]
+function Squad:getDowned()
+	local ids = {}
+	for _, member in ipairs(self._members) do
+		if member.health <= 0 then
+			table.insert(ids, member.profile.person.id)
+		end
+	end
+
+	return ids
+end
+
 --- Whether every member is down
 ---@param self Squad
 ---@return boolean

@@ -4,8 +4,7 @@
 ---@class AgencyNotice What the player is told of an event
 ---@field kind string
 ---@field callId integer?
----@field arrived integer? Calls that came in during a mission
----@field expired integer? Calls that ran out during a mission
+---@field count integer? How many calls came in together
 
 ---@class EventKind
 ---@field pauses boolean Whether the clock stops for it, when it gives a notice
@@ -16,17 +15,26 @@ return {
 	call_arrives = {
 		pauses = true,
 		handle = function(agency)
-			local call = agency:openCall()
+			local calls = agency:openArrivals()
 			agency:scheduleNextCall()
+			if calls[1] then
+				return { kind = "call_arrives", callId = calls[1].id, count = #calls }
+			end
+		end,
+	},
+	call_returns = {
+		pauses = true,
+		handle = function(agency, data)
+			local call = agency:openCall(data --[[@as Comeback]])
 			if call then
-				return { kind = "call_arrives", callId = call.id }
+				return { kind = "call_returns", callId = call.id }
 			end
 		end,
 	},
 	call_expires = {
 		pauses = false,
 		handle = function(agency, data)
-			if agency:closeCall(data.callId) then
+			if agency:expireCall(data.callId) then
 				return { kind = "call_expires", callId = data.callId }
 			end
 		end,

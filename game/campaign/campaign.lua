@@ -1,6 +1,9 @@
 local class = require("core.class")
+local Log = require("core.log")
 local Random = require("core.random")
 local config = require("game.config.campaign")
+local stakes = require("game.config.stakes")
+local Standings = require("game.campaign.standings")
 local PeopleGenerator = require("game.people.generator")
 local Agency = require("game.agency.agency")
 local agencyConfig = require("game.config.agency")
@@ -9,6 +12,7 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@class Organisation
 ---@field id integer
 ---@field name string
+---@field money integer
 
 --- What is saved: plain data with no functions or object references, which refer to each other by ID
 ---@class CampaignData
@@ -16,6 +20,8 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@field nextId integer The next ID to give, to people and organisations alike
 ---@field randomState integer
 ---@field playerId integer The player's organisation
+---@field hope integer The world's, as is Chaos
+---@field chaos integer
 ---@field organisations table<integer, Organisation>
 ---@field people table<integer, Person>
 ---@field agency AgencyData The clock, the schedule and the open calls
@@ -25,6 +31,7 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@field _data CampaignData
 ---@field _random Random
 ---@field _agency Agency
+---@field _standings Standings
 local Campaign = class()
 
 ---@param data CampaignData
@@ -32,9 +39,18 @@ local Campaign = class()
 ---@return Campaign
 local function make(data, random)
 	local self = setmetatable({ _data = data, _random = random }, Campaign) --[[@as Campaign]]
-	self._agency = Agency.new(data.agency, agencyConfig, neighbourhood, function()
-		return self:takeId()
-	end)
+	self._standings = Standings.new(data)
+	self._agency = Agency.new(data.agency, agencyConfig, neighbourhood, {
+		takeId = function()
+			return self:takeId()
+		end,
+		callIgnored = function(call)
+			self._standings:callIgnored(call.difficulty)
+		end,
+		chaos = function()
+			return self._standings:getChaos() / stakes.mostChaos
+		end,
+	})
 	return self
 end
 
@@ -57,12 +73,14 @@ function Campaign.new(seed)
 		nextId = 1,
 		randomState = random:getState(),
 		playerId = 0, -- Set below, once the organisation has its ID
+		hope = stakes.startHope,
+		chaos = stakes.startChaos,
 		organisations = {},
 		people = {},
 		agency = Agency.newData(random:integer(1, Random.largestSeed)),
 	}, random)
 
-	local organisation = { id = self:takeId(), name = config.organisationName }
+	local organisation = { id = self:takeId(), name = config.organisationName, money = stakes.startMoney }
 	self._data.organisations[organisation.id] = organisation
 	self._data.playerId = organisation.id
 
@@ -83,7 +101,7 @@ function Campaign.restore(data)
 	if data.version ~= config.saveVersion then
 		return nil, "the save is version " .. tostring(data.version)
 	end
-	for _, field in ipairs({ "nextId", "randomState", "playerId" }) do
+	for _, field in ipairs({ "nextId", "randomState", "playerId", "hope", "chaos" }) do
 		if type(data[field]) ~= "number" then
 			return nil, "the save has no " .. field
 		end
@@ -104,6 +122,50 @@ function Campaign.restore(data)
 	return make(data --[[@as CampaignData]], Random.new(data.randomState))
 end
 
+--- Minutes until a person is fit again, which is 0 if they are
+---@param self Campaign
+---@param person Person
+---@return number
+function Campaign:getInjuryLeft(person)
+	return math.max(0, (person.injuredUntil or 0) - self._agency:getTime())
+end
+
+--- The player's people who can go on a mission, in the order they joined
+---@param self Campaign
+---@return Person[]
+function Campaign:getFitPeople()
+	local fit = {}
+	for _, person in ipairs(self:getPlayerPeople()) do
+		if self:getInjuryLeft(person) == 0 then
+			table.insert(fit, person)
+		end
+	end
+
+	return fit
+end
+
+--- Applies how the mission of a call went: pay, Hope and Chaos, whether it comes back, and who is
+--- injured
+---@param self Campaign
+---@param call Call
+---@param completed boolean Whether it was won
+---@param downed integer[] IDs of the heroes down at its end
+function Campaign:finishMission(call, completed, downed)
+	self._agency:closeCall(call.id)
+	if completed then
+		self._standings:missionWon(call.difficulty)
+	else
+		self._standings:missionFailed(call.difficulty)
+		self._agency:followUp(call)
+	end
+
+	local lasts = completed and stakes.injuryMinutes or stakes.failedInjuryMinutes
+	for _, id in ipairs(downed) do
+		self._data.people[id].injuredUntil = self._agency:getTime() + lasts
+		Log.info("Hero injured", { id = id, minutes = lasts })
+	end
+end
+
 --- What to save. It is the live state, so write it out before changing the campaign again.
 ---@param self Campaign
 ---@return CampaignData
@@ -116,6 +178,13 @@ end
 ---@return Organisation
 function Campaign:getPlayerOrganisation()
 	return self._data.organisations[self._data.playerId]
+end
+
+--- The world's Hope and Chaos and the player's money
+---@param self Campaign
+---@return Standings
+function Campaign:getStandings()
+	return self._standings
 end
 
 --- The agency's time and calls

@@ -20,6 +20,7 @@ local campaignConfig = require("game.config.campaign")
 local Profile = require("game.people.profile")
 local Scorer = require("game.scorer")
 local AgencyScene = require("game.scenes.agency_scene")
+local GameOverScene = require("game.scenes.game_over_scene")
 
 ---@type SceneManager
 local sceneManager
@@ -85,19 +86,24 @@ end
 
 local showAgency
 
---- Plays the mission of a call, then jumps the agency's clock past it
+local function newCampaign()
+	campaign = Campaign.new(love.math.random(1, Random.largestSeed) --[[@as integer]])
+end
+
+--- Plays the mission of a call. The agency's clock stands still meanwhile.
 ---@param callId integer
 local function startMission(callId)
 	local agency = campaign:getAgency()
-	local call = agency:answerCall(callId)
+	local heroes = campaign:getFitPeople()
+	local call = #heroes > 0 and agency:getCall(callId)
 	if not call then
 		return
 	end
-	saveCampaign() -- Without the call, so that quitting does not bring it back
+	saveCampaign() -- The call stays until its mission ends, so quitting or a crash leaves it to be played again
 
 	local plan = MissionPlan.new(call, Random.new(call.seed):asFunction())
 	local profiles = {}
-	for _, person in ipairs(campaign:getPlayerPeople()) do
+	for _, person in ipairs(heroes) do
 		if #profiles < config.squadSize then
 			table.insert(profiles, Profile.derive(person))
 			Log.info("Hero", { name = person.firstName .. " " .. person.lastName, stats = person.stats })
@@ -105,20 +111,34 @@ local function startMission(callId)
 	end
 	Log.info("Mission started", { seed = call.seed, difficulty = call.difficulty, squadSize = #profiles })
 
-	---@param stopsPlayed integer
-	local function endMission(stopsPlayed)
-		agency:passTime(stopsPlayed * config.minutesPerStop)
+	local squad = Squad.new(profiles)
+
+	---@param completed boolean
+	local function endMission(completed)
+		campaign:finishMission(call, completed, squad:getDowned())
 		saveCampaign()
 	end
 
-	local squad = Squad.new(profiles)
 	MissionFlow.new(sceneManager, plan, call.seed, squad, Scorer.new(), audio, endMission, showAgency):begin()
 end
 
---- The agency is where the game starts and where a mission returns to
+local function showGameOver()
+	Log.info("Game over")
+	sceneManager:load(GameOverScene.new(audio, function()
+		newCampaign()
+		saveCampaign()
+		showAgency()
+	end))
+end
+
+--- The agency is where the game starts and where a mission returns to, unless the campaign is over
 function showAgency()
+	if campaign:getStandings():isHopeLost() then
+		showGameOver()
+		return
+	end
 	Log.info("Showing the agency")
-	sceneManager:load(AgencyScene.new(campaign:getAgency(), campaign:getArea(), audio, startMission))
+	sceneManager:load(AgencyScene.new(campaign, audio, startMission, showAgency))
 end
 
 ---@return number kilobytes

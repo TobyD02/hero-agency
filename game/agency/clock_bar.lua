@@ -94,10 +94,10 @@ end
 ---@return string
 local function wordsFor(notice)
 	if notice.kind == "call_arrives" then
-		return "A new call has come in"
+		return notice.count > 1 and notice.count .. " new calls have come in" or "A new call has come in"
 	end
-	if notice.kind == "mission_over" then
-		return "Mission over. Calls expired: " .. notice.expired .. ", new: " .. notice.arrived
+	if notice.kind == "call_returns" then
+		return "A call has come back, worse"
 	end
 	return "A call has expired"
 end

@@ -9,17 +9,21 @@ local UiLayer = require("core.ui.ui_layer")
 local ClockBar = require("game.agency.clock_bar")
 local MapPanel = require("game.agency.map_panel")
 local MockPanel = require("game.agency.mock_panel")
+local StandingsPanel = require("game.agency.standings_panel")
 local CallDetails = require("game.agency.call_details")
 
 --- The agency at work: the clock, the map with its calls, and the panels for running the agency
 ---@class AgencyScene : Scene
+---@field _campaign Campaign
 ---@field _agency Agency
+---@field _world Standings
+---@field _onHopeLost fun()
 ---@field _audio Audio
 ---@field _onAnswer fun(callId: integer)
 ---@field _ui UiLayer
 ---@field _clockBar ClockBar
 ---@field _map MapPanel
----@field _standings MockPanel
+---@field _standings StandingsPanel
 ---@field _management MockPanel
 ---@field _answerButton Button Shown in the selected call's details
 ---@field _selectedId integer?
@@ -35,14 +39,17 @@ local CLOCK_BAR_HEIGHT = 40
 local LEFT_COLUMN_SHARE = 0.64
 local MAP_SHARE = 0.66
 
----@param agency Agency
----@param area AreaMap
+---@param campaign Campaign
 ---@param audio Audio
 ---@param onAnswer fun(callId: integer) Called to play a call's mission
+---@param onHopeLost fun() Called once ignored calls have left no Hope
 ---@return AgencyScene
-function AgencyScene.new(agency, area, audio, onAnswer)
+function AgencyScene.new(campaign, audio, onAnswer, onHopeLost)
 	local self = setmetatable(Scene.new(), AgencyScene) --[[@as AgencyScene]]
-	self._agency = agency
+	self._campaign = campaign
+	self._agency = campaign:getAgency()
+	self._world = campaign:getStandings()
+	self._onHopeLost = onHopeLost
 	self._audio = audio
 	self._onAnswer = onAnswer
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
@@ -51,11 +58,8 @@ function AgencyScene.new(agency, area, audio, onAnswer)
 
 	local nowhere = Rect.new(0, 0, 0, 0)
 	self._clockBar = ClockBar.new(nowhere, config.speeds, config.startHour)
-	self._map = MapPanel.new(area, nowhere)
-	self._standings = MockPanel.new(nowhere, "Standings", {
-		"Hope, Chaos and money",
-		"Other agencies and how the community sees them",
-	})
+	self._map = MapPanel.new(campaign:getArea(), nowhere)
+	self._standings = StandingsPanel.new(nowhere, campaign)
 	self._management = MockPanel.new(nowhere, "Management", { "Hiring", "Training", "Facilities", "Scouting" })
 	self._answerButton = Button.new(nowhere, "Answer", look.buttonColours)
 	self:resize(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
@@ -95,6 +99,10 @@ end
 ---@param dt number
 function AgencyScene:update(dt)
 	self._agency:update(dt)
+	if self._world:isHopeLost() then
+		self._onHopeLost()
+		return
+	end
 	if self._selectedId and not self._agency:getCall(self._selectedId) then
 		self._selectedId = nil
 	end
@@ -115,7 +123,9 @@ function AgencyScene:_drawUi()
 		local call = self._agency:getCall(self._selectedId)
 		if call then
 			CallDetails.draw(self._map:getBounds(), call, now, config.startHour)
-			self._answerButton:draw(self._answerButton:contains(self._mouseX, self._mouseY))
+			local nobody = #self._campaign:getFitPeople() == 0
+			self._answerButton:setLabel(nobody and "All heroes injured" or "Answer")
+			self._answerButton:draw(not nobody and self._answerButton:contains(self._mouseX, self._mouseY), nobody)
 		end
 	end
 
@@ -155,7 +165,7 @@ function AgencyScene:command(command)
 		end
 		self._agency:setSpeed(speed)
 	elseif self._selectedId and CallDetails.bounds(self._map:getBounds()):contains(x, y) then
-		if self._answerButton:contains(x, y) then
+		if self._answerButton:contains(x, y) and #self._campaign:getFitPeople() > 0 then
 			self._audio:play("click")
 			self._onAnswer(self._selectedId)
 		end

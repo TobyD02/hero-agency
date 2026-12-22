@@ -29,7 +29,7 @@ local SEED = 1
 ---@param map MissionMap
 ---@param squad Squad
 ---@param scorer Scorer?
----@param onMissionEnd fun(stopsPlayed: integer)?
+---@param onMissionEnd fun(completed: boolean)?
 ---@return MissionFlow
 local function newFlow(map, squad, scorer, onMissionEnd)
 	local plan = { map = map, size = config.difficulties[1] }
@@ -161,37 +161,37 @@ describe("MissionFlow", function()
 
 	it("goes straight to a single incident, and fails the mission if that is lost", function()
 		for _, outcome in ipairs({ "won", "lost" }) do
-			local played
+			local ended = false
 			local map = MissionMap.new(2, Random.new(1):asFunction(), "rescue")
-			newFlow(map, testHeroes.squad(1), nil, function(stopsPlayed)
-				played = stopsPlayed
+			newFlow(map, testHeroes.squad(1), nil, function()
+				ended = true
 			end):begin()
 
 			assert.are.equal("rescue", map:getCurrentStop().type)
-			assert.is_nil(played)
+			assert.is_false(ended)
 			finishIncident(outcome, {})
 
-			assert.are.equal(1, played)
+			assert.is_true(ended)
 			assert.are.equal(outcome == "won", summaryCompleted)
 		end
 	end)
 
-	it("counts every stop played, supply stops included, and ends at a last stop that is no boss", function()
-		local played
-		local flow = newFlow(MissionMap.new(4, math.random), testHeroes.squad(1), nil, function(stopsPlayed)
-			played = stopsPlayed
+	it("ends at a last stop that is no boss", function()
+		local ended = false
+		local flow = newFlow(MissionMap.new(4, math.random), testHeroes.squad(1), nil, function()
+			ended = true
 		end)
 		flow:begin()
 
 		enterStop(MissionStop.new(1, "supply", {}))
 		enterStop(MissionStop.new(2, "combat", { 3 }))
 		finishIncident("lost", {})
-		assert.is_nil(played)
+		assert.is_false(ended)
 
 		enterStop(MissionStop.new(3, "combat", {}))
 		finishIncident("lost", {})
 
-		assert.are.equal(3, played)
+		assert.is_true(ended)
 		assert.is_true(summaryCompleted)
 	end)
 end)

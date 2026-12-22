@@ -16,18 +16,33 @@ local config = {
 	callIntervalMin = 60,
 	callIntervalMax = 60,
 	maxOpenCalls = 2,
-	difficulties = { { hours = 1, weight = 1 }, { hours = 2, weight = 0 } },
+	callsAtOnceWeights = { 1 },
+	chaoticIntervalShare = 0.5,
+	comebackPercent = 0,
+	comebackDelayMin = 10,
+	comebackDelayMax = 10,
+	difficulties = { { hours = 1, calm = 1, chaotic = 0 }, { hours = 2, calm = 0, chaotic = 1 } },
 }
 
 ---@param data AgencyData?
+---@param ignored Call[]? Filled with the calls that ran out
+---@param chaos number? From 0 to 1
 ---@return Agency, AgencyData
-local function makeAgency(data)
+local function makeAgency(data, ignored, chaos)
 	data = data or Agency.newData(5)
 	local nextId = 0
-	local agency = Agency.new(data, config, area, function()
-		nextId = nextId + 1
-		return nextId
-	end)
+	local agency = Agency.new(data, config, area, {
+		takeId = function()
+			nextId = nextId + 1
+			return nextId
+		end,
+		callIgnored = function(call)
+			table.insert(ignored or {}, call)
+		end,
+		chaos = function()
+			return chaos or 0
+		end,
+	})
 	return agency, data
 end
 
@@ -80,6 +95,64 @@ describe("Agency", function()
 		assert.are.equal("call_expires", (agency:getNotice() --[[@as AgencyNotice]]).kind)
 	end)
 
+	it("reports a call that expires as ignored, but not one that is closed first", function()
+		local ignored = {}
+		local agency = makeAgency(nil, ignored)
+		run(agency, 60)
+		agency:closeCall(agency:getCalls()[1].id)
+		run(agency, 60) -- Up to 120, when the closed call would have expired
+		run(agency, 60) -- The next arrives, at 120, and pauses
+		run(agency, 60) -- And expires, at 180
+
+		assert.are.equal(1, #ignored)
+		assert.are.equal(120, ignored[1].arrivedAt)
+	end)
+
+	it("can bring in several calls at once, up to the most open", function()
+		config.callsAtOnceWeights = { 0, 0, 1 }
+		finally(function()
+			config.callsAtOnceWeights = { 1 }
+		end)
+		local agency = makeAgency()
+		run(agency, 60)
+
+		assert.are.equal(2, #agency:getCalls())
+		assert.are.equal(2, (agency:getNotice() --[[@as AgencyNotice]]).count)
+	end)
+
+	it("brings harder calls sooner with more Chaos", function()
+		local agency = makeAgency(nil, nil, 1)
+		run(agency, 500)
+
+		local call = agency:getCalls()[1]
+		assert.are.equal(30, agency:getTime())
+		assert.are.equal(2, call.difficulty)
+	end)
+
+	it("brings a call back once, harder, at the same spot", function()
+		config.comebackPercent = 100
+		finally(function()
+			config.comebackPercent = 0
+		end)
+		local agency = makeAgency()
+		run(agency, 60)
+		local first = agency:getCalls()[1]
+		agency:closeCall(first.id)
+
+		agency:followUp(first)
+		run(agency, 10)
+
+		local back = agency:getCalls()[1]
+		assert.are.equal(2, back.difficulty)
+		assert.are.same({ first.x, first.y }, { back.x, back.y })
+		assert.are.equal("call_returns", (agency:getNotice() --[[@as AgencyNotice]]).kind)
+
+		agency:closeCall(back.id)
+		agency:followUp(back)
+		run(agency, 30)
+		assert.are.equal(0, #agency:getCalls())
+	end)
+
 	it("lets more than one event fall due in a single update", function()
 		local agency = makeAgency()
 		agency:setSpeed(5)
@@ -124,31 +197,6 @@ describe("Agency", function()
 		local agency, data = makeAgency()
 		assert.is_true(agency:getSpeed() == 0)
 		assert.are.equal(1, #data.schedule.entries)
-	end)
-
-	it("takes an answered call off the map", function()
-		local agency = makeAgency()
-		run(agency, 60)
-		local call = agency:getCalls()[1]
-
-		assert.are.equal(call, agency:answerCall(call.id))
-		assert.are.equal(0, #agency:getCalls())
-		assert.is_nil(agency:answerCall(call.id))
-	end)
-
-	it("jumps forward through arrivals and expiries without stopping, and counts them", function()
-		local agency, data = makeAgency()
-		agency:passTime(200)
-
-		assert.are.equal(200, agency:getTime())
-		assert.are.equal(200, data.time)
-		assert.is_true(agency:getSpeed() == 0)
-		-- Calls come at 60, 120 and 180, and each is open for 60
-		local notice = agency:getNotice() --[[@as AgencyNotice]]
-		assert.are.equal("mission_over", notice.kind)
-		assert.are.equal(3, notice.arrived)
-		assert.are.equal(2, notice.expired)
-		assert.are.equal(1, #agency:getCalls())
 	end)
 
 	it("drops saved calls that have no kind or seed to answer them with", function()
