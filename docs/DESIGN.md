@@ -68,6 +68,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   already entered, heroes go after enemies and friends to support however far away they are.
 - A layout may be bigger than the window. The arrow keys, or dragging with the middle or right
   button, pan it, and a button or `c` returns to the selected heroes.
+- The wheel, or `-` and `=`, zooms an incident out and back in, in steps that keep the pixel art
+  sharp. Zoomed out, the names over the heroes are hidden.
 - People can walk past their own side but not stop on the same tile. An enemy in the only way through
   has to be attacked to get by, whatever the priority.
 - Characters act on their own from priorities and skills. The player steps in with orders such as

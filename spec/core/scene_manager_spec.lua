@@ -9,6 +9,7 @@ local function newManager(appCommands)
 		{ command = "travel", button = 1, gesture = "press" },
 		{ command = "select", button = 1 },
 		{ command = "pause", key = "space" },
+		{ command = "zoom_out", wheel = "down" },
 	}
 	local input = Input.new(bindings, function()
 		return false
@@ -52,6 +53,19 @@ describe("SceneManager input", function()
 		manager:keypressed("space")
 
 		assert.spy(handler).was.called_with(scene, { name = "pause", x = 0, y = 0, fromX = 0, fromY = 0 })
+	end)
+
+	it("gives the current scene the command for a turn of the wheel", function()
+		local manager = newManager()
+		local scene = Scene.new()
+		local handler = spy.on(scene, "command")
+		manager:load(scene)
+
+		manager:wheelmoved(0, 0)
+		manager:wheelmoved(0, -1)
+
+		assert.spy(handler).was.called(1)
+		assert.spy(handler).was.called_with(scene, { name = "zoom_out", x = 0, y = 0, fromX = 0, fromY = 0 })
 	end)
 
 	it("ignores a command with no scene loaded", function()

@@ -21,6 +21,10 @@ return {
 	{ command = "support", key = "2" },
 	{ command = "objective", key = "3" },
 	{ command = "centre", key = "c" },
+	{ command = "zoom_in", key = "=" },
+	{ command = "zoom_in", wheel = "up" },
+	{ command = "zoom_out", key = "-" },
+	{ command = "zoom_out", wheel = "down" },
 	-- These pan for as long as they are held
 	{ command = "pan", button = 2, gesture = "drag" },
 	{ command = "pan", button = 3, gesture = "drag" },

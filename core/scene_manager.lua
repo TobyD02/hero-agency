@@ -81,6 +81,7 @@ function SceneManager:wheelmoved(x, y)
 	if self._current then
 		self._current:wheelmoved(x, y)
 	end
+	self:_send(self._input:wheelmoved(y))
 end
 
 ---@param x number

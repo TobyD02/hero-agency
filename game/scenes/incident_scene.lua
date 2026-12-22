@@ -59,6 +59,9 @@ local FLOATING_RAISE = 36
 local SHADOW_COLOUR = { 0, 0, 0 }
 --- Between the game log and the help under it
 local LOG_GAP = 8
+--- The camera's scale is a multiple of this, so that a pixel of the sprites, drawn at twice their
+--- size, always covers a whole number of pixels
+local ZOOM_STEP = 0.5
 --- How far the arrow keys pan each second, in the world
 local PAN_SPEED = 600
 ---@type table<IncidentOutcome, string>
@@ -72,6 +75,7 @@ local HELP = {
 		{ command = "slow", text = "slow" },
 	},
 	{ { command = "pan", text = "pan" } },
+	{ { command = "zoom_in", text = "zoom in" }, { command = "zoom_out", text = "zoom out" } },
 	{
 		{ command = "select_all", text = "select all or none" },
 		{ command = "fullscreen", text = "fullscreen" },
@@ -95,7 +99,7 @@ function IncidentScene.new(stopType, layoutRandom, size, squad, audio, onFinishe
 	self._audio = audio
 	self._onFinished = onFinished
 
-	self._camera = Camera.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
+	self._camera = Camera.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, ZOOM_STEP)
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
 	self:resize(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
 	self._mouseX, self._mouseY = 0, 0
@@ -177,7 +181,7 @@ end
 ---@param self IncidentScene
 function IncidentScene:draw()
 	self._camera:draw(function()
-		self._view:draw(self._effects)
+		self._view:draw(self._effects, self._camera:getScale())
 	end)
 	self._ui:draw(function()
 		self:_drawUi()
@@ -190,7 +194,9 @@ function IncidentScene:_drawUi()
 	local mouseX, mouseY = self._ui:fromScreen(self._mouseX, self._mouseY)
 
 	love.graphics.setColor(look.highlightColour)
-	for _, label in ipairs(self._view:getHeroLabels()) do
+	-- Zoomed out, heroes on neighbouring tiles are too close for their names to be read
+	local labels = self._camera:getScale() >= 1 and self._view:getHeroLabels() or {}
+	for _, label in ipairs(labels) do
 		local x, y = self._ui:fromScreen(self._camera:toScreen(label.x, label.y))
 		love.graphics.printf(label.text, x - HERO_LABEL_WIDTH / 2, y, HERO_LABEL_WIDTH, "center")
 	end
@@ -332,6 +338,10 @@ function IncidentScene:command(command)
 		self._incident:toggleSlow()
 	elseif name == "centre" then
 		self:_centreOnSelected()
+	elseif name == "zoom_in" then
+		self._camera:zoom(1)
+	elseif name == "zoom_out" then
+		self._camera:zoom(-1)
 	elseif name == "select_all" then
 		self._incident:toggleSelectAll()
 	elseif name == "fight" or name == "support" or name == "objective" then

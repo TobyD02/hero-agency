@@ -17,11 +17,12 @@ local Rect = require("core.math.rect")
 ---@field _civilianSprite Sprite Shared by all civilians, moved before each draw
 ---@field _left number World position of the layout's top left corner
 ---@field _top number
+---@field _lineScale number How much lines are widened by, set as each draw starts
 local IncidentView = class()
 
 local TILE = Constants.TILE_SIZE
 local HEALTH_BAR_HEIGHT = 4
-local FOCUS_BAR_HEIGHT = 3
+local FOCUS_BAR_HEIGHT = 4
 local FOCUS_SPENT_COLOUR = { 0.12, 0.18, 0.32 }
 local FOCUS_COLOUR = { 0.3, 0.6, 0.95 }
 local UNIT_SCALE = 2
@@ -93,6 +94,7 @@ function IncidentView.new(incident, squad)
 		_civilianSprite = civilianSprite,
 		_left = math.floor((Constants.GAME_WIDTH - width * TILE) / 2),
 		_top = math.floor((Constants.GAME_HEIGHT - height * TILE) / 2),
+		_lineScale = 1,
 	}, IncidentView)
 	return self --[[@as IncidentView]]
 end
@@ -163,15 +165,16 @@ function IncidentView:_drawGrid(width, height)
 	local right, bottom = self._left + width * TILE, self._top + height * TILE
 	local lineWidth = love.graphics.getLineWidth()
 	love.graphics.setColor(GRID_COLOUR)
-	love.graphics.setLineWidth(GRID_WIDTH)
+	local thickness = GRID_WIDTH * self._lineScale
+	love.graphics.setLineWidth(thickness)
 
 	-- Each line lies just inside the right or bottom edge of its tiles
 	for x = 1, width do
-		local lineX = self._left + x * TILE - GRID_WIDTH / 2
+		local lineX = self._left + x * TILE - thickness / 2
 		love.graphics.line(lineX, self._top, lineX, bottom)
 	end
 	for y = 1, height do
-		local lineY = self._top + y * TILE - GRID_WIDTH / 2
+		local lineY = self._top + y * TILE - thickness / 2
 		love.graphics.line(self._left, lineY, right, lineY)
 	end
 
@@ -268,7 +271,11 @@ end
 --- drawn
 ---@param self IncidentView
 ---@param effects HitEffects
-function IncidentView:draw(effects)
+---@param scale number Window pixels to a unit of the world
+function IncidentView:draw(effects, scale)
+	-- Zoomed out, lines are widened so that none is thinner than a pixel
+	self._lineScale = math.max(1, 1 / scale)
+	love.graphics.setLineWidth(self._lineScale)
 	self:_drawLayout()
 
 	for _, civilian in ipairs(self._incident:getCivilians()) do
