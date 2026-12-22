@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Open, to merge: `feat/stamina-and-focus` (two resources; health and Focus carry between missions).
+- Open, to merge: [#59](https://github.com/TobyD02/hero-agency/pull/59) (Stamina and Focus; health and Focus carry between missions).
 - Unconfirmed in play: that PR (Focus pool size, 24h recovery), supply stops, set-ups, Stakes, acting while moving, zoom.
 - Next: milestone 9, Team (`docs/ROADMAP.md`). Picking who goes is what gives rested and weaker heroes a use.
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).
