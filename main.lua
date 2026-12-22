@@ -117,6 +117,7 @@ local function startMission(callId)
 			standings:missionWon(call.difficulty)
 		else
 			standings:missionFailed(call.difficulty)
+			agency:followUp(call)
 		end
 		saveCampaign()
 	end

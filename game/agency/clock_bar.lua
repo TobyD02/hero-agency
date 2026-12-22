@@ -96,6 +96,9 @@ local function wordsFor(notice)
 	if notice.kind == "call_arrives" then
 		return "A new call has come in"
 	end
+	if notice.kind == "call_returns" then
+		return "A call has come back, worse"
+	end
 	return "A call has expired"
 end
 

@@ -13,6 +13,13 @@ local definitions = require("game.content.calls")
 ---@field y number
 ---@field arrivedAt number Minutes
 ---@field expiresAt number Minutes
+---@field returned boolean? Set on a call that has come back, which will not again
+
+--- A call that is coming back: how hard it is now, and where it was
+---@class Comeback
+---@field difficulty integer
+---@field x number
+---@field y number
 
 --- Makes the calls that come in, and says how long to wait for each
 ---@class CallGenerator
@@ -111,20 +118,42 @@ function CallGenerator:_pickKind(difficulty)
 	return ids[self._random(1, #ids)]
 end
 
+--- How a call comes back, if it does: one difficulty harder, at the same spot, after a wait
+---@param self CallGenerator
+---@param call Call
+---@return Comeback? comeback
+---@return integer? wait Minutes
+function CallGenerator:comeback(call)
+	if call.returned or self._random(1, 100) > self._config.comebackPercent then
+		return nil, nil
+	end
+
+	local difficulty = math.min(call.difficulty + 1, #self._config.difficulties)
+	local wait = self._random(self._config.comebackDelayMin, self._config.comebackDelayMax)
+	return { difficulty = difficulty, x = call.x, y = call.y }, wait
+end
+
 --- A call arriving now, without its ID, or nil if no spot on land was found
 ---@param self CallGenerator
 ---@param now number Minutes
+---@param comeback Comeback? For a call that has come back, rather than a new one
 ---@return Call?
-function CallGenerator:make(now)
-	local x, y = self:_pickSpot()
-	if not x or not y then
-		return nil
+function CallGenerator:make(now, comeback)
+	local x, y, difficulty
+	if comeback then
+		x, y, difficulty = comeback.x, comeback.y, comeback.difficulty
+	else
+		x, y = self:_pickSpot()
+		if not x or not y then
+			return nil
+		end
+		difficulty = self:_pickDifficulty()
 	end
 
-	local difficulty = self:_pickDifficulty()
 	local lasts = self._config.difficulties[difficulty].hours * MINUTES_PER_HOUR
 	return {
 		id = 0,
+		returned = comeback and true,
 		difficulty = difficulty,
 		kind = self:_pickKind(difficulty),
 		seed = self._random(1, Random.largestSeed),

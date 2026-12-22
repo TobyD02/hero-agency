@@ -15,6 +15,12 @@ return {
 	--- A call that would arrive beyond this is missed
 	maxOpenCalls = 6,
 
+	--- How often an ignored call or failed mission comes back one difficulty harder, out of 100
+	comebackPercent = 50,
+	--- The wait before it does, in minutes
+	comebackDelayMin = 120,
+	comebackDelayMax = 360,
+
 	--- By difficulty, from 1: how long a call stays open, and how often it comes up next to the others
 	--- with no Chaos (`calm`) and with the most (`chaotic`). In between, the chance slides from one to
 	--- the other.

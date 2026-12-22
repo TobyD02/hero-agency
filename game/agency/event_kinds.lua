@@ -21,6 +21,15 @@ return {
 			end
 		end,
 	},
+	call_returns = {
+		pauses = true,
+		handle = function(agency, data)
+			local call = agency:openCall(data --[[@as Comeback]])
+			if call then
+				return { kind = "call_returns", callId = call.id }
+			end
+		end,
+	},
 	call_expires = {
 		pauses = false,
 		handle = function(agency, data)

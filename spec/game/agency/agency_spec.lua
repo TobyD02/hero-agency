@@ -17,6 +17,9 @@ local config = {
 	callIntervalMax = 60,
 	maxOpenCalls = 2,
 	chaoticIntervalShare = 0.5,
+	comebackPercent = 0,
+	comebackDelayMin = 10,
+	comebackDelayMax = 10,
 	difficulties = { { hours = 1, calm = 1, chaotic = 0 }, { hours = 2, calm = 0, chaotic = 1 } },
 }
 
@@ -111,6 +114,29 @@ describe("Agency", function()
 		local call = agency:getCalls()[1]
 		assert.are.equal(30, agency:getTime())
 		assert.are.equal(2, call.difficulty)
+	end)
+
+	it("brings a call back once, harder, at the same spot", function()
+		config.comebackPercent = 100
+		finally(function()
+			config.comebackPercent = 0
+		end)
+		local agency = makeAgency()
+		run(agency, 60)
+		local first = agency:answerCall(agency:getCalls()[1].id) --[[@as Call]]
+
+		agency:followUp(first)
+		run(agency, 10)
+
+		local back = agency:getCalls()[1]
+		assert.are.equal(2, back.difficulty)
+		assert.are.same({ first.x, first.y }, { back.x, back.y })
+		assert.are.equal("call_returns", (agency:getNotice() --[[@as AgencyNotice]]).kind)
+
+		agency:answerCall(back.id)
+		agency:followUp(back)
+		run(agency, 30)
+		assert.are.equal(0, #agency:getCalls())
 	end)
 
 	it("lets more than one event fall due in a single update", function()

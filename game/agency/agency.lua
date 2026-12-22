@@ -150,14 +150,15 @@ end
 
 --- Brings in a call now, unless there are too many open, and schedules its expiry
 ---@param self Agency
+---@param comeback Comeback? For a call that has come back, rather than a new one
 ---@return Call? call
-function Agency:openCall()
+function Agency:openCall(comeback)
 	if #self:getCalls() >= self._config.maxOpenCalls then
 		Log.debug("Call missed, too many open")
 		return nil
 	end
 
-	local call = self._generator:make(self._clock:getTime())
+	local call = self._generator:make(self._clock:getTime(), comeback)
 	self:_keepRandomState()
 	if not call then
 		Log.warning("No spot found for a call")
@@ -185,6 +186,18 @@ function Agency:closeCall(id)
 	return true
 end
 
+--- Schedules a call that was ignored, or whose mission failed, to come back, if it is going to
+---@param self Agency
+---@param call Call
+function Agency:followUp(call)
+	local comeback, wait = self._generator:comeback(call)
+	self:_keepRandomState()
+	if comeback then
+		self._schedule:add(self._clock:getTime() + wait, "call_returns", comeback)
+		Log.debug("Call will come back", { id = call.id, difficulty = comeback.difficulty, wait = wait })
+	end
+end
+
 --- Closes a call that has run out, which counts as ignoring it
 ---@param self Agency
 ---@param id integer
@@ -197,6 +210,7 @@ function Agency:expireCall(id)
 
 	self:closeCall(id)
 	self._hooks.callIgnored(call)
+	self:followUp(call)
 	return true
 end
 
