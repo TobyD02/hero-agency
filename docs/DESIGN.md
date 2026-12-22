@@ -223,6 +223,61 @@ above the bar, and clicking one makes it active.
 - Directing any ability at any recipient, including damaging allies or civilians. This opens up
   villainous behaviour, which would tie into morality.
 
+## Tactics (next)
+
+Replaces Priorities, above, once built. Combat mostly runs itself, and follows how the player has set
+each character up. The player is not meant to step in all the time, but may slow or pause an incident
+to change someone's priorities.
+
+### The priority list
+
+The inspiration is RimWorld's work tab: a grid with a row for each character and a column for each
+action.
+
+- Each action is off, or has a priority from 1 (highest) to 4 (lowest). A character does the highest
+  priority action that has something to do, so "heal" is passed over while nobody is hurt.
+- Every character has the same kind of list, whichever side they are on. Heroes and villains differ
+  in their settings and in which actions are open to them, not in how they work.
+- Saving civilians is an action like any other, placed wherever the player puts it.
+- Any action can be turned off, so that a character never does it.
+- Move and attack orders still override the list.
+
+### Roles
+
+A role (tank, damage or support) is a label and a set of default settings, suggested by a character's
+stats and abilities. It restricts nothing: anyone can be given any priorities. A tank, for example,
+starts with taking aggro and blocking high.
+
+| Role | By default |
+| --- | --- |
+| **Tank** | Draws enemies to them, then blocks. Attacks slowly. |
+| **Damage** | Hits hard and often, and does not push on alone. Often frail. |
+| **Support** | Heals the badly hurt, then buffs those without a buff, stays off the front, and otherwise makes cheap attacks. |
+
+Villains can have the same roles.
+
+### Which actions are open
+
+- An action needs the means to do it, so taunting needs a taunt ability.
+- Later, what someone is like, such as their morality or psychopathy, opens some actions past a
+  threshold and closes others below it. A far enough psychopath could be given a priority for
+  attacking civilians, which would not show for most heroes.
+
+*Proposed:* these are values of personality, kept apart from the six stats, which stay the only ones
+(Stats and traits). Morality is already saved, as a person's alignment.
+
+### To decide
+
+- The actions to start with. *Proposed:* revive, heal, buff, taunt, block, attack and save civilians.
+- Which of two actions with the same number goes first. *Proposed:* the one further left, as in
+  RimWorld.
+- Which ability an action uses. *Proposed:* the best the character can pay for, unless the player
+  fixes one.
+- How holding back (staying off the front, not pushing on alone) is set: as actions, or as a setting
+  beside the list.
+- Numbers inside an action, such as how hurt someone is before they are healed, and whether the
+  player sets them.
+
 ## Hero panel
 
 Replaces the rows of ability names above the priority bar. The bar stays for setting the priority of
