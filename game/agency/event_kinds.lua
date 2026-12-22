@@ -24,7 +24,7 @@ return {
 	call_expires = {
 		pauses = false,
 		handle = function(agency, data)
-			if agency:closeCall(data.callId) then
+			if agency:expireCall(data.callId) then
 				return { kind = "call_expires", callId = data.callId }
 			end
 		end,

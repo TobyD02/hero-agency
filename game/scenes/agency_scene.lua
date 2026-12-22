@@ -15,6 +15,8 @@ local CallDetails = require("game.agency.call_details")
 --- The agency at work: the clock, the map with its calls, and the panels for running the agency
 ---@class AgencyScene : Scene
 ---@field _agency Agency
+---@field _world Standings
+---@field _onHopeLost fun()
 ---@field _audio Audio
 ---@field _onAnswer fun(callId: integer)
 ---@field _ui UiLayer
@@ -41,10 +43,13 @@ local MAP_SHARE = 0.66
 ---@param audio Audio
 ---@param standings Standings
 ---@param onAnswer fun(callId: integer) Called to play a call's mission
+---@param onHopeLost fun() Called once ignored calls have left no Hope
 ---@return AgencyScene
-function AgencyScene.new(agency, area, audio, standings, onAnswer)
+function AgencyScene.new(agency, area, audio, standings, onAnswer, onHopeLost)
 	local self = setmetatable(Scene.new(), AgencyScene) --[[@as AgencyScene]]
 	self._agency = agency
+	self._world = standings
+	self._onHopeLost = onHopeLost
 	self._audio = audio
 	self._onAnswer = onAnswer
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
@@ -94,6 +99,10 @@ end
 ---@param dt number
 function AgencyScene:update(dt)
 	self._agency:update(dt)
+	if self._world:isHopeLost() then
+		self._onHopeLost()
+		return
+	end
 	if self._selectedId and not self._agency:getCall(self._selectedId) then
 		self._selectedId = nil
 	end

@@ -33,6 +33,13 @@ function Standings:getMoney()
 	return self._data.organisations[self._data.playerId].money
 end
 
+--- Without Hope the campaign is over
+---@param self Standings
+---@return boolean
+function Standings:isHopeLost()
+	return self._data.hope <= 0
+end
+
 ---@param self Standings
 ---@param change { hope: integer, chaos: integer } For each point of difficulty
 ---@param difficulty integer

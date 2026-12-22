@@ -20,6 +20,7 @@ local campaignConfig = require("game.config.campaign")
 local Profile = require("game.people.profile")
 local Scorer = require("game.scorer")
 local AgencyScene = require("game.scenes.agency_scene")
+local GameOverScene = require("game.scenes.game_over_scene")
 
 ---@type SceneManager
 local sceneManager
@@ -85,6 +86,10 @@ end
 
 local showAgency
 
+local function newCampaign()
+	campaign = Campaign.new(love.math.random(1, Random.largestSeed) --[[@as integer]])
+end
+
 --- Plays the mission of a call. The agency's clock stands still meanwhile.
 ---@param callId integer
 local function startMission(callId)
@@ -120,10 +125,23 @@ local function startMission(callId)
 	MissionFlow.new(sceneManager, plan, call.seed, squad, Scorer.new(), audio, endMission, showAgency):begin()
 end
 
---- The agency is where the game starts and where a mission returns to
+local function showGameOver()
+	Log.info("Game over")
+	sceneManager:load(GameOverScene.new(audio, function()
+		newCampaign()
+		saveCampaign()
+		showAgency()
+	end))
+end
+
+--- The agency is where the game starts and where a mission returns to, unless the campaign is over
 function showAgency()
+	if campaign:getStandings():isHopeLost() then
+		showGameOver()
+		return
+	end
 	Log.info("Showing the agency")
-	sceneManager:load(AgencyScene.new(campaign:getAgency(), campaign:getArea(), audio, campaign:getStandings(), startMission))
+	sceneManager:load(AgencyScene.new(campaign:getAgency(), campaign:getArea(), audio, campaign:getStandings(), startMission, showAgency))
 end
 
 ---@return number kilobytes

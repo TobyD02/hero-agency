@@ -39,9 +39,14 @@ local Campaign = class()
 local function make(data, random)
 	local self = setmetatable({ _data = data, _random = random }, Campaign) --[[@as Campaign]]
 	self._standings = Standings.new(data)
-	self._agency = Agency.new(data.agency, agencyConfig, neighbourhood, function()
-		return self:takeId()
-	end)
+	self._agency = Agency.new(data.agency, agencyConfig, neighbourhood, {
+		takeId = function()
+			return self:takeId()
+		end,
+		callIgnored = function(call)
+			self._standings:callIgnored(call.difficulty)
+		end,
+	})
 	return self
 end
 

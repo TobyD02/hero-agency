@@ -13,6 +13,11 @@ local eventKinds = require("game.agency.event_kinds")
 ---@field calls table<integer, Call> The open ones
 ---@field schedule ScheduleData
 
+--- What the agency needs of the world around it
+---@class AgencyHooks
+---@field takeId fun(): integer Gives the next ID, which the campaign shares among everything
+---@field callIgnored fun(call: Call) A call ran out unanswered
+
 --- The agency's time, and what happens in it: the clock, what is scheduled and the open calls.
 --- It draws nothing. It works on the data it is given, which is always what to save.
 ---@class Agency
@@ -22,7 +27,7 @@ local eventKinds = require("game.agency.event_kinds")
 ---@field _schedule Schedule
 ---@field _random Random
 ---@field _generator CallGenerator
----@field _takeId fun(): integer
+---@field _hooks AgencyHooks
 ---@field _notice AgencyNotice? The last thing to happen, until the player moves on
 local Agency = class()
 
@@ -58,9 +63,9 @@ end
 ---@param data AgencyData
 ---@param config table `game/config/agency.lua`
 ---@param area AreaMap
----@param takeId fun(): integer Gives the next ID, which the campaign shares among everything
+---@param hooks AgencyHooks
 ---@return Agency
-function Agency.new(data, config, area, takeId)
+function Agency.new(data, config, area, hooks)
 	local random = Random.new(data.randomState)
 	local self = setmetatable({
 		_data = data,
@@ -69,7 +74,7 @@ function Agency.new(data, config, area, takeId)
 		_schedule = Schedule.new(data.schedule),
 		_random = random,
 		_generator = CallGenerator.new(config, area, random:asFunction()),
-		_takeId = takeId,
+		_hooks = hooks,
 	}, Agency) --[[@as Agency]]
 
 	-- Calls saved before they could be answered can't be. Their expiry then finds nothing.
@@ -158,7 +163,7 @@ function Agency:openCall()
 		return nil
 	end
 
-	call.id = self._takeId()
+	call.id = self._hooks.takeId()
 	self._data.calls[call.id] = call
 	self._schedule:add(call.expiresAt, "call_expires", { callId = call.id })
 	Log.info("Call arrived", { id = call.id, difficulty = call.difficulty, expiresAt = call.expiresAt })
@@ -176,6 +181,21 @@ function Agency:closeCall(id)
 
 	self._data.calls[id] = nil
 	Log.info("Call closed", { id = id })
+	return true
+end
+
+--- Closes a call that has run out, which counts as ignoring it
+---@param self Agency
+---@param id integer
+---@return boolean expired False if it had gone already
+function Agency:expireCall(id)
+	local call = self:getCall(id)
+	if not call then
+		return false
+	end
+
+	self:closeCall(id)
+	self._hooks.callIgnored(call)
 	return true
 end
 

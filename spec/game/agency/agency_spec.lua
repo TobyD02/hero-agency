@@ -20,14 +20,20 @@ local config = {
 }
 
 ---@param data AgencyData?
+---@param ignored Call[]? Filled with the calls that ran out
 ---@return Agency, AgencyData
-local function makeAgency(data)
+local function makeAgency(data, ignored)
 	data = data or Agency.newData(5)
 	local nextId = 0
-	local agency = Agency.new(data, config, area, function()
-		nextId = nextId + 1
-		return nextId
-	end)
+	local agency = Agency.new(data, config, area, {
+		takeId = function()
+			nextId = nextId + 1
+			return nextId
+		end,
+		callIgnored = function(call)
+			table.insert(ignored or {}, call)
+		end,
+	})
 	return agency, data
 end
 
@@ -78,6 +84,19 @@ describe("Agency", function()
 		assert.are.equal(0, #agency:getCalls())
 		assert.are.equal(1, agency:getSpeed())
 		assert.are.equal("call_expires", (agency:getNotice() --[[@as AgencyNotice]]).kind)
+	end)
+
+	it("reports a call that expires as ignored, but not one that is answered", function()
+		local ignored = {}
+		local agency = makeAgency(nil, ignored)
+		run(agency, 60)
+		agency:answerCall(agency:getCalls()[1].id)
+		run(agency, 60) -- Up to 120, when the answered call would have expired
+		run(agency, 60) -- The next arrives, at 120, and pauses
+		run(agency, 60) -- And expires, at 180
+
+		assert.are.equal(1, #ignored)
+		assert.are.equal(120, ignored[1].arrivedAt)
 	end)
 
 	it("lets more than one event fall due in a single update", function()
