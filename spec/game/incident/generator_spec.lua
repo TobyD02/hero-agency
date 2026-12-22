@@ -86,7 +86,7 @@ describe("Generator", function()
 			for _, villain in ipairs(layout:getVillainStarts()) do
 				for _, hero in ipairs(layout:getStarts()) do
 					local steps = assert(stepsBetween(layout, hero, villain))
-					assert.are.equal(true, steps > characters.villain.sight, "seed " .. seed)
+					assert.are.equal(true, steps > characters.villains.thug.sight, "seed " .. seed)
 				end
 			end
 		end

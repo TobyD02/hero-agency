@@ -9,8 +9,6 @@
 ---@field actions { id: ActionId, label: string }[] Of two on the same priority, the first goes first
 ---@field highest integer
 ---@field lowest integer
----@field hero ActionPriorities What a new hero starts with
----@field villain ActionPriorities
 
 ---@type TacticsContent
 return {
@@ -24,6 +22,4 @@ return {
 	},
 	highest = 1,
 	lowest = 4,
-	hero = { revive = 1, heal = 2, support = 2, attack = 3, save = 2 },
-	villain = { attack = 3 },
 }

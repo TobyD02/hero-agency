@@ -217,7 +217,7 @@ action.
   again only as taunts wear off. It takes a moment and interrupts nothing.
 - A taunted enemy has to attack whoever taunted them, until it wears off or the taunter goes down.
   A player's order comes before a taunt.
-- A new hero has revive 1, heal 2, support 2, save 2, attack 3 and block off. Villains only attack.
+- What a new character has is set by their role (below).
 - Villains lean towards easy prey: they walk further for someone badly hurt, easy to hit or healing
   others, and stay on whom they chose unless another looks much better. Heroes take the nearest.
 - A friend is healed once below a share of their health set in config, and then until full.
@@ -269,7 +269,12 @@ starts with taking aggro and blocking high.
 | **Damage** | Hits hard and often. Often frail. |
 | **Healer** | Heals the badly hurt, then buffs those without a buff, and otherwise makes cheap attacks. |
 
-Villains can have the same roles.
+A role is suggested by the average of its stats, and each ability beyond the basic ones counts
+towards the role it suits. A healer needs a healing ability better than first aid. Damage comes
+first where two are level. A tank guards between attacks and is the only role that starts taunting.
+
+Villains have the same roles: thugs do damage, brutes are tanks and medics heal. They never get each
+other up, so none is defeated twice. Small fights are all thugs, and the boss does damage.
 
 ### Which actions are open
 

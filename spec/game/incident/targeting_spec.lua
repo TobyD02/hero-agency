@@ -13,7 +13,7 @@ describe("Targeting", function()
 
 	before_each(function()
 		local layout = Layout.new({ "@.........." })
-		villain = Unit.new(Vec2.new(6, 1), characters.villain)
+		villain = Unit.new(Vec2.new(6, 1), characters.villains.thug)
 		near = Unit.new(Vec2.new(4, 1), testHeroes.profile())
 		far = Unit.new(Vec2.new(9, 1), testHeroes.profile())
 		local visibility = Visibility.new(layout)
@@ -53,7 +53,7 @@ describe("Targeting", function()
 	end)
 
 	it("finds nobody out of sight", function()
-		villain = Unit.new(Vec2.new(1, 1), characters.villain)
+		villain = Unit.new(Vec2.new(1, 1), characters.villains.thug)
 		far:takeDamage(far:getMaxHealth() * 0.9)
 
 		assert.is_nil(targeting:choose(villain, { far }))

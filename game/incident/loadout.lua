@@ -51,17 +51,23 @@ function Loadout.guardedChance(avoidChance, ability)
 	return math.min(config.mostGuardedAvoid, avoidChance * ability.strength)
 end
 
---- Starts with the strongest of each kind in use
+--- Starts with the strongest of each kind in use, apart from any attack given
 ---@param abilities CharacterAbility[] Including an offensive one
+---@param attack AbilityId?
 ---@return Loadout
-function Loadout.new(abilities)
+function Loadout.new(abilities, attack)
 	local active = {
 		attack = assert(Loadout.strongest(abilities, "offensive"), "nothing to attack with"),
 		block = Loadout.strongest(abilities, "defensive"),
 		heal = Loadout.strongest(abilities, "healing"),
 		support = Loadout.strongest(abilities, "support"),
 	}
-	return setmetatable({ _abilities = abilities, _active = active }, Loadout) --[[@as Loadout]]
+	local self = setmetatable({ _abilities = abilities, _active = active }, Loadout) --[[@as Loadout]]
+	if attack then
+		self:choose(attack)
+	end
+
+	return self
 end
 
 ---@param self Loadout

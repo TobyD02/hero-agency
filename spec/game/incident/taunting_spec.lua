@@ -1,3 +1,5 @@
+local Vec2 = require("core.math.vec2")
+local Unit = require("game.incident.unit")
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 local UnitSetup = require("game.incident.unit_setup")
@@ -79,19 +81,22 @@ describe("Taunting", function()
 		assert.are.equal(1, #taunts(incident))
 	end)
 
-	it("is off for a villain, and on for a new hero", function()
-		local incident = newIncident({ "@v" })
+	---@return Unit hero One whose stats suggest a tank
+	local function tank()
+		return Unit.new(Vec2.new(1, 1), testHeroes.profile({ constitution = 14 }))
+	end
 
-		assert.are.equal(2, incident:getHeroes()[1]:getTactics():get("support"))
-		assert.is_nil(incident:getVillains()[1]:getTactics():get("support"))
+	it("is off for a thug, and on for a new tank", function()
+		assert.are.equal(1, tank():getTactics():get("support"))
+		assert.is_nil(newIncident({ "@v" }):getVillains()[1]:getTactics():get("support"))
 	end)
 
-	it("is turned on for a hero set up before there was support", function()
-		local hero = newIncident({ "@v" }):getHeroes()[1]
+	it("is turned on for a tank set up before there was support", function()
+		local hero = tank()
 
 		UnitSetup.apply(hero, { priorities = { attack = 1 }, attack = "basic_strike", support = "first_aid" })
 
-		assert.are.same({ attack = 1, support = 2 }, hero:getTactics():getAll())
+		assert.are.same({ attack = 1, support = 1 }, hero:getTactics():getAll())
 	end)
 
 	it("stays off for a hero who turned it off", function()

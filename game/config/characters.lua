@@ -1,7 +1,7 @@
 --- The kinds of character that can be in an incident
 local abilities = require("game.content.abilities")
 local Resources = require("game.people.resources")
-local tactics = require("game.content.tactics")
+local Roles = require("game.people.roles")
 
 --- An ability as a character has it
 ---@class CharacterAbility
@@ -24,6 +24,8 @@ local tactics = require("game.content.tactics")
 ---@field avoidChance number Chance, from 0 to 1, that a hit on it misses
 ---@field abilities CharacterAbility[]
 ---@field priorities ActionPriorities What it does, until the player says otherwise
+---@field attack AbilityId? The attack it starts with in use, if not its strongest
+---@field type VillainType? Which kind of villain it is
 ---@field prey Prey? How it picks whom to attack. Without it, whoever is the shortest walk away.
 
 --- What makes an enemy look like easy prey, each as the tiles of extra walking it is worth
@@ -38,9 +40,12 @@ local tactics = require("game.content.tactics")
 ---@field attackInterval number
 ---@field sight number
 
+---@alias VillainType "thug"|"brute"|"medic"
+
 ---@class Characters
 ---@field hero HeroBasics
----@field villain Character
+---@field villains table<VillainType, Character>
+---@field mix VillainType[] The types of an incident's villains in order, starting again at the end
 ---@field boss Character
 
 --- Villains and civilians are not generated, so their stats are set here. So far only their Stamina and
@@ -49,24 +54,71 @@ local tactics = require("game.content.tactics")
 local ordinary = { strength = 10, dexterity = 10, constitution = 10, intelligence = 10, wisdom = 10, charisma = 10 }
 local stamina, staminaRecovery, focus = Resources.derive(ordinary)
 
----@param damage number
----@return CharacterAbility[]
-local function ordinaryAbilities(damage)
-	local basic = abilities.basic_strike
-	local taunt = abilities.taunt
-	return {
-		{ id = "basic_strike", name = "Basic strike", kind = "offensive", strength = damage, resource = basic.resource, cost = basic.cost },
-		{ id = "taunt", name = taunt.name, kind = "support", strength = taunt.power, range = taunt.range, resource = taunt.resource, cost = taunt.cost },
-	}
+--- One of the abilities as a villain has it, with the strength given here and not worked from stats
+---@param id AbilityId
+---@param strength number?
+---@return CharacterAbility
+local function villainAbility(id, strength)
+	local ability = abilities[id]
+	return { id = id, name = ability.name, kind = ability.kind, strength = strength or ability.power, range = ability.range, resource = ability.resource, cost = ability.cost }
+end
+
+--- A role's priorities as a villain has them. Villains save no civilians, and do not get each other
+--- up, which would have one defeated twice.
+---@param id RoleId
+---@return ActionPriorities
+local function villainPriorities(id)
+	local priorities = {}
+	for action, priority in pairs(Roles.get(id).priorities) do
+		if action ~= "save" and action ~= "revive" then
+			priorities[action] = priority
+		end
+	end
+
+	return priorities
 end
 
 ---@type Prey
 local opportunist = { hurt = 4, exposed = 8, healer = 3, switch = 1.5 }
 
+---@class VillainStats
+---@field type VillainType? Left out for the boss
+---@field role RoleId
+---@field health number
+---@field speed number
+---@field avoidChance number
+---@field abilities CharacterAbility[]
+
+--- What all villains share, around what sets one apart
+---@param values VillainStats
+---@return Character
+local function villain(values)
+	return {
+		type = values.type,
+		health = values.health,
+		attackInterval = 1,
+		speed = values.speed,
+		sight = 7,
+		avoidChance = values.avoidChance,
+		stamina = stamina,
+		staminaRecovery = staminaRecovery,
+		focus = focus,
+		abilities = values.abilities,
+		priorities = villainPriorities(values.role),
+		prey = opportunist,
+	}
+end
+
 ---@type Characters
 return {
 	-- Heroes go to anyone in a room that has been entered, however far
 	hero = { attackInterval = 0.8, sight = math.huge },
-	villain = { health = 50, attackInterval = 1, speed = 3.5, sight = 7, avoidChance = 0.07, stamina = stamina, staminaRecovery = staminaRecovery, focus = focus, abilities = ordinaryAbilities(5), priorities = tactics.villain, prey = opportunist },
-	boss = { health = 300, attackInterval = 1, speed = 3, sight = 7, avoidChance = 0.12, stamina = stamina, staminaRecovery = staminaRecovery, focus = focus, abilities = ordinaryAbilities(10), priorities = tactics.villain, prey = opportunist },
+	villains = {
+		thug = villain({ type = "thug", role = "damage", health = 50, speed = 3.5, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 5), villainAbility("taunt") } }),
+		brute = villain({ type = "brute", role = "tank", health = 80, speed = 3, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 4), villainAbility("guard"), villainAbility("taunt") } }),
+		medic = villain({ type = "medic", role = "healer", health = 40, speed = 3.5, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 3), villainAbility("bandage", 4) } }),
+	},
+	-- One or two villains are all thugs, so that small incidents stay simple
+	mix = { "thug", "thug", "brute", "thug", "medic" },
+	boss = villain({ role = "damage", health = 300, speed = 3, avoidChance = 0.12, abilities = { villainAbility("basic_strike", 10), villainAbility("taunt") } }),
 }

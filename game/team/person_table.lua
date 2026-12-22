@@ -4,6 +4,7 @@ local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 local abilities = require("game.content.abilities")
 local Growth = require("game.people.growth")
+local Roles = require("game.people.roles")
 local statList = require("game.people.stats")
 
 ---@class PersonRow
@@ -25,7 +26,7 @@ local statList = require("game.people.stats")
 local PersonTable = class()
 
 local HEADER_HEIGHT = 20
---- Enough for two lines of abilities
+--- Enough for two lines of abilities, or a name and a role
 local ROW_HEIGHT = 36
 local FOOTER_HEIGHT = 28
 local NAME_WIDTH = 130
@@ -204,8 +205,10 @@ function PersonTable:draw(mouseX, mouseY)
 		love.graphics.line(x, top, x + width, top)
 
 		love.graphics.setColor(row.marked and look.highlightColour or look.textColour)
-		love.graphics.print(person.firstName .. " " .. person.lastName, x, top + textTop)
+		local nameTop = top + ROW_HEIGHT / 2 - love.graphics.getFont():getHeight()
+		love.graphics.print(person.firstName .. " " .. person.lastName, x, nameTop)
 		love.graphics.setColor(look.textColour)
+		love.graphics.print(Roles.suggest(person.stats, person.abilities).label, x, top + ROW_HEIGHT / 2)
 		love.graphics.print(tostring(person.level), levelLeft, top + textTop)
 		for index, stat in ipairs(statList) do
 			love.graphics.print(tostring(person.stats[stat.name]), statsLeft + (index - 1) * STAT_WIDTH, top + textTop)

@@ -45,7 +45,7 @@ function Unit.new(tile, character, health, name)
 		_cooldown = 0,
 		_path = {},
 		_moveOrdered = false,
-		_loadout = Loadout.new(character.abilities),
+		_loadout = Loadout.new(character.abilities, character.attack),
 		_strolling = false,
 	}, Unit)
 	self._energy = Energy.new(character, self._loadout)
@@ -82,6 +82,13 @@ end
 ---@return Prey?
 function Unit:getPrey()
 	return self._character.prey
+end
+
+--- Which kind of villain it is, which heroes and the boss are not
+---@param self Unit
+---@return VillainType?
+function Unit:getType()
+	return self._character.type
 end
 
 --- Its abilities and which are in use

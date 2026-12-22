@@ -5,6 +5,8 @@ return {
 	sparePoints = 12,
 	--- The stat at which an ability does exactly its power
 	averageStat = 10,
+	--- How many points of a stat an ability beyond the basic ones counts for in suggesting a role
+	roleAbilityWorth = 3,
 	healthPerConstitution = 10,
 	--- Stamina held, and coming back each second, for each point of the average of these stats
 	staminaStats = { "strength", "dexterity", "constitution" },

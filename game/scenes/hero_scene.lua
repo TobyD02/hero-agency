@@ -8,6 +8,7 @@ local UiLayer = require("core.ui.ui_layer")
 local AbilityText = require("game.people.ability_text")
 local Growth = require("game.people.growth")
 local Profile = require("game.people.profile")
+local Roles = require("game.people.roles")
 local statList = require("game.people.stats")
 local AbilityOffer = require("game.team.ability_offer")
 
@@ -118,7 +119,8 @@ function HeroScene:draw()
 		love.graphics.print(person.firstName .. " " .. person.lastName, MARGIN, MARGIN * 2 + BUTTON_HEIGHT)
 		love.graphics.setColor(look.textColour)
 		local level = string.format(
-			"Level %d    Experience %d of %d",
+			"%s    Level %d    Experience %d of %d",
+			Roles.get(Profile.derive(person).role).label,
 			person.level,
 			person.experience,
 			Growth.needed(person.level)

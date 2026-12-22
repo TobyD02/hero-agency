@@ -1,5 +1,3 @@
-local tactics = require("game.content.tactics")
-
 --- How the player has set a unit up: what it does, and with which abilities. Plain data, so that it
 --- is saved with the person.
 ---@class UnitSetup
@@ -44,10 +42,11 @@ function UnitSetup.apply(unit, setup)
 		end
 	end
 	if setup.priorities then
+		local usual = unit:getTactics():get("support")
 		unit:getTactics():setAll(setup.priorities)
 		-- An older save, from before there was support to turn off, starts with the usual priority
 		if not setup.heal then
-			unit:getTactics():set("support", tactics.hero.support)
+			unit:getTactics():set("support", usual)
 		end
 	end
 end
