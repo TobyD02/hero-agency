@@ -84,7 +84,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 ## Game
 
 - `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `people.lua` (how
-  heroes are generated and what their stats come to), `incident.lua`
+  heroes are generated and what their stats come to), `growth.lua` (levels, stat points and ability
+  offers), `incident.lua`
   (healing, slow motion, rescue, rooms in a layout, patrols), `mission.lua` (squad and map size),
   `score.lua` (points and rescue ratings), `sounds.lua` (sound and music files and volumes) `team.lua` (people for hire, hiring cost and wages) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
@@ -98,7 +99,10 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   Focus, speed, the chance of avoiding a hit, and each ability with its stat counted.
   `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones, for heroes
   and for the villains in `config/characters.lua`, which are not generated people and have their
-  stats set there. `Condition` is what a person has left of their health and Focus after a mission,
+  stats set there. `Growth` gives experience and levels (`config/growth.lua`): each level gives stat
+  points, and some add an offer of abilities the person lacks to `offers`, which is taken or
+  declined later, giving one up if they hold the most allowed. `AbilityText` words an ability's
+  effect and cost. `Condition` is what a person has left of their health and Focus after a mission,
   which comes back as the agency's time passes. All are
   plain Lua and tested. Charisma only scales abilities, and there is no accuracy. The campaign makes the heroes once, and they
   are the same in every mission and after quitting. A hero down at the end of a mission has
@@ -108,7 +112,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   organisation, the people (those for hire included), the world's Hope and Chaos and the campaign's random stream, with IDs
   taken from one counter. `Standings` changes Hope, Chaos and money by the call's difficulty
   (`config/stakes.lua`), and `Campaign.finishMission` applies how a mission went: the standings,
-  whether a failed call comes back, and who is injured. It
+  whether a failed call comes back, the mission's points shared as experience among those who went
+  (won or not, the downed included), and who is injured. It
   is made from a seed or restored from a save (`restore` refuses one it cannot play), and
   `toData` gives what to write. `Roster` says who is on the team and who is for hire, which is
   anyone in no organisation: it hires, dismisses (never the last of the team, and they are then for
@@ -144,7 +149,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A mission of a single
   incident goes straight to it, with no map. A supply stop gives the squad back part of its health and Focus and has no incident.
-  The summary follows the last stop, or any incident that leaves the squad down, and the mission has
+  The summary, which shows what each hero gained, follows the last stop, or any incident that leaves the squad down, and the mission has
   failed if the squad is down or its single incident was lost. It tells `main.lua` as the mission
   ends, which saves the campaign.
 - Sounds: `main.lua` makes one `Audio`, starts the music and passes it through `MissionFlow` to the
@@ -159,15 +164,18 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `scenes/`: one file per scene. `AgencyScene` is where the game starts, with the map, standings
   and management panels, and the mission scenes return to it. Answering the selected call starts its
   mission, unless every hero is injured: `PickTeamScene` chooses who goes, and backing out leaves
-  the call open. `TeamScene` lists the team, to dismiss from (two presses), and who is for hire. A mission
+  the call open. `TeamScene` lists the team, to dismiss from (two presses), and who is for hire. From
+  it, `HeroScene` shows one hero's level, stats and abilities, and is where points are spent and offers
+  answered. A mission
   scene owns its camera and world objects. It draws the world
   through the camera and its text and controls through a `UiLayer`, including words that belong to
   something in the world, and converts mouse positions to whichever it is testing. It reports what
   happened through a callback given to `new` and does not load other scenes itself.
-- `team/`: what `TeamScene` and `PickTeamScene` share. `PersonTable` lists people with their stats,
-  abilities and a button each, a page at a time, turned by the wheel or its buttons. `PersonState`
+- `team/`: parts of the team screens. `PersonTable` lists people with their level, stats,
+  abilities and one or two buttons each, a page at a time, turned by the wheel or its buttons. `PersonState`
   words whether someone is injured, or what they have left. `SquadChoice` is who is being sent, from
-  those fit to go and up to the squad size, and is tested.
+  those fit to go and up to the squad size, and is tested. `AbilityOffer` is the hero screen's choice
+  of a new ability.
 - `mission_map/`: `MissionPlan` turns a call into its map and incident size, by its difficulty
   (`config/mission.lua`). `MissionMap` generates the stops, arranged in floors from a start to one
   last stop (a boss at difficulty 4 and 5), and holds the current one, the route taken and each stop's
