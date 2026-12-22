@@ -117,6 +117,7 @@ end
 ---@param friends Unit[]
 ---@param dt number
 ---@return CombatEvent? event Nil unless a friend was healed or got up
+---@return Unit? blocker An enemy that is in the only way to the friend
 function Healing:tend(healer, friends, dt)
 	local patient = self:_choosePatient(healer, friends)
 	healer:setPatient(patient)
@@ -128,7 +129,7 @@ function Healing:tend(healer, friends, dt)
 	end
 
 	if target ~= healer and not self._navigator:inReach(healer, target) then
-		self._navigator:stepTowards(healer, target)
+		return nil, self._navigator:stepTowards(healer, target)
 	elseif patient then
 		return treat(healer, patient, dt)
 	end

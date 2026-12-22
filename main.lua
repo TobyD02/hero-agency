@@ -11,7 +11,7 @@ local Random = require("core.random")
 local Audio = require("core.audio.audio")
 local Input = require("core.input.input")
 local SceneManager = require("core.scene_manager")
-local MissionMap = require("game.mission_map.mission_map")
+local MissionPlan = require("game.mission_map.mission_plan")
 local MissionFlow = require("game.mission_flow")
 local Squad = require("game.squad")
 local Save = require("core.save")
@@ -85,10 +85,17 @@ end
 
 local showAgency
 
-local function startMission()
-	local seed = campaign:newMissionSeed()
-	saveCampaign() -- The campaign only changes between missions, so this keeps all of it
-	local map = MissionMap.new(config.mapFloors, Random.new(seed):asFunction())
+--- Plays the mission of a call, then jumps the agency's clock past it
+---@param callId integer
+local function startMission(callId)
+	local agency = campaign:getAgency()
+	local call = agency:answerCall(callId)
+	if not call then
+		return
+	end
+	saveCampaign() -- Without the call, so that quitting does not bring it back
+
+	local plan = MissionPlan.new(call, Random.new(call.seed):asFunction())
 	local profiles = {}
 	for _, person in ipairs(campaign:getPlayerPeople()) do
 		if #profiles < config.squadSize then
@@ -96,9 +103,16 @@ local function startMission()
 			Log.info("Hero", { name = person.firstName .. " " .. person.lastName, stats = person.stats })
 		end
 	end
-	Log.info("Mission started", { seed = seed, squadSize = #profiles, floors = config.mapFloors })
+	Log.info("Mission started", { seed = call.seed, difficulty = call.difficulty, squadSize = #profiles })
+
+	---@param stopsPlayed integer
+	local function endMission(stopsPlayed)
+		agency:passTime(stopsPlayed * config.minutesPerStop)
+		saveCampaign()
+	end
+
 	local squad = Squad.new(profiles)
-	MissionFlow.new(sceneManager, map, seed, squad, Scorer.new(), audio, showAgency):showMap()
+	MissionFlow.new(sceneManager, plan, call.seed, squad, Scorer.new(), audio, endMission, showAgency):begin()
 end
 
 --- The agency is where the game starts and where a mission returns to

@@ -38,15 +38,6 @@ describe("Campaign", function()
 		assert.are.same(campaign:getPlayerOrganisation(), loaded:getPlayerOrganisation())
 	end)
 
-	it("carries on the same missions after being saved and loaded", function()
-		local campaign = Campaign.new(7)
-		campaign:newMissionSeed()
-		local loaded = throughFile(campaign)
-
-		assert.are.equal(campaign:newMissionSeed(), loaded:newMissionSeed())
-		assert.are.equal(campaign:newMissionSeed(), loaded:newMissionSeed())
-	end)
-
 	it("lists only the player's people, in the order they joined", function()
 		local data = Campaign.new(7):toData()
 		local template = data.people[2]

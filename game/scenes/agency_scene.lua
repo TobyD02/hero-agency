@@ -15,13 +15,13 @@ local CallDetails = require("game.agency.call_details")
 ---@class AgencyScene : Scene
 ---@field _agency Agency
 ---@field _audio Audio
----@field _onStartTestMission fun()
+---@field _onAnswer fun(callId: integer)
 ---@field _ui UiLayer
 ---@field _clockBar ClockBar
 ---@field _map MapPanel
 ---@field _standings MockPanel
 ---@field _management MockPanel
----@field _testButton Button
+---@field _answerButton Button Shown in the selected call's details
 ---@field _selectedId integer?
 ---@field _hoveredId integer?
 ---@field _lastSpeed number What the pause key goes back to
@@ -34,20 +34,17 @@ local CLOCK_BAR_HEIGHT = 40
 --- The shares of the space below the clock that the left column and the map take
 local LEFT_COLUMN_SHARE = 0.64
 local MAP_SHARE = 0.66
-local TEST_BUTTON_WIDTH = 180
-local TEST_BUTTON_HEIGHT = 36
-local MANAGEMENT_LINES_TOP = 130
 
 ---@param agency Agency
 ---@param area AreaMap
 ---@param audio Audio
----@param onStartTestMission fun() Until calls can be answered, a way to play a mission
+---@param onAnswer fun(callId: integer) Called to play a call's mission
 ---@return AgencyScene
-function AgencyScene.new(agency, area, audio, onStartTestMission)
+function AgencyScene.new(agency, area, audio, onAnswer)
 	local self = setmetatable(Scene.new(), AgencyScene) --[[@as AgencyScene]]
 	self._agency = agency
 	self._audio = audio
-	self._onStartTestMission = onStartTestMission
+	self._onAnswer = onAnswer
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
 	self._lastSpeed = config.speeds[1]
 	self._mouseX, self._mouseY = 0, 0
@@ -60,7 +57,7 @@ function AgencyScene.new(agency, area, audio, onStartTestMission)
 		"Other agencies and how the community sees them",
 	})
 	self._management = MockPanel.new(nowhere, "Management", { "Hiring", "Training", "Facilities", "Scouting" })
-	self._testButton = Button.new(nowhere, "Start test mission", look.buttonColours)
+	self._answerButton = Button.new(nowhere, "Answer", look.buttonColours)
 	self:resize(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
 	return self
 end
@@ -91,11 +88,7 @@ function AgencyScene:resize(width, height)
 
 	local rightLeft = MARGIN * 2 + leftWidth
 	self._management:setBounds(Rect.new(rightLeft, top, uiWidth - rightLeft - MARGIN, bodyHeight))
-	self._testButton = Button.new(
-		Rect.new(rightLeft + MARGIN, top + MANAGEMENT_LINES_TOP, TEST_BUTTON_WIDTH, TEST_BUTTON_HEIGHT),
-		"Start test mission",
-		look.buttonColours
-	)
+	self._answerButton = Button.new(CallDetails.answerBounds(self._map:getBounds()), "Answer", look.buttonColours)
 end
 
 ---@param self AgencyScene
@@ -122,12 +115,12 @@ function AgencyScene:_drawUi()
 		local call = self._agency:getCall(self._selectedId)
 		if call then
 			CallDetails.draw(self._map:getBounds(), call, now, config.startHour)
+			self._answerButton:draw(self._answerButton:contains(self._mouseX, self._mouseY))
 		end
 	end
 
 	self._standings:draw()
 	self._management:draw()
-	self._testButton:draw(self._testButton:contains(self._mouseX, self._mouseY))
 	self._clockBar:draw(self._agency, self._mouseX, self._mouseY)
 end
 
@@ -161,9 +154,11 @@ function AgencyScene:command(command)
 			self._lastSpeed = speed
 		end
 		self._agency:setSpeed(speed)
-	elseif self._testButton:contains(x, y) then
-		self._audio:play("click")
-		self._onStartTestMission()
+	elseif self._selectedId and CallDetails.bounds(self._map:getBounds()):contains(x, y) then
+		if self._answerButton:contains(x, y) then
+			self._audio:play("click")
+			self._onAnswer(self._selectedId)
+		end
 	else
 		local call = self._map:callAt(self._agency:getCalls(), x, y)
 		self._selectedId = call and call.id

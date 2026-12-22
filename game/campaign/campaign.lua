@@ -149,11 +149,4 @@ function Campaign:getPlayerPeople()
 	return people
 end
 
---- A seed for the next mission, from the campaign's own stream
----@param self Campaign
----@return integer
-function Campaign:newMissionSeed()
-	return self._random:integer(1, Random.largestSeed)
-end
-
 return Campaign

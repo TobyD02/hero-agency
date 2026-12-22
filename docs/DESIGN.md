@@ -68,6 +68,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   already entered, heroes go after enemies and friends to support however far away they are.
 - A layout may be bigger than the window. The arrow keys, or dragging with the middle or right
   button, pan it, and a button or `c` returns to the selected heroes.
+- People can walk past their own side but not stop on the same tile. An enemy in the only way through
+  has to be attacked to get by, whatever the priority.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
   "guard this civilian" or "attack this villain". An order comes before a character's own choices
   until it is done, and then they act on their own again. Several heroes can be ordered at once.
@@ -75,7 +77,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   resupply.
 - A supply stop revives the squad and restores it to full health. It has no incident to play.
 - A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
-  has a time limit, longer for bigger layouts. Villains ignore civilians for now.
+  has a time limit, longer for bigger layouts. It starts paused, so the time does not run until the
+  player is ready. Villains ignore civilians for now.
 - Layouts have obstacles that limit movement and possibly line of sight. Some may need particular
   abilities to pass.
 - Performance is scored.
@@ -273,7 +276,11 @@ The agency is about watching over an area, which grows from a neighbourhood to a
 - Calls come in every so often, with a difficulty from 1 to 5. A harder one is a longer mission,
   from a single incident up to a master plan, and stays open longer: a mugging for hours, a bank
   heist for about a day.
-- Starting a mission stops the clock, which then jumps forward by the mission's length.
+- Starting a mission stops the clock, which then jumps forward by the mission's length: an hour for
+  each stop played. Other calls expire and arrive as usual in that time, and the player is told how
+  many once they are back.
+- A call says what it is before it is answered, and a single incident also says whether it is combat
+  or a rescue.
 - A call that is ignored lowers Hope, by less than a failed mission does.
 - An ignored call or failed mission can come back harder. At first that means a higher difficulty in
   the same place.

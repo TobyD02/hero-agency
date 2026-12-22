@@ -12,3 +12,4 @@ Known problems in existing code that are not being fixed yet. Features belong in
 - `game/`, `core/ui/button.lua`: shapes drawn directly with `love.graphics` need replacing with sprites.
 - `spec/`: tests repeat values from `game/config/`, so tuning them breaks tests.
 - Villains and civilians are not `Person` records like heroes: their numbers are set in `config/characters.lua`.
+- `core/math/pathfinding.lua`: the open list is searched in full for each tile, so long paths are slow.

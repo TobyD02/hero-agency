@@ -51,8 +51,9 @@ agency = {
   schedule = { nextSeq = 3, entries = { event } },
 }
 
-call = { id = 12, difficulty = 2, x = 311.2, y = 140.5,  -- a spot on the area's map
-         arrivedAt = 2200, expiresAt = 2440 }            -- later: kind, seed, escalation
+call = { id = 12, difficulty = 2, kind = "break_in", seed = 5519,
+         x = 311.2, y = 140.5,                          -- a spot on the area's map
+         arrivedAt = 2200, expiresAt = 2440 }           -- later: escalation
 
 event = { at = 2440, kind = "call_expires", data = { callId = 12 }, seq = 2 }
 ```
@@ -128,6 +129,7 @@ module; one that only differs in numbers is just data.
 | --- | --- |
 | `core/random.lua`, `core/save.lua` | Seeded random numbers; saving tables |
 | `game/content/` | Ability, trait and call definitions |
+| `game/mission_map/` | Turning a call into its mission |
 | `game/people/` | Generating people, deriving profiles, levelling |
 | `game/campaign/` | The saved state, the clock, calls, and applying reports |
 
@@ -196,7 +198,14 @@ attacks hits harder while there is Focus, and the cheaper does more over a long 
 
 - A stop takes an hour.
 - The highest difficulty on offer is 1 + Chaos ÷ 25, to a most of 5.
-- Difficulty sets the size of each incident too. At 1 it has 3 rooms and no more than 3 villains.
+- Difficulty sets the size of each incident too (`game/config/mission.lua`):
+
+| Difficulty | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Rooms | 3 | 3 to 4 | 4 to 5 | 4 to 6 | 5 to 6 |
+| Villains, at most, besides a boss | 3 | 5 | 7 | 9 | 12 |
+
+- A mission is failed if the squad goes down, or if its single incident is lost.
 - A squad is at most 4.
 
 **The agency**

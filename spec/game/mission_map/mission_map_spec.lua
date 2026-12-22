@@ -10,7 +10,7 @@ local FLOOR_COUNT = 8
 local function forManyMaps(check, floorCount)
 	for seed = 1, 200 do
 		math.randomseed(seed)
-		check(MissionMap.new(floorCount or FLOOR_COUNT, math.random))
+		check(MissionMap.new(floorCount or FLOOR_COUNT, math.random, "boss"))
 	end
 end
 
@@ -46,6 +46,15 @@ describe("MissionMap", function()
 			assert.are.equal("boss", floors[FLOOR_COUNT][1].type)
 			assert.are.equal(floors[1][1], map:getCurrentStop())
 		end)
+	end)
+
+	it("ends in an ordinary incident unless told what the last stop is", function()
+		for seed = 1, 50 do
+			math.randomseed(seed)
+			local last = MissionMap.new(FLOOR_COUNT, math.random):getFloors()[FLOOR_COUNT][1]
+
+			assert.is_true(last.type == "combat" or last.type == "rescue")
+		end
 	end)
 
 	it("connects every stop upwards and from below, without repeats or crossings", function()
