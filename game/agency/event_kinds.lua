@@ -5,6 +5,7 @@
 ---@field kind string
 ---@field callId integer?
 ---@field count integer? How many calls came in together
+---@field amount integer? The money that went
 
 ---@class EventKind
 ---@field pauses boolean Whether the clock stops for it, when it gives a notice
@@ -19,6 +20,23 @@ return {
 			agency:scheduleNextCall()
 			if calls[1] then
 				return { kind = "call_arrives", callId = calls[1].id, count = #calls }
+			end
+		end,
+	},
+	wages_due = {
+		pauses = false,
+		handle = function(agency)
+			local paid = agency:payDay()
+			if paid > 0 then
+				return { kind = "wages_due", amount = paid }
+			end
+		end,
+	},
+	newcomer_arrives = {
+		pauses = false,
+		handle = function(agency)
+			if agency:welcomeNewcomer() then
+				return { kind = "newcomer_arrives" }
 			end
 		end,
 	},

@@ -2,7 +2,6 @@
 ---@diagnostic disable: duplicate-set-field
 
 local Constants = require("constants")
-local config = require("game.config.mission")
 local bindings = require("game.config.bindings")
 local sounds = require("game.config.sounds")
 local debugConfig = require("game.config.debug")
@@ -21,6 +20,8 @@ local Profile = require("game.people.profile")
 local Scorer = require("game.scorer")
 local AgencyScene = require("game.scenes.agency_scene")
 local GameOverScene = require("game.scenes.game_over_scene")
+local TeamScene = require("game.scenes.team_scene")
+local PickTeamScene = require("game.scenes.pick_team_scene")
 
 ---@type SceneManager
 local sceneManager
@@ -90,25 +91,18 @@ local function newCampaign()
 	campaign = Campaign.new(love.math.random(1, Random.largestSeed) --[[@as integer]])
 end
 
---- Plays the mission of a call. The agency's clock stands still meanwhile.
----@param callId integer
-local function startMission(callId)
-	local agency = campaign:getAgency()
-	local heroes = campaign:getFitPeople()
-	local call = #heroes > 0 and agency:getCall(callId)
-	if not call then
-		return
-	end
+--- Plays the mission of a call with those chosen. The agency's clock stands still meanwhile.
+---@param call Call
+---@param heroes Person[] No more than a squad, and at least one
+local function startMission(call, heroes)
 	saveCampaign() -- The call stays until its mission ends, so quitting or a crash leaves it to be played again
 
 	local plan = MissionPlan.new(call, Random.new(call.seed):asFunction())
 	local profiles, conditions = {}, {}
 	for _, person in ipairs(heroes) do
-		if #profiles < config.squadSize then
-			table.insert(profiles, Profile.derive(person))
-			table.insert(conditions, campaign:getCondition(person))
-			Log.info("Hero", { name = person.firstName .. " " .. person.lastName, stats = person.stats })
-		end
+		table.insert(profiles, Profile.derive(person))
+		table.insert(conditions, campaign:getCondition(person))
+		Log.info("Hero", { name = person.firstName .. " " .. person.lastName, stats = person.stats })
 	end
 	Log.info("Mission started", { seed = call.seed, difficulty = call.difficulty, squadSize = #profiles })
 
@@ -132,6 +126,27 @@ local function showGameOver()
 	end))
 end
 
+--- Choosing who answers a call, which stays open if the player backs out
+---@param callId integer
+local function answerCall(callId)
+	local call = campaign:getAgency():getCall(callId)
+	if not call then
+		return
+	end
+	Log.info("Showing the team picker", { callId = callId })
+	sceneManager:load(PickTeamScene.new(campaign, call, audio, function(heroes)
+		startMission(call, heroes)
+	end, showAgency))
+end
+
+local function showTeam()
+	Log.info("Showing the team")
+	sceneManager:load(TeamScene.new(campaign, audio, function()
+		saveCampaign()
+		showAgency()
+	end))
+end
+
 --- The agency is where the game starts and where a mission returns to, unless the campaign is over
 function showAgency()
 	if campaign:getStandings():isHopeLost() then
@@ -139,7 +154,7 @@ function showAgency()
 		return
 	end
 	Log.info("Showing the agency")
-	sceneManager:load(AgencyScene.new(campaign, audio, startMission, showAgency))
+	sceneManager:load(AgencyScene.new(campaign, audio, answerCall, showAgency, showTeam))
 end
 
 ---@return number kilobytes

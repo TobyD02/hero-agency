@@ -3,9 +3,10 @@ local Log = require("core.log")
 local Random = require("core.random")
 local config = require("game.config.campaign")
 local stakes = require("game.config.stakes")
+local teamConfig = require("game.config.team")
+local Roster = require("game.campaign.roster")
 local Standings = require("game.campaign.standings")
 local Condition = require("game.people.condition")
-local PeopleGenerator = require("game.people.generator")
 local Agency = require("game.agency.agency")
 local agencyConfig = require("game.config.agency")
 local neighbourhood = require("game.content.maps.neighbourhood")
@@ -33,6 +34,7 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@field _random Random
 ---@field _agency Agency
 ---@field _standings Standings
+---@field _roster Roster
 local Campaign = class()
 
 ---@param data CampaignData
@@ -41,6 +43,9 @@ local Campaign = class()
 local function make(data, random)
 	local self = setmetatable({ _data = data, _random = random }, Campaign) --[[@as Campaign]]
 	self._standings = Standings.new(data)
+	self._roster = Roster.new(data, random, function()
+		return self:takeId()
+	end)
 	self._agency = Agency.new(data.agency, agencyConfig, neighbourhood, {
 		takeId = function()
 			return self:takeId()
@@ -50,6 +55,12 @@ local function make(data, random)
 		end,
 		chaos = function()
 			return self._standings:getChaos() / stakes.mostChaos
+		end,
+		payWages = function()
+			return self._roster:payWages()
+		end,
+		addNewcomer = function()
+			return self._roster:addNewcomer()
 		end,
 	})
 	return self
@@ -64,7 +75,7 @@ function Campaign:takeId()
 	return id
 end
 
---- A new campaign: the player's organisation and its first heroes
+--- A new campaign: the player's organisation, its first heroes and the people for hire
 ---@param seed integer
 ---@return Campaign
 function Campaign.new(seed)
@@ -85,10 +96,9 @@ function Campaign.new(seed)
 	self._data.organisations[organisation.id] = organisation
 	self._data.playerId = organisation.id
 
-	for _, person in ipairs(PeopleGenerator.generate(config.startingHeroes, random:asFunction())) do
-		person.id = self:takeId()
-		person.organisationId = organisation.id
-		self._data.people[person.id] = person
+	local people = self._roster:addPeople(config.startingHeroes + teamConfig.startingCandidates)
+	for index = 1, config.startingHeroes do
+		people[index].organisationId = organisation.id
 	end
 
 	return self
@@ -140,7 +150,7 @@ function Campaign:getCondition(person)
 	return { health = health, focus = focus }
 end
 
---- The player's people who can go on a mission, in the order they joined
+--- The player's people who can go on a mission, in the order they were first known
 ---@param self Campaign
 ---@return Person[]
 function Campaign:getFitPeople()
@@ -216,21 +226,18 @@ function Campaign:getArea()
 	return neighbourhood
 end
 
---- The player's people, in the order they joined
+--- The player's people, in the order they were first known
 ---@param self Campaign
 ---@return Person[]
 function Campaign:getPlayerPeople()
-	local people = {}
-	for _, person in pairs(self._data.people) do
-		if person.organisationId == self._data.playerId then
-			table.insert(people, person)
-		end
-	end
-	table.sort(people, function(a, b)
-		return a.id < b.id
-	end)
+	return self._roster:getTeam()
+end
 
-	return people
+--- Who is on the team and who is for hire
+---@param self Campaign
+---@return Roster
+function Campaign:getRoster()
+	return self._roster
 end
 
 return Campaign

@@ -217,6 +217,8 @@ attacks hits harder while it can be paid for, and the cheaper does more over a l
 | | Starts | Changes |
 | --- | --- | --- |
 | Money | 500 | A won mission pays 100 × difficulty². Hiring costs 300, and a wage is 50 a day. |
+| Heroes | 2 | |
+| People for hire | 20 | Someone new every 1 to 3 days, to a most of 40 |
 | Hope, 0 to 100 | 50 | Won +2 × difficulty, failed −4 × difficulty, ignored −2 × difficulty |
 | Chaos, 0 to 100 | 50 | Won −2 × difficulty, failed +4 × difficulty, ignored +2 × difficulty |
 

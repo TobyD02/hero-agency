@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Open, to merge: [#59](https://github.com/TobyD02/hero-agency/pull/59) (Stamina and Focus; health and Focus carry between missions).
-- Unconfirmed in play: that PR (Focus pool size, 24h recovery), supply stops, set-ups, Stakes, acting while moving, zoom.
-- Next: milestone 9, Team (`docs/ROADMAP.md`). Picking who goes is what gives rested and weaker heroes a use.
+- `feat/team` (milestone 9, `docs/ROADMAP.md`) is in a PR. It bumps the save version, so an old campaign starts again.
+- Unconfirmed in play: the team screens, wages and hiring, Stamina and Focus, supply stops, set-ups, Stakes, acting while moving, zoom.
+- Next: milestone 10, Growth. The starting team of 2 is a stopgap (`docs/ROADMAP.md`, Missions sized to the agency).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

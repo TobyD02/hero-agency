@@ -2,7 +2,7 @@ local class = require("core.class")
 local look = require("game.config.look")
 local stakes = require("game.config.stakes")
 local PanelFrame = require("game.agency.panel_frame")
-local GameTime = require("game.agency.game_time")
+local PersonState = require("game.team.person_state")
 
 --- How the world, the agency and its heroes stand
 ---@class StandingsPanel
@@ -28,17 +28,6 @@ function StandingsPanel:setBounds(bounds)
 	self._bounds = bounds
 end
 
---- What a hero who is not injured has left
----@param shares { health: number, focus: number }
----@return string
-function StandingsPanel.describeCondition(shares)
-	if shares.health >= 1 and shares.focus >= 1 then
-		return "ready"
-	end
-
-	return string.format("health %d%%, Focus %d%%", shares.health * 100, shares.focus * 100)
-end
-
 ---@param self StandingsPanel
 function StandingsPanel:draw()
 	local x, y = PanelFrame.draw(self._bounds, "Standings")
@@ -53,16 +42,21 @@ function StandingsPanel:draw()
 		love.graphics.print(line, x, y + (index - 1) * LINE_HEIGHT)
 	end
 
-	for index, person in ipairs(self._campaign:getPlayerPeople()) do
-		local left = self._campaign:getInjuryLeft(person)
-		local state = StandingsPanel.describeCondition(self._campaign:getCondition(person))
-		love.graphics.setColor(look.textColour)
-		if left > 0 then
-			state = "injured, " .. GameTime.length(left)
-			love.graphics.setColor(look.dangerColour)
-		end
+	local people = self._campaign:getPlayerPeople()
+	local _, top, _, height = self._bounds:getValues()
+	local room = math.floor((top + height - y) / LINE_HEIGHT)
+	-- With more than fit, the last line says how many are left out
+	local listed = #people <= room and #people or math.max(0, room - 1)
+	for index = 1, listed do
+		local person = people[index]
+		local state, colour = PersonState.describe(self._campaign, person)
 		local name = person.firstName .. " " .. person.lastName
+		love.graphics.setColor(colour)
 		love.graphics.print(name .. ": " .. state, x + HEROES_LEFT, y + (index - 1) * LINE_HEIGHT)
+	end
+	if listed < #people then
+		love.graphics.setColor(look.textColour)
+		love.graphics.print("and " .. #people - listed .. " more", x + HEROES_LEFT, y + listed * LINE_HEIGHT)
 	end
 end
 
