@@ -9,7 +9,7 @@ local Growth = {}
 ---@param level integer
 ---@return integer
 function Growth.needed(level)
-	return config.experiencePerLevel * level
+	return math.floor(config.firstLevelExperience * config.levelExperienceGrowth ^ (level - 1))
 end
 
 ---@param list AbilityId[]

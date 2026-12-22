@@ -114,7 +114,7 @@ local function startMission(call, heroes)
 	---@param completed boolean
 	---@return MissionGain[]
 	local function endMission(completed)
-		local gains = campaign:finishMission(call, completed, squad:getStates(), scorer:getPoints())
+		local gains = campaign:finishMission(call, completed, squad:getStates(), scorer:getExperience(completed))
 		saveCampaign()
 		return gains
 	end

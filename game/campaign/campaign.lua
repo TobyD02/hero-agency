@@ -176,9 +176,9 @@ end
 ---@param call Call
 ---@param completed boolean Whether it was won
 ---@param heroes HeroState[] Those who went, as they ended it
----@param points integer What the mission scored, which they share as experience
+---@param shared integer The experience the mission gave, which they share
 ---@return MissionGain[] gains In the order of the heroes
-function Campaign:finishMission(call, completed, heroes, points)
+function Campaign:finishMission(call, completed, heroes, shared)
 	self._agency:closeCall(call.id)
 	if completed then
 		self._standings:missionWon(call.difficulty)
@@ -192,7 +192,7 @@ function Campaign:finishMission(call, completed, heroes, points)
 	local gains = {}
 	for _, hero in ipairs(heroes) do
 		local person = self._data.people[hero.id]
-		local experience = math.floor(points / #heroes)
+		local experience = math.floor(shared / #heroes)
 		local levels = Growth.gain(person, experience, self._random:asFunction())
 		table.insert(gains, { person = person, experience = experience, levels = levels })
 		if levels > 0 then
