@@ -112,7 +112,7 @@ starts with.
 
 | # | Milestone | Done when |
 | --- | --- | --- |
-| 6 | **Clock and calls** | An agency screen has a clock that pauses and fast-forwards, and calls that arrive and expire, as dots on a map. They have no effect yet, and the clock and calls are saved. Standings and management panels are mocked (below). |
+| 6 | **Clock and calls** (done) | An agency screen has a clock that pauses and fast-forwards, and calls that arrive and expire, as dots on a map. They have no effect yet, and the clock and calls are saved. Standings and management panels are mocked (below). |
 | 7 | **Answering calls** (done) | Choosing a call plays its mission, sized by difficulty, and the clock then jumps forward. |
 | 8 | **Stakes** | Hope, Chaos and money change with results and ignored calls, calls come more often as Chaos rises, the downed are injured, calls escalate, and no Hope ends the game. |
 | 9 | **Team** | Heroes can be hired, are paid wages, and are picked for each mission. |
@@ -195,8 +195,21 @@ Each checkpoint is one PR.
 ### Window resizing and scaling (done)
 
 The window can be resized or made fullscreen. A camera zooms the world so that 1280 by 720 of it
-fits, showing more where the shape differs. Text and controls stay at the window's edges and never
+fits, showing more where the shape differs. In incidents it keeps to the nearest half step, so that
+pixel art stays sharp. Text and controls stay at the window's edges and never
 shrink. The debug windows are not scaled.
+
+### Smooth zoom
+
+Full zooming, in and out without visible steps, with a panning camera, as other games have. Incidents
+can pan, but only zoom out in half steps.
+
+- A shader for smoothing pixel art (such as sharp bilinear) allows any zoom level without uneven
+  pixels, at the cost of slightly soft edges between whole steps. The sprite sheet's 1 pixel spacing
+  may bleed once it is filtered.
+- Cheaper on its own, and only for high density screens: asking for the screen's full resolution
+  (`highdpi`) gives sharp steps of a quarter in place of a half.
+- To decide: whether to zoom towards the pointer, and whether the mission map and agency map zoom.
 
 ### Incident generation
 

@@ -284,8 +284,8 @@ The agency is about watching over an area, which grows from a neighbourhood to a
 - A call says what it is before it is answered, and a single incident also says whether it is combat
   or a rescue.
 - A call that is ignored lowers Hope, by less than a failed mission does.
-- An ignored call or failed mission can come back harder. At first that means a higher difficulty in
-  the same place.
+- An ignored call or failed mission can come back harder, half the time and only once. At first that
+  means a higher difficulty in the same place.
 
 ### The agency screen
 
