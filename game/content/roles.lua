@@ -10,6 +10,7 @@
 ---@field kinds AbilityKind[] Each ability of these kinds beyond the basic ones suggests it
 ---@field needs AbilityKind? Not suggested without an ability of this kind beyond the basic ones
 ---@field priorities ActionPriorities What a character in it starts with
+---@field buffs integer? With a buff, starts using it, with support on this priority
 ---@field cheapAttack boolean? Starts with its cheapest attack in use, not its strongest
 
 ---@type Role[] Where two are suggested as strongly, the first is
@@ -20,6 +21,7 @@ return {
 		stats = { "strength", "dexterity" },
 		kinds = { "offensive" },
 		priorities = { revive = 1, heal = 2, attack = 3, save = 2 },
+		buffs = 3,
 	},
 	{
 		id = "tank",
@@ -33,9 +35,10 @@ return {
 		id = "healer",
 		label = "Healer",
 		stats = { "wisdom", "charisma" },
-		kinds = { "healing" },
+		kinds = { "healing", "buff" },
 		needs = "healing",
 		priorities = { revive = 1, heal = 2, attack = 4, save = 3 },
+		buffs = 3,
 		cheapAttack = true,
 	},
 }

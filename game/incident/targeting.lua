@@ -22,7 +22,7 @@ end
 ---@param enemy Unit
 ---@return number
 function Targeting:_appeal(unit, enemy)
-	local prey = unit:getPrey()
+	local prey = unit:getAttributes():getCharacter().prey
 	if not prey then
 		return 0
 	end
@@ -53,7 +53,7 @@ function Targeting:choose(unit, enemies)
 		if enemy:isAlive() and self._visibility:isRevealed(enemy:getPosition():xy()) then
 			local appeal = self:_appeal(unit, enemy)
 			-- No further than it can see, or than would still beat the best so far
-			local limit = math.min(unit:getSight(), bestScore + appeal)
+			local limit = math.min(unit:getAttributes():getCharacter().sight, bestScore + appeal)
 			local length = limit > 0 and self._navigator:walkingDistance(unit, enemy, limit)
 			if length and length - appeal < bestScore then
 				best, bestScore = enemy, length - appeal
@@ -61,7 +61,7 @@ function Targeting:choose(unit, enemies)
 		end
 	end
 
-	if unit:getPrey() then
+	if unit:getAttributes():getCharacter().prey then
 		self._quarry[unit] = best
 	end
 

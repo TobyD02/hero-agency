@@ -37,6 +37,27 @@ local function extraKinds(ids)
 	return counts
 end
 
+--- What someone in a role starts doing, and with which buff. One that can buff does, in place of
+--- taunting.
+---@param role Role
+---@param known { id: AbilityId, kind: AbilityKind }[] Their abilities
+---@return ActionPriorities priorities
+---@return AbilityId? buff The one to start with in use
+function Roles.start(role, known)
+	local priorities = {}
+	for action, priority in pairs(role.priorities) do
+		priorities[action] = priority
+	end
+	for _, ability in ipairs(known) do
+		if role.buffs and ability.kind == "buff" then
+			priorities.support = role.buffs
+			return priorities, ability.id
+		end
+	end
+
+	return priorities
+end
+
 ---@param role Role
 ---@param stats Stats
 ---@param counts table<AbilityKind, integer>

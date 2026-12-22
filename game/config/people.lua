@@ -28,6 +28,7 @@ return {
 		"parry", "iron_guard", "stone_skin",
 		"bandage", "field_medicine", "mending_touch",
 		"goad", "war_cry",
+		"embolden", "quicken", "fortify", "clarity", "insight", "inspire",
 	},
 	fewestExtraAbilities = 1,
 	mostExtraAbilities = 3,

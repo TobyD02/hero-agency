@@ -11,7 +11,7 @@ local config = require("game.config.people")
 local Loadout = class()
 
 ---@type table<AbilityKind, AbilitySlot>
-local SLOTS = { offensive = "attack", defensive = "block", healing = "heal", support = "support" }
+local SLOTS = { offensive = "attack", defensive = "block", healing = "heal", support = "support", buff = "support" }
 
 --- The first of the strongest of a kind
 ---@param abilities CharacterAbility[]
@@ -51,20 +51,25 @@ function Loadout.guardedChance(avoidChance, ability)
 	return math.min(config.mostGuardedAvoid, avoidChance * ability.strength)
 end
 
---- Starts with the strongest of each kind in use, apart from any attack given
+--- Starts with the strongest of each kind in use, apart from any attack or support given. Support is
+--- a taunt, or a buff for one with no taunt.
 ---@param abilities CharacterAbility[] Including an offensive one
 ---@param attack AbilityId?
+---@param support AbilityId?
 ---@return Loadout
-function Loadout.new(abilities, attack)
+function Loadout.new(abilities, attack, support)
 	local active = {
 		attack = assert(Loadout.strongest(abilities, "offensive"), "nothing to attack with"),
 		block = Loadout.strongest(abilities, "defensive"),
 		heal = Loadout.strongest(abilities, "healing"),
-		support = Loadout.strongest(abilities, "support"),
+		support = Loadout.strongest(abilities, "support") or Loadout.strongest(abilities, "buff"),
 	}
 	local self = setmetatable({ _abilities = abilities, _active = active }, Loadout) --[[@as Loadout]]
 	if attack then
 		self:choose(attack)
+	end
+	if support then
+		self:choose(support)
 	end
 
 	return self

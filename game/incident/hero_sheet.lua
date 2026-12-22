@@ -9,7 +9,7 @@ local HeroSheet = {}
 ---@type { heading: string, kinds: table<AbilityKind, boolean> }[]
 local GROUPS = {
 	{ heading = "Fighting", kinds = { offensive = true, defensive = true } },
-	{ heading = "Support", kinds = { healing = true, support = true } },
+	{ heading = "Support", kinds = { healing = true, support = true, buff = true } },
 }
 --- How many stats go on a line
 local STATS_PER_LINE = 3
@@ -41,7 +41,9 @@ function HeroSheet.describe(hero, member)
 
 	local stats = {}
 	for index, stat in ipairs(statList) do
-		table.insert(stats, stat.short .. " " .. person.stats[stat.name])
+		local bonus = hero:getAttributes():getBonus(stat.name)
+		local added = bonus > 0 and "+" .. bonus or ""
+		table.insert(stats, stat.short .. " " .. person.stats[stat.name] .. added)
 		if index % STATS_PER_LINE == 0 then
 			table.insert(lines, table.concat(stats, "   "))
 			stats = {}
@@ -51,7 +53,8 @@ function HeroSheet.describe(hero, member)
 	for _, group in ipairs(GROUPS) do
 		table.insert(lines, "")
 		table.insert(lines, group.heading)
-		for _, ability in ipairs(hero:getLoadout():getAll()) do
+		for _, known in ipairs(hero:getLoadout():getAll()) do
+			local ability = hero:getAttributes():boost(known)
 			if group.kinds[ability.kind] then
 				table.insert(lines, ability.name .. ": " .. AbilityText.effect(ability) .. ". " .. AbilityText.cost(ability))
 			end

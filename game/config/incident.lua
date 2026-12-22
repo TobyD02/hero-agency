@@ -14,6 +14,8 @@ return {
 	treatDetour = 4,
 	--- How fast time passes while slowed, compared with real time
 	slowTimeScale = 0.25,
+	--- Friends are only buffed with an enemy within this many tiles of walking, so none is wasted
+	buffEnemyWithin = 10,
 	--- Seconds a hero takes to save a civilian
 	saveTime = 4,
 	--- Share of the civilians that must be saved for a rescue to be won

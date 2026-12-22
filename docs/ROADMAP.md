@@ -121,7 +121,7 @@ starts with.
 | 12 | **Priority grid** (done) | A grid of heroes and actions, set from 1 to 4 or off, replaces the bar, and can be changed in a slowed or paused incident. Block and attack on the same number take turns. |
 | 13 | **Targeting and taunt** (done) | Villains act by a list too and choose whom to attack by more than distance. Everyone has a basic taunt, and there are stronger ones. A character going to treat a friend picks the side away from the attackers. |
 | 14 | **Roles** (done) | Tank, DPS and healer set a character's default list from their stats and abilities. Villain types use them. |
-| 15 | **Buffs** | Buff is an action, everyone has a basic one, and healers buff those without one. |
+| 15 | **Buffs** (done) | Abilities that raise a friend's stat for a time, used by the support action, and healers buff those without one. |
 | 16 | **Villain teams** | Villains are generated with names, stats and abilities much as heroes are, and arrive in teams of 1 to 5. |
 | 17 | **Sight** | Each team sees by shared line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |
 | 18 | **Explore** | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
@@ -138,7 +138,7 @@ starts with.
 
 | Phase | Holds | To decide first |
 | --- | --- | --- |
-| 4. Depth | Traits, panic, more abilities (ranged among them), more villain types, combat timer | Which traits and abilities, and whether ranged needs line of sight |
+| 4. Depth | Traits, panic, more abilities (ranged among them), buffs more specific than a stat, more villain types, combat timer | Which traits and abilities, and whether ranged needs line of sight |
 | 5. Consequences | Other organisations acting for themselves, relationships, leaving the agency, death and capture, villains with histories, collateral damage, master plans | What moves a relationship, what organisations do, and how a master plan plays |
 | 6. Growing the agency | Neighbourhood to city to country, training, facilities, scouting, several teams | What each size of area adds |
 | 7. Product, if wanted | Art, tutorial, packaging | Art style and asset packs |

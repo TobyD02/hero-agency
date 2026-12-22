@@ -1,7 +1,7 @@
 local class = require("core.class")
 local Log = require("core.log")
 
---- The support action, which so far is taunting: making the enemies within reach go for the unit.
+--- The support action with a taunt in use: making the enemies within reach go for the unit.
 --- Those already taunted are left alone, so it is used again only as taunts wear off.
 ---@class Taunting : Action
 ---@field _navigator Navigator

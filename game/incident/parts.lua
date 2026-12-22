@@ -1,5 +1,7 @@
 local Behaviour = require("game.incident.behaviour")
+local Buffing = require("game.incident.buffing")
 local Clock = require("game.incident.clock")
+local Effects = require("game.incident.effects")
 local Engaging = require("game.incident.engaging")
 local Healing = require("game.incident.healing")
 local Navigator = require("game.incident.navigator")
@@ -11,9 +13,9 @@ local Picker = require("game.incident.picker")
 local Rescuing = require("game.incident.rescuing")
 local SafeSide = require("game.incident.safe_side")
 local Selection = require("game.incident.selection")
+local Supporting = require("game.incident.supporting")
 local Targeting = require("game.incident.targeting")
 local Taunting = require("game.incident.taunting")
-local Taunts = require("game.incident.taunts")
 local Visibility = require("game.incident.visibility")
 
 --- The parts an incident runs, wired to each other
@@ -26,7 +28,7 @@ local Visibility = require("game.incident.visibility")
 ---@field patrol Patrol
 ---@field objective Objective
 ---@field clock Clock
----@field taunts Taunts
+---@field effects Effects
 
 local Parts = {}
 
@@ -46,12 +48,16 @@ function Parts.new(layout, cast, timeLimit, random)
 	local patrol = Patrol.new(layout, occupancy, randomly)
 	local safeSide = SafeSide.new(navigator)
 	local heal = Healing.new(navigator, safeSide, false)
-	local taunts = Taunts.new()
+	local effects = Effects.new()
+	local taunts, boosts = effects.taunts, effects.boosts
 	local targeting = Targeting.new(navigator, visibility)
 	local actions = {
 		revive = Healing.new(navigator, safeSide, true),
 		heal = heal,
-		support = Taunting.new(navigator, visibility, taunts),
+		support = Supporting.new({
+			support = Taunting.new(navigator, visibility, taunts),
+			buff = Buffing.new(navigator, visibility, boosts),
+		}),
 		block = Engaging.new(navigator, visibility, randomly, taunts, targeting, false),
 		attack = Engaging.new(navigator, visibility, randomly, taunts, targeting, true),
 		save = Rescuing.new(civilians, navigator, visibility),
@@ -66,7 +72,7 @@ function Parts.new(layout, cast, timeLimit, random)
 		patrol = patrol,
 		objective = Objective.new(heroes, villains, civilians, timeLimit),
 		clock = Clock.new(),
-		taunts = taunts,
+		effects = effects,
 	}
 end
 

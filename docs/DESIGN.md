@@ -148,15 +148,20 @@ principles and psychopathy. Which values there are is not settled.
 
 ### Abilities and priorities
 
-- A person's abilities decide what they can do. The kinds are offensive, defensive, healing and
-  support. Support is used on others for a time: so far taunts, which make enemies go for the user,
-  and later buffs to a friend's defence or damage and ways to weaken an enemy.
+- A person's abilities decide what they can do. The kinds are offensive, defensive, healing,
+  support and buff. Support and buffs are used for a time: taunts make enemies go for the user, and
+  a buff raises one of a friend's stats. Later there are ways to weaken an enemy.
+- There is a buff for each of the six stats, and nobody has one to start with for free. One use
+  buffs one person, the user included. Different buffs add up, and the same one does not stack.
+- A raised stat changes what comes of it: ability strength, the chance of avoiding a hit, speed and
+  how fast Stamina comes back. The most health, Stamina and Focus stay as they were.
+- Later, buffs do something more specific than raising a stat.
 - New abilities should be easy to add.
 - An ability has a power, and the stats of whoever uses it decide how much it does. A powerful
   punch does little for a weak hero, and a great deal once their Strength has grown. A recruit's
   potential is in abilities they cannot yet make the most of.
 - Everyone can save civilians and has four basic abilities: a strike, a block, first aid and a
-  taunt. They are the weakest there are, the least that does each job.
+  taunt. There is no basic buff. They are the weakest there are, the least that does each job.
 - A person also has 1 to 3 other abilities, picked at random. These tend to lean them towards a
   speciality, though not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
@@ -175,9 +180,9 @@ principles and psychopathy. Which values there are is not settled.
   to back have a cost. Focus is full again once a mission is over.
 - What they do by themselves follows their **priority list**: see Tactics, below.
 - Attack, block, healing and support each have one active ability, which the player can change during an
-  incident.
+  incident. Support's is either a taunt or a buff.
 - Basic first aid only stabilises: it gets a downed person back up on 1 health. Every other healing
-  ability does that too, and also restores health, and may give buffs (not built yet).
+  ability does that too, and also restores health.
 
 ### Growth
 
@@ -213,8 +218,10 @@ action.
   after nobody.
 - Each action that uses an ability has one, which the player chooses on the hero panel. Revive and
   heal share theirs.
-- Support has something to do while an enemy within its reach is not already taunted, so it is used
-  again only as taunts wear off. It takes a moment and interrupts nothing.
+- Support with a taunt has something to do while an enemy within its reach is not already taunted,
+  and with a buff while there is an enemy near and a friend within reach who lacks that buff and
+  would gain by it. Either is used again only as it wears off. It takes a moment and interrupts
+  nothing.
 - A taunted enemy has to attack whoever taunted them, until it wears off or the taunter goes down.
   A player's order comes before a taunt.
 - What a new character has is set by their role (below).
@@ -270,7 +277,8 @@ starts with taking aggro and blocking high.
 | **Healer** | Heals the badly hurt, then buffs those without a buff, and otherwise makes cheap attacks. |
 
 A role is suggested by the average of its stats, and each ability beyond the basic ones counts
-towards the role it suits. A healer needs a healing ability better than first aid. DPS comes
+towards the role it suits, buffs towards healer. Anyone with a buff but a tank starts with it in
+use and support on. A healer needs a healing ability better than first aid. DPS comes
 first where two are level. A tank guards between attacks and is the only role that starts taunting.
 
 The hero screen suggests what to work on by role: the role's stats and those that scale the

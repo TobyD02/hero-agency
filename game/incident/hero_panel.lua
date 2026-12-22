@@ -56,7 +56,7 @@ local MODE_HEIGHT = 14
 local DOING = { revive = "Reviving", heal = "Healing", support = "Taunting", block = "Blocking", attack = "Attacking", save = "Saving" }
 --- The order of the icons, so that those of a kind are together
 ---@type table<AbilityKind, integer>
-local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3, support = 4 }
+local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3, support = 4, buff = 5 }
 local ICON_FILL = { 0.14, 0.14, 0.16 }
 local ICON_HOVER_FILL = { 0.22, 0.22, 0.25 }
 local PORTRAIT_COLOUR = { 0.08, 0.08, 0.1 }
@@ -87,7 +87,7 @@ end
 ---@return CharacterAbility[]
 function HeroPanel.shown(abilities)
 	local shown = {}
-	for kind = 1, 4 do
+	for kind = 1, 5 do
 		for _, ability in ipairs(abilities) do
 			if KIND_ORDER[ability.kind] == kind then
 				table.insert(shown, ability)
@@ -133,13 +133,14 @@ function HeroPanel.describeMode(hero)
 		return DOING[doing]
 	end
 
+	local verb = active.kind == "buff" and "Buffing" or DOING[doing]
 	local slot = (doing == "revive" or doing == "heal") and "heal" or doing --[[@as AbilitySlot]]
 	local usable = hero:getEnergy():getUsable(slot, 1)
 	-- Out of Focus, another ability is doing the job
 	if usable and usable ~= active then
-		return DOING[doing] .. ": " .. usable.name .. " (no Focus)"
+		return verb .. ": " .. usable.name .. " (no Focus)"
 	end
-	return DOING[doing] .. ": " .. active.name
+	return verb .. ": " .. active.name
 end
 
 --- Where everything in the panel goes

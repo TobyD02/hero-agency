@@ -1,3 +1,4 @@
+local Attributes = require("game.incident.attributes")
 local class = require("core.class")
 local Energy = require("game.incident.energy")
 local Loadout = require("game.incident.loadout")
@@ -14,7 +15,7 @@ local Walk = require("game.incident.walk")
 ---@class Unit
 ---@field _name string What the logs call it
 ---@field _position Vec2
----@field _character Character
+---@field _attributes Attributes What it is like, buffs counted
 ---@field _vitals Vitals Its health, and first aid once down
 ---@field _cooldown number Seconds until the next attack
 ---@field _path Vec2[] Tiles still to step through, next one first
@@ -40,15 +41,15 @@ function Unit.new(tile, character, health, name)
 	local self = setmetatable({
 		_name = name or "unit",
 		_position = Vec2.new(x, y),
-		_character = character,
+		_attributes = Attributes.new(character),
 		_vitals = Vitals.new(character.health, health or character.health),
 		_cooldown = 0,
 		_path = {},
 		_moveOrdered = false,
-		_loadout = Loadout.new(character.abilities, character.attack),
+		_loadout = Loadout.new(character.abilities, character.attack, character.support),
 		_strolling = false,
 	}, Unit)
-	self._energy = Energy.new(character, self._loadout)
+	self._energy = Energy.new(character, self._loadout, self._attributes)
 	self._tactics = Tactics.new(self._loadout, character.priorities)
 	self._saveTask = SaveTask.new(self --[[@as Unit]])
 	return self --[[@as Unit]]
@@ -73,22 +74,9 @@ function Unit:getHealth()
 end
 
 ---@param self Unit
----@return number
-function Unit:getSight()
-	return self._character.sight
-end
-
----@param self Unit
----@return Prey?
-function Unit:getPrey()
-	return self._character.prey
-end
-
---- Its role, as heroes and villains both have
----@param self Unit
----@return RoleId?
-function Unit:getRole()
-	return self._character.role
+---@return Attributes
+function Unit:getAttributes()
+	return self._attributes
 end
 
 --- Its abilities and which are in use
@@ -322,7 +310,7 @@ end
 ---@param self Unit
 ---@return number
 function Unit:getAvoidChance()
-	local chance = self._character.avoidChance
+	local chance = self._attributes:getAvoidChance()
 	local block = self:getBlock()
 	return block and Loadout.guardedChance(chance, block) or chance
 end
@@ -382,15 +370,15 @@ end
 --- Starts the wait after an attack
 ---@param self Unit
 function Unit:startCooldown()
-	self._cooldown = self._character.attackInterval
+	self._cooldown = self._attributes:getCharacter().attackInterval
 end
 
 ---@param self Unit
 ---@param dt number
 function Unit:update(dt)
-	self._energy:recover(dt)
+	self._energy:recover(dt * self._attributes:getRecoveryScale())
 	self._cooldown = math.max(0, self._cooldown - dt)
-	local speed = self._character.speed
+	local speed = self._attributes:getSpeed()
 	if self._strolling then
 		speed = speed * config.patrolSpeedShare
 	end

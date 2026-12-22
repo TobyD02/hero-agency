@@ -67,7 +67,7 @@ function Healing:choose(healer, friends, _enemies, inPassing)
 		local need = self:_needOf(healer, friend)
 
 		if need > 0 and (not inPassing or self:_canTreat(healer, friend)) then
-			local length = self._navigator:walkingDistance(healer, friend, healer:getSight())
+			local length = self._navigator:walkingDistance(healer, friend, healer:getAttributes():getCharacter().sight)
 
 			if length then
 				if friend == current then
