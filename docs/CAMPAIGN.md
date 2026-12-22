@@ -184,8 +184,8 @@ and the rest Stamina:
 | Shock palm * | 24 | Stone skin * | 8 |
 | Haymaker | 32 | First aid | 5 |
 | Bandage * | 8 | Field medicine * | 12 |
-| Mending touch * | 18 | Taunt | 8 |
-| Goad | 12 | War cry | 18 |
+| Mending touch * | 18 | Taunt * | 8 |
+| Goad * | 12 | War cry * | 18 |
 
 The most Stamina is 10 for each point of the average of Strength, Dexterity and Constitution, and
 0.6 for each point comes back a second. The most Focus is 40 for each point of the average of
