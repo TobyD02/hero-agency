@@ -1,6 +1,19 @@
 local testHeroes = require("spec.heroes")
+local Squad = require("game.squad")
 
 describe("Squad", function()
+	it("starts with what each member has left, and says what they end with", function()
+		local squad = Squad.new({ testHeroes.profile() }, { { health = 0.5, focus = 0.25 } })
+
+		assert.are.equal(50, squad:getMembers()[1].health)
+		assert.are.equal(50, squad:getMembers()[1].focus)
+		assert.are.same({ { id = 1, health = 0.5, focus = 0.25 } }, squad:getStates())
+
+		squad:resupply()
+
+		assert.are.same({ { id = 1, health = 1, focus = 0.75 } }, squad:getStates())
+	end)
+
 	it("is down only once every member is", function()
 		local squad = testHeroes.squad(2)
 

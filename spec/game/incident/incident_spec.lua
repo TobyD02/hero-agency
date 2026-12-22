@@ -210,7 +210,7 @@ describe("Incident combat", function()
 
 		incident:update(0.05)
 
-		assert.is_true(hero:canBlock())
+		assert.is_not_nil(hero:getBlock())
 		assert.are.equal(50, incident:getVillains()[1]:getHealth())
 	end)
 

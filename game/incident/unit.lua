@@ -1,12 +1,12 @@
 local class = require("core.class")
-local FirstAid = require("game.incident.first_aid")
-local FocusPool = require("game.incident.focus_pool")
+local Energy = require("game.incident.energy")
 local Loadout = require("game.incident.loadout")
 local Log = require("core.log")
 local PatrolState = require("game.incident.patrol_state")
 local SaveTask = require("game.incident.save_task")
 local config = require("game.config.incident")
 local Vec2 = require("core.math.vec2")
+local Vitals = require("game.incident.vitals")
 local Walk = require("game.incident.walk")
 
 --- What a unit does by itself until told otherwise. The objective is saving civilians. Villains
@@ -26,7 +26,7 @@ local Walk = require("game.incident.walk")
 ---@field _name string What the logs call it
 ---@field _position Vec2
 ---@field _character Character
----@field _health number
+---@field _vitals Vitals Its health, and first aid once down
 ---@field _cooldown number Seconds until the next attack
 ---@field _path Vec2[] Tiles still to step through, next one first
 ---@field _moveOrdered boolean Whether the path was ordered by the player
@@ -34,8 +34,7 @@ local Walk = require("game.incident.walk")
 ---@field _priority UnitPriority
 ---@field _loadout Loadout
 ---@field _patient Unit? The friend this unit is supporting or on its way to
----@field _firstAid FirstAid Had while down
----@field _focus FocusPool
+---@field _energy Energy Its Stamina and Focus
 ---@field _saveTask SaveTask The civilian this unit is saving or on its way to
 ---@field _patrol PatrolState? Without one it does not patrol
 ---@field _strolling boolean Whether the path is a step of its patrol, taken at a slower pace
@@ -52,16 +51,15 @@ function Unit.new(tile, character, health, name)
 		_name = name or "unit",
 		_position = Vec2.new(x, y),
 		_character = character,
-		_health = health or character.health,
+		_vitals = Vitals.new(character.health, health or character.health),
 		_cooldown = 0,
 		_path = {},
 		_moveOrdered = false,
 		_priority = "fight",
 		_loadout = Loadout.new(character.abilities),
-		_firstAid = FirstAid.new(),
-		_focus = FocusPool.new(character.focus, character.focusRecovery),
 		_strolling = false,
 	}, Unit)
+	self._energy = Energy.new(character, self._loadout)
 	self._saveTask = SaveTask.new(self --[[@as Unit]])
 	return self --[[@as Unit]]
 end
@@ -81,7 +79,7 @@ end
 ---@param self Unit
 ---@return number
 function Unit:getHealth()
-	return self._health
+	return self._vitals:get()
 end
 
 ---@param self Unit
@@ -100,20 +98,20 @@ end
 ---@param self Unit
 ---@return number
 function Unit:getMaxHealth()
-	return self._character.health
+	return self._vitals:getMost()
 end
 
 ---@param self Unit
----@return FocusPool
-function Unit:getFocus()
-	return self._focus
+---@return Energy
+function Unit:getEnergy()
+	return self._energy
 end
 
 --- A unit with no health left is down and takes no further part
 ---@param self Unit
 ---@return boolean
 function Unit:isAlive()
-	return self._health > 0
+	return self._vitals:isUp()
 end
 
 ---@param self Unit
@@ -299,11 +297,13 @@ function Unit:isGuarding()
 	return ability.kind == "defensive" and self._priority ~= "support" and not saving
 end
 
---- Whether it is guarding with the Focus to block a hit
+--- The defensive ability it would block a hit with, if it is guarding and can pay for one
 ---@param self Unit
----@return boolean
-function Unit:canBlock()
-	return self:isGuarding() and self._focus:has(self._loadout:getFighting().cost)
+---@return CharacterAbility?
+function Unit:getBlock()
+	if self:isGuarding() then
+		return self._energy:getUsable("fight", 1)
+	end
 end
 
 --- The chance, from 0 to 1, that a hit on this unit misses
@@ -311,14 +311,15 @@ end
 ---@return number
 function Unit:getAvoidChance()
 	local chance = self._character.avoidChance
-	return self:canBlock() and Loadout.guardedChance(chance, self._loadout:getFighting()) or chance
+	local block = self:getBlock()
+	return block and Loadout.guardedChance(chance, block) or chance
 end
 
 ---@param self Unit
 ---@param amount number
 function Unit:takeDamage(amount)
 	local wasAlive = self:isAlive()
-	self._health = math.max(0, self._health - amount)
+	self._vitals:damage(amount)
 	if not self:isAlive() then
 		self._saveTask:drop()
 		-- Only the step under way is left, to be finished if it gets up
@@ -336,13 +337,7 @@ end
 ---@param amount number
 ---@return number restored
 function Unit:heal(amount)
-	if not self:isAlive() then
-		return 0
-	end
-
-	local before = self._health
-	self._health = math.min(self._character.health, before + amount)
-	return self._health - before
+	return self._vitals:heal(amount)
 end
 
 --- Gives first aid to a unit that is down, which gets up on 1 health once it has had enough
@@ -350,24 +345,18 @@ end
 ---@param seconds number
 ---@return boolean revived
 function Unit:tendDowned(seconds)
-	if self:isAlive() then
-		return false
+	local revived = self._vitals:tend(seconds)
+	if revived then
+		Log.info("Unit revived", { unit = self._name })
 	end
-
-	if not self._firstAid:tend(seconds) then
-		return false
-	end
-
-	self._health = 1
-	Log.info("Unit revived", { unit = self._name })
-	return true
+	return revived
 end
 
 --- How far first aid has got with a unit that is down, from 0 to 1
 ---@param self Unit
 ---@return number
 function Unit:getReviveProgress()
-	return self._firstAid:getProgress()
+	return self._vitals:getReviveProgress()
 end
 
 --- Whether enough time has passed since its last attack to make another
@@ -386,7 +375,7 @@ end
 ---@param self Unit
 ---@param dt number
 function Unit:update(dt)
-	self._focus:recover(dt)
+	self._energy:recover(dt)
 	self._cooldown = math.max(0, self._cooldown - dt)
 	local speed = self._character.speed
 	if self._strolling then

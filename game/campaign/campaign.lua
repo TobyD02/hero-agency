@@ -4,6 +4,7 @@ local Random = require("core.random")
 local config = require("game.config.campaign")
 local stakes = require("game.config.stakes")
 local Standings = require("game.campaign.standings")
+local Condition = require("game.people.condition")
 local PeopleGenerator = require("game.people.generator")
 local Agency = require("game.agency.agency")
 local agencyConfig = require("game.config.agency")
@@ -130,6 +131,15 @@ function Campaign:getInjuryLeft(person)
 	return math.max(0, (person.injuredUntil or 0) - self._agency:getTime())
 end
 
+--- What a person has left of their health and Focus now
+---@param self Campaign
+---@param person Person
+---@return { health: number, focus: number } shares From 0 to 1
+function Campaign:getCondition(person)
+	local health, focus = Condition.sharesOf(person, self._agency:getTime())
+	return { health = health, focus = focus }
+end
+
 --- The player's people who can go on a mission, in the order they joined
 ---@param self Campaign
 ---@return Person[]
@@ -144,13 +154,13 @@ function Campaign:getFitPeople()
 	return fit
 end
 
---- Applies how the mission of a call went: pay, Hope and Chaos, whether it comes back, and who is
---- injured
+--- Applies how the mission of a call went: pay, Hope and Chaos, whether it comes back, what the
+--- heroes have left and who is injured
 ---@param self Campaign
 ---@param call Call
 ---@param completed boolean Whether it was won
----@param downed integer[] IDs of the heroes down at its end
-function Campaign:finishMission(call, completed, downed)
+---@param heroes HeroState[] Those who went, as they ended it
+function Campaign:finishMission(call, completed, heroes)
 	self._agency:closeCall(call.id)
 	if completed then
 		self._standings:missionWon(call.difficulty)
@@ -160,9 +170,14 @@ function Campaign:finishMission(call, completed, downed)
 	end
 
 	local lasts = completed and stakes.injuryMinutes or stakes.failedInjuryMinutes
-	for _, id in ipairs(downed) do
-		self._data.people[id].injuredUntil = self._agency:getTime() + lasts
-		Log.info("Hero injured", { id = id, minutes = lasts })
+	local now = self._agency:getTime()
+	for _, hero in ipairs(heroes) do
+		local person = self._data.people[hero.id]
+		Condition.record(person, hero.health, hero.focus, now)
+		if hero.health <= 0 then
+			person.injuredUntil = now + lasts
+			Log.info("Hero injured", { id = hero.id, minutes = lasts })
+		end
 	end
 end
 

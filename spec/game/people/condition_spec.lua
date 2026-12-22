@@ -1,0 +1,19 @@
+local Condition = require("game.people.condition")
+local config = require("game.config.people")
+local testHeroes = require("spec.heroes")
+
+describe("Condition", function()
+	it("is full for someone who has not been on a mission", function()
+		assert.are.same({ 1, 1 }, { Condition.sharesOf(testHeroes.profile().person, 500) })
+	end)
+
+	it("comes back as time passes, to no more than full", function()
+		local person = testHeroes.profile().person
+		Condition.record(person, 0.25, 0.75, 100)
+
+		local health, focus = Condition.sharesOf(person, 100 + config.healthRecoveryMinutes / 2)
+
+		assert.are.equal(0.75, health)
+		assert.are.equal(1, focus)
+	end)
+end)

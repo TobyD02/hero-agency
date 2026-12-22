@@ -6,9 +6,16 @@ return {
 	--- The stat at which an ability does exactly its power
 	averageStat = 10,
 	healthPerConstitution = 10,
-	--- Focus held, and coming back each second, for each point of the average of the six stats
-	focusPerAverageStat = 10,
-	focusRecoveryPerAverageStat = 0.6,
+	--- Stamina held, and coming back each second, for each point of the average of these stats
+	staminaStats = { "strength", "dexterity", "constitution" },
+	staminaPerAverageStat = 10,
+	staminaRecoveryPerAverageStat = 0.6,
+	--- Focus held for each point of the average of these stats. None comes back during an incident.
+	focusStats = { "intelligence", "wisdom", "charisma" },
+	focusPerAverageStat = 20,
+	--- Minutes of the agency's time for health and for Focus to come back from nothing to full
+	healthRecoveryMinutes = 24 * 60,
+	focusRecoveryMinutes = 24 * 60,
 	--- Tiles a second are this, plus the share of Dexterity below
 	baseSpeed = 4,
 	speedPerDexterity = 0.1,

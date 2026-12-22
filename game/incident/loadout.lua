@@ -28,6 +28,21 @@ function Loadout.strongest(abilities, kind)
 	return best
 end
 
+--- The strongest of a kind that takes Stamina, to use once Focus has run out
+---@param self Loadout
+---@param kind AbilityKind
+---@return CharacterAbility?
+function Loadout:getStaminaAbility(kind)
+	local physical = {}
+	for _, ability in ipairs(self._abilities) do
+		if ability.resource == "stamina" then
+			table.insert(physical, ability)
+		end
+	end
+
+	return Loadout.strongest(physical, kind)
+end
+
 --- The chance of avoiding a hit while a defensive ability is in use
 ---@param avoidChance number
 ---@param ability CharacterAbility

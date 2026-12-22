@@ -5,7 +5,7 @@ local Rect = require("core.math.rect")
 local Vec2 = require("core.math.vec2")
 
 --- A panel for each hero down the right of the window, in UI coordinates: a portrait, bars for
---- health and Focus, and the abilities for what the hero is doing now. Clicking the portrait
+--- health, Stamina and Focus, and the abilities for what the hero is doing now. Clicking the portrait
 --- selects the hero and clicking an ability puts it in use.
 ---@class HeroPanel
 ---@field _left number
@@ -15,6 +15,7 @@ local HeroPanel = class()
 ---@field bounds Rect
 ---@field portrait Rect
 ---@field health Rect
+---@field stamina Rect
 ---@field focus Rect
 ---@field mode Rect
 ---@field abilities { ability: CharacterAbility, bounds: Rect }[]
@@ -24,7 +25,7 @@ local HeroPanel = class()
 ---@field ability CharacterAbility? Set if the point is on an ability, and not elsewhere on the panel
 
 local WIDTH = 250
-local HEIGHT = 76
+local HEIGHT = 80
 local GAP = 6
 local MARGIN = 8
 local TOP = 8
@@ -32,7 +33,8 @@ local PADDING = 6
 local PORTRAIT_SIZE = 48
 local BAR_LEFT = PADDING + PORTRAIT_SIZE + PADDING
 local HEALTH_HEIGHT = 8
-local FOCUS_HEIGHT = 6
+local RESOURCE_HEIGHT = 5
+local BAR_GAP = 2
 --- Icons shrink to fit when there are more than fit at this width
 local ABILITY_WIDTH = 44
 local ABILITY_HEIGHT = 22
@@ -41,7 +43,7 @@ local ABILITY_GAP = 3
 local ELLIPSIS = "..."
 --- Space kept at the sides of an icon's label
 local LABEL_MARGIN = 3
-local MODE_TOP = 25
+local MODE_TOP = 29
 local MODE_HEIGHT = 14
 --- What a hero's priority is called in their panel
 ---@type table<UnitPriority, string>
@@ -52,6 +54,8 @@ local PORTRAIT_COLOUR = { 0.08, 0.08, 0.1 }
 local PANEL_COLOUR = { 0.1, 0.1, 0.12 }
 local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
 local HEALTH_COLOUR = { 0.3, 0.75, 0.3 }
+local STAMINA_SPENT_COLOUR = { 0.32, 0.24, 0.08 }
+local STAMINA_COLOUR = { 0.92, 0.7, 0.25 }
 local FOCUS_SPENT_COLOUR = { 0.12, 0.18, 0.32 }
 local FOCUS_COLOUR = { 0.3, 0.6, 0.95 }
 local DOWNED_TINT = { 0.35, 0.35, 0.35 }
@@ -60,6 +64,9 @@ local TOOLTIP_PADDING = 6
 local TOOLTIP_WIDTH = 190
 local TOOLTIP_COLOUR = { 0.05, 0.05, 0.07 }
 local TOOLTIP_GAP = 8
+
+---@type table<AbilityResource, string>
+local RESOURCES = { stamina = "Stamina", focus = "Focus" }
 
 ---@type table<AbilityKind, string>
 local EFFECTS = { offensive = "Damage", defensive = "Avoid chance x", support = "Health a second" }
@@ -118,7 +125,13 @@ function HeroPanel.describeMode(hero)
 	end
 
 	local slot = hero:getPriority() == "support" and "support" or "fight"
-	return mode .. ": " .. hero:getLoadout():getActive(slot).name
+	local active = hero:getLoadout():getActive(slot) --[[@as CharacterAbility]]
+	local usable = hero:getEnergy():getUsable(slot, 1)
+	-- Out of Focus, another ability is doing the job
+	if usable and usable ~= active then
+		return mode .. ": " .. usable.name .. " (no Focus)"
+	end
+	return mode .. ": " .. active.name
 end
 
 --- Where everything in the panel goes
@@ -141,7 +154,8 @@ function HeroPanel:arrange(index, abilities)
 		bounds = Rect.new(left, top, WIDTH, HEIGHT),
 		portrait = Rect.new(left + PADDING, top + PADDING, PORTRAIT_SIZE, PORTRAIT_SIZE),
 		health = Rect.new(barLeft, top + PADDING, barWidth, HEALTH_HEIGHT),
-		focus = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + 3, barWidth, FOCUS_HEIGHT),
+		stamina = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + BAR_GAP, barWidth, RESOURCE_HEIGHT),
+		focus = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + RESOURCE_HEIGHT + BAR_GAP * 2, barWidth, RESOURCE_HEIGHT),
 		mode = Rect.new(barLeft, top + MODE_TOP, barWidth, MODE_HEIGHT),
 		abilities = entries,
 	}
@@ -199,7 +213,7 @@ function HeroPanel.describeAbility(hero, ability)
 	local lines = {
 		ability.name,
 		string.format("%s: %.1f", EFFECTS[ability.kind], ability.strength),
-		string.format("Costs %d Focus", ability.cost),
+		string.format("Costs %d %s", ability.cost, RESOURCES[ability.resource]),
 	}
 	if ability.kind == "defensive" then
 		local chance = math.min(1, hero:getAvoidChance())
@@ -213,8 +227,12 @@ end
 ---@param hero Unit
 ---@return string
 function HeroPanel.describeHero(hero)
-	local focus = hero:getFocus()
-	return string.format("%s\nHealth %d / %d\nFocus %d / %d", hero:getName(), hero:getHealth(), hero:getMaxHealth(), focus:get(), focus:getMost())
+	local lines = { hero:getName(), string.format("Health %d / %d", hero:getHealth(), hero:getMaxHealth()) }
+	for _, resource in ipairs({ "stamina", "focus" }) do
+		local pool = hero:getEnergy():getPool(resource)
+		table.insert(lines, string.format("%s %d / %d", RESOURCES[resource], pool:get(), pool:getMost()))
+	end
+	return table.concat(lines, "\n")
 end
 
 ---@param rect Rect
@@ -280,7 +298,9 @@ function HeroPanel:draw(heroes, selected, portraits, mouseX, mouseY)
 		portraits[hero]:draw(not hero:isAlive() and DOWNED_TINT or nil)
 
 		drawBar(layout.health, HEALTH_COLOUR, hero:getHealth() / hero:getMaxHealth(), HEALTH_LOST_COLOUR)
-		drawBar(layout.focus, FOCUS_COLOUR, hero:getFocus():get() / hero:getFocus():getMost(), FOCUS_SPENT_COLOUR)
+		local stamina, focus = hero:getEnergy():getPool("stamina"), hero:getEnergy():getPool("focus")
+		drawBar(layout.stamina, STAMINA_COLOUR, stamina:get() / stamina:getMost(), STAMINA_SPENT_COLOUR)
+		drawBar(layout.focus, FOCUS_COLOUR, focus:get() / focus:getMost(), FOCUS_SPENT_COLOUR)
 
 		love.graphics.setColor(look.textColour)
 		local modeX, modeY, modeWidth = layout.mode:getValues()

@@ -90,14 +90,16 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
-  `abilities.lua` the abilities, each offensive, defensive or support, with a power, a Focus cost and
+  `abilities.lua` the abilities, each offensive, defensive or support, with a power, a cost in Stamina or Focus and
   often the stat that scales the power.
 - `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and
   abilities: the basic ones and 1 to 3 others), with no name or look shared while there are enough.
-  `Profile.derive` works out what an incident needs to play one: health, Focus and its recovery,
-  speed, the chance of avoiding a hit, and each ability with its stat counted. `Focus.derive` gets
-  both Focus numbers from the average of the six stats, for heroes and for the villains and civilians
-  in `config/characters.lua`, which are not generated people and have their stats set there. All are
+  `Profile.derive` works out what an incident needs to play one: health, Stamina and its recovery,
+  Focus, speed, the chance of avoiding a hit, and each ability with its stat counted.
+  `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones, for heroes
+  and for the villains in `config/characters.lua`, which are not generated people and have their
+  stats set there. `Condition` is what a person has left of their health and Focus after a mission,
+  which comes back as the agency's time passes. All are
   plain Lua and tested. Charisma only scales abilities, and there is no accuracy. The campaign makes the heroes once, and they
   are the same in every mission and after quitting. A hero down at the end of a mission has
   `injuredUntil` set, and stays off missions until the agency's clock passes it. `setup` holds the
@@ -133,11 +135,11 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   Calls in an older save that have no kind or seed are dropped. `GameTime` words
   times, and `CallColour` gives a call's colour from the share of its time left. The rest draw:
   `MapPanel` (the map and its dots, and which dot is under a point), `ClockBar` (time, speed
-  buttons, the last notice), `CallDetails` (with the Answer button's place), `StandingsPanel` (Hope, Chaos, money and which heroes are injured), `MockPanel` for panels not built yet, and
+  buttons, the last notice), `CallDetails` (with the Answer button's place), `StandingsPanel` (Hope, Chaos, money, and what each hero has left or how long they are injured), `MockPanel` for panels not built yet, and
   `PanelFrame`. The map is data in `content/maps/`, and the numbers are in `config/agency.lua`.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A mission of a single
-  incident goes straight to it, with no map. A supply stop gives the squad back part of its health and has no incident.
+  incident goes straight to it, with no map. A supply stop gives the squad back part of its health and Focus and has no incident.
   The summary follows the last stop, or any incident that leaves the squad down, and the mission has
   failed if the squad is down or its single incident was lost. It tells `main.lua` as the mission
   ends, which saves the campaign.
@@ -147,7 +149,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   know nothing of sound. The files are in `assets/audio/`.
 - `scorer.lua`: `Scorer` turns the events an incident reports into the mission's points and counts,
   and rates rescues. It is tested.
-- `squad.lua`: `Squad` is each hero's profile and their health between incidents. Once every hero is down the mission
+- `squad.lua`: `Squad` is each hero's profile and their health and Focus between incidents, starting with what
+  they have left from before. Once every hero is down the mission
   has failed.
 - `scenes/`: one file per scene. `AgencyScene` is where the game starts, with the map, standings
   and management panels, and the mission scenes return to it. Answering the selected call starts its
@@ -171,10 +174,10 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   distance, steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk` (moving along a path), `Occupancy` (who is on or bound for a
   tile), `Visibility` (which rooms are shown), `Picker` (what is under a point), `Objective` (time
   limit, outcome and events) and `Clock` (pause and slow). Each unit has a `Loadout`: its abilities,
-  and the one in use for fighting and for support. A unit also has a `FocusPool`, which
-  starts each incident full and comes back over time, a `FirstAid` for getting up again and a
+  and the one in use for fighting and for support. A unit also has `Vitals` (health, and first aid once down), an `Energy` (a `ResourcePool`
+  each for Stamina and Focus: Stamina comes back during an incident and Focus does not), and a
   `SaveTask` for the civilian it has taken on. `UnitSetup` reads and applies how the player has set a
-  unit up. Civilians have a `FocusPool` they never spend. Other
+  unit up. Other
   code and tests go through `Incident`, not the parts.
 
   An incident has heroes and villains (`Unit`), the selection (none, one hero or several, by click,
@@ -190,15 +193,16 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   after its ordered target, or else the nearest enemy within sight (measured as walking distance; a hero's has no limit, so it
   is any enemy in a room entered),
   and hits it when next to it unless its fighting ability is a defensive one. Each attack may be
-  avoided, by the same random function as patrols use. An ability is paid for in Focus: each attack,
-  each hit blocked, and each second of support that does something. With too little, an attack or
-  support waits until there is enough, and a defensive ability gives no bonus. A downed hero takes no part until given
+  avoided, by the same random function as patrols use. An ability is paid for in Stamina or Focus:
+  each attack, each hit blocked, and each second of support that does something. With too little
+  Focus, the strongest ability of its kind that takes Stamina is used instead. With too little of
+  that, an attack or support waits, and a defensive ability gives no bonus. A downed hero takes no part until given
   first aid for long enough. A villain other than
   the boss has the room it starts in as home: with no enemy in sight it strolls a tile at a time to
   a random floor tile of it, rests, and picks another. `Incident.new` can be given the random
   function this uses. `Controls` holds `PriorityBar`, three buttons along the bottom that set the selected
   heroes' priority and count how many have each, and `HeroPanel`, a panel for each hero down the right: portrait (click
-  to select), health and Focus bars, and the abilities for their priority, which a click puts in use. `Layout` reads a
+  to select), health, Stamina and Focus bars, and the abilities for their priority, which a click puts in use. `Layout` reads a
   grid of walls, starting tiles and the space outside from text rows, and knows which room each
   tile is in. `Generator` makes
   those rows at random for each incident: a start room, then more rooms from `room_set.lua` (written

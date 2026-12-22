@@ -1,0 +1,134 @@
+local Attack = require("game.incident.attack")
+local Healing = require("game.incident.healing")
+local Resources = require("game.people.resources")
+local testHeroes = require("spec.heroes")
+local Unit = require("game.incident.unit")
+local Vec2 = require("core.math.vec2")
+
+---@param abilities AbilityId[]?
+---@return Unit
+local function unit(abilities)
+	return Unit.new(Vec2.new(1, 1), testHeroes.profile(nil, abilities))
+end
+
+--- Never avoided
+---@return number
+local function hits()
+	return 1
+end
+
+--- Always avoided
+---@return number
+local function misses()
+	return 0
+end
+
+---@param spender Unit
+---@param resource AbilityResource
+---@return number
+local function left(spender, resource)
+	return spender:getEnergy():getPool(resource):get()
+end
+
+---@param spender Unit
+---@param resource AbilityResource
+local function drain(spender, resource)
+	spender:getEnergy():getPool(resource):set(0)
+end
+
+---@return Healing
+local function healingAcrossAnyDistance()
+	local navigator = { walkingDistance = function() return 0 end, inReach = function() return true end }
+	return Healing.new(navigator --[[@as Navigator]])
+end
+
+describe("Stamina and Focus", function()
+	it("grow with the physical stats and the mental ones", function()
+		assert.are.same({ 100, 6, 200 }, { Resources.derive(testHeroes.profile().person.stats) })
+		local stamina, recovery = Resources.derive(testHeroes.profile({ strength = 16 }).person.stats)
+		assert.are.equal(120, stamina)
+		assert.are.near(7.2, recovery, 0.001)
+		assert.are.same({ 100, 6, 240 }, { Resources.derive(testHeroes.profile({ wisdom = 16 }).person.stats) })
+	end)
+
+	it("has Stamina come back, to no more than it was", function()
+		local attacker = unit()
+
+		Attack.make(attacker, unit(), hits)
+		assert.are.equal(84, left(attacker, "stamina"))
+
+		attacker:update(1)
+		assert.are.equal(90, left(attacker, "stamina"))
+		attacker:update(10)
+		assert.are.equal(100, left(attacker, "stamina"))
+	end)
+
+	it("does not have Focus come back", function()
+		local attacker = unit({ "basic_strike", "shock_palm" })
+
+		Attack.make(attacker, unit(), hits)
+		attacker:update(10)
+
+		assert.are.equal(176, left(attacker, "focus"))
+		assert.are.equal(100, left(attacker, "stamina"))
+	end)
+
+	it("holds an attack back until there is enough Stamina", function()
+		local attacker, target = unit(), unit()
+		drain(attacker, "stamina")
+
+		assert.is_nil(Attack.make(attacker, target, hits))
+
+		attacker:update(3)
+		assert.are.equal("hit", Attack.make(attacker, target, hits).kind)
+	end)
+
+	it("falls back to an attack that takes Stamina once Focus runs out", function()
+		local attacker = unit({ "basic_strike", "punch", "shock_palm" })
+		drain(attacker, "focus")
+
+		local event = assert(Attack.make(attacker, unit(), hits))
+
+		assert.are.equal("Punch", event.ability)
+		assert.are.equal(84, left(attacker, "stamina"))
+	end)
+
+	it("is spent by a block, and without it there is no block", function()
+		local guard = unit()
+		guard:getLoadout():choose("guard")
+
+		assert.are.equal("blocked", Attack.make(unit(), guard, misses).kind)
+		assert.are.equal(96, left(guard, "stamina"))
+
+		drain(guard, "stamina")
+		assert.are.equal(0.15, guard:getAvoidChance())
+		assert.are.equal("miss", Attack.make(unit(), guard, misses).kind)
+	end)
+
+	it("blocks with a guard that takes Stamina once Focus runs out", function()
+		local guard = unit({ "basic_strike", "guard", "stone_skin" })
+		guard:getLoadout():choose("stone_skin")
+		drain(guard, "focus")
+
+		assert.are.equal("blocked", Attack.make(unit(), guard, misses).kind)
+		assert.are.equal(96, left(guard, "stamina"))
+	end)
+
+	it("spends Focus on healing, and without it can still revive but not heal", function()
+		local healing, healer, friend = healingAcrossAnyDistance(), unit(), unit()
+		friend:takeDamage(50)
+
+		healing:tend(healer, { friend }, 1)
+		assert.are.same({ 58, 188 }, { friend:getHealth(), left(healer, "focus") })
+
+		drain(healer, "focus")
+		healing:tend(healer, { friend }, 1)
+		assert.are.equal(58, friend:getHealth())
+
+		friend:takeDamage(100)
+		for _ = 1, 10 do
+			healing:tend(healer, { friend }, 1)
+		end
+		assert.is_true(friend:isAlive())
+	end)
+end)

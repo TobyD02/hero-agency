@@ -28,6 +28,17 @@ function StandingsPanel:setBounds(bounds)
 	self._bounds = bounds
 end
 
+--- What a hero who is not injured has left
+---@param shares { health: number, focus: number }
+---@return string
+function StandingsPanel.describeCondition(shares)
+	if shares.health >= 1 and shares.focus >= 1 then
+		return "ready"
+	end
+
+	return string.format("health %d%%, Focus %d%%", shares.health * 100, shares.focus * 100)
+end
+
 ---@param self StandingsPanel
 function StandingsPanel:draw()
 	local x, y = PanelFrame.draw(self._bounds, "Standings")
@@ -44,7 +55,7 @@ function StandingsPanel:draw()
 
 	for index, person in ipairs(self._campaign:getPlayerPeople()) do
 		local left = self._campaign:getInjuryLeft(person)
-		local state = "ready"
+		local state = StandingsPanel.describeCondition(self._campaign:getCondition(person))
 		love.graphics.setColor(look.textColour)
 		if left > 0 then
 			state = "injured, " .. GameTime.length(left)

@@ -77,8 +77,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   until it is done, and then they act on their own again. Several heroes can be ordered at once.
 - A hero who goes down stays down until someone gives them first aid or they are revived at a
   resupply.
-- A supply stop revives the downed and gives every hero back half of their health. It has no incident
-  to play.
+- A supply stop revives the downed and gives every hero back half of their health and Focus. It has
+  no incident to play.
 - A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
   has a time limit, longer for bigger layouts. It starts paused, so the time does not run until the
   player is ready. Villains ignore civilians for now.
@@ -148,12 +148,18 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
   speciality, though not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
-- Abilities cost **Focus**, which comes back over time, so a powerful one can't be used all the
-  time. Nothing is free, the basic abilities included. How much a person holds and how fast it
-  returns grow with the average of their six stats. Attacks cost it by the use, support by the
-  second, and a block only when it stops a hit, for less than an attack. Without enough, an attack or
-  support waits and a block does not happen. Everyone follows the same rules, and each incident
-  starts full.
+- Abilities cost **Stamina** or **Focus**, so a powerful one can't be used all the time. Nothing is
+  free, the basic abilities included. Attacks cost by the use, support by the second, and a block
+  only when it stops a hit, for less than an attack. Everyone follows the same rules.
+  - **Stamina** is for the physical. It comes back during an incident, and each one starts full. It
+    grows with Strength, Dexterity and Constitution.
+  - **Focus** is for healing and specialist abilities. None comes back during a mission. It grows
+    with Intelligence, Wisdom and Charisma.
+  - Out of Focus, a hero uses their strongest ability of the same kind that takes Stamina, so basic
+    first aid can always get someone up. Without enough Stamina, an attack or support waits and a
+    block does not happen.
+- Health and Focus stay as a mission leaves them, and come back as time passes at the agency, so
+  missions back to back have a cost.
 - What they do by themselves is a **priority**: fight, support, or the objective (such as saving
   civilians). See Priorities, below.
 - The priority says what to do, and the player picks which ability does it. Each hero has one active
@@ -220,13 +226,13 @@ above the bar, and clicking one makes it active.
 Replaces the rows of ability names above the priority bar. The bar stays for setting the priority of
 several heroes at once, and the panel puts each one's own abilities within reach.
 
-Each hero has a panel: a portrait, a health bar and a resource bar, and beside them their abilities
+Each hero has a panel: a portrait, bars for health, Stamina and Focus, and beside them their abilities
 as icons.
 
 - The icons are the abilities for the hero's current priority: offensive and defensive ones when
   fighting, support ones when supporting. The active one is bright and the others dimmed. Clicking
   one makes it active.
-- Hovering the portrait shows the name, and health and resource as numbers. The panel itself need
+- Hovering the portrait shows the name, and health, Stamina and Focus as numbers. The panel itself need
   not show the name.
 - Hovering an ability shows its name, power, what it does, what it costs, and the damage, healing or
   chance of avoiding a hit it is expected to give that hero.
