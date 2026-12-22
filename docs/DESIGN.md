@@ -79,7 +79,7 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   until it is done, and then they act on their own again. Several heroes can be ordered at once.
 - A hero who goes down stays down until someone gives them first aid or they are revived at a
   resupply.
-- A supply stop revives the downed and gives every hero back half of their health and Focus. It has
+- A supply stop revives the downed, gives every hero back half of their health and refills their Focus. It has
   no incident to play.
 - A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
   has a time limit, longer for bigger layouts. It starts paused, so the time does not run until the
@@ -160,8 +160,8 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
   - Out of Focus, a hero uses their strongest ability of the same kind that takes Stamina, so basic
     first aid can always get someone up. Without enough Stamina, an attack or support waits and a
     block does not happen.
-- Health and Focus stay as a mission leaves them, and come back as time passes at the agency, so
-  missions back to back have a cost.
+- Health stays as a mission leaves it, and comes back as time passes at the agency, so missions back
+  to back have a cost. Focus is full again once a mission is over.
 - What they do by themselves is a **priority**: fight, support, or the objective (such as saving
   civilians). See Priorities, below.
 - The priority says what to do, and the player picks which ability does it. Each hero has one active

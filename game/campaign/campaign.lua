@@ -141,13 +141,12 @@ function Campaign:getInjuryLeft(person)
 	return math.max(0, (person.injuredUntil or 0) - self._agency:getTime())
 end
 
---- What a person has left of their health and Focus now
+--- The share of their health a person has now
 ---@param self Campaign
 ---@param person Person
----@return { health: number, focus: number } shares From 0 to 1
-function Campaign:getCondition(person)
-	local health, focus = Condition.sharesOf(person, self._agency:getTime())
-	return { health = health, focus = focus }
+---@return number health From 0 to 1
+function Campaign:getHealthShare(person)
+	return Condition.healthOf(person, self._agency:getTime())
 end
 
 --- The player's people who can go on a mission, in the order they were first known
@@ -183,7 +182,7 @@ function Campaign:finishMission(call, completed, heroes)
 	local now = self._agency:getTime()
 	for _, hero in ipairs(heroes) do
 		local person = self._data.people[hero.id]
-		Condition.record(person, hero.health, hero.focus, now)
+		Condition.record(person, hero.health, now)
 		if hero.health <= 0 then
 			person.injuredUntil = now + lasts
 			Log.info("Hero injured", { id = hero.id, minutes = lasts })

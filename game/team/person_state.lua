@@ -6,14 +6,14 @@ local GameTime = require("game.agency.game_time")
 local PersonState = {}
 
 --- What a hero who is not injured has left
----@param shares { health: number, focus: number }
+---@param health number The share of it they have, from 0 to 1
 ---@return string
-function PersonState.describeCondition(shares)
-	if shares.health >= 1 and shares.focus >= 1 then
+function PersonState.describeCondition(health)
+	if health >= 1 then
 		return "ready"
 	end
 
-	return string.format("health %d%%, Focus %d%%", shares.health * 100, shares.focus * 100)
+	return string.format("health %d%%", health * 100)
 end
 
 ---@param campaign Campaign
@@ -26,7 +26,7 @@ function PersonState.describe(campaign, person)
 		return "injured, " .. GameTime.length(left), look.dangerColour
 	end
 
-	return PersonState.describeCondition(campaign:getCondition(person)), look.textColour
+	return PersonState.describeCondition(campaign:getHealthShare(person)), look.textColour
 end
 
 return PersonState

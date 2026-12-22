@@ -146,8 +146,8 @@ It is now two, Stamina and Focus (below).
 
 ### Stamina and Focus (done)
 
-Physical abilities take Stamina and specialist ones Focus, which carries between missions with
-health (`DESIGN.md`, Abilities and priorities). Its numbers are in `CAMPAIGN.md`, to be tuned.
+Physical abilities take Stamina and specialist ones Focus. Health carries between missions, and Focus
+only between a mission's incidents (`DESIGN.md`, Abilities and priorities). Its numbers are in `CAMPAIGN.md`, to be tuned.
 
 ### Missions sized to the agency
 

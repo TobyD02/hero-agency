@@ -5,7 +5,6 @@ local config = require("game.config.mission")
 ---@class HeroState How a hero comes out of a mission
 ---@field id integer
 ---@field health number From 0, which is down, to 1
----@field focus number From 0 to 1
 
 ---@class SquadMember
 ---@field profile Profile
@@ -18,13 +17,13 @@ local config = require("game.config.mission")
 local Squad = class()
 
 ---@param profiles Profile[]
----@param conditions { health: number, focus: number }[]? Shares each starts with, or full
+---@param healthShares number[]? The share of their health each starts with, or all of it
 ---@return Squad
-function Squad.new(profiles, conditions)
+function Squad.new(profiles, healthShares)
 	local members = {}
 	for index, profile in ipairs(profiles) do
-		local shares = conditions and conditions[index] or { health = 1, focus = 1 }
-		members[index] = { profile = profile, health = profile.health * shares.health, focus = profile.focus * shares.focus }
+		local share = healthShares and healthShares[index] or 1
+		members[index] = { profile = profile, health = profile.health * share, focus = profile.focus }
 	end
 
 	local self = setmetatable({ _members = members }, Squad)
@@ -37,19 +36,18 @@ function Squad:getMembers()
 	return self._members
 end
 
---- Gives every member back part of their health and Focus, reviving those that are down
+--- Refills every member's Focus and gives back part of their health, reviving those that are down
 ---@param self Squad
 function Squad:resupply()
 	for _, member in ipairs(self._members) do
 		local most = member.profile.health
 		member.health = math.min(most, member.health + most * config.supplyHealShare)
-		local mostFocus = member.profile.focus
-		member.focus = math.min(mostFocus, member.focus + mostFocus * config.supplyFocusShare)
+		member.focus = member.profile.focus
 	end
 	Log.info("Squad resupplied")
 end
 
---- What each member has left, as shares of their most
+--- The health each member has left, as a share of their most
 ---@param self Squad
 ---@return HeroState[]
 function Squad:getStates()
@@ -58,7 +56,6 @@ function Squad:getStates()
 		table.insert(states, {
 			id = member.profile.person.id,
 			health = member.health / member.profile.health,
-			focus = member.focus / member.profile.focus,
 		})
 	end
 
