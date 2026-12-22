@@ -53,9 +53,8 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestones 11 to 13 are unplayed; 13 (taunt, targeting) is a PR from `feat/targeting-taunt`.
-- To watch in play: taunt length, everyone taunting by default, whom villains pick, where healers
-  stand, the all-rounder defaults, the heal threshold, block and attack taking turns.
-- Unconfirmed from before: levelling and the hero screen, call pace, injuries, Focus, team screens, zoom.
-- Next: milestone 14, Roles (`docs/ROADMAP.md`, The plan; `docs/DESIGN.md`, Roles).
-- Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).
+- Milestones 11 to 13 are unplayed; 13 is PR #72 (`feat/targeting-taunt`), then milestone 14, Roles.
+- Seen: villains split between heroes despite taunt. Range and cost since changed, not replayed.
+- Offered, unanswered: a taunted villain stops hitting heroes it passes (`game/incident/engaging.lua`).
+- Watch in play: taunt length, Focus cost and default, villain picks, healer spots, heal threshold.
+- Also unconfirmed: levelling, hero and team screens, call pace, injuries, zoom. Sounds are placeholders.
