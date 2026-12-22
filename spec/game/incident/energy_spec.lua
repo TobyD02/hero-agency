@@ -40,9 +40,10 @@ end
 ---@return fun(healer: Unit, friends: Unit[], dt: number): CombatEvent?
 local function healingAcrossAnyDistance()
 	local navigator = { walkingDistance = function() return 0 end, inReach = function() return true end }
+	local safeSide = { approach = function() return true end }
 	local actions = {
-		Healing.new(navigator --[[@as Navigator]], true),
-		Healing.new(navigator --[[@as Navigator]], false),
+		Healing.new(navigator --[[@as Navigator]], safeSide --[[@as SafeSide]], true),
+		Healing.new(navigator --[[@as Navigator]], safeSide --[[@as SafeSide]], false),
 	}
 
 	return function(healer, friends, dt)

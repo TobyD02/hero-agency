@@ -28,9 +28,19 @@ function Navigator:inReach(unit, target)
 	local targetX, targetY = target:getPosition():xy()
 	local dx, dy = targetX - x, targetY - y
 
-	return dx * dx + dy * dy <= REACH * REACH
-		and self._layout:isWalkable(math.floor(x + 0.5), math.floor(targetY + 0.5))
-		and self._layout:isWalkable(math.floor(targetX + 0.5), math.floor(y + 0.5))
+	return dx * dx + dy * dy <= REACH * REACH and self:_isUncut(x, y, targetX, targetY)
+end
+
+--- Whether there is no wall corner between two points next to each other
+---@param self Navigator
+---@param x number
+---@param y number
+---@param otherX number
+---@param otherY number
+---@return boolean
+function Navigator:_isUncut(x, y, otherX, otherY)
+	return self._layout:isWalkable(math.floor(x + 0.5), math.floor(otherY + 0.5))
+		and self._layout:isWalkable(math.floor(otherX + 0.5), math.floor(y + 0.5))
 end
 
 --- How far it is to walk from a unit to another or to a civilian, ignoring units in the way
@@ -65,6 +75,38 @@ function Navigator:walkingDistance(unit, other, limit)
 	if length <= limit then
 		return length
 	end
+end
+
+--- The ways to each free tile a unit could stand on to get at the target, going round other units
+---@param self Navigator
+---@param unit Unit
+---@param target Unit
+---@return { tile: Vec2, path: Vec2[] }[]
+function Navigator:waysBeside(unit, target)
+	local goalX, goalY = target:getNextTile():xy()
+
+	---@param x number
+	---@param y number
+	---@return boolean
+	local function isOpen(x, y)
+		return self._layout:isWalkable(x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
+	end
+
+	local ways = {}
+	for dx = -1, 1 do
+		for dy = -1, 1 do
+			local x, y = goalX + dx, goalY + dy
+			if (dx ~= 0 or dy ~= 0) and isOpen(x, y) and self:_isUncut(x, y, goalX, goalY) then
+				local tile = Vec2.new(x, y)
+				local path = Pathfinding.find(unit:getNextTile(), tile, isOpen)
+				if path then
+					table.insert(ways, { tile = tile, path = path })
+				end
+			end
+		end
+	end
+
+	return ways
 end
 
 --- Sets off along a route that other people are in the way of: past those on the unit's own side,
