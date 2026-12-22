@@ -169,9 +169,9 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | Bandage | Healing | Wisdom | 5 |
 | Field medicine | Healing | Wisdom | 8 |
 | Mending touch | Healing | Charisma | 12 |
-| Taunt | Support, everyone has it | None | 10 seconds, 3 tiles |
-| Goad | Support | None | 14 seconds, 4 tiles |
-| War cry | Support | None | 18 seconds, 5 tiles |
+| Taunt | Support, everyone has it | None | 10 seconds, 7 tiles |
+| Goad | Support | None | 14 seconds, 9 tiles |
+| War cry | Support | None | 18 seconds, 11 tiles |
 
 Costs are for each attack, each hit blocked and each second of healing or use of support. Those marked * take Focus,
 and the rest Stamina:

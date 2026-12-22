@@ -38,7 +38,7 @@ return {
 	field_medicine = { resource = "focus", name = "Field medicine", kind = "healing", stat = "wisdom", power = 8, cost = 12 },
 	mending_touch = { resource = "focus", name = "Mending touch", kind = "healing", stat = "charisma", power = 12, cost = 18 },
 
-	taunt = { resource = "stamina", name = "Taunt", kind = "support", power = 10, range = 3, cost = 8 },
-	goad = { resource = "stamina", name = "Goad", kind = "support", power = 14, range = 4, cost = 12 },
-	war_cry = { resource = "stamina", name = "War cry", kind = "support", power = 18, range = 5, cost = 18 },
+	taunt = { resource = "stamina", name = "Taunt", kind = "support", power = 10, range = 7, cost = 8 },
+	goad = { resource = "stamina", name = "Goad", kind = "support", power = 14, range = 9, cost = 12 },
+	war_cry = { resource = "stamina", name = "War cry", kind = "support", power = 18, range = 11, cost = 18 },
 }
