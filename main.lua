@@ -105,14 +105,25 @@ local function startMission(callId)
 	end
 	Log.info("Mission started", { seed = call.seed, difficulty = call.difficulty, squadSize = #profiles })
 
+	---@param completed boolean
+	local function endMission(completed)
+		local standings = campaign:getStandings()
+		if completed then
+			standings:missionWon(call.difficulty)
+		else
+			standings:missionFailed(call.difficulty)
+		end
+		saveCampaign()
+	end
+
 	local squad = Squad.new(profiles)
-	MissionFlow.new(sceneManager, plan, call.seed, squad, Scorer.new(), audio, saveCampaign, showAgency):begin()
+	MissionFlow.new(sceneManager, plan, call.seed, squad, Scorer.new(), audio, endMission, showAgency):begin()
 end
 
 --- The agency is where the game starts and where a mission returns to
 function showAgency()
 	Log.info("Showing the agency")
-	sceneManager:load(AgencyScene.new(campaign:getAgency(), campaign:getArea(), audio, startMission))
+	sceneManager:load(AgencyScene.new(campaign:getAgency(), campaign:getArea(), audio, campaign:getStandings(), startMission))
 end
 
 ---@return number kilobytes

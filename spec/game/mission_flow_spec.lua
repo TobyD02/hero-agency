@@ -29,7 +29,7 @@ local SEED = 1
 ---@param map MissionMap
 ---@param squad Squad
 ---@param scorer Scorer?
----@param onMissionEnd fun()?
+---@param onMissionEnd fun(completed: boolean)?
 ---@return MissionFlow
 local function newFlow(map, squad, scorer, onMissionEnd)
 	local plan = { map = map, size = config.difficulties[1] }

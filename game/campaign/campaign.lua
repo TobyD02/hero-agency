@@ -1,6 +1,8 @@
 local class = require("core.class")
 local Random = require("core.random")
 local config = require("game.config.campaign")
+local stakes = require("game.config.stakes")
+local Standings = require("game.campaign.standings")
 local PeopleGenerator = require("game.people.generator")
 local Agency = require("game.agency.agency")
 local agencyConfig = require("game.config.agency")
@@ -9,6 +11,7 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@class Organisation
 ---@field id integer
 ---@field name string
+---@field money integer
 
 --- What is saved: plain data with no functions or object references, which refer to each other by ID
 ---@class CampaignData
@@ -16,6 +19,8 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@field nextId integer The next ID to give, to people and organisations alike
 ---@field randomState integer
 ---@field playerId integer The player's organisation
+---@field hope integer The world's, as is Chaos
+---@field chaos integer
 ---@field organisations table<integer, Organisation>
 ---@field people table<integer, Person>
 ---@field agency AgencyData The clock, the schedule and the open calls
@@ -25,6 +30,7 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@field _data CampaignData
 ---@field _random Random
 ---@field _agency Agency
+---@field _standings Standings
 local Campaign = class()
 
 ---@param data CampaignData
@@ -32,6 +38,7 @@ local Campaign = class()
 ---@return Campaign
 local function make(data, random)
 	local self = setmetatable({ _data = data, _random = random }, Campaign) --[[@as Campaign]]
+	self._standings = Standings.new(data)
 	self._agency = Agency.new(data.agency, agencyConfig, neighbourhood, function()
 		return self:takeId()
 	end)
@@ -57,12 +64,14 @@ function Campaign.new(seed)
 		nextId = 1,
 		randomState = random:getState(),
 		playerId = 0, -- Set below, once the organisation has its ID
+		hope = stakes.startHope,
+		chaos = stakes.startChaos,
 		organisations = {},
 		people = {},
 		agency = Agency.newData(random:integer(1, Random.largestSeed)),
 	}, random)
 
-	local organisation = { id = self:takeId(), name = config.organisationName }
+	local organisation = { id = self:takeId(), name = config.organisationName, money = stakes.startMoney }
 	self._data.organisations[organisation.id] = organisation
 	self._data.playerId = organisation.id
 
@@ -83,7 +92,7 @@ function Campaign.restore(data)
 	if data.version ~= config.saveVersion then
 		return nil, "the save is version " .. tostring(data.version)
 	end
-	for _, field in ipairs({ "nextId", "randomState", "playerId" }) do
+	for _, field in ipairs({ "nextId", "randomState", "playerId", "hope", "chaos" }) do
 		if type(data[field]) ~= "number" then
 			return nil, "the save has no " .. field
 		end
@@ -116,6 +125,13 @@ end
 ---@return Organisation
 function Campaign:getPlayerOrganisation()
 	return self._data.organisations[self._data.playerId]
+end
+
+--- The world's Hope and Chaos and the player's money
+---@param self Campaign
+---@return Standings
+function Campaign:getStandings()
+	return self._standings
 end
 
 --- The agency's time and calls

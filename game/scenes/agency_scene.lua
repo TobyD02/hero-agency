@@ -9,6 +9,7 @@ local UiLayer = require("core.ui.ui_layer")
 local ClockBar = require("game.agency.clock_bar")
 local MapPanel = require("game.agency.map_panel")
 local MockPanel = require("game.agency.mock_panel")
+local StandingsPanel = require("game.agency.standings_panel")
 local CallDetails = require("game.agency.call_details")
 
 --- The agency at work: the clock, the map with its calls, and the panels for running the agency
@@ -19,7 +20,7 @@ local CallDetails = require("game.agency.call_details")
 ---@field _ui UiLayer
 ---@field _clockBar ClockBar
 ---@field _map MapPanel
----@field _standings MockPanel
+---@field _standings StandingsPanel
 ---@field _management MockPanel
 ---@field _answerButton Button Shown in the selected call's details
 ---@field _selectedId integer?
@@ -38,9 +39,10 @@ local MAP_SHARE = 0.66
 ---@param agency Agency
 ---@param area AreaMap
 ---@param audio Audio
+---@param standings Standings
 ---@param onAnswer fun(callId: integer) Called to play a call's mission
 ---@return AgencyScene
-function AgencyScene.new(agency, area, audio, onAnswer)
+function AgencyScene.new(agency, area, audio, standings, onAnswer)
 	local self = setmetatable(Scene.new(), AgencyScene) --[[@as AgencyScene]]
 	self._agency = agency
 	self._audio = audio
@@ -52,10 +54,7 @@ function AgencyScene.new(agency, area, audio, onAnswer)
 	local nowhere = Rect.new(0, 0, 0, 0)
 	self._clockBar = ClockBar.new(nowhere, config.speeds, config.startHour)
 	self._map = MapPanel.new(area, nowhere)
-	self._standings = MockPanel.new(nowhere, "Standings", {
-		"Hope, Chaos and money",
-		"Other agencies and how the community sees them",
-	})
+	self._standings = StandingsPanel.new(nowhere, standings)
 	self._management = MockPanel.new(nowhere, "Management", { "Hiring", "Training", "Facilities", "Scouting" })
 	self._answerButton = Button.new(nowhere, "Answer", look.buttonColours)
 	self:resize(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
