@@ -346,6 +346,13 @@ Sending someone ahead to look, ideally without being seen, becomes a job of its 
 the same rules here, whichever side they are on: how someone sees, hides and notices comes from their
 stats and abilities, never their alignment.
 
+### Villains and teams
+
+- Villains are people, generated much as heroes are, with stats and abilities.
+- They arrive in teams of 1 to 5, placed together.
+- A team shares what its members can see. The heroes in an incident are one team. One villain team
+  does not share with another.
+
 ### Sight
 
 - Everyone sees by line of sight, villains included, and walls block it.
@@ -378,7 +385,7 @@ success grows with the scout's level and falls with the mission's difficulty.
 
 ### To decide
 
-- Whether one side shares what each of them sees. *Proposed:* yes, for both sides.
+- Whether a team patrols together, and whether it can warn another, such as by being heard.
 - What a character does about an enemy who has gone out of sight, such as going to where they were.
 - How far sight reaches, and whether anyone only sees the way they face.
 - What gives stealth away, such as attacking, and what villains do once they have noticed.
