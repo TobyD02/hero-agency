@@ -34,7 +34,7 @@ person = {
   abilities = { "basic_strike", "haymaker" },
   setup = { priority = "fight", fight = "haymaker" },  -- as last used
   traits = { "refuses_to_kill" },
-  condition = { health = 0.6, focus = 0.2, at = 2310 },  -- left after the last mission, as shares
+  condition = { health = 0.6, at = 2310 },  -- health left after the last mission, as a share
   injuredUntil = nil,     -- in-game minutes
   record = { missions = 1, villainsDefeated = 3, civiliansSaved = 0, timesDowned = 0 },
 }
@@ -183,8 +183,8 @@ and the rest Stamina:
 
 The most Stamina is 10 for each point of the average of Strength, Dexterity and Constitution, and
 0.6 for each point comes back a second. The most Focus is 40 for each point of the average of
-Intelligence, Wisdom and Charisma. Health and Focus each take 24 hours of agency time to come back
-from nothing to full.
+Intelligence, Wisdom and Charisma. Health takes 24 hours of agency time to come back from nothing
+to full, and Focus is full again once a mission is over.
 
 An offensive power is damage a hit, a support one health restored a second, and a defensive one
 multiplies the chance of avoiding a hit, to a most of 75%. Heroes have 1 to 3 abilities besides the

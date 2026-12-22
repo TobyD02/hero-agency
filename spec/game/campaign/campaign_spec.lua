@@ -136,8 +136,8 @@ describe("Campaign", function()
 		---@type Call
 		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
 
-		campaign:finishMission(call, true, { { id = people[1].id, health = 0, focus = 1 } }, 0)
-		campaign:finishMission(call, false, { { id = people[2].id, health = 0, focus = 1 } }, 0)
+		campaign:finishMission(call, true, { { id = people[1].id, health = 0 } }, 0)
+		campaign:finishMission(call, false, { { id = people[2].id, health = 0 } }, 0)
 
 		assert.are.equal(stakes.injuryMinutes, campaign:getInjuryLeft(people[1]))
 		assert.are.equal(stakes.failedInjuryMinutes, campaign:getInjuryLeft(people[2]))
@@ -173,10 +173,10 @@ describe("Campaign", function()
 		---@type Call
 		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
 
-		campaign:finishMission(call, true, { { id = person.id, health = 0.5, focus = 0.25 } }, 0)
+		campaign:finishMission(call, true, { { id = person.id, health = 0.5 } }, 0)
 
 		local loaded = throughFile(campaign)
-		assert.are.same({ health = 0.5, focus = 0.25 }, loaded:getCondition(loaded:getPlayerPeople()[1]))
+		assert.are.equal(0.5, loaded:getHealthShare(loaded:getPlayerPeople()[1]))
 	end)
 
 	it("shares a mission's points among those who went as experience", function()
@@ -185,8 +185,8 @@ describe("Campaign", function()
 		---@type Call
 		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
 		local heroes = {
-			{ id = people[1].id, health = 1, focus = 1 },
-			{ id = people[2].id, health = 0, focus = 1 },
+			{ id = people[1].id, health = 1 },
+			{ id = people[2].id, health = 0 },
 		}
 
 		local gains = campaign:finishMission(call, false, heroes, 301)

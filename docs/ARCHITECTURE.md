@@ -102,7 +102,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   stats set there. `Growth` gives experience and levels (`config/growth.lua`): each level gives stat
   points, and some add an offer of abilities the person lacks to `offers`, which is taken or
   declined later, giving one up if they hold the most allowed. `AbilityText` words an ability's
-  effect and cost. `Condition` is what a person has left of their health and Focus after a mission,
+  effect and cost. `Condition` is what a person has left of their health after a mission,
   which comes back as the agency's time passes. All are
   plain Lua and tested. Charisma only scales abilities, and there is no accuracy. The campaign makes the heroes once, and they
   are the same in every mission and after quitting. A hero down at the end of a mission has
@@ -148,7 +148,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   yet), and `PanelFrame`. The map is data in `content/maps/`, and the numbers are in `config/agency.lua`.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A mission of a single
-  incident goes straight to it, with no map. A supply stop gives the squad back part of its health and Focus and has no incident.
+  incident goes straight to it, with no map. A supply stop gives the squad back part of its health and all of its Focus, and has no incident.
   The summary, which shows what each hero gained, follows the last stop, or any incident that leaves the squad down, and the mission has
   failed if the squad is down or its single incident was lost. It tells `main.lua` as the mission
   ends, which saves the campaign.
@@ -158,8 +158,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   know nothing of sound. The files are in `assets/audio/`.
 - `scorer.lua`: `Scorer` turns the events an incident reports into the mission's points and counts,
   and rates rescues. It is tested.
-- `squad.lua`: `Squad` is each hero's profile and their health and Focus between incidents, starting with what
-  they have left from before. Once every hero is down the mission
+- `squad.lua`: `Squad` is each hero's profile and their health and Focus between incidents, starting with the health
+  they have left from before and full Focus. Once every hero is down the mission
   has failed.
 - `scenes/`: one file per scene. `AgencyScene` is where the game starts, with the map, standings
   and management panels, and the mission scenes return to it. Answering the selected call starts its

@@ -13,9 +13,8 @@ return {
 	--- Focus held for each point of the average of these stats. None comes back during an incident.
 	focusStats = { "intelligence", "wisdom", "charisma" },
 	focusPerAverageStat = 40,
-	--- Minutes of the agency's time for health and for Focus to come back from nothing to full
+	--- Minutes of the agency's time for health to come back from nothing to full
 	healthRecoveryMinutes = 24 * 60,
-	focusRecoveryMinutes = 24 * 60,
 	--- Tiles a second are this, plus the share of Dexterity below
 	baseSpeed = 4,
 	speedPerDexterity = 0.1,

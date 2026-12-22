@@ -12,8 +12,6 @@ return {
 	squadSize = 4,
 	--- How much of their most health a supply stop gives each hero back, the downed included
 	supplyHealShare = 0.5,
-	--- The same for Focus
-	supplyFocusShare = 0.5,
 	--- The fewest stops on a route for a map to have supply stops
 	minStopsForSupply = 4,
 	--- By a call's difficulty, from 1: the stops on a route, whether it ends in a boss, and the size of
