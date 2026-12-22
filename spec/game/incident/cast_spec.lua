@@ -11,7 +11,7 @@ end
 describe("An incident's villains", function()
 	it("are DPS where there are few", function()
 		for _, villain in ipairs(villainsOf({ "@.vv" })) do
-			assert.are.equal("dps", villain:getRole())
+			assert.are.equal("dps", villain:getAttributes():getCharacter().role)
 		end
 	end)
 

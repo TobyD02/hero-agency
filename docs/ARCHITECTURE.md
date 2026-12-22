@@ -91,7 +91,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
-  `abilities.lua` the abilities, each offensive, defensive, healing or support, with a power, a cost in Stamina or Focus and
+  `abilities.lua` the abilities, each offensive, defensive, healing, support or buff, with a power, a cost in Stamina or Focus and
   often the stat that scales the power.
   `tactics.lua` holds the actions, in the grid's column order, and `roles.lua` the tank, DPS and
   healer roles with the priorities each starts with.
@@ -100,9 +100,10 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   abilities: the basic ones and 1 to 3 others, and any basic one a saved person lacks is given to
   them as the campaign is restored), with no name or look shared while there are enough.
   `Profile.derive` works out what an incident needs to play one: health, Stamina and its recovery,
-  Focus, speed, the chance of avoiding a hit, and each ability with its stat counted. `Roles`
+  Focus, speed, the chance of avoiding a hit (`Defence`), and each ability with its stat counted. `Roles`
   suggests a role from stats and the abilities beyond the basic ones, which gives a hero their
-  starting priorities, and a healer their cheapest attack. `Advice` says which stats and offered
+  starting priorities (with support on and a buff in use for anyone with one, tanks aside), and a
+  healer their cheapest attack. `Advice` says which stats and offered
   abilities suit it, which the hero screen marks. It is worked out each time, not saved,
   and a hero's saved `setup` goes over it.
   `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones, for heroes
@@ -199,7 +200,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   and questions on to them, and each has one job: `Selection` (the heroes orders go to), `Orders`,
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
-  enemies), `Taunting` (support, with `Taunts` holding who has taunted whom) and `Rescuing` (saving
+  enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
+  use, with `Effects` holding the `Taunts` and `Boosts` and wearing them off) and `Rescuing` (saving
   civilians), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Patrol` (with each unit's `PatrolState`), `Navigator` (walking distance,
   steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk`
@@ -208,7 +210,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   (pause and slow, and a hold that stops time while the grid is open). Each unit has a `Loadout`:
   its abilities, and the one in use for attacking, blocking, healing and support. Its `Tactics`
   holds a priority from 1 to 4, or off, for each action, starting with its `Character`'s, and orders
-  the actions it has the means for. A unit also has `Vitals` (health, and first aid once down), an
+  the actions it has the means for. Its `Attributes` are its `Character` with any buffs counted: the chance of
+  avoiding a hit, speed, Stamina recovery and ability strength, but not the most health, Stamina or
+  Focus. A unit also has `Vitals` (health, and first aid once down), an
   `Energy` (a `ResourcePool` each for Stamina and Focus: Stamina comes back during an incident and
   Focus does not), and a `SaveTask` for the civilian it has taken on, ordered or chosen. `UnitSetup`
   reads and applies how the player has set a unit up. Other code and tests go through `Incident`,
@@ -230,16 +234,17 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   a hero's has no limit, so it is any enemy in a room entered). Block is only for an enemy next to
   the unit, and while it can pay. Revive and heal go to a friend who is down, or one hurt enough
   (`config/incident.lua`), and then heal them to full. Support taunts every enemy within the
-  ability's reach that is not taunted already. With nothing to do, a unit with attack off stays near
+  ability's reach that is not taunted already, or, with a buff in use, buffs the nearest friend in
+  reach, itself first, who lacks it and would gain, while an enemy is near. With nothing to do, a unit with attack off stays near
   a friend, and others patrol if they have a home. Each attack may be avoided, by the same random
   function as patrols use. An ability is paid for in Stamina or Focus: each attack, each hit
-  blocked, each use of support, and each second of healing that does something. With too little
+  blocked, each use of support or a buff, and each second of healing that does something. With too little
   Focus, the strongest ability of its kind that takes Stamina is used instead. With too little of
   that, an attack, healing or support waits, and a defensive ability gives no bonus. A downed hero
   takes no part until given first aid for long enough. A villain other than the boss has the room it
   starts in as home: with no enemy in sight it strolls a tile at a time to a random floor tile of
   it, rests, and picks another. `Incident.new` can be given the random function this uses.
-  `Controls` holds `PriorityGrid`, a row for each hero and a column for each action, opened by a
+  `Controls` holds `PriorityGrid`, a row for each hero, with their role, and a column for each action, opened by a
   button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
   select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing, and their abilities, which a click
   puts in use. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,

@@ -5,15 +5,18 @@ local ResourcePool = require("game.incident.resource_pool")
 --- during an incident and Focus does not.
 ---@class Energy
 ---@field _loadout Loadout
+---@field _attributes Attributes
 ---@field _pools table<AbilityResource, ResourcePool>
 local Energy = class()
 
 ---@param character Character
 ---@param loadout Loadout
+---@param attributes Attributes
 ---@return Energy
-function Energy.new(character, loadout)
+function Energy.new(character, loadout, attributes)
 	local self = setmetatable({
 		_loadout = loadout,
+		_attributes = attributes,
 		_pools = {
 			stamina = ResourcePool.new(character.stamina, character.staminaRecovery),
 			focus = ResourcePool.new(character.focus, 0),
@@ -50,7 +53,7 @@ function Energy:getUsable(slot, times)
 	end
 
 	if ability and self:_canPay(ability, times) then
-		return ability
+		return self._attributes:boost(ability)
 	end
 end
 

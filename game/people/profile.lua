@@ -1,6 +1,7 @@
 local abilities = require("game.content.abilities")
 local characters = require("game.config.characters")
 local config = require("game.config.people")
+local Defence = require("game.people.defence")
 local Resources = require("game.people.resources")
 local Roles = require("game.people.roles")
 
@@ -20,8 +21,23 @@ local function workOut(id, stats)
 	if ability.stat then
 		strength = ability.power * stats[ability.stat] / config.averageStat
 	end
+	if ability.kind == "buff" then
+		-- Stats are whole numbers
+		strength = math.floor(strength + 0.5)
+	end
 
-	return { id = id, name = ability.name, kind = ability.kind, strength = strength, range = ability.range, resource = ability.resource, cost = ability.cost }
+	return {
+		id = id,
+		name = ability.name,
+		kind = ability.kind,
+		strength = strength,
+		range = ability.range,
+		stat = ability.stat,
+		boost = ability.boost,
+		duration = ability.duration,
+		resource = ability.resource,
+		cost = ability.cost,
+	}
 end
 
 --- The offensive ability that takes the least to use
@@ -42,8 +58,6 @@ end
 ---@return Profile
 function Profile.derive(person)
 	local stats = person.stats
-	local defence = math.max(stats.dexterity, (stats.strength + stats.constitution) / 2)
-
 	local stamina, staminaRecovery, focus = Resources.derive(stats)
 
 	local known = {}
@@ -52,20 +66,23 @@ function Profile.derive(person)
 	end
 
 	local role = Roles.suggest(stats, person.abilities)
+	local priorities, buff = Roles.start(role, known)
 
 	---@type Profile
 	return {
 		person = person,
+		stats = stats,
 		health = stats.constitution * config.healthPerConstitution,
 		stamina = stamina,
 		staminaRecovery = staminaRecovery,
 		focus = focus,
 		speed = config.baseSpeed + stats.dexterity * config.speedPerDexterity,
-		avoidChance = math.min(config.mostAvoid, defence * config.avoidPerDefence),
+		avoidChance = Defence.avoidChance(stats),
 		attackInterval = characters.hero.attackInterval,
 		sight = characters.hero.sight,
 		abilities = known,
-		priorities = role.priorities,
+		priorities = priorities,
+		support = buff,
 		role = role.id,
 		attack = role.cheapAttack and cheapestAttack(known) or nil,
 	}

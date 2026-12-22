@@ -2,12 +2,13 @@ local Log = require("core.log")
 
 --- Something one unit did to another, for showing the player
 ---@class CombatEvent
----@field kind "hit"|"miss"|"blocked"|"heal"|"revive"|"taunt"
+---@field kind "hit"|"miss"|"blocked"|"heal"|"revive"|"taunt"|"buff"
 ---@field by Unit
 ---@field target Unit
 ---@field targets Unit[]? Everyone it was done to, for a taunt
 ---@field ability string The name of the ability used
----@field amount number Health taken off or restored
+---@field amount number Health taken off or restored, or the points a buff adds
+---@field stat StatName? The one a buff raises
 
 --- One unit's attack on another
 local Attack = {}

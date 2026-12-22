@@ -325,7 +325,7 @@ function IncidentView:draw(effects, scale)
 
 	for _, villain in ipairs(self._incident:getVillains()) do
 		if villain:isAlive() and self._incident:isRevealed(villain:getPosition():xy()) then
-			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprites[villain:getRole()]
+			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprites[villain:getAttributes():getCharacter().role]
 			self:_drawUnit(villain, sprite, effects:getTint(villain))
 		end
 	end

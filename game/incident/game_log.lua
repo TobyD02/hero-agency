@@ -48,6 +48,8 @@ local function describe(line)
 		return text .. " and missed"
 	elseif event.kind == "blocked" then
 		return text .. ", who blocked it"
+	elseif event.kind == "buff" then
+		return text .. " (+" .. event.amount .. " " .. capitalise(event.stat) .. ")"
 	elseif event.kind == "revive" then
 		return text .. " and got them up"
 	end
@@ -88,7 +90,7 @@ function GameLog:update(dt, events)
 			line.event.amount = line.event.amount + event.amount
 			line.age = 0
 		else
-			local copy = { kind = event.kind, by = event.by, target = event.target, targets = event.targets, ability = event.ability, amount = event.amount }
+			local copy = { kind = event.kind, by = event.by, target = event.target, targets = event.targets, ability = event.ability, amount = event.amount, stat = event.stat }
 			local downed = event.kind == "hit" and not event.target:isAlive()
 			table.insert(self._lines, { event = copy, age = 0, downed = downed })
 			if #self._lines > LINES then

@@ -172,6 +172,12 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | Taunt | Support, everyone has it | None | 10 seconds, 7 tiles |
 | Goad | Support | None | 14 seconds, 9 tiles |
 | War cry | Support | None | 18 seconds, 11 tiles |
+| Embolden | Buff to Strength | Charisma | 4 points, 15 seconds, 7 tiles |
+| Quicken | Buff to Dexterity | Charisma | 4 points, 15 seconds, 7 tiles |
+| Fortify | Buff to Constitution | Wisdom | 4 points, 15 seconds, 7 tiles |
+| Clarity | Buff to Intelligence | Wisdom | 4 points, 15 seconds, 7 tiles |
+| Insight | Buff to Wisdom | Charisma | 4 points, 15 seconds, 7 tiles |
+| Inspire | Buff to Charisma | Wisdom | 4 points, 15 seconds, 7 tiles |
 
 Costs are for each attack, each hit blocked and each second of healing or use of support. Those marked * take Focus,
 and the rest Stamina:
@@ -186,11 +192,15 @@ and the rest Stamina:
 | Bandage * | 8 | Field medicine * | 12 |
 | Mending touch * | 18 | Taunt * | 8 |
 | Goad * | 12 | War cry * | 18 |
+| Each buff * | 10 | | |
 
 The most Stamina is 10 for each point of the average of Strength, Dexterity and Constitution, and
 0.6 for each point comes back a second. The most Focus is 40 for each point of the average of
 Intelligence, Wisdom and Charisma. Health takes 24 hours of agency time to come back from nothing
 to full, and Focus is full again once a mission is over.
+
+A buff's points are for a stat of 10, rounded to a whole number. Friends are buffed only with an
+enemy within 10 tiles.
 
 An offensive power is damage a hit, a healing one health restored a second, and a defensive one
 multiplies the chance of avoiding a hit, to a most of 75%. Heroes have 1 to 3 abilities besides the

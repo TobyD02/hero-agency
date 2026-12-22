@@ -11,9 +11,13 @@ local Roles = require("game.people.roles")
 ---@field strength number Damage, or health restored a second. A defensive one multiplies the chance of avoiding a hit by this.
 ---@field resource AbilityResource
 ---@field cost number How much of it is spent: by each attack, by each hit blocked, or by each second of healing, or by each use of support
----@field range number? How many tiles of walking away a support one reaches
+---@field range number? How many tiles of walking away a support one or a buff reaches
+---@field stat StatName? The stat that makes it stronger or weaker
+---@field boost StatName? The stat a buff raises
+---@field duration number? Seconds a buff lasts
 
 ---@class Character
+---@field stats Stats Buffs raise these, and what comes of them
 ---@field health number
 ---@field stamina number The most Stamina it can hold
 ---@field staminaRecovery number Stamina that comes back each second
@@ -25,6 +29,7 @@ local Roles = require("game.people.roles")
 ---@field abilities CharacterAbility[]
 ---@field priorities ActionPriorities What it does, until the player says otherwise
 ---@field attack AbilityId? The attack it starts with in use, if not its strongest
+---@field support AbilityId? The support ability or buff it starts with in use, if not its strongest taunt
 ---@field role RoleId? Civilians aside, everyone has one
 ---@field prey Prey? How it picks whom to attack. Without it, whoever is the shortest walk away.
 
@@ -46,8 +51,8 @@ local Roles = require("game.people.roles")
 ---@field mix RoleId[] The roles of an incident's villains in order, starting again at the end
 ---@field boss Character
 
---- Villains and civilians are not generated, so their stats are set here. So far only their Stamina and
---- Focus come from them.
+--- Villains and civilians are not generated, so their stats are set here. Their Stamina and Focus come
+--- from them, and buffs change the rest in proportion.
 ---@type Stats
 local ordinary = { strength = 10, dexterity = 10, constitution = 10, intelligence = 10, wisdom = 10, charisma = 10 }
 local stamina, staminaRecovery, focus = Resources.derive(ordinary)
@@ -58,21 +63,17 @@ local stamina, staminaRecovery, focus = Resources.derive(ordinary)
 ---@return CharacterAbility
 local function villainAbility(id, strength)
 	local ability = abilities[id]
-	return { id = id, name = ability.name, kind = ability.kind, strength = strength or ability.power, range = ability.range, resource = ability.resource, cost = ability.cost }
+	return { id = id, name = ability.name, kind = ability.kind, strength = strength or ability.power, range = ability.range, stat = ability.stat, boost = ability.boost, duration = ability.duration, resource = ability.resource, cost = ability.cost }
 end
 
 --- A role's priorities as a villain has them. Villains save no civilians, and do not get each other
 --- up, which would have one defeated twice.
 ---@param id RoleId
+---@param known CharacterAbility[]
 ---@return ActionPriorities
-local function villainPriorities(id)
-	local priorities = {}
-	for action, priority in pairs(Roles.get(id).priorities) do
-		if action ~= "save" and action ~= "revive" then
-			priorities[action] = priority
-		end
-	end
-
+local function villainPriorities(id, known)
+	local priorities = Roles.start(Roles.get(id), known)
+	priorities.save, priorities.revive = nil, nil
 	return priorities
 end
 
@@ -92,6 +93,7 @@ local opportunist = { hurt = 4, exposed = 8, healer = 3, switch = 1.5 }
 local function villain(values)
 	return {
 		role = values.role,
+		stats = ordinary,
 		health = values.health,
 		attackInterval = 1,
 		speed = values.speed,
@@ -101,7 +103,7 @@ local function villain(values)
 		staminaRecovery = staminaRecovery,
 		focus = focus,
 		abilities = values.abilities,
-		priorities = villainPriorities(values.role),
+		priorities = villainPriorities(values.role, values.abilities),
 		prey = opportunist,
 	}
 end
@@ -113,7 +115,7 @@ return {
 	villains = {
 		dps = villain({ role = "dps", health = 50, speed = 3.5, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 5), villainAbility("taunt") } }),
 		tank = villain({ role = "tank", health = 80, speed = 3, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 4), villainAbility("guard"), villainAbility("taunt") } }),
-		healer = villain({ role = "healer", health = 40, speed = 3.5, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 3), villainAbility("bandage", 4) } }),
+		healer = villain({ role = "healer", health = 40, speed = 3.5, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 3), villainAbility("bandage", 4), villainAbility("embolden", 3) } }),
 	},
 	-- One or two villains are all DPS, so that small incidents stay simple
 	mix = { "dps", "dps", "tank", "dps", "healer" },

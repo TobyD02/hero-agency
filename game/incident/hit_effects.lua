@@ -1,4 +1,5 @@
 local class = require("core.class")
+local statList = require("game.people.stats")
 local Vec2 = require("core.math.vec2")
 
 --- Words rising from where something happened to a character
@@ -28,6 +29,7 @@ local HEAL_TINT = { 0.4, 1, 0.4 }
 local DAMAGE_COLOUR = { 1, 0.5, 0.4 }
 local MISS_COLOUR = { 0.85, 0.85, 0.85 }
 local TAUNT_COLOUR = { 1, 0.85, 0.3 }
+local BUFF_COLOUR = { 0.6, 0.8, 1 }
 
 ---@return HitEffects
 function HitEffects.new()
@@ -59,6 +61,13 @@ local SHOW = {
 	taunt = function(effects, event)
 		for _, target in ipairs(event.targets) do
 			effects:_float(target, "taunted", TAUNT_COLOUR)
+		end
+	end,
+	buff = function(effects, event)
+		for _, stat in ipairs(statList) do
+			if stat.name == event.stat then
+				effects:_float(event.target, "+" .. event.amount .. " " .. stat.short, BUFF_COLOUR)
+			end
 		end
 	end,
 	revive = function(effects, event)
