@@ -190,7 +190,11 @@ function PersonTable:draw(mouseX, mouseY)
 		for index, stat in ipairs(statList) do
 			love.graphics.print(tostring(person.stats[stat.name]), statsLeft + (index - 1) * STAT_WIDTH, top + textTop)
 		end
-		love.graphics.printf(PersonTable.describeAbilities(person), abilitiesLeft, top + GAP / 2, abilitiesWidth)
+		local listed = PersonTable.describeAbilities(person)
+		local font = love.graphics.getFont()
+		local _, lines = font:getWrap(listed, abilitiesWidth)
+		local listTop = top + (ROW_HEIGHT - #lines * font:getHeight()) / 2
+		love.graphics.printf(listed, abilitiesLeft, listTop, abilitiesWidth)
 		love.graphics.setColor(row.statusColour or look.textColour)
 		love.graphics.print(row.status, statusLeft, top + textTop)
 

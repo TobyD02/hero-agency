@@ -115,14 +115,14 @@ starts with.
 | 6 | **Clock and calls** (done) | An agency screen has a clock that pauses and fast-forwards, and calls that arrive and expire, as dots on a map. They have no effect yet, and the clock and calls are saved. Standings and management panels are mocked (below). |
 | 7 | **Answering calls** (done) | Choosing a call plays its mission, sized by difficulty. |
 | 8 | **Stakes** (done) | Hope, Chaos and money change with results and ignored calls, calls come more often as Chaos rises, the downed are injured, calls escalate, and no Hope ends the game. |
-| 9 | **Team** | Heroes can be hired, are paid wages, and are picked for each mission. |
+| 9 | **Team** (done) | Heroes can be hired, are paid wages, and are picked for each mission. |
 | 10 | **Growth** | Heroes gain experience and levels, the player spends stat points, and milestones offer abilities. |
 | 11 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
 
 **Mocked in milestone 6**, to fill in later:
 
 - The standings panel: it shows Hope, Chaos, money and injuries; other agencies come in Phase 5.
-- The management panel: hiring with milestone 9, training with 10, facilities and scouting in Phase 6.
+- The management panel: hiring is built; training comes with milestone 10, facilities and scouting in Phase 6.
 - The map is a placeholder neighbourhood, and a bigger area needs a new map and land outline.
 
 **Later phases**, each broken into milestones like these when the one before it is done.
@@ -148,6 +148,14 @@ It is now two, Stamina and Focus (below).
 
 Physical abilities take Stamina and specialist ones Focus, which carries between missions with
 health (`DESIGN.md`, Abilities and priorities). Its numbers are in `CAMPAIGN.md`, to be tuned.
+
+### Missions sized to the agency
+
+The size and difficulty of missions grow with the agency. A lone hero starting out would see only
+difficulty 1 calls, and harder ones would come as the team and area grow. A campaign starts with two
+heroes until then, and any difficulty can arrive.
+
+- To decide: what counts as the agency's size.
 
 ### Ability experience
 

@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- All PRs up to #60 are merged. This note is uncommitted: commit it with the next branch's work.
-- Unconfirmed in play: Stamina and Focus (pool size, 24h recovery), supply stops, set-ups, Stakes, acting while moving, zoom.
-- Next: milestone 9, Team (`docs/ROADMAP.md`). Picking who goes is what gives rested and weaker heroes a use.
+- `feat/team` (milestone 9, `docs/ROADMAP.md`) is in a PR. It bumps the save version, so an old campaign starts again.
+- Unconfirmed in play: the team screens, wages and hiring, Stamina and Focus, supply stops, set-ups, Stakes, acting while moving, zoom.
+- Next: milestone 10, Growth. The starting team of 2 is a stopgap (`docs/ROADMAP.md`, Missions sized to the agency).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

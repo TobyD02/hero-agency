@@ -313,6 +313,15 @@ A scene of its own, from which missions are started. It is in panels:
 
 Standings and Management are mocked until the milestones that fill them in (`ROADMAP.md`, Phase 3).
 
+### The team
+
+- The people for hire are a database, in the manner of Football Manager: seeded when a campaign
+  starts, with new people appearing now and then. Their stats and abilities are shown in full until
+  there is scouting.
+- A team member is paid daily. One dismissed goes back into the database. The last cannot be
+  dismissed.
+- Who goes is chosen for each mission, up to a squad.
+
 ### Money, Hope and Chaos
 
 The agency keeps track of three numbers:
