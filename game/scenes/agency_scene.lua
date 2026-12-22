@@ -8,7 +8,7 @@ local Rect = require("core.math.rect")
 local UiLayer = require("core.ui.ui_layer")
 local ClockBar = require("game.agency.clock_bar")
 local MapPanel = require("game.agency.map_panel")
-local MockPanel = require("game.agency.mock_panel")
+local ManagementPanel = require("game.agency.management_panel")
 local StandingsPanel = require("game.agency.standings_panel")
 local CallDetails = require("game.agency.call_details")
 
@@ -24,7 +24,8 @@ local CallDetails = require("game.agency.call_details")
 ---@field _clockBar ClockBar
 ---@field _map MapPanel
 ---@field _standings StandingsPanel
----@field _management MockPanel
+---@field _management ManagementPanel
+---@field _onManageTeam fun()
 ---@field _answerButton Button Shown in the selected call's details
 ---@field _selectedId integer?
 ---@field _hoveredId integer?
@@ -43,13 +44,15 @@ local MAP_SHARE = 0.66
 ---@param audio Audio
 ---@param onAnswer fun(callId: integer) Called to play a call's mission
 ---@param onHopeLost fun() Called once ignored calls have left no Hope
+---@param onManageTeam fun() Called to see the team and who is for hire
 ---@return AgencyScene
-function AgencyScene.new(campaign, audio, onAnswer, onHopeLost)
+function AgencyScene.new(campaign, audio, onAnswer, onHopeLost, onManageTeam)
 	local self = setmetatable(Scene.new(), AgencyScene) --[[@as AgencyScene]]
 	self._campaign = campaign
 	self._agency = campaign:getAgency()
 	self._world = campaign:getStandings()
 	self._onHopeLost = onHopeLost
+	self._onManageTeam = onManageTeam
 	self._audio = audio
 	self._onAnswer = onAnswer
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
@@ -60,7 +63,7 @@ function AgencyScene.new(campaign, audio, onAnswer, onHopeLost)
 	self._clockBar = ClockBar.new(nowhere, config.speeds, config.startHour)
 	self._map = MapPanel.new(campaign:getArea(), nowhere)
 	self._standings = StandingsPanel.new(nowhere, campaign)
-	self._management = MockPanel.new(nowhere, "Management", { "Hiring", "Training", "Facilities", "Scouting" })
+	self._management = ManagementPanel.new(nowhere, campaign:getRoster())
 	self._answerButton = Button.new(nowhere, "Answer", look.buttonColours)
 	self:resize(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
 	return self
@@ -130,7 +133,7 @@ function AgencyScene:_drawUi()
 	end
 
 	self._standings:draw()
-	self._management:draw()
+	self._management:draw(self._mouseX, self._mouseY)
 	self._clockBar:draw(self._agency, self._mouseX, self._mouseY)
 end
 
@@ -158,7 +161,10 @@ function AgencyScene:command(command)
 
 	local x, y = self._ui:fromScreen(command.x, command.y)
 	local speed = self._clockBar:speedAt(x, y)
-	if speed then
+	if self._management:buttonAt(x, y) then
+		self._audio:play("click")
+		self._onManageTeam()
+	elseif speed then
 		self._audio:play("click")
 		if speed ~= 0 then
 			self._lastSpeed = speed

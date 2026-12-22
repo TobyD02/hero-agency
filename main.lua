@@ -21,6 +21,7 @@ local Profile = require("game.people.profile")
 local Scorer = require("game.scorer")
 local AgencyScene = require("game.scenes.agency_scene")
 local GameOverScene = require("game.scenes.game_over_scene")
+local TeamScene = require("game.scenes.team_scene")
 
 ---@type SceneManager
 local sceneManager
@@ -132,6 +133,14 @@ local function showGameOver()
 	end))
 end
 
+local function showTeam()
+	Log.info("Showing the team")
+	sceneManager:load(TeamScene.new(campaign, audio, function()
+		saveCampaign()
+		showAgency()
+	end))
+end
+
 --- The agency is where the game starts and where a mission returns to, unless the campaign is over
 function showAgency()
 	if campaign:getStandings():isHopeLost() then
@@ -139,7 +148,7 @@ function showAgency()
 		return
 	end
 	Log.info("Showing the agency")
-	sceneManager:load(AgencyScene.new(campaign, audio, startMission, showAgency))
+	sceneManager:load(AgencyScene.new(campaign, audio, startMission, showAgency, showTeam))
 end
 
 ---@return number kilobytes
