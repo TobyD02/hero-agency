@@ -148,33 +148,33 @@ principles and psychopathy. Which values there are is not settled.
 
 ### Abilities and priorities
 
-- A person's abilities decide what they can do. The first kinds are offensive, defensive and
-  support (such as healing). Later there are buffs to someone's defence or damage, which are
-  support, and utility such as a taunt that makes enemies go for the user.
+- A person's abilities decide what they can do. The kinds are offensive, defensive, healing and
+  support. Support is used on others for a time: so far taunts, which make enemies go for the user,
+  and later buffs to a friend's defence or damage and ways to weaken an enemy.
 - New abilities should be easy to add.
 - An ability has a power, and the stats of whoever uses it decide how much it does. A powerful
   punch does little for a weak hero, and a great deal once their Strength has grown. A recruit's
   potential is in abilities they cannot yet make the most of.
-- Everyone can save civilians and has three basic abilities: a strike, a block and first aid. They
-  are the weakest there are, the least that does each job.
+- Everyone can save civilians and has four basic abilities: a strike, a block, first aid and a
+  taunt. They are the weakest there are, the least that does each job.
 - A person also has 1 to 3 other abilities, picked at random. These tend to lean them towards a
   speciality, though not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
 - Abilities cost **Stamina** or **Focus**, so a powerful one can't be used all the time. Nothing is
-  free, the basic abilities included. Attacks cost by the use, support by the second, and a block
-  only when it stops a hit, for less than an attack. Everyone follows the same rules.
+  free, the basic abilities included. Attacks and support cost by the use, healing by the second,
+  and a block only when it stops a hit, for less than an attack. Everyone follows the same rules.
   - **Stamina** is for the physical. It comes back during an incident, and each one starts full. It
     grows with Strength, Dexterity and Constitution.
   - **Focus** is for healing and specialist abilities. None comes back during a mission. It grows
     with Intelligence, Wisdom and Charisma.
   - Out of Focus, a hero uses their strongest ability of the same kind that takes Stamina, so basic
-    first aid can always get someone up. Without enough Stamina, an attack or support waits and a
+    first aid can always get someone up. Without enough Stamina, an attack, healing or support waits and a
     block does not happen.
 - Health stays as a mission leaves it, and comes back as time passes at the agency, so missions back
   to back have a cost. Focus is full again once a mission is over.
 - What they do by themselves follows their **priority list**: see Tactics, below.
-- Attack, block and support each have one active ability, which the player can change during an
+- Attack, block, healing and support each have one active ability, which the player can change during an
   incident.
 - Basic first aid only stabilises: it gets a downed person back up on 1 health. Every other healing
   ability does that too, and also restores health, and may give buffs (not built yet).
@@ -204,7 +204,7 @@ action.
 
 - Each action is off, or has a priority from 1 (highest) to 4 (lowest). A character does the highest
   priority action that has something to do, so "heal" is passed over while nobody is hurt.
-- The actions are revive, heal, block, attack and save civilians. Buff and taunt come later.
+- The actions are revive, heal, support, block, attack and save civilians.
 - Of two actions with the same number, the one further left goes first, as in RimWorld. Block and
   attack are the exception: with the same number, the character attacks whenever ready to and guards
   while waiting to.
@@ -213,7 +213,13 @@ action.
   after nobody.
 - Each action that uses an ability has one, which the player chooses on the hero panel. Revive and
   heal share theirs.
-- A new hero has revive 1, heal 2, save 2, attack 3 and block off. Villains only attack.
+- Support has something to do while an enemy within its reach is not already taunted, so it is used
+  again only as taunts wear off. It takes a moment and interrupts nothing.
+- A taunted enemy has to attack whoever taunted them, until it wears off or the taunter goes down.
+  A player's order comes before a taunt.
+- A new hero has revive 1, heal 2, support 2, save 2, attack 3 and block off. Villains only attack.
+- Villains lean towards easy prey: they walk further for someone badly hurt, easy to hit or healing
+  others, and stay on whom they chose unless another looks much better. Heroes take the nearest.
 - A friend is healed once below a share of their health set in config, and then until full.
 - What a character is set to is kept from one incident and mission to the next.
 - Every character has the same kind of list, whichever side they are on. Heroes and villains differ
@@ -238,7 +244,8 @@ orders.
 - Units can attack, heal and block on the move, but not while saving a civilian. A move order does
   not stop them: they act on whoever they pass.
 - Revive and heal pick their own target: a downed friend first, or else the most damaged, themselves
-  included, in any room entered. A healer only leaves them for someone much worse off.
+  included, in any room entered. A healer only leaves them for someone much worse off, and treats
+  them from the side away from enemies.
 - First aid takes 3 seconds to get someone up, and then heals them if the ability does.
 - With nothing to do, a hero with attack off stays near the closest one who has it on.
 - A hero saving civilians by themselves takes the nearest in a room already entered that nobody
@@ -252,7 +259,7 @@ orders.
 
 ### Roles
 
-A role (tank, damage or support) is a label and a set of default settings, suggested by a character's
+A role (tank, damage or healer) is a label and a set of default settings, suggested by a character's
 stats and abilities. It restricts nothing: anyone can be given any priorities. A tank, for example,
 starts with taking aggro and blocking high.
 
@@ -260,13 +267,13 @@ starts with taking aggro and blocking high.
 | --- | --- |
 | **Tank** | Draws enemies to them, then blocks. Attacks slowly. |
 | **Damage** | Hits hard and often. Often frail. |
-| **Support** | Heals the badly hurt, then buffs those without a buff, and otherwise makes cheap attacks. |
+| **Healer** | Heals the badly hurt, then buffs those without a buff, and otherwise makes cheap attacks. |
 
 Villains can have the same roles.
 
 ### Which actions are open
 
-- An action needs the means to do it, so taunting needs a taunt ability.
+- An action needs the means to do it, so support needs a support ability.
 - Later, their personality (above), such as morality or psychopathy, opens some actions past a
   threshold and closes others below it. A far enough psychopath could be given a priority for
   attacking civilians, which would not show for most heroes.
@@ -282,7 +289,7 @@ from the attackers.
 Each hero has a panel: a portrait, bars for health, Stamina and Focus, what they are doing now, and
 their abilities as icons.
 
-- The icons are every ability: attacks, then defensive ones, then support. The one in use of each
+- The icons are every ability: attacks, then defensive ones, healing and support. The one in use of each
   kind is bright and the others dimmed. Clicking one puts it in use.
 - Hovering the portrait shows the name, and health, Stamina and Focus as numbers. The panel itself
   need not show the name.

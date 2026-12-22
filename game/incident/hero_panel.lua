@@ -25,7 +25,7 @@ local HeroPanel = class()
 ---@field hero Unit
 ---@field ability CharacterAbility? Set if the point is on an ability, and not elsewhere on the panel
 
-local WIDTH = 250
+local WIDTH = 292
 local HEIGHT = 84
 local GAP = 6
 local MARGIN = 8

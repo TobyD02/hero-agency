@@ -91,13 +91,14 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
-  `abilities.lua` the abilities, each offensive, defensive or support, with a power, a cost in Stamina or Focus and
+  `abilities.lua` the abilities, each offensive, defensive, healing or support, with a power, a cost in Stamina or Focus and
   often the stat that scales the power.
   `tactics.lua` holds the actions, in the grid's column order, and the priorities a new hero and a
   villain start with.
 
 - `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and
-  abilities: the basic ones and 1 to 3 others), with no name or look shared while there are enough.
+  abilities: the basic ones and 1 to 3 others, and any basic one a saved person lacks is given to
+  them as the campaign is restored), with no name or look shared while there are enough.
   `Profile.derive` works out what an incident needs to play one: health, Stamina and its recovery,
   Focus, speed, the chance of avoiding a hit, and each ability with its stat counted.
   `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones, for heroes
@@ -192,67 +193,75 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   tested. `Cast` sets up the units and `Parts` wires up the parts below. `Incident` passes orders
   and questions on to them, and each has one job: `Selection` (the heroes orders go to), `Orders`,
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
-  block), `Healing` (revive and heal) and `Rescuing` (saving civilians), `Attack` (one hit), `Patrol` (with each unit's `PatrolState`), `Navigator` (walking
-  distance, steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk` (moving along a path), `Occupancy` (who is on or bound for a
-  tile), `Visibility` (which rooms are shown), `Picker` (what is under a point), `Objective` (time
-  limit, outcome and events) and `Clock` (pause and slow, and a hold that stops time while the grid
-  is open). Each unit has a `Loadout`: its abilities, and the one in use for attacking, blocking and
-  support. Its `Tactics` holds a priority from 1 to 4, or off, for each action, starting with its
-  `Character`'s, and orders the actions it has the means for. A unit also has `Vitals` (health, and
-  first aid once down), an `Energy` (a `ResourcePool` each for Stamina and Focus: Stamina comes back
-  during an incident and Focus does not), and a `SaveTask` for the civilian it has taken on, ordered
-  or chosen. `UnitSetup` reads and applies how the player has set a unit up. Other
-  code and tests go through `Incident`, not the parts.
+  block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
+  enemies), `Taunting` (support, with `Taunts` holding who has taunted whom) and `Rescuing` (saving
+  civilians), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
+  `Attack` (one hit), `Patrol` (with each unit's `PatrolState`), `Navigator` (walking distance,
+  steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk`
+  (moving along a path), `Occupancy` (who is on or bound for a tile), `Visibility` (which rooms are
+  shown), `Picker` (what is under a point), `Objective` (time limit, outcome and events) and `Clock`
+  (pause and slow, and a hold that stops time while the grid is open). Each unit has a `Loadout`:
+  its abilities, and the one in use for attacking, blocking, healing and support. Its `Tactics`
+  holds a priority from 1 to 4, or off, for each action, starting with its `Character`'s, and orders
+  the actions it has the means for. A unit also has `Vitals` (health, and first aid once down), an
+  `Energy` (a `ResourcePool` each for Stamina and Focus: Stamina comes back during an incident and
+  Focus does not), and a `SaveTask` for the civilian it has taken on, ordered or chosen. `UnitSetup`
+  reads and applies how the player has set a unit up. Other code and tests go through `Incident`,
+  not the parts.
 
   An incident has heroes and villains (`Unit`), the selection (none, one hero or several, by click,
   drag, shift click, or all at once), move and attack orders, each hero's priorities and active
-  abilities, fighting, healing,
-  the outcome, and pause and slow. Once the outcome is decided nothing more happens: nobody moves,
-  attacks or heals, so no more of their sounds play. Each action says whether there is something to do and does it, and `Behaviour`
-  takes the first in the unit's list that has, noting it on the unit as what it is doing: a unit
-  blocks a hit only while that is block. With block and attack on the same number, the list puts
-  attack first when the unit is ready to and block first while it waits. A move order comes before
-  the list: a unit under one keeps walking, and only does what its list can in passing, to what is
-  next to it. Any walking unit does the same, so chasing or following does not stop it. Attack and
-  save orders are put at the top of the list; a saving unit attacks, treats and blocks nothing.
-  Attack goes after the ordered target, or else the nearest enemy within sight (measured as walking
-  distance; a hero's has no limit, so it is any enemy in a room entered). Block is only for an enemy
-  next to the unit, and while it can pay. Revive and heal go to a friend who is down, or one hurt
-  enough (`config/incident.lua`), and then heal them to full. With nothing to do, a unit with attack
-  off stays near a friend, and others patrol if they have a home. Each attack may be
-  avoided, by the same random function as patrols use. An ability is paid for in Stamina or Focus:
-  each attack, each hit blocked, and each second of support that does something. With too little
+  abilities, fighting, healing, the outcome, and pause and slow. Once the outcome is decided nothing
+  more happens: nobody moves, attacks or heals, so no more of their sounds play. Each action says
+  whether there is something to do and does it, and `Behaviour` takes the first in the unit's list
+  that has, noting it on the unit as what it is doing: a unit blocks a hit only while that is block.
+  With block and attack on the same number, the list puts attack first when the unit is ready to and
+  block first while it waits. A move order comes before the list: a unit under one keeps walking,
+  and only does what its list can in passing, to what is next to it. Any walking unit does the same,
+  so chasing or following does not stop it. Attack and save orders are put at the top of the list; a
+  saving unit attacks, treats and blocks nothing. Attack goes after the ordered target, or else
+  whoever has taunted the unit, or else its own pick of the enemies within sight (the nearest, or
+  with `prey` in `config/characters.lua` the one most worth the walk, measured as walking distance;
+  a hero's has no limit, so it is any enemy in a room entered). Block is only for an enemy next to
+  the unit, and while it can pay. Revive and heal go to a friend who is down, or one hurt enough
+  (`config/incident.lua`), and then heal them to full. Support taunts every enemy within the
+  ability's reach that is not taunted already. With nothing to do, a unit with attack off stays near
+  a friend, and others patrol if they have a home. Each attack may be avoided, by the same random
+  function as patrols use. An ability is paid for in Stamina or Focus: each attack, each hit
+  blocked, each use of support, and each second of healing that does something. With too little
   Focus, the strongest ability of its kind that takes Stamina is used instead. With too little of
-  that, an attack or support waits, and a defensive ability gives no bonus. A downed hero takes no part until given
-  first aid for long enough. A villain other than
-  the boss has the room it starts in as home: with no enemy in sight it strolls a tile at a time to
-  a random floor tile of it, rests, and picks another. `Incident.new` can be given the random
-  function this uses. `Controls` holds `PriorityGrid`, a row for each hero and a column for each
-  action, opened by a button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click
-  to select), health, Stamina and Focus bars, what they are doing, and their abilities, which a click puts in use. `Layout` reads a
-  grid of walls, starting tiles and the space outside from text rows, and knows which room each
-  tile is in. `Generator` makes
-  those rows at random for each incident: a start room, then more rooms from `room_set.lua` (written
-  by hand in `rooms/`, in the format of `room.lua`), each added at a free doorway of one already
-  placed, on a grid of cells. The number of rooms and the most villains come from the call's
-  difficulty, and villain places over that are left as floor. Only one room is added to the start room. It keeps the boss place in
-  one of the rooms furthest from the start, only in the boss incident, and that room has no villains.
-  `Arrangement` joins the placed rooms, opening the doorways that make up the tree and walling up the
-  rest. `Visibility` records the rooms a hero has been in: those next to them are drawn dimmed and the rest
-  not at all. In a room not entered, nobody is drawn, villains
-  don't act, and neither a click nor a hero's own choice of enemy finds anyone there. A rescue also has `Civilian`s and a time
-  limit, the rooms' times added together: a save order sends a hero to stand next to one until the save is done, and it ends when
-  everyone is saved or time runs out, won if enough were. The boss incident adds a boss to the
-  layout's villains. `getEvents` reports what has happened (villains defeated, civilians saved,
-  a rescue finished) without scoring it. `takeCombatEvents` hands over each hit, miss, block and heal
-  since it was last asked, and each downed hero got up, naming the ability. The scene gives them to `GameLog`, which words them as
-  lines that `GameLogPanel` draws, and to `HitEffects`, which holds the flashes and floating words.
-  Both go by the incident's time, so they hold while paused. Positions are in tiles. `IncidentView` draws it all in the world, with each
-  hero's name under them. `Incident:update` is the only place time is scaled, by `Clock`'s scale. A rescue's scene starts it paused. The scene shows Continue once the
-  incident is won or lost, and
-  stores the heroes' health in the squad on the way out. The arrow keys and dragging with the
-  middle or right button pan the scene's camera, whose position stays inside the layout. A layout too big to fit starts centred on the selection, and a button
-  returns there. A hero with no health starts down.
+  that, an attack, healing or support waits, and a defensive ability gives no bonus. A downed hero
+  takes no part until given first aid for long enough. A villain other than the boss has the room it
+  starts in as home: with no enemy in sight it strolls a tile at a time to a random floor tile of
+  it, rests, and picks another. `Incident.new` can be given the random function this uses.
+  `Controls` holds `PriorityGrid`, a row for each hero and a column for each action, opened by a
+  button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
+  select), health, Stamina and Focus bars, what they are doing, and their abilities, which a click
+  puts in use. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
+  and knows which room each tile is in. `Generator` makes those rows at random for each incident: a
+  start room, then more rooms from `room_set.lua` (written by hand in `rooms/`, in the format of
+  `room.lua`), each added at a free doorway of one already placed, on a grid of cells. The number of
+  rooms and the most villains come from the call's difficulty, and villain places over that are left
+  as floor. Only one room is added to the start room. It keeps the boss place in one of the rooms
+  furthest from the start, only in the boss incident, and that room has no villains. `Arrangement`
+  joins the placed rooms, opening the doorways that make up the tree and walling up the rest.
+  `Visibility` records the rooms a hero has been in: those next to them are drawn dimmed and the
+  rest not at all. In a room not entered, nobody is drawn, villains don't act, and neither a click
+  nor a hero's own choice of enemy finds anyone there. A rescue also has `Civilian`s and a time
+  limit, the rooms' times added together: a save order sends a hero to stand next to one until the
+  save is done, and it ends when everyone is saved or time runs out, won if enough were. The boss
+  incident adds a boss to the layout's villains. `getEvents` reports what has happened (villains
+  defeated, civilians saved, a rescue finished) without scoring it. `takeCombatEvents` hands over
+  each hit, miss, block, heal and taunt since it was last asked, and each downed hero got up, naming
+  the ability. The scene gives them to `GameLog`, which words them as lines that `GameLogPanel`
+  draws, and to `HitEffects`, which holds the flashes and floating words. Both go by the incident's
+  time, so they hold while paused. Positions are in tiles. `IncidentView` draws it all in the world,
+  with each hero's name under them. `Incident:update` is the only place time is scaled, by `Clock`'s
+  scale. A rescue's scene starts it paused. The scene shows Continue once the incident is won or
+  lost, and stores the heroes' health in the squad on the way out. The arrow keys and dragging with
+  the middle or right button pan the scene's camera, whose position stays inside the layout. A
+  layout too big to fit starts centred on the selection, and a button returns there. A hero with no
+  health starts down.
 
 ## Tests
 

@@ -165,12 +165,15 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | Parry | Defensive | None | 2.5 |
 | Iron guard | Defensive | None | 3 |
 | Stone skin | Defensive | None | 4 |
-| First aid | Support, everyone has it | None | 0 (only gets the downed up) |
-| Bandage | Support | Wisdom | 5 |
-| Field medicine | Support | Wisdom | 8 |
-| Mending touch | Support | Charisma | 12 |
+| First aid | Healing, everyone has it | None | 0 (only gets the downed up) |
+| Bandage | Healing | Wisdom | 5 |
+| Field medicine | Healing | Wisdom | 8 |
+| Mending touch | Healing | Charisma | 12 |
+| Taunt | Support, everyone has it | None | 10 seconds, 3 tiles |
+| Goad | Support | None | 14 seconds, 4 tiles |
+| War cry | Support | None | 18 seconds, 5 tiles |
 
-Costs are for each attack, each hit blocked and each second of support. Those marked * take Focus,
+Costs are for each attack, each hit blocked and each second of healing or use of support. Those marked * take Focus,
 and the rest Stamina:
 
 | Ability | Cost | Ability | Cost |
@@ -181,14 +184,15 @@ and the rest Stamina:
 | Shock palm * | 24 | Stone skin * | 8 |
 | Haymaker | 32 | First aid | 5 |
 | Bandage * | 8 | Field medicine * | 12 |
-| Mending touch * | 18 | | |
+| Mending touch * | 18 | Taunt | 8 |
+| Goad | 12 | War cry | 18 |
 
 The most Stamina is 10 for each point of the average of Strength, Dexterity and Constitution, and
 0.6 for each point comes back a second. The most Focus is 40 for each point of the average of
 Intelligence, Wisdom and Charisma. Health takes 24 hours of agency time to come back from nothing
 to full, and Focus is full again once a mission is over.
 
-An offensive power is damage a hit, a support one health restored a second, and a defensive one
+An offensive power is damage a hit, a healing one health restored a second, and a defensive one
 multiplies the chance of avoiding a hit, to a most of 75%. Heroes have 1 to 3 abilities besides the
 basic ones. The stronger of two
 attacks hits harder while it can be paid for, and the cheaper does more over a long fight.

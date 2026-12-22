@@ -38,14 +38,20 @@ end
 ---@param enemies Unit[]
 ---@return boolean found Whether there is nothing better to do than this: it set off, or is well placed
 function SafeSide:approach(unit, friend, enemies)
+	local inReach = self._navigator:inReach(unit, friend)
+	-- How little another side would have to be crowded to be worth moving to
+	local bestScore = inReach and exposure(unit:getNextTile(), enemies) - config.treatSideMargin or math.huge
+	-- None can be, so there is no need to look for the ways there
+	if bestScore <= 0 then
+		return true
+	end
+
 	local ways = self._navigator:waysBeside(unit, friend)
 	local nearest = math.huge
 	for _, way in ipairs(ways) do
 		nearest = math.min(nearest, #way.path)
 	end
 
-	local inReach = self._navigator:inReach(unit, friend)
-	local bestScore = inReach and exposure(unit:getNextTile(), enemies) - config.treatSideMargin or math.huge
 	local best
 	for _, way in ipairs(ways) do
 		local score = exposure(way.tile, enemies)
