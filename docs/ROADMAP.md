@@ -157,6 +157,28 @@ heroes until then, and any difficulty can arrive.
 
 - To decide: what counts as the agency's size.
 
+### Roles and tactics
+
+Characters act by a list of priorities that the player sets, with roles as default settings
+(`DESIGN.md`, Tactics). To be planned into milestones. *Proposed* order, before Tuning so that numbers
+are not tuned twice:
+
+1. Today's behaviour rebuilt as a priority list, playing the same.
+2. Enemies that choose whom to attack by more than distance, a taunt, and role defaults.
+3. Buffs, and positioning by where friends are.
+4. The grid for setting priorities.
+
+- Villain types (Phase 4) come forward with step 2, as a tank matters little if every villain goes
+  for whoever is nearest.
+- Every role needs a weak basic ability, as abilities are random and a team may lack one.
+- Left room for, not built yet: traits that bend the list, relationships that do, villains who
+  remember a team, and actions opened by personality.
+
+### Hero panel details
+
+Each hero's name shows below their portrait in an incident. Hovering the portrait shows their whole
+sheet: fighting and support abilities, health, Stamina and Focus, and stats.
+
 ### Ability experience
 
 Each of a hero's abilities gains experience as it is used, and levels up on its own.

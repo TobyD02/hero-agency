@@ -111,7 +111,8 @@ relationships.
 
 ### Stats and traits
 
-Six core stats in the style of D&D. There are no others: everything else is derived from them.
+Six core stats in the style of D&D. There are no others for what someone can do: everything else is
+derived from them. What they are like is their personality, below. The stats may be rethought later.
 Traits are what someone is like, good or bad, such as refusing to kill.
 
 | Stat | Used for |
@@ -125,6 +126,16 @@ Traits are what someone is like, good or bad, such as refusing to kill.
 
 A person panics when their nerve fails, which Wisdom and level resist. They are not out of the player's control, but fail more
 often or take longer at whatever they are doing. Heroes never disobey an order.
+
+### Personality (later)
+
+Each character has a personality profile, apart from their stats, with values such as morality, grit,
+principles and psychopathy. Which values there are is not settled.
+
+- It may open and close actions in their priority list (Tactics), past a threshold.
+- To decide: which values there are and their ranges, how they change, how they relate to traits,
+  and whether the player sees them.
+- `CAMPAIGN.md` plans morality as a person's `alignment`, which is not built yet.
 
 ### Avoiding hits
 
@@ -222,6 +233,58 @@ above the bar, and clicking one makes it active.
 - More UI for controlling what characters do.
 - Directing any ability at any recipient, including damaging allies or civilians. This opens up
   villainous behaviour, which would tie into morality.
+
+## Tactics (next)
+
+Replaces Priorities, above, once built. Combat mostly runs itself, and follows how the player has set
+each character up. The player is not meant to step in all the time, but may slow or pause an incident
+to change someone's priorities.
+
+### The priority list
+
+The inspiration is RimWorld's work tab: a grid with a row for each character and a column for each
+action.
+
+- Each action is off, or has a priority from 1 (highest) to 4 (lowest). A character does the highest
+  priority action that has something to do, so "heal" is passed over while nobody is hurt.
+- Every character has the same kind of list, whichever side they are on. Heroes and villains differ
+  in their settings and in which actions are open to them, not in how they work.
+- Saving civilians is an action like any other, placed wherever the player puts it.
+- Any action can be turned off, so that a character never does it.
+- Move and attack orders still override the list.
+
+### Roles
+
+A role (tank, damage or support) is a label and a set of default settings, suggested by a character's
+stats and abilities. It restricts nothing: anyone can be given any priorities. A tank, for example,
+starts with taking aggro and blocking high.
+
+| Role | By default |
+| --- | --- |
+| **Tank** | Draws enemies to them, then blocks. Attacks slowly. |
+| **Damage** | Hits hard and often, and does not push on alone. Often frail. |
+| **Support** | Heals the badly hurt, then buffs those without a buff, stays off the front, and otherwise makes cheap attacks. |
+
+Villains can have the same roles.
+
+### Which actions are open
+
+- An action needs the means to do it, so taunting needs a taunt ability.
+- Later, their personality (above), such as morality or psychopathy, opens some actions past a
+  threshold and closes others below it. A far enough psychopath could be given a priority for
+  attacking civilians, which would not show for most heroes.
+
+### To decide
+
+- The actions to start with. *Proposed:* revive, heal, buff, taunt, block, attack and save civilians.
+- Which of two actions with the same number goes first. *Proposed:* the one further left, as in
+  RimWorld.
+- Which ability an action uses. *Proposed:* the best the character can pay for, unless the player
+  fixes one.
+- How holding back (staying off the front, not pushing on alone) is set: as actions, or as a setting
+  beside the list.
+- Numbers inside an action, such as how hurt someone is before they are healed, and whether the
+  player sets them.
 
 ## Hero panel
 
