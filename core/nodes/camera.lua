@@ -5,22 +5,29 @@ local Vec2 = require("core.math.vec2")
 --- Shows the world in a window of any size. Its position is the point of the world at the middle of
 --- the window. It zooms so that an area of the given size just fits, and what is left of a window of
 --- another shape shows more of the world.
+---
+--- With a scale step, the zoom is kept to whole steps, the nearest to what fits, so that pixel art
+--- is not stretched unevenly. It can then be zoomed out a step at a time.
 ---@class Camera : Node
 ---@field _areaWidth number
 ---@field _areaHeight number
 ---@field _width number The window's size
 ---@field _height number
 ---@field _limits Rect? What its position is kept inside
+---@field _step number? What the scale is a multiple of. Without one it fits exactly.
+---@field _stepsOut integer How many steps it is zoomed out by
 local Camera = class(Node)
 
 --- Starts centred on the area from (0, 0), for a window its size
 ---@param areaWidth number
 ---@param areaHeight number
+---@param step number?
 ---@return Camera
-function Camera.new(areaWidth, areaHeight)
+function Camera.new(areaWidth, areaHeight, step)
 	local self = setmetatable(Node.new(Vec2.new(areaWidth / 2, areaHeight / 2)), Camera) --[[@as Camera]]
 	self._areaWidth, self._areaHeight = areaWidth, areaHeight
 	self._width, self._height = areaWidth, areaHeight
+	self._step, self._stepsOut = step, 0
 	return self
 end
 
@@ -61,11 +68,41 @@ function Camera:pan(dx, dy)
 	self:centreOn(x + dx, y + dy)
 end
 
+--- How many steps make up the scale that suits the window, never none
+---@param self Camera
+---@param step number
+---@return integer
+function Camera:_fittedSteps(step)
+	local fit = math.min(self._width / self._areaWidth, self._height / self._areaHeight)
+	return math.max(1, math.floor(fit / step + 0.5))
+end
+
 --- Window pixels to a unit of the world
 ---@param self Camera
 ---@return number
 function Camera:getScale()
-	return math.min(self._width / self._areaWidth, self._height / self._areaHeight)
+	local step = self._step
+	if not step then
+		return math.min(self._width / self._areaWidth, self._height / self._areaHeight)
+	end
+
+	return step * math.max(1, self:_fittedSteps(step) - self._stepsOut)
+end
+
+--- Zooms in by some steps, or out by a negative number of them, about the middle of the window.
+--- It goes no closer than the scale that suits the window, and no further out than one step's
+--- scale. A camera without a step does not zoom.
+---@param self Camera
+---@param steps integer
+function Camera:zoom(steps)
+	if not self._step then
+		return
+	end
+
+	local furthest = self:_fittedSteps(self._step) - 1
+	-- A smaller window since the last zoom may have left it further out than it can now go
+	local from = math.min(self._stepsOut, furthest)
+	self._stepsOut = math.max(0, math.min(from - steps, furthest))
 end
 
 --- Where the world's (0, 0) is in the window

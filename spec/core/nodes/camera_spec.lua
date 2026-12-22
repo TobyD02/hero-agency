@@ -20,6 +20,45 @@ describe("Camera", function()
 		end)
 	end
 
+	it("keeps to the nearest step of scale", function()
+		local camera = Camera.new(100, 50, 0.5)
+		for _, case in ipairs({ { 100, 1 }, { 97, 1 }, { 130, 1.5 }, { 75, 1 }, { 10, 0.5 } }) do
+			camera:resize(case[1], case[1] / 2)
+
+			assert.are.equal(case[2], camera:getScale())
+		end
+	end)
+
+	it("zooms out a step at a time, and back no closer than fits", function()
+		local camera = Camera.new(100, 50, 0.5)
+		camera:resize(150, 75)
+
+		for _, case in ipairs({ { -1, 1 }, { -1, 0.5 }, { -1, 0.5 }, { 1, 1 }, { 5, 1.5 } }) do
+			camera:zoom(case[1])
+
+			assert.are.equal(case[2], camera:getScale())
+		end
+	end)
+
+	it("answers the first zoom in after the window has shrunk", function()
+		local camera = Camera.new(100, 50, 0.5)
+		camera:resize(200, 100)
+		camera:zoom(-3)
+		camera:resize(150, 75)
+
+		camera:zoom(1)
+
+		assert.are.equal(1, camera:getScale())
+	end)
+
+	it("does not zoom without a step", function()
+		local camera = Camera.new(100, 50)
+
+		camera:zoom(-1)
+
+		assert.are.equal(1, camera:getScale())
+	end)
+
 	it("pans what is shown", function()
 		local camera = Camera.new(100, 50)
 		camera:pan(10, -5)

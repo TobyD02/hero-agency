@@ -22,7 +22,8 @@ function Sprite.new(region, position)
 	self._rotation = 0
 
 	local _, _, width, height = region:getQuad():getViewport()
-	self._originOffset = Vec2.new(width / 2, height / 2)
+	-- A whole pixel of the image, so that one of an odd size is not drawn between two on screen
+	self._originOffset = Vec2.new(math.floor(width / 2), math.floor(height / 2))
 
 	return self
 end

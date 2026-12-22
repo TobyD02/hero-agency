@@ -3,11 +3,14 @@ local class = require("core.class")
 ---@alias Gesture "press"|"click"|"drag" What a mouse button has to do
 ---@alias Modifier "shift"|"ctrl"|"alt"
 
---- One input that gives a command. It has a key or a mouse button, not both.
+---@alias Wheel "up"|"down"
+
+--- One input that gives a command. It has one of a key, a mouse button or a wheel direction.
 ---@class Binding
 ---@field command string
 ---@field key string? A LÖVE key name
 ---@field button integer? A LÖVE mouse button number
+---@field wheel Wheel?
 ---@field gesture Gesture? For a button. A click if left out.
 ---@field modifier Modifier? Must be held. Without one, the binding works whatever is held.
 
@@ -31,7 +34,7 @@ local class = require("core.class")
 ---@field takenX number? Where the pointer was when `takeDrag` last gave its movement
 ---@field takenY number?
 
---- Turns keys and mouse buttons into named commands, as its bindings say
+--- Turns keys, mouse buttons and the wheel into named commands, as its bindings say
 ---@class Input
 ---@field _bindings Binding[]
 ---@field _isDown fun(...: string): boolean Whether any of the keys is held
@@ -66,6 +69,8 @@ local function inputName(binding)
 	local name
 	if binding.key then
 		name = KEY_NAMES[binding.key] or capitalise(binding.key)
+	elseif binding.wheel then
+		name = "scroll " .. binding.wheel
 	else
 		local button = BUTTON_NAMES[binding.button] or ("button " .. binding.button .. " ")
 		name = button .. (binding.gesture == "drag" and "drag" or "click")
@@ -143,6 +148,21 @@ end
 function Input:keypressed(key)
 	return self:_command(self:_find(function(binding)
 		return binding.key == key
+	end))
+end
+
+--- The command for a turn of the wheel. Only up and down count.
+---@param self Input
+---@param y number Positive for up, as LÖVE gives it
+---@return Command?
+function Input:wheelmoved(y)
+	if y == 0 then
+		return
+	end
+
+	local direction = y > 0 and "up" or "down"
+	return self:_command(self:_find(function(binding)
+		return binding.wheel == direction
 	end))
 end
 

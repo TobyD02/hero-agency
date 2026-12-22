@@ -6,8 +6,8 @@ describe("bindings", function()
 
 		for _, binding in ipairs(bindings) do
 			local input = table.concat({
-				binding.key or binding.button,
-				binding.key and "key" or binding.gesture or "click",
+				binding.key or binding.wheel or binding.button,
+				binding.key and "key" or binding.wheel and "wheel" or binding.gesture or "click",
 				binding.modifier or "",
 			}, " ")
 

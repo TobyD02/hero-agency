@@ -53,13 +53,16 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
   `Console` is the log window, with a dropdown that sets `Log`'s level. Its auto-scroll turns off when
   the player scrolls up. `Performance` is the window showing FPS and memory, read through functions
   `main.lua` gives it. `slab_scroll.lua` reaches into Slab for both, so check it when updating Slab.
-- `input/`: `Input` turns keys and mouse buttons into named commands, as its bindings say. It tells
+- `input/`: `Input` turns keys, mouse buttons and the wheel into named commands, as its bindings say. It tells
   a click from a drag, describes the bindings for on-screen help, and carries the pointer position
   with every command. Scenes ask it how far a drag has moved, and whether a command's key is held, which it polls, so the overlay
   cannot keep held keys from the game. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`. A `Camera` shows
   the world around its position, zoomed so that a given area fits the window, and converts between
-  window and world positions, and can be panned within limits.
+  window and world positions, and can be panned within limits. Given a scale step, its scale is the
+  nearest multiple of it to what fits, and it can be zoomed out a step at a time. The incident's
+  step is 0.5, which puts a whole number of screen pixels on each pixel of its sprites (apart from
+  the boss, drawn at three times its size). The mission map has no step.
 - `ui/`: `Button` is a labelled box, given its colours. `UiLayer` is what scenes draw
   text and controls in: placed by the window's edges, larger in a big window, never smaller than
   designed.

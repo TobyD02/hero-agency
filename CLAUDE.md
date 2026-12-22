@@ -53,7 +53,8 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 7, Answering calls, is done with fixes from play (PR #53). Unconfirmed in play: the blocked-route fix, incident sizes by difficulty (`docs/CAMPAIGN.md`, Calls), Focus costs, priorities, the log, avoid chances, tooltips (no expected damage yet).
-- Next: milestone 8, Stakes (`docs/ROADMAP.md`). Discuss design first, as with 6 and 7.
-- Standings and Management panels are mocks, listed in `docs/ROADMAP.md`. Calls have no effect yet (milestone 8).
+- Open, to merge: [#54](https://github.com/TobyD02/hero-agency/pull/54) stops healing after a fight (not in `main` or `feat/zoom` until merged) and [#55](https://github.com/TobyD02/hero-agency/pull/55) zoom out, with these notes.
+- Unconfirmed in play: both PRs (wheel and clicks while zoomed), the blocked-route fix, incident sizes, Focus costs, priorities, log, avoid chances, tooltips.
+- Next: milestone 8, Stakes. Get the "proposed" points in `docs/CAMPAIGN.md` (Stakes) confirmed, then build.
+- Zoom: more steps (Retina) or smooth zoom was offered and left for later (`docs/ROADMAP.md`, Smooth zoom).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).
