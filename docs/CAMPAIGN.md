@@ -145,8 +145,10 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 - Maximum health is Constitution × 10. Speed in tiles a second is 4 + Dexterity ÷ 10.
 - Defence is the better of Dexterity and the average of Strength and Constitution. The chance of
   avoiding a hit is defence × 1.5%, to a most of 50%. A villain's is 7% and a boss's 12%.
-- A level gives 2 points. Reaching the next level takes 100 × the current level in experience.
-- Experience is what the mission scores, shared among the heroes on it.
+- A level gives 2 points. Level 2 takes 250 experience, and each level after it 1.3 times the one
+  before.
+- A mission gives 50 experience for a villain defeated and 100 for a civilian saved, shared among
+  the heroes on it. A failed one loses what the losing incident gave, and half of the rest.
 - Levels 5, 10, 15 and 20 offer a choice of 2 new abilities, which can be declined. A hero with 3
   besides the basic ones gives one up to take another.
 

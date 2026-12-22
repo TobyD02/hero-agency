@@ -179,7 +179,7 @@ describe("Campaign", function()
 		assert.are.equal(0.5, loaded:getHealthShare(loaded:getPlayerPeople()[1]))
 	end)
 
-	it("shares a mission's points among those who went as experience", function()
+	it("shares a mission's experience among those who went as experience", function()
 		local campaign = Campaign.new(7)
 		local people = campaign:getPlayerPeople()
 		---@type Call
@@ -189,9 +189,9 @@ describe("Campaign", function()
 			{ id = people[2].id, health = 0 },
 		}
 
-		local gains = campaign:finishMission(call, false, heroes, 301)
+		local gains = campaign:finishMission(call, false, heroes, 601)
 
-		assert.are.same({ person = people[1], experience = 150, levels = 1 }, gains[1])
+		assert.are.same({ person = people[1], experience = 300, levels = 1 }, gains[1])
 		local loaded = throughFile(campaign):getPlayerPeople()[2]
 		assert.are.equal(2, loaded.level)
 		assert.are.equal(50, loaded.experience)

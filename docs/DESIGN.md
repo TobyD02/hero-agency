@@ -259,7 +259,8 @@ It also shows on the characters:
 
 The score starts as a single number. It is intended to grow to cover:
 
-- Experience for villains defeated and civilians saved, with a possible bonus for a perfect result.
+- Experience for villains defeated and civilians saved. A failed mission loses the losing incident's,
+  and part of the rest.
 - Money, including costs for collateral damage.
 - Panic (from damage) and lost Hope (from casualties).
 - A hero's psychological profile: defeating villains when there is no need to (such as during a

@@ -112,7 +112,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   organisation, the people (those for hire included), the world's Hope and Chaos and the campaign's random stream, with IDs
   taken from one counter. `Standings` changes Hope, Chaos and money by the call's difficulty
   (`config/stakes.lua`), and `Campaign.finishMission` applies how a mission went: the standings,
-  whether a failed call comes back, the mission's points shared as experience among those who went
+  whether a failed call comes back, the mission's experience shared among those who went
   (won or not, the downed included), and who is injured. It
   is made from a seed or restored from a save (`restore` refuses one it cannot play), and
   `toData` gives what to write. `Roster` says who is on the team and who is for hire, which is
@@ -157,7 +157,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   saved civilians and the outcome with what it last saw, and plays what has changed, so the rules
   know nothing of sound. The files are in `assets/audio/`.
 - `scorer.lua`: `Scorer` turns the events an incident reports into the mission's points and counts,
-  and rates rescues. It is tested.
+  and rates rescues. It also counts experience, which leaves out the rating and is cut for a failed
+  mission. It is tested.
 - `squad.lua`: `Squad` is each hero's profile and their health and Focus between incidents, starting with the health
   they have left from before and full Focus. Once every hero is down the mission
   has failed.
