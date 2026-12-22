@@ -48,10 +48,10 @@ local MODE_TOP = 29
 local MODE_HEIGHT = 14
 --- What an action is called in a hero's panel. One with an ability is followed by its name.
 ---@type table<ActionId, string>
-local DOING = { revive = "Reviving", heal = "Healing", block = "Blocking", attack = "Attacking", save = "Saving" }
+local DOING = { revive = "Reviving", heal = "Healing", support = "Taunting", block = "Blocking", attack = "Attacking", save = "Saving" }
 --- The order of the icons, so that those of a kind are together
 ---@type table<AbilityKind, integer>
-local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3 }
+local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3, support = 4 }
 local ICON_FILL = { 0.14, 0.14, 0.16 }
 local ICON_HOVER_FILL = { 0.22, 0.22, 0.25 }
 local PORTRAIT_COLOUR = { 0.08, 0.08, 0.1 }
@@ -75,12 +75,12 @@ function HeroPanel.new(windowWidth)
 	return setmetatable({ _left = windowWidth - WIDTH - MARGIN }, HeroPanel) --[[@as HeroPanel]]
 end
 
---- A hero's abilities in the order of their icons: attacks, then guards, then healing
+--- A hero's abilities in the order of their icons: attacks, then guards, healing and support
 ---@param abilities CharacterAbility[]
 ---@return CharacterAbility[]
 function HeroPanel.shown(abilities)
 	local shown = {}
-	for kind = 1, 3 do
+	for kind = 1, 4 do
 		for _, ability in ipairs(abilities) do
 			if KIND_ORDER[ability.kind] == kind then
 				table.insert(shown, ability)
@@ -315,6 +315,7 @@ function HeroPanel:draw(heroes, selected, portraits, mouseX, mouseY)
 			local lit = entry.ability == loadout:getActive("attack")
 				or entry.ability == loadout:getActive("block")
 				or entry.ability == loadout:getActive("heal")
+				or entry.ability == loadout:getActive("support")
 			love.graphics.setColor(hovered and ICON_HOVER_FILL or ICON_FILL)
 			love.graphics.rectangle("fill", bx, by, bw, bh)
 			local tint = lit and 1 or INACTIVE_TINT

@@ -131,6 +131,10 @@ function Campaign.restore(data)
 		return nil, problem
 	end
 
+	for _, person in pairs(data.people) do
+		Growth.learnBasics(person)
+	end
+
 	return make(data --[[@as CampaignData]], Random.new(data.randomState))
 end
 

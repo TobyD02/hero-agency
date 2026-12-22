@@ -21,7 +21,7 @@ local function workOut(id, stats)
 		strength = ability.power * stats[ability.stat] / config.averageStat
 	end
 
-	return { id = id, name = ability.name, kind = ability.kind, strength = strength, resource = ability.resource, cost = ability.cost }
+	return { id = id, name = ability.name, kind = ability.kind, strength = strength, range = ability.range, resource = ability.resource, cost = ability.cost }
 end
 
 ---@param person Person

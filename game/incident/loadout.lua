@@ -2,7 +2,7 @@ local class = require("core.class")
 local config = require("game.config.people")
 
 --- What an ability is used for
----@alias AbilitySlot "attack"|"block"|"heal"
+---@alias AbilitySlot "attack"|"block"|"heal"|"support"
 
 --- A unit's abilities, and which one it uses for each job
 ---@class Loadout
@@ -11,7 +11,7 @@ local config = require("game.config.people")
 local Loadout = class()
 
 ---@type table<AbilityKind, AbilitySlot>
-local SLOTS = { offensive = "attack", defensive = "block", healing = "heal" }
+local SLOTS = { offensive = "attack", defensive = "block", healing = "heal", support = "support" }
 
 --- The first of the strongest of a kind
 ---@param abilities CharacterAbility[]
@@ -59,6 +59,7 @@ function Loadout.new(abilities)
 		attack = assert(Loadout.strongest(abilities, "offensive"), "nothing to attack with"),
 		block = Loadout.strongest(abilities, "defensive"),
 		heal = Loadout.strongest(abilities, "healing"),
+		support = Loadout.strongest(abilities, "support"),
 	}
 	return setmetatable({ _abilities = abilities, _active = active }, Loadout) --[[@as Loadout]]
 end

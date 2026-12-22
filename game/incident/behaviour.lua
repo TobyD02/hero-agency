@@ -14,6 +14,7 @@ local class = require("core.class")
 ---@field _navigator Navigator
 ---@field _follow Healing Finds whom a supporting unit with nothing to do stays near
 ---@field _patrol Patrol
+---@field _taunts Taunts
 ---@field _random fun(): number Decides whether attacks are avoided
 local Behaviour = class()
 
@@ -21,14 +22,16 @@ local Behaviour = class()
 ---@param navigator Navigator
 ---@param follow Healing
 ---@param patrol Patrol
+---@param taunts Taunts
 ---@param random fun(): number From 0 up to 1, as math.random gives
 ---@return Behaviour
-function Behaviour.new(actions, navigator, follow, patrol, random)
+function Behaviour.new(actions, navigator, follow, patrol, taunts, random)
 	local self = {
 		_actions = actions,
 		_navigator = navigator,
 		_follow = follow,
 		_patrol = patrol,
+		_taunts = taunts,
 		_random = random,
 	}
 	return setmetatable(self, Behaviour) --[[@as Behaviour]]
@@ -91,13 +94,14 @@ function Behaviour:_wait(unit, friends, enemies, dt)
 	end
 end
 
---- A unit's list, with any order put at the top of it
+--- A unit's list, with any order, or else a taunt it is under, put at the top of it
 ---@param unit Unit
+---@param taunted boolean
 ---@return ActionId[]
-local function actionsOf(unit)
+local function actionsOf(unit, taunted)
 	local tactics = unit:getTactics()
 	local actions = tactics:getActions(unit:isReady())
-	local first = unit:getOrderedTarget() and "attack" or unit:hasSaveOrder() and "save"
+	local first = unit:getOrderedTarget() and "attack" or unit:hasSaveOrder() and "save" or taunted and "attack"
 	if not first then
 		return actions
 	end
@@ -142,11 +146,12 @@ end
 function Behaviour:_take(unit, id, target, friends, enemies, dt)
 	local action = self._actions[id] --[[@as Action]]
 	unit:setDoing(id)
-	if id ~= "revive" and id ~= "heal" then
+	-- Support takes only a moment, so it does not interrupt anything
+	if id ~= "revive" and id ~= "heal" and id ~= "support" then
 		unit:setPatient(nil)
 	end
 	-- Leaving a civilian it chose for itself to do something else loses the save
-	if id ~= "save" and not unit:hasSaveOrder() then
+	if id ~= "save" and id ~= "support" and not unit:hasSaveOrder() then
 		unit:setRescue(nil)
 	end
 
@@ -190,7 +195,7 @@ end
 ---@param dt number
 ---@return CombatEvent? event
 function Behaviour:_choose(unit, friends, enemies, dt)
-	for _, id in ipairs(actionsOf(unit)) do
+	for _, id in ipairs(actionsOf(unit, self._taunts:getTaunter(unit) ~= nil)) do
 		local action = self._actions[id] --[[@as Action]]
 		local target = action:choose(unit, friends, enemies)
 		if target then

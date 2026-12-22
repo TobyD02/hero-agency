@@ -10,7 +10,8 @@ local tactics = require("game.content.tactics")
 ---@field kind AbilityKind
 ---@field strength number Damage, or health restored a second. A defensive one multiplies the chance of avoiding a hit by this.
 ---@field resource AbilityResource
----@field cost number How much of it is spent: by each attack, by each hit blocked, or by each second of healing
+---@field cost number How much of it is spent: by each attack, by each hit blocked, or by each second of healing, or by each use of support
+---@field range number? How many tiles of walking away a support one reaches
 
 ---@class Character
 ---@field health number
@@ -42,15 +43,19 @@ local stamina, staminaRecovery, focus = Resources.derive(ordinary)
 
 ---@param damage number
 ---@return CharacterAbility[]
-local function strikes(damage)
+local function ordinaryAbilities(damage)
 	local basic = abilities.basic_strike
-	return { { id = "basic_strike", name = "Basic strike", kind = "offensive", strength = damage, resource = basic.resource, cost = basic.cost } }
+	local taunt = abilities.taunt
+	return {
+		{ id = "basic_strike", name = "Basic strike", kind = "offensive", strength = damage, resource = basic.resource, cost = basic.cost },
+		{ id = "taunt", name = taunt.name, kind = "support", strength = taunt.power, range = taunt.range, resource = taunt.resource, cost = taunt.cost },
+	}
 end
 
 ---@type Characters
 return {
 	-- Heroes go to anyone in a room that has been entered, however far
 	hero = { attackInterval = 0.8, sight = math.huge },
-	villain = { health = 50, attackInterval = 1, speed = 3.5, sight = 7, avoidChance = 0.07, stamina = stamina, staminaRecovery = staminaRecovery, focus = focus, abilities = strikes(5), priorities = tactics.villain },
-	boss = { health = 300, attackInterval = 1, speed = 3, sight = 7, avoidChance = 0.12, stamina = stamina, staminaRecovery = staminaRecovery, focus = focus, abilities = strikes(10), priorities = tactics.villain },
+	villain = { health = 50, attackInterval = 1, speed = 3.5, sight = 7, avoidChance = 0.07, stamina = stamina, staminaRecovery = staminaRecovery, focus = focus, abilities = ordinaryAbilities(5), priorities = tactics.villain },
+	boss = { health = 300, attackInterval = 1, speed = 3, sight = 7, avoidChance = 0.12, stamina = stamina, staminaRecovery = staminaRecovery, focus = focus, abilities = ordinaryAbilities(10), priorities = tactics.villain },
 }

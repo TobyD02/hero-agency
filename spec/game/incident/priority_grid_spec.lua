@@ -5,7 +5,7 @@ local PriorityGrid = require("game.incident.priority_grid")
 local testHeroes = require("spec.heroes")
 
 local WIDTH, HEIGHT = 1280, 720
-local ATTACK_COLUMN = 4
+local ATTACK_COLUMN = 5
 
 ---@param bounds Rect
 ---@return number

@@ -20,11 +20,12 @@ return {
 	speedPerDexterity = 0.1,
 	--- Every hero has the basic abilities, and some of the others at random: from the fewest to the
 	--- most, never the same one twice
-	basicAbilities = { "basic_strike", "guard", "first_aid" },
+	basicAbilities = { "basic_strike", "guard", "first_aid", "taunt" },
 	abilityChoices = {
 		"jab", "punch", "shock_palm", "haymaker",
 		"parry", "iron_guard", "stone_skin",
 		"bandage", "field_medicine", "mending_touch",
+		"goad", "war_cry",
 	},
 	fewestExtraAbilities = 1,
 	mostExtraAbilities = 3,
