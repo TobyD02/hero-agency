@@ -19,10 +19,12 @@ local definitions = require("game.content.calls")
 ---@field _config table The agency's config
 ---@field _area AreaMap
 ---@field _random fun(min: integer, max: integer): integer
----@field _totalWeight integer
+---@field _chaos fun(): number How much Chaos there is, from 0 to 1
 local CallGenerator = class()
 
 local MINUTES_PER_HOUR = 60
+--- How finely the weights between calm and chaotic are cut, so that they stay whole numbers
+local WEIGHT_STEPS = 100
 --- Tries at finding a spot on land before giving up on a call
 local MAX_SPOT_TRIES = 200
 --- The finest the random numbers are cut when turned into a position
@@ -31,35 +33,41 @@ local SPOT_STEPS = 10000
 ---@param config table `game/config/agency.lua`
 ---@param area AreaMap
 ---@param random fun(min: integer, max: integer): integer
+---@param chaos fun(): number How much Chaos there is, from 0 to 1
 ---@return CallGenerator
-function CallGenerator.new(config, area, random)
-	local total = 0
-	for _, difficulty in ipairs(config.difficulties) do
-		total = total + difficulty.weight
-	end
-
+function CallGenerator.new(config, area, random, chaos)
 	local self = setmetatable({
 		_config = config,
 		_area = area,
 		_random = random,
-		_totalWeight = total,
+		_chaos = chaos,
 	}, CallGenerator)
 	return self --[[@as CallGenerator]]
 end
 
---- Minutes until the next call
+--- Minutes until the next call, which is sooner the more Chaos there is
 ---@param self CallGenerator
 ---@return integer
 function CallGenerator:nextInterval()
-	return self._random(self._config.callIntervalMin, self._config.callIntervalMax)
+	local wait = self._random(self._config.callIntervalMin, self._config.callIntervalMax)
+	local share = 1 - (1 - self._config.chaoticIntervalShare) * self._chaos()
+	return math.floor(wait * share)
 end
 
 ---@param self CallGenerator
 ---@return integer difficulty
 function CallGenerator:_pickDifficulty()
-	local roll = self._random(1, self._totalWeight)
+	local chaos = self._chaos()
+	local weights, total = {}, 0
 	for difficulty, entry in ipairs(self._config.difficulties) do
-		roll = roll - entry.weight
+		local weight = entry.calm + (entry.chaotic - entry.calm) * chaos
+		weights[difficulty] = math.floor(weight * WEIGHT_STEPS + 0.5)
+		total = total + weights[difficulty]
+	end
+
+	local roll = self._random(1, total)
+	for difficulty, weight in ipairs(weights) do
+		roll = roll - weight
 		if roll <= 0 then
 			return difficulty
 		end

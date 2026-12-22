@@ -7,19 +7,23 @@ return {
 	--- The hour of the day the clock starts at
 	startHour = 8,
 
-	--- The wait for the next call, in minutes
+	--- The wait for the next call, in minutes, when there is no Chaos
 	callIntervalMin = 60,
 	callIntervalMax = 180,
+	--- How much of that wait is left with the most Chaos
+	chaoticIntervalShare = 0.5,
 	--- A call that would arrive beyond this is missed
 	maxOpenCalls = 6,
 
 	--- By difficulty, from 1: how long a call stays open, and how often it comes up next to the others
-	---@type { hours: number, weight: integer }[]
+	--- with no Chaos (`calm`) and with the most (`chaotic`). In between, the chance slides from one to
+	--- the other.
+	---@type { hours: number, calm: integer, chaotic: integer }[]
 	difficulties = {
-		{ hours = 2, weight = 8 },
-		{ hours = 4, weight = 5 },
-		{ hours = 8, weight = 3 },
-		{ hours = 16, weight = 2 },
-		{ hours = 24, weight = 1 },
+		{ hours = 2, calm = 52, chaotic = 13 },
+		{ hours = 4, calm = 26, chaotic = 19 },
+		{ hours = 8, calm = 13, chaotic = 26 },
+		{ hours = 16, calm = 6, chaotic = 26 },
+		{ hours = 24, calm = 3, chaotic = 16 },
 	},
 }

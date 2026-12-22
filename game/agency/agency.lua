@@ -17,6 +17,7 @@ local eventKinds = require("game.agency.event_kinds")
 ---@class AgencyHooks
 ---@field takeId fun(): integer Gives the next ID, which the campaign shares among everything
 ---@field callIgnored fun(call: Call) A call ran out unanswered
+---@field chaos fun(): number How much Chaos there is, from 0 to 1
 
 --- The agency's time, and what happens in it: the clock, what is scheduled and the open calls.
 --- It draws nothing. It works on the data it is given, which is always what to save.
@@ -73,7 +74,7 @@ function Agency.new(data, config, area, hooks)
 		_clock = SimClock.new(data.time, config.minutesPerSecond),
 		_schedule = Schedule.new(data.schedule),
 		_random = random,
-		_generator = CallGenerator.new(config, area, random:asFunction()),
+		_generator = CallGenerator.new(config, area, random:asFunction(), hooks.chaos),
 		_hooks = hooks,
 	}, Agency) --[[@as Agency]]
 

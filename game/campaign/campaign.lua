@@ -46,6 +46,9 @@ local function make(data, random)
 		callIgnored = function(call)
 			self._standings:callIgnored(call.difficulty)
 		end,
+		chaos = function()
+			return self._standings:getChaos() / stakes.mostChaos
+		end,
 	})
 	return self
 end

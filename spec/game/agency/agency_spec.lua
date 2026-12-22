@@ -16,13 +16,15 @@ local config = {
 	callIntervalMin = 60,
 	callIntervalMax = 60,
 	maxOpenCalls = 2,
-	difficulties = { { hours = 1, weight = 1 }, { hours = 2, weight = 0 } },
+	chaoticIntervalShare = 0.5,
+	difficulties = { { hours = 1, calm = 1, chaotic = 0 }, { hours = 2, calm = 0, chaotic = 1 } },
 }
 
 ---@param data AgencyData?
 ---@param ignored Call[]? Filled with the calls that ran out
+---@param chaos number? From 0 to 1
 ---@return Agency, AgencyData
-local function makeAgency(data, ignored)
+local function makeAgency(data, ignored, chaos)
 	data = data or Agency.newData(5)
 	local nextId = 0
 	local agency = Agency.new(data, config, area, {
@@ -32,6 +34,9 @@ local function makeAgency(data, ignored)
 		end,
 		callIgnored = function(call)
 			table.insert(ignored or {}, call)
+		end,
+		chaos = function()
+			return chaos or 0
 		end,
 	})
 	return agency, data
@@ -97,6 +102,15 @@ describe("Agency", function()
 
 		assert.are.equal(1, #ignored)
 		assert.are.equal(120, ignored[1].arrivedAt)
+	end)
+
+	it("brings harder calls sooner with more Chaos", function()
+		local agency = makeAgency(nil, nil, 1)
+		run(agency, 500)
+
+		local call = agency:getCalls()[1]
+		assert.are.equal(30, agency:getTime())
+		assert.are.equal(2, call.difficulty)
 	end)
 
 	it("lets more than one event fall due in a single update", function()
