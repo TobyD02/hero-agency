@@ -28,7 +28,7 @@ function Healing:_needOf(healer, friend)
 	end
 
 	-- What it could keep up for a second
-	local ability = healer:getEnergy():getUsable("support", 1)
+	local ability = healer:getEnergy():getUsable("heal", 1)
 	-- Once started, it carries on until they are well
 	local hurt = friend == healer:getPatient() or friend:getHealth() < friend:getMaxHealth() * config.healBelowShare
 	if ability and ability.strength > 0 and hurt then
@@ -93,7 +93,7 @@ function Healing:nearestToFollow(healer, friends)
 	local best, bestLength = nil, math.huge
 
 	for _, friend in ipairs(friends) do
-		if friend ~= healer and friend:isAlive() and not friend:getTactics():isSupporting() then
+		if friend ~= healer and friend:isAlive() and not friend:getTactics():isHoldingBack() then
 			local length = self._navigator:walkingDistance(healer, friend, math.huge)
 			if length and length < bestLength then
 				best, bestLength = friend, length
@@ -111,7 +111,7 @@ end
 ---@return CombatEvent? event Nil unless something came of it
 local function treat(healer, patient, dt)
 	-- Too little to pay for it means waiting until there is enough
-	local ability = healer:getEnergy():getUsable("support", dt)
+	local ability = healer:getEnergy():getUsable("heal", dt)
 	if not ability then
 		return
 	end

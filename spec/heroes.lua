@@ -6,16 +6,16 @@ local statList = require("game.people.stats")
 local heroes = {}
 
 --- Sets of priorities for a test to start from, so that it does not depend on the usual ones
----@type table<"fight"|"support"|"objective", ActionPriorities>
+---@type table<"fight"|"healer"|"objective", ActionPriorities>
 heroes.priorities = {
 	fight = { attack = 3 },
-	support = { revive = 1, heal = 2 },
+	healer = { revive = 1, heal = 2 },
 	objective = { save = 2, attack = 3 },
 }
 
 --- Sets each unit to one of those
 ---@param units Unit[]
----@param kind "fight"|"support"|"objective"
+---@param kind "fight"|"healer"|"objective"
 function heroes.set(units, kind)
 	for _, unit in ipairs(units) do
 		unit:getTactics():setAll(heroes.priorities[kind])

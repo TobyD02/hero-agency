@@ -2,7 +2,7 @@ local class = require("core.class")
 local config = require("game.config.people")
 
 --- What an ability is used for
----@alias AbilitySlot "attack"|"block"|"support"
+---@alias AbilitySlot "attack"|"block"|"heal"
 
 --- A unit's abilities, and which one it uses for each job
 ---@class Loadout
@@ -11,7 +11,7 @@ local config = require("game.config.people")
 local Loadout = class()
 
 ---@type table<AbilityKind, AbilitySlot>
-local SLOTS = { offensive = "attack", defensive = "block", support = "support" }
+local SLOTS = { offensive = "attack", defensive = "block", healing = "heal" }
 
 --- The first of the strongest of a kind
 ---@param abilities CharacterAbility[]
@@ -58,7 +58,7 @@ function Loadout.new(abilities)
 	local active = {
 		attack = assert(Loadout.strongest(abilities, "offensive"), "nothing to attack with"),
 		block = Loadout.strongest(abilities, "defensive"),
-		support = Loadout.strongest(abilities, "support"),
+		heal = Loadout.strongest(abilities, "healing"),
 	}
 	return setmetatable({ _abilities = abilities, _active = active }, Loadout) --[[@as Loadout]]
 end
@@ -82,7 +82,7 @@ end
 ---@return CharacterAbility? ability Nil if the action is not open to it, or uses none
 function Loadout:getAbility(action)
 	if action == "revive" or action == "heal" then
-		return self._active.support
+		return self._active.heal
 	end
 	return self._active[action]
 end

@@ -10,7 +10,7 @@ local tactics = require("game.content.tactics")
 ---@field kind AbilityKind
 ---@field strength number Damage, or health restored a second. A defensive one multiplies the chance of avoiding a hit by this.
 ---@field resource AbilityResource
----@field cost number How much of it is spent: by each attack, by each hit blocked, or by each second of support
+---@field cost number How much of it is spent: by each attack, by each hit blocked, or by each second of healing
 
 ---@class Character
 ---@field health number

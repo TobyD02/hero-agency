@@ -31,7 +31,7 @@ end
 
 ---@param self Energy
 ---@param ability CharacterAbility
----@param times number Uses, or seconds of support
+---@param times number Uses, or seconds of healing
 ---@return boolean
 function Energy:_canPay(ability, times)
 	return self._pools[ability.resource]:has(ability.cost * times)
@@ -41,7 +41,7 @@ end
 --- it, the strongest of its kind that takes Stamina
 ---@param self Energy
 ---@param slot AbilitySlot
----@param times number Uses, or seconds of support
+---@param times number Uses, or seconds of healing
 ---@return CharacterAbility? ability Nil if neither can be paid for
 function Energy:getUsable(slot, times)
 	local ability = self._loadout:getActive(slot)

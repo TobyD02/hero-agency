@@ -123,7 +123,7 @@ describe("Incident combat", function()
 		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
 		local villain = incident:getVillains()[1]
 		friend:takeDamage(50)
-		testHeroes.set({ healer }, "support")
+		testHeroes.set({ healer }, "healer")
 		villain:takeDamage(villain:getMaxHealth())
 
 		run(incident, 2)
@@ -193,7 +193,7 @@ describe("Incident combat", function()
 	it("heals whoever it passes under a move order, without stopping", function()
 		local incident = newIncident({ "@@.....", ".......", "......v" })
 		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
-		testHeroes.set({ healer }, "support")
+		testHeroes.set({ healer }, "healer")
 		friend:takeDamage(50)
 		incident:select(healer)
 		incident:orderMove(Vec2.new(1, 3))
@@ -342,9 +342,9 @@ describe("Incident set up", function()
 		local after = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck):getHeroes()
 
 		local changed = { revive = 1, heal = 2, block = 4, save = 2 }
-		assert.are.same({ priorities = changed, attack = "basic_strike", block = "guard", support = "first_aid" }, UnitSetup.of(after[1]))
+		assert.are.same({ priorities = changed, attack = "basic_strike", block = "guard", heal = "first_aid" }, UnitSetup.of(after[1]))
 		local usual = { revive = 1, heal = 2, attack = 3, save = 2 }
-		assert.are.same({ priorities = usual, attack = "punch", block = "guard", support = "field_medicine" }, UnitSetup.of(after[2]))
+		assert.are.same({ priorities = usual, attack = "punch", block = "guard", heal = "field_medicine" }, UnitSetup.of(after[2]))
 	end)
 
 	it("keeps the chosen attack of a hero saved before there were priorities for each action", function()
@@ -495,7 +495,7 @@ describe("Incident priorities", function()
 	it("leaves a friend who is only scratched, and sees one who is hurt through to full health", function()
 		local incident = newIncident({ "@@" })
 		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
-		testHeroes.set({ healer }, "support")
+		testHeroes.set({ healer }, "healer")
 
 		friend:takeDamage(20)
 		run(incident, 1)
@@ -508,7 +508,7 @@ describe("Incident priorities", function()
 
 	it("keeps the priority through a move order", function()
 		local incident = newIncident({ "@...." })
-		testHeroes.set(incident:getHeroes(), "support")
+		testHeroes.set(incident:getHeroes(), "healer")
 
 		incident:orderMove(Vec2.new(4, 1))
 		run(incident, 2)
@@ -521,7 +521,7 @@ describe("Incident priorities", function()
 		local incident = newIncident({ "@...@" })
 		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
 		friend:takeDamage(50)
-		testHeroes.set({ healer }, "support")
+		testHeroes.set({ healer }, "healer")
 
 		run(incident, 2)
 
@@ -533,7 +533,7 @@ describe("Incident priorities", function()
 		local incident = newIncident({ "@...." })
 		local hero = incident:getHeroes()[1]
 		hero:takeDamage(40)
-		testHeroes.set({ hero }, "support")
+		testHeroes.set({ hero }, "healer")
 
 		run(incident, 6)
 
@@ -544,7 +544,7 @@ describe("Incident priorities", function()
 		local incident = newIncident({ "@@..." })
 		local friend = incident:getHeroes()[2]
 		friend:takeDamage(200)
-		testHeroes.set({ incident:getHeroes()[1] }, "support")
+		testHeroes.set({ incident:getHeroes()[1] }, "healer")
 
 		run(incident, 2)
 		assert.are.equal(0, friend:getHealth())
@@ -570,7 +570,7 @@ describe("Incident priorities", function()
 		local incident = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck)
 		local friend = incident:getHeroes()[2]
 		friend:takeDamage(200)
-		testHeroes.set({ incident:getHeroes()[1] }, "support")
+		testHeroes.set({ incident:getHeroes()[1] }, "healer")
 		testHeroes.set({ friend }, "fight")
 
 		run(incident, 10)
@@ -593,7 +593,7 @@ describe("Incident priorities", function()
 		local heroes = incident:getHeroes()
 		heroes[1]:takeDamage(40)
 		heroes[3]:takeDamage(40)
-		testHeroes.set({ heroes[2] }, "support")
+		testHeroes.set({ heroes[2] }, "healer")
 
 		run(incident, 1)
 
@@ -604,7 +604,7 @@ describe("Incident priorities", function()
 	it("follows a friend who is not supporting when nobody needs help", function()
 		local incident = newIncident({ "@@.....@" })
 		local heroes = incident:getHeroes()
-		testHeroes.set({ heroes[1], heroes[2] }, "support")
+		testHeroes.set({ heroes[1], heroes[2] }, "healer")
 
 		run(incident, 2)
 

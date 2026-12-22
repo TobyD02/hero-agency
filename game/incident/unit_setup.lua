@@ -4,13 +4,13 @@
 ---@field priorities ActionPriorities? Not in an older save, which starts with the usual ones
 ---@field attack AbilityId?
 ---@field block AbilityId? Only with a defensive ability
----@field support AbilityId? Only with a support ability
+---@field heal AbilityId? Only with a healing ability. An older save calls it `support`.
 
 local UnitSetup = {}
 
 --- In the order their abilities are applied
 ---@type AbilitySlot[]
-local SLOTS = { "attack", "block", "support" }
+local SLOTS = { "attack", "block", "heal" }
 
 ---@param unit Unit
 ---@param slot AbilitySlot
@@ -27,7 +27,7 @@ function UnitSetup.of(unit)
 		priorities = unit:getTactics():getAll(),
 		attack = inUse(unit, "attack"),
 		block = inUse(unit, "block"),
-		support = inUse(unit, "support"),
+		heal = inUse(unit, "heal"),
 	}
 end
 
@@ -35,6 +35,11 @@ end
 ---@param unit Unit
 ---@param setup UnitSetup
 function UnitSetup.apply(unit, setup)
+	-- An older save's name for the healing ability, which choosing by ID finds all the same
+	local older = setup --[[@as table]]
+	if not setup.heal and older.support then
+		unit:getLoadout():choose(older.support)
+	end
 	for _, slot in ipairs(SLOTS) do
 		if setup[slot] then
 			unit:getLoadout():choose(setup[slot])

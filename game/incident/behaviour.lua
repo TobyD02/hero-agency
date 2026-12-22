@@ -79,7 +79,7 @@ end
 function Behaviour:_wait(unit, friends, enemies, dt)
 	unit:setPatient(nil)
 
-	if unit:getTactics():isSupporting() then
+	if unit:getTactics():isHoldingBack() then
 		local friend = self._follow:nearestToFollow(unit, friends)
 		if friend and not unit:getPath()[1] and not self._navigator:inReach(unit, friend) then
 			return self:_breakThrough(unit, self._navigator:stepTowards(unit, friend))

@@ -2,9 +2,9 @@
 --- is never reused or renamed.
 
 ---@alias AbilityId "basic_strike"|"jab"|"punch"|"shock_palm"|"haymaker"|"guard"|"parry"|"iron_guard"|"stone_skin"|"first_aid"|"bandage"|"field_medicine"|"mending_touch"
---- An offensive ability attacks, a defensive one guards and a support one gets downed friends up and
+--- An offensive ability attacks, a defensive one guards and a healing one gets downed friends up and
 --- may restore health
----@alias AbilityKind "offensive"|"defensive"|"support"
+---@alias AbilityKind "offensive"|"defensive"|"healing"
 
 --- What using an ability takes: Stamina for the physical, which comes back during an incident, and
 --- Focus for the specialist, which does not
@@ -15,7 +15,7 @@
 ---@field kind AbilityKind
 ---@field stat StatName? What makes it stronger or weaker
 ---@field resource AbilityResource
----@field cost number How much of it is spent: by each attack, by each hit blocked, or by each second of support
+---@field cost number How much of it is spent: by each attack, by each hit blocked, or by each second of healing
 ---@field power number Damage, or health restored a second, at an average stat. A defensive one multiplies the chance of avoiding a hit by this.
 
 ---@type table<AbilityId, Ability>
@@ -31,8 +31,8 @@ return {
 	iron_guard = { resource = "stamina", name = "Iron guard", kind = "defensive", power = 3, cost = 6 },
 	stone_skin = { resource = "focus", name = "Stone skin", kind = "defensive", power = 4, cost = 8 },
 
-	first_aid = { resource = "stamina", name = "First aid", kind = "support", power = 0, cost = 5 },
-	bandage = { resource = "focus", name = "Bandage", kind = "support", stat = "wisdom", power = 5, cost = 8 },
-	field_medicine = { resource = "focus", name = "Field medicine", kind = "support", stat = "wisdom", power = 8, cost = 12 },
-	mending_touch = { resource = "focus", name = "Mending touch", kind = "support", stat = "charisma", power = 12, cost = 18 },
+	first_aid = { resource = "stamina", name = "First aid", kind = "healing", power = 0, cost = 5 },
+	bandage = { resource = "focus", name = "Bandage", kind = "healing", stat = "wisdom", power = 5, cost = 8 },
+	field_medicine = { resource = "focus", name = "Field medicine", kind = "healing", stat = "wisdom", power = 8, cost = 12 },
+	mending_touch = { resource = "focus", name = "Mending touch", kind = "healing", stat = "charisma", power = 12, cost = 18 },
 }
