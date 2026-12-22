@@ -16,6 +16,7 @@ local config = {
 	callIntervalMin = 60,
 	callIntervalMax = 60,
 	maxOpenCalls = 2,
+	callsAtOnceWeights = { 1 },
 	chaoticIntervalShare = 0.5,
 	comebackPercent = 0,
 	comebackDelayMin = 10,
@@ -105,6 +106,18 @@ describe("Agency", function()
 
 		assert.are.equal(1, #ignored)
 		assert.are.equal(120, ignored[1].arrivedAt)
+	end)
+
+	it("can bring in several calls at once, up to the most open", function()
+		config.callsAtOnceWeights = { 0, 0, 1 }
+		finally(function()
+			config.callsAtOnceWeights = { 1 }
+		end)
+		local agency = makeAgency()
+		run(agency, 60)
+
+		assert.are.equal(2, #agency:getCalls())
+		assert.are.equal(2, (agency:getNotice() --[[@as AgencyNotice]]).count)
 	end)
 
 	it("brings harder calls sooner with more Chaos", function()

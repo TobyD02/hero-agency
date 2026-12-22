@@ -126,7 +126,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   until its mission ends, so one quit part way is played again from the start, with the same seed.
   No time passes during a mission. A call that expires is ignored, which
   costs Hope and raises Chaos. An ignored call or failed mission comes back half the time
-  (`call_returns`): later, at the same spot, one difficulty harder, and only once. The more Chaos,
+  (`call_returns`): later, at the same spot, one difficulty harder, and only once. Calls arrive one to three at a time. The more Chaos,
   the likelier a hard call and the shorter the wait for the next. The agency is given the next ID,
   the Chaos and what to do about an ignored call by the campaign.
   Calls in an older save that have no kind or seed are dropped. `GameTime` words

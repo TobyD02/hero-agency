@@ -275,7 +275,7 @@ The agency is about watching over an area, which grows from a neighbourhood to a
 - Anything that happens at a future time is an event on one schedule: a call arriving or
   expiring now, and later training, research, scouting or automated missions finishing. Each kind
   of event says whether it pauses the clock.
-- Calls come in every so often, with a difficulty from 1 to 5. A harder one is a longer mission,
+- Calls come in every so often, sometimes several at once, with a difficulty from 1 to 5. A harder one is a longer mission,
   from a single incident up to a master plan, and stays open longer: a mugging for hours, a bank
   heist for about a day.
 - Starting a mission stops the clock, and for now no time passes during it. A mission quit part way

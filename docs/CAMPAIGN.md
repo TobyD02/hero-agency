@@ -187,7 +187,7 @@ attacks hits harder while there is Focus, and the cheaper does more over a long 
 **Calls**
 
 - A real second is an in-game minute, and fast forward is 5 or 20 times that.
-- A call arrives every 1 to 3 hours, with at most 6 open. Harder calls last longer and are rarer:
+- Calls arrive every 1 to 3 hours (less with Chaos), one to three at a time, with at most 6 open. Harder calls last longer and are rarer:
 
 | Difficulty | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ attacks hits harder while there is Focus, and the cheaper does more over a long 
 | --- | --- | --- |
 | Money | 500 | A won mission pays 100 × difficulty². Hiring costs 300, and a wage is 50 a day. |
 | Hope, 0 to 100 | 50 | Won +2 × difficulty, failed −4 × difficulty, ignored −2 × difficulty |
-| Chaos, 0 to 100 | 10 | Won −2 × difficulty, failed +4 × difficulty, ignored +2 × difficulty |
+| Chaos, 0 to 100 | 50 | Won −2 × difficulty, failed +4 × difficulty, ignored +2 × difficulty |
 
 Stakes are built (`ARCHITECTURE.md`; numbers in `game/config/stakes.lua` and `game/config/agency.lua`). Charisma does
 not affect Hope gains yet.

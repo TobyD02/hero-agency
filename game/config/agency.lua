@@ -12,6 +12,8 @@ return {
 	callIntervalMax = 180,
 	--- How much of that wait is left with the most Chaos
 	chaoticIntervalShare = 0.5,
+	--- How often one, two or three calls come in together, one against the other
+	callsAtOnceWeights = { 50, 35, 15 },
 	--- A call that would arrive beyond this is missed
 	maxOpenCalls = 6,
 

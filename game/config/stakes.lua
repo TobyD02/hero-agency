@@ -1,7 +1,7 @@
 --- What is at stake for the agency (`docs/CAMPAIGN.md`, Stakes)
 return {
 	startHope = 50,
-	startChaos = 10,
+	startChaos = 50,
 	startMoney = 500,
 	--- Hope and Chaos run from 0 to this
 	mostHope = 100,

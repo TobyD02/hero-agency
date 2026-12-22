@@ -4,6 +4,7 @@
 ---@class AgencyNotice What the player is told of an event
 ---@field kind string
 ---@field callId integer?
+---@field count integer? How many calls came in together
 
 ---@class EventKind
 ---@field pauses boolean Whether the clock stops for it, when it gives a notice
@@ -14,10 +15,10 @@ return {
 	call_arrives = {
 		pauses = true,
 		handle = function(agency)
-			local call = agency:openCall()
+			local calls = agency:openArrivals()
 			agency:scheduleNextCall()
-			if call then
-				return { kind = "call_arrives", callId = call.id }
+			if calls[1] then
+				return { kind = "call_arrives", callId = calls[1].id, count = #calls }
 			end
 		end,
 	},

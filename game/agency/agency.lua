@@ -148,6 +148,21 @@ function Agency:scheduleNextCall()
 	self:_keepRandomState()
 end
 
+--- Brings in the calls that arrive together, as many of them as there is room for
+---@param self Agency
+---@return Call[] calls
+function Agency:openArrivals()
+	local calls = {}
+	for _ = 1, self._generator:callsAtOnce() do
+		local call = self:openCall()
+		if call then
+			table.insert(calls, call)
+		end
+	end
+	self:_keepRandomState()
+	return calls
+end
+
 --- Brings in a call now, unless there are too many open, and schedules its expiry
 ---@param self Agency
 ---@param comeback Comeback? For a call that has come back, rather than a new one

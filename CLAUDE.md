@@ -53,8 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 8, Stakes, is in an open PR from `feat/stakes`, to merge. It starts a new campaign (save version 3).
-- Unconfirmed in play: Stakes, zoom (wheel and clicks), healing stopping after a fight, blocked routes, Focus costs, priorities.
-- To decide: quitting mid-mission drops the call with no penalty.
-- Next: milestone 9, Team (`docs/ROADMAP.md`).
+- Open, to merge: [#56](https://github.com/TobyD02/hero-agency/pull/56) Stakes (save version 3, so a new campaign) and a `fix/fight-while-moving` PR for acting on the move.
+- Unconfirmed in play: both PRs, zoom (wheel and clicks), healing stopping after a fight, blocked routes, Focus costs, priorities.
+- Next: milestone 9, Team (`docs/ROADMAP.md`). Until then, calls that arrive together can all be answered in turn, as missions take no time.
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

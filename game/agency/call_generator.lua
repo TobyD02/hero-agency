@@ -83,6 +83,26 @@ function CallGenerator:_pickDifficulty()
 	return #self._config.difficulties
 end
 
+--- How many calls come in together
+---@param self CallGenerator
+---@return integer count
+function CallGenerator:callsAtOnce()
+	local total = 0
+	for _, weight in ipairs(self._config.callsAtOnceWeights) do
+		total = total + weight
+	end
+
+	local roll = self._random(1, total)
+	for count, weight in ipairs(self._config.callsAtOnceWeights) do
+		roll = roll - weight
+		if roll <= 0 then
+			return count
+		end
+	end
+
+	return #self._config.callsAtOnceWeights
+end
+
 --- A spot on the land, found by trying points in the box round one of its shapes
 ---@param self CallGenerator
 ---@return number? x
