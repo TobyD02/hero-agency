@@ -342,14 +342,17 @@ heroes are near, which would reward a stealthy approach.
 
 ## Exploration and stealth (later)
 
-Sending someone ahead to look, ideally without being seen, becomes a job of its own.
+Sending someone ahead to look, ideally without being seen, becomes a job of its own. Everyone follows
+the same rules here, whichever side they are on: how someone sees, hides and notices comes from their
+stats and abilities, never their alignment.
 
 ### Sight
 
-- Fog of war goes by tiles, not rooms: a tile is discovered once a hero has had a line of sight to it,
-  and walls block sight.
-- Characters act by their priorities only on what is on discovered tiles. This replaces going after
-  anyone in a room already entered.
+- Everyone sees by line of sight, villains included, and walls block it.
+- People out of line of sight cannot be seen. The walls and floor of tiles already discovered stay
+  shown.
+- Characters act by their priorities only on discovered tiles, and on enemies only while they can be
+  seen. This replaces going after anyone in a room already entered.
 
 ### Exploring
 
@@ -357,12 +360,16 @@ Sending someone ahead to look, ideally without being seen, becomes a job of its 
   tiles, and it has nothing to do once there are none it can reach.
 - It is how heroes come to explore by themselves. With it off, exploring is up to the player, as now.
 
-### Stealth
+### Stealth and perception
 
-- A scout explores without being seen. Villains notice by line of sight, and a stealthy character is
-  harder to notice.
-- *Proposed:* no new stat. Stealth comes from Dexterity and abilities, and noticing from Wisdom.
-- **Scout** is a role: it starts with explore high and fighting low or off.
+- **Stealth** and **perception** are skills derived from the six stats, as defence is: stealth mostly
+  from Dexterity, and perception from Wisdom. Abilities can raise either.
+- With a line of sight to someone who is hiding, a character rolls their perception against that
+  stealth to notice them.
+- *Proposed:* the roll is made when the line of sight starts, and again only after a while or a change
+  such as coming much closer, not every moment.
+- A scout explores without being seen. **Scout** is a role: it starts with explore high and fighting
+  low or off.
 
 ### Scouting a mission
 
@@ -371,8 +378,9 @@ success grows with the scout's level and falls with the mission's difficulty.
 
 ### To decide
 
-- Whether enemies stay shown on a discovered tile nobody can see now, or only where last seen.
-- How far sight reaches, and whether villains only see the way they face.
+- Whether one side shares what each of them sees. *Proposed:* yes, for both sides.
+- What a character does about an enemy who has gone out of sight, such as going to where they were.
+- How far sight reaches, and whether anyone only sees the way they face.
 - What gives stealth away, such as attacking, and what villains do once they have noticed.
 - What scouting a mission reveals, how long it takes, and what failing it costs.
 
