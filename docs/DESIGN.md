@@ -242,7 +242,7 @@ action.
 ### The grid
 
 A button at the bottom of an incident, or `g`, opens the grid over the middle of the screen and
-pauses; closing it lets time run again, unless it was paused already. A click raises a number by one,
+pauses; closing it lets time run again, unless it was paused already. Each row shows the hero's role. A click raises a number by one,
 from off to 1 and on to 4, and a shift click goes back.
 
 Clicking a hero selects only them. Shift click adds or removes one, dragging selects several, and `a`

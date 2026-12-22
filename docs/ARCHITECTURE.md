@@ -244,7 +244,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   takes no part until given first aid for long enough. A villain other than the boss has the room it
   starts in as home: with no enemy in sight it strolls a tile at a time to a random floor tile of
   it, rests, and picks another. `Incident.new` can be given the random function this uses.
-  `Controls` holds `PriorityGrid`, a row for each hero and a column for each action, opened by a
+  `Controls` holds `PriorityGrid`, a row for each hero, with their role, and a column for each action, opened by a
   button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
   select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing, and their abilities, which a click
   puts in use. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,

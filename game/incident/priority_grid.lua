@@ -1,10 +1,11 @@
 local class = require("core.class")
 local content = require("game.content.tactics")
 local look = require("game.config.look")
+local Roles = require("game.people.roles")
 local Rect = require("core.math.rect")
 
 --- The grid of every hero's priorities, in the middle of the window, in UI coordinates: a row for
---- each hero and a column for each action
+--- each hero, with their role, and a column for each action
 ---@class PriorityGrid
 ---@field _left number
 ---@field _top number
@@ -16,13 +17,14 @@ local PriorityGrid = class()
 ---@field action ActionId
 
 local NAME_WIDTH = 110
+local ROLE_WIDTH = 60
 local CELL_WIDTH = 56
 local ROW_HEIGHT = 28
 local HEADER_HEIGHT = 24
 local HINT_HEIGHT = 22
 local PADDING = 10
 local CELL_INSET = 2
-local WIDTH = PADDING * 2 + NAME_WIDTH + CELL_WIDTH * #content.actions
+local WIDTH = PADDING * 2 + NAME_WIDTH + ROLE_WIDTH + CELL_WIDTH * #content.actions
 local PANEL_COLOUR = { 0.08, 0.08, 0.1 }
 local CELL_COLOUR = { 0.14, 0.14, 0.16 }
 local CELL_HOVER_COLOUR = { 0.3, 0.27, 0.16 }
@@ -67,7 +69,7 @@ end
 ---@param column integer
 ---@return Rect
 function PriorityGrid:cellBounds(row, column)
-	local x = self._left + PADDING + NAME_WIDTH + (column - 1) * CELL_WIDTH
+	local x = self._left + PADDING + NAME_WIDTH + ROLE_WIDTH + (column - 1) * CELL_WIDTH
 	local y = self._top + PADDING + HEADER_HEIGHT + (row - 1) * ROW_HEIGHT
 	return Rect.new(x + CELL_INSET, y + CELL_INSET, CELL_WIDTH - CELL_INSET * 2, ROW_HEIGHT - CELL_INSET * 2)
 end
@@ -117,8 +119,10 @@ function PriorityGrid:draw(heroes, mouseX, mouseY)
 	love.graphics.rectangle("line", self._left, self._top, WIDTH, height)
 
 	local nameLeft = self._left + PADDING
+	local roleLeft = nameLeft + NAME_WIDTH
+	write(Rect.new(roleLeft, self._top + PADDING, ROLE_WIDTH, HEADER_HEIGHT), "Role", look.highlightColour)
 	for column, action in ipairs(content.actions) do
-		local x = nameLeft + NAME_WIDTH + (column - 1) * CELL_WIDTH
+		local x = roleLeft + ROLE_WIDTH + (column - 1) * CELL_WIDTH
 		write(Rect.new(x, self._top + PADDING, CELL_WIDTH, HEADER_HEIGHT), action.label, look.highlightColour)
 	end
 
@@ -126,6 +130,8 @@ function PriorityGrid:draw(heroes, mouseX, mouseY)
 		local y = self._top + PADDING + HEADER_HEIGHT + (row - 1) * ROW_HEIGHT
 		local name = hero:isAlive() and hero:getName() or hero:getName() .. " (down)"
 		write(Rect.new(nameLeft, y, NAME_WIDTH, ROW_HEIGHT), name, hero:isAlive() and look.textColour or CLOSED_COLOUR)
+		local role = Roles.get(hero:getAttributes():getCharacter().role).label
+		write(Rect.new(roleLeft, y, ROLE_WIDTH, ROW_HEIGHT), role, hero:isAlive() and look.textColour or CLOSED_COLOUR)
 
 		for column, action in ipairs(content.actions) do
 			local bounds = self:cellBounds(row, column)
