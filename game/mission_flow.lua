@@ -64,7 +64,7 @@ function MissionFlow:showMap()
 	end))
 end
 
---- A supply stop restores the squad and stays on the map. Any other stop is an incident. The mission ends
+--- A supply stop resupplies the squad and stays on the map. Any other stop is an incident. The mission ends
 --- with the last stop, or once the squad is down. It is failed if the squad is down, or if it was a
 --- single incident and that was lost.
 ---@param self MissionFlow
@@ -72,7 +72,7 @@ end
 function MissionFlow:_enterStop(stop)
 	Log.info("Entered stop", { id = stop.id, type = stop.type })
 	if stop.type == "supply" then
-		self._squad:restore()
+		self._squad:resupply()
 		return
 	end
 

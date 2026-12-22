@@ -136,7 +136,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `PanelFrame`. The map is data in `content/maps/`, and the numbers are in `config/agency.lua`.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A mission of a single
-  incident goes straight to it, with no map. A supply stop restores the squad and has no incident.
+  incident goes straight to it, with no map. A supply stop gives the squad back part of its health and has no incident.
   The summary follows the last stop, or any incident that leaves the squad down, and the mission has
   failed if the squad is down or its single incident was lost. It tells `main.lua` as the mission
   ends, which saves the campaign.

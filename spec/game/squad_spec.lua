@@ -11,15 +11,18 @@ describe("Squad", function()
 		assert.is_true(squad:isDown())
 	end)
 
-	it("revives and fully heals every member", function()
+	it("gives back half of each member's health at a supply stop, reviving the downed", function()
 		local squad = testHeroes.squad(2)
 		squad:getMembers()[1].health = 0
 		squad:getMembers()[2].health = 10
 
-		squad:restore()
+		squad:resupply()
 
-		for _, member in ipairs(squad:getMembers()) do
-			assert.are.equal(100, member.health)
-		end
+		assert.are.equal(50, squad:getMembers()[1].health)
+		assert.are.equal(60, squad:getMembers()[2].health)
+
+		squad:resupply()
+
+		assert.are.equal(100, squad:getMembers()[2].health)
 	end)
 end)

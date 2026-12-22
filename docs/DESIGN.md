@@ -77,7 +77,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   until it is done, and then they act on their own again. Several heroes can be ordered at once.
 - A hero who goes down stays down until someone gives them first aid or they are revived at a
   resupply.
-- A supply stop revives the squad and restores it to full health. It has no incident to play.
+- A supply stop revives the downed and gives every hero back half of their health. It has no incident
+  to play.
 - A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
   has a time limit, longer for bigger layouts. It starts paused, so the time does not run until the
   player is ready. Villains ignore civilians for now.
