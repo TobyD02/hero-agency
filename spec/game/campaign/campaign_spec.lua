@@ -1,6 +1,7 @@
 local Campaign = require("game.campaign.campaign")
 local Save = require("core.save")
 local config = require("game.config.campaign")
+local stakes = require("game.config.stakes")
 
 --- Saves and loads through text, as the game does
 ---@param campaign Campaign
@@ -123,5 +124,29 @@ describe("Campaign", function()
 			assert.are_not.equal(callId, person.id)
 		end
 		assert.are_not.equal(callId, campaign:getPlayerOrganisation().id)
+	end)
+
+	it("keeps the downed at home after a mission, longer if it failed", function()
+		local campaign = Campaign.new(7)
+		local people = campaign:getPlayerPeople()
+		---@type Call
+		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
+
+		campaign:finishMission(call, true, { people[1].id })
+		campaign:finishMission(call, false, { people[2].id })
+
+		assert.are.equal(stakes.injuryMinutes, campaign:getInjuryLeft(people[1]))
+		assert.are.equal(stakes.failedInjuryMinutes, campaign:getInjuryLeft(people[2]))
+		assert.are.equal(#people - 2, #campaign:getFitPeople())
+		assert.are.equal(#people - 2, #throughFile(campaign):getFitPeople())
+	end)
+
+	it("has a hero fit again once the injury has passed", function()
+		local data = Campaign.new(7):toData()
+		data.people[2].injuredUntil = 100
+		data.agency.time = 100
+		local campaign = assert(Campaign.restore(data))
+
+		assert.are.equal(#campaign:getPlayerPeople(), #campaign:getFitPeople())
 	end)
 end)

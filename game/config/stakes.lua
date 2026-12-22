@@ -10,6 +10,11 @@ return {
 	--- A won mission pays this much, times its difficulty squared
 	payPerDifficultySquared = 100,
 
+	--- How long a hero who is down at the end of a mission stays home, in minutes, and how long after a
+	--- failed one
+	injuryMinutes = 24 * 60,
+	failedInjuryMinutes = 48 * 60,
+
 	--- How Hope and Chaos change, for each point of the call's difficulty
 	won = { hope = 2, chaos = -2 },
 	failed = { hope = -4, chaos = 4 },

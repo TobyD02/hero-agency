@@ -94,7 +94,8 @@ end
 ---@param callId integer
 local function startMission(callId)
 	local agency = campaign:getAgency()
-	local call = agency:answerCall(callId)
+	local heroes = campaign:getFitPeople()
+	local call = #heroes > 0 and agency:answerCall(callId)
 	if not call then
 		return
 	end
@@ -102,7 +103,7 @@ local function startMission(callId)
 
 	local plan = MissionPlan.new(call, Random.new(call.seed):asFunction())
 	local profiles = {}
-	for _, person in ipairs(campaign:getPlayerPeople()) do
+	for _, person in ipairs(heroes) do
 		if #profiles < config.squadSize then
 			table.insert(profiles, Profile.derive(person))
 			Log.info("Hero", { name = person.firstName .. " " .. person.lastName, stats = person.stats })
@@ -110,19 +111,14 @@ local function startMission(callId)
 	end
 	Log.info("Mission started", { seed = call.seed, difficulty = call.difficulty, squadSize = #profiles })
 
+	local squad = Squad.new(profiles)
+
 	---@param completed boolean
 	local function endMission(completed)
-		local standings = campaign:getStandings()
-		if completed then
-			standings:missionWon(call.difficulty)
-		else
-			standings:missionFailed(call.difficulty)
-			agency:followUp(call)
-		end
+		campaign:finishMission(call, completed, squad:getDowned())
 		saveCampaign()
 	end
 
-	local squad = Squad.new(profiles)
 	MissionFlow.new(sceneManager, plan, call.seed, squad, Scorer.new(), audio, endMission, showAgency):begin()
 end
 
@@ -142,7 +138,7 @@ function showAgency()
 		return
 	end
 	Log.info("Showing the agency")
-	sceneManager:load(AgencyScene.new(campaign:getAgency(), campaign:getArea(), audio, campaign:getStandings(), startMission, showAgency))
+	sceneManager:load(AgencyScene.new(campaign, audio, startMission, showAgency))
 end
 
 ---@return number kilobytes

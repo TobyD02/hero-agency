@@ -1,4 +1,5 @@
 local class = require("core.class")
+local Log = require("core.log")
 local Random = require("core.random")
 local config = require("game.config.campaign")
 local stakes = require("game.config.stakes")
@@ -119,6 +120,49 @@ function Campaign.restore(data)
 	end
 
 	return make(data --[[@as CampaignData]], Random.new(data.randomState))
+end
+
+--- Minutes until a person is fit again, which is 0 if they are
+---@param self Campaign
+---@param person Person
+---@return number
+function Campaign:getInjuryLeft(person)
+	return math.max(0, (person.injuredUntil or 0) - self._agency:getTime())
+end
+
+--- The player's people who can go on a mission, in the order they joined
+---@param self Campaign
+---@return Person[]
+function Campaign:getFitPeople()
+	local fit = {}
+	for _, person in ipairs(self:getPlayerPeople()) do
+		if self:getInjuryLeft(person) == 0 then
+			table.insert(fit, person)
+		end
+	end
+
+	return fit
+end
+
+--- Applies how the mission of a call went: pay, Hope and Chaos, whether it comes back, and who is
+--- injured
+---@param self Campaign
+---@param call Call
+---@param completed boolean Whether it was won
+---@param downed integer[] IDs of the heroes down at its end
+function Campaign:finishMission(call, completed, downed)
+	if completed then
+		self._standings:missionWon(call.difficulty)
+	else
+		self._standings:missionFailed(call.difficulty)
+		self._agency:followUp(call)
+	end
+
+	local lasts = completed and stakes.injuryMinutes or stakes.failedInjuryMinutes
+	for _, id in ipairs(downed) do
+		self._data.people[id].injuredUntil = self._agency:getTime() + lasts
+		Log.info("Hero injured", { id = id, minutes = lasts })
+	end
 end
 
 --- What to save. It is the live state, so write it out before changing the campaign again.
