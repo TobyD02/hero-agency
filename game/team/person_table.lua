@@ -28,6 +28,7 @@ local HEADER_HEIGHT = 20
 local ROW_HEIGHT = 36
 local FOOTER_HEIGHT = 28
 local NAME_WIDTH = 130
+local LEVEL_WIDTH = 40
 local STAT_WIDTH = 34
 local STATUS_WIDTH = 180
 local ACTION_WIDTH = 90
@@ -164,7 +165,8 @@ end
 ---@param mouseY number
 function PersonTable:draw(mouseX, mouseY)
 	local x, y, width, height = self._bounds:getValues()
-	local statsLeft = x + NAME_WIDTH
+	local levelLeft = x + NAME_WIDTH
+	local statsLeft = levelLeft + LEVEL_WIDTH
 	local statusLeft = statsLeft + #statList * STAT_WIDTH
 	local abilitiesLeft = statusLeft + STATUS_WIDTH
 	local abilitiesWidth = x + width - ACTION_WIDTH - GAP - abilitiesLeft
@@ -172,6 +174,7 @@ function PersonTable:draw(mouseX, mouseY)
 
 	love.graphics.setColor(look.highlightColour)
 	love.graphics.print("Name", x, y)
+	love.graphics.print("Lvl", levelLeft, y)
 	for index, stat in ipairs(statList) do
 		love.graphics.print(stat.short, statsLeft + (index - 1) * STAT_WIDTH, y)
 	end
@@ -187,6 +190,7 @@ function PersonTable:draw(mouseX, mouseY)
 		love.graphics.setColor(row.marked and look.highlightColour or look.textColour)
 		love.graphics.print(person.firstName .. " " .. person.lastName, x, top + textTop)
 		love.graphics.setColor(look.textColour)
+		love.graphics.print(tostring(person.level), levelLeft, top + textTop)
 		for index, stat in ipairs(statList) do
 			love.graphics.print(tostring(person.stats[stat.name]), statsLeft + (index - 1) * STAT_WIDTH, top + textTop)
 		end

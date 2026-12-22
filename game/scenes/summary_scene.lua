@@ -10,6 +10,7 @@ local UiLayer = require("core.ui.ui_layer")
 ---@class SummaryScene : Scene
 ---@field _completed boolean
 ---@field _scorer Scorer
+---@field _gains MissionGain[]
 ---@field _audio Audio
 ---@field _onMissionDone fun()
 ---@field _button Button
@@ -24,17 +25,20 @@ local BUTTON_HEIGHT = 48
 local TITLE_TOP = -160
 local RESULTS_TOP = -100
 local LINE_HEIGHT = 28
-local BUTTON_TOP = 40
+--- Below the results and a line for each of a full squad
+local BUTTON_TOP = 150
 
 ---@param completed boolean Whether the mission was won, rather than failed
 ---@param scorer Scorer
+---@param gains MissionGain[] What each hero got from it
 ---@param audio Audio
 ---@param onMissionDone fun()
 ---@return SummaryScene
-function SummaryScene.new(completed, scorer, audio, onMissionDone)
+function SummaryScene.new(completed, scorer, gains, audio, onMissionDone)
 	local self = setmetatable(Scene.new(), SummaryScene) --[[@as SummaryScene]]
 	self._completed = completed
 	self._scorer = scorer
+	self._gains = gains
 	self._audio = audio
 	self._onMissionDone = onMissionDone
 
@@ -81,6 +85,14 @@ function SummaryScene:_drawUi()
 		"Civilians saved: " .. self._scorer:getCiviliansSaved(),
 		"Villains defeated: " .. self._scorer:getVillainsDefeated(),
 	}
+	table.insert(results, "")
+	for _, gain in ipairs(self._gains) do
+		local line = gain.person.firstName .. " gains " .. gain.experience .. " experience"
+		if gain.levels > 0 then
+			line = line .. " and reaches level " .. gain.person.level
+		end
+		table.insert(results, line)
+	end
 	for index, line in ipairs(results) do
 		love.graphics.printf(line, 0, middle + RESULTS_TOP + (index - 1) * LINE_HEIGHT, width, "center")
 	end

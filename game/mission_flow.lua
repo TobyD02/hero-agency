@@ -14,7 +14,7 @@ local SummaryScene = require("game.scenes.summary_scene")
 ---@field _squad Squad
 ---@field _scorer Scorer
 ---@field _audio Audio
----@field _onMissionEnd fun(completed: boolean)
+---@field _onMissionEnd fun(completed: boolean): MissionGain[]
 ---@field _onMissionDone fun()
 local MissionFlow = class()
 
@@ -24,7 +24,7 @@ local MissionFlow = class()
 ---@param squad Squad
 ---@param scorer Scorer
 ---@param audio Audio
----@param onMissionEnd fun(completed: boolean) Called as the mission ends, before its summary
+---@param onMissionEnd fun(completed: boolean): MissionGain[] Called as the mission ends, giving what the summary shows the heroes gained
 ---@param onMissionDone fun() Called when the player is done with the mission summary
 ---@return MissionFlow
 function MissionFlow.new(sceneManager, plan, seed, squad, scorer, audio, onMissionEnd, onMissionDone)
@@ -90,8 +90,8 @@ function MissionFlow:_enterStop(stop)
 				civiliansSaved = self._scorer:getCiviliansSaved(),
 				villainsDefeated = self._scorer:getVillainsDefeated(),
 			})
-			self._onMissionEnd(completed)
-			self._sceneManager:load(SummaryScene.new(completed, self._scorer, self._audio, self._onMissionDone))
+			local gains = self._onMissionEnd(completed)
+			self._sceneManager:load(SummaryScene.new(completed, self._scorer, gains, self._audio, self._onMissionDone))
 		else
 			self:showMap()
 		end

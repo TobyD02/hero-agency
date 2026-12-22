@@ -10,6 +10,9 @@ local statList = require("game.people.stats")
 ---@field look integer Sprite number
 ---@field stats Stats
 ---@field abilities AbilityId[]
+---@field level integer
+---@field experience integer Gained towards the next level
+---@field unspentPoints integer Stat points from levels, not yet put into a stat
 ---@field organisationId integer? The organisation they belong to, if any
 ---@field setup UnitSetup? How the player last had them set up in an incident
 ---@field condition Condition? How worn they were after their last mission. Full without one.
@@ -93,6 +96,9 @@ function Generator.generate(count, random, taken)
 			look = draw(looks, config.looks, random),
 			stats = rollStats(random),
 			abilities = rollAbilities(random),
+			level = 1,
+			experience = 0,
+			unspentPoints = 0,
 		}
 	end
 

@@ -108,13 +108,17 @@ local function startMission(call, heroes)
 
 	local squad = Squad.new(profiles, conditions)
 
+	local scorer = Scorer.new()
+
 	---@param completed boolean
+	---@return MissionGain[]
 	local function endMission(completed)
-		campaign:finishMission(call, completed, squad:getStates())
+		local gains = campaign:finishMission(call, completed, squad:getStates(), scorer:getPoints())
 		saveCampaign()
+		return gains
 	end
 
-	MissionFlow.new(sceneManager, plan, call.seed, squad, Scorer.new(), audio, endMission, showAgency):begin()
+	MissionFlow.new(sceneManager, plan, call.seed, squad, scorer, audio, endMission, showAgency):begin()
 end
 
 local function showGameOver()

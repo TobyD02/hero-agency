@@ -25,6 +25,9 @@ function heroes.profile(stats, abilities)
 		look = 6,
 		stats = all,
 		abilities = abilities,
+		level = 1,
+		experience = 0,
+		unspentPoints = 0,
 	})
 end
 
