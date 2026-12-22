@@ -352,7 +352,7 @@ function IncidentScene:command(command)
 		local outcome = self._incident:getOutcome()
 		if outcome and self._continueButton:contains(self._ui:fromScreen(command.x, command.y)) then
 			self._audio:play("click")
-			self._incident:storeHealth()
+			self._incident:storeHeroes()
 			self._onFinished(outcome, self._incident:getEvents())
 		end
 	end

@@ -1,6 +1,7 @@
 local characters = require("game.config.characters")
 local Civilian = require("game.incident.civilian")
 local Unit = require("game.incident.unit")
+local UnitSetup = require("game.incident.unit_setup")
 
 --- Everyone in an incident as it starts
 ---@class Cast
@@ -23,8 +24,8 @@ local function unitsAt(tiles, character, kind)
 	return units
 end
 
---- The squad's members take the starting tiles in order. Those that are down stay down. A rescue
---- has the layout's civilians, and the boss incident has the boss as well as the layout's villains.
+--- The squad's members take the starting tiles in order, set up as they were last left. Those that are
+--- down stay down. A rescue has the layout's civilians, and the boss incident has the boss as well as the layout's villains.
 ---@param layout Layout Must have a hero starting tile for each member of the squad
 ---@param squad Squad
 ---@param stopType MissionStopType
@@ -36,7 +37,11 @@ function Cast.new(layout, squad, stopType)
 
 	local heroes = {}
 	for index, member in ipairs(members) do
-		heroes[index] = Unit.new(starts[index], member.profile, member.health, member.profile.person.firstName)
+		local person = member.profile.person
+		heroes[index] = Unit.new(starts[index], member.profile, member.health, person.firstName)
+		if person.setup then
+			UnitSetup.apply(heroes[index], person.setup)
+		end
 	end
 
 	local civilians = {}

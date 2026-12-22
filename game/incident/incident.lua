@@ -2,6 +2,7 @@ local Cast = require("game.incident.cast")
 local class = require("core.class")
 local Log = require("core.log")
 local Parts = require("game.incident.parts")
+local UnitSetup = require("game.incident.unit_setup")
 
 --- The rules of one incident, made of parts that each do one job. It sets them up, passes orders
 --- and questions on to them and runs them as time passes. It draws nothing.
@@ -66,11 +67,13 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 	return self --[[@as Incident]]
 end
 
---- Writes the heroes' health back to the squad, to carry into the next incident
+--- Writes back what carries into later incidents: each hero's health to the squad, and how they
+--- are set up to the person, which lasts beyond the mission
 ---@param self Incident
-function Incident:storeHealth()
+function Incident:storeHeroes()
 	for index, member in ipairs(self._squad:getMembers()) do
 		member.health = self._heroes[index]:getHealth()
+		member.profile.person.setup = UnitSetup.of(self._heroes[index])
 	end
 end
 

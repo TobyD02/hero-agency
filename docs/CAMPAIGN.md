@@ -31,6 +31,7 @@ person = {
   stats = { strength = 8, dexterity = 12, constitution = 10,
             intelligence = 9, wisdom = 11, charisma = 10 },
   abilities = { "basic_strike", "haymaker" },
+  setup = { priority = "fight", fight = "haymaker" },  -- as last used
   traits = { "refuses_to_kill" },
   injuredUntil = nil,     -- in-game minutes
   record = { missions = 1, villainsDefeated = 3, civiliansSaved = 0, timesDowned = 0 },

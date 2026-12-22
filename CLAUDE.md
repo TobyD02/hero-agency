@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Open, to merge: [#56](https://github.com/TobyD02/hero-agency/pull/56) Stakes (save version 3, so a new campaign) and [#57](https://github.com/TobyD02/hero-agency/pull/57) acting while moving.
-- Unconfirmed in play: both PRs, zoom (wheel and clicks), healing stopping after a fight, blocked routes, Focus costs, priorities.
-- Next: milestone 9, Team (`docs/ROADMAP.md`). Until then, calls that arrive together can all be answered in turn, as missions take no time.
+- Open, to merge: `feat/recovery-and-loadouts` (half health at supply stops, hero set-ups kept).
+- Unconfirmed in play: that PR, Stakes, acting while moving, zoom, blocked routes, Focus costs.
+- Next: milestone 9, Team, or Stamina and Focus first (`docs/ROADMAP.md`): ask which.
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

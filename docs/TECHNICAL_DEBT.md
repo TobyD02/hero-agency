@@ -13,3 +13,4 @@ Known problems in existing code that are not being fixed yet. Features belong in
 - `spec/`: tests repeat values from `game/config/`, so tuning them breaks tests.
 - Villains and civilians are not `Person` records like heroes: their numbers are set in `config/characters.lua`.
 - `core/math/pathfinding.lua`: the open list is searched in full for each tile, so long paths are slow.
+- `game/incident/unit.lua` is at the 400-line limit; health and first aid could be a part of their own.
