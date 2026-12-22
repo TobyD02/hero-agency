@@ -17,6 +17,7 @@ local PersonState = require("game.team.person_state")
 ---@field _roster Roster
 ---@field _audio Audio
 ---@field _onBack fun()
+---@field _onGrow fun(person: Person)
 ---@field _ui UiLayer The whole screen is UI
 ---@field _table PersonTable
 ---@field _tab TeamTab
@@ -36,13 +37,15 @@ local TABLE_TOP = MARGIN * 3 + BUTTON_HEIGHT + 20
 ---@param campaign Campaign
 ---@param audio Audio
 ---@param onBack fun()
+---@param onGrow fun(person: Person) Called to see a team member's growth
 ---@return TeamScene
-function TeamScene.new(campaign, audio, onBack)
+function TeamScene.new(campaign, audio, onBack, onGrow)
 	local self = setmetatable(Scene.new(), TeamScene) --[[@as TeamScene]]
 	self._campaign = campaign
 	self._roster = campaign:getRoster()
 	self._audio = audio
 	self._onBack = onBack
+	self._onGrow = onGrow
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
 	self._table = PersonTable.new(Rect.new(0, 0, 0, 0))
 	self._tab = "team"
@@ -85,6 +88,7 @@ function TeamScene:_list()
 				status = status,
 				statusColour = colour,
 				action = action,
+				extra = person.unspentPoints > 0 and "Level up" or "View",
 				disabled = not self._roster:canDismiss(person.id),
 			}
 		end
@@ -137,6 +141,13 @@ function TeamScene:_press(x, y)
 			self:_list()
 			return
 		end
+	end
+
+	local grown = self._table:extraAt(x, y)
+	if grown then
+		self._audio:play("click")
+		self._onGrow(grown.person)
+		return
 	end
 
 	local row = self._table:actionAt(x, y)

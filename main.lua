@@ -21,6 +21,7 @@ local Scorer = require("game.scorer")
 local AgencyScene = require("game.scenes.agency_scene")
 local GameOverScene = require("game.scenes.game_over_scene")
 local TeamScene = require("game.scenes.team_scene")
+local HeroScene = require("game.scenes.hero_scene")
 local PickTeamScene = require("game.scenes.pick_team_scene")
 
 ---@type SceneManager
@@ -145,10 +146,20 @@ end
 
 local function showTeam()
 	Log.info("Showing the team")
+
+	---@param person Person
+	local function showHero(person)
+		Log.info("Showing a hero", { id = person.id })
+		sceneManager:load(HeroScene.new(person, audio, function()
+			saveCampaign()
+			showTeam()
+		end))
+	end
+
 	sceneManager:load(TeamScene.new(campaign, audio, function()
 		saveCampaign()
 		showAgency()
-	end))
+	end, showHero))
 end
 
 --- The agency is where the game starts and where a mission returns to, unless the campaign is over
