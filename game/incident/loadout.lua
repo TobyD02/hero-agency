@@ -82,6 +82,22 @@ function Loadout:getActive(slot)
 	return self._active[slot]
 end
 
+--- The ability an action would use. Fighting is with one ability at a time, so only one of attack
+--- and block has one.
+---@param self Loadout
+---@param action ActionId
+---@return CharacterAbility? ability Nil if the action is not open to it, or uses none
+function Loadout:getAbility(action)
+	local fighting = self:getFighting()
+	if action == "attack" then
+		return fighting.kind == "offensive" and fighting or nil
+	elseif action == "block" then
+		return fighting.kind == "defensive" and fighting or nil
+	elseif action == "revive" or action == "heal" then
+		return self._active.support
+	end
+end
+
 --- Makes an ability the one in use for its job. One it does not have is ignored.
 ---@param self Loadout
 ---@param id AbilityId
