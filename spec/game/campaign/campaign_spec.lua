@@ -107,7 +107,7 @@ describe("Campaign", function()
 	it("keeps the clock and calls through saving and loading", function()
 		local campaign = Campaign.new(7)
 		local agency = campaign:getAgency()
-		agency:setSpeed(5)
+		agency:setSpeed(20)
 		agency:update(60) -- Until the first call arrives
 		assert.are.equal(1, #agency:getCalls())
 
@@ -120,7 +120,7 @@ describe("Campaign", function()
 	it("gives calls IDs that no person or organisation has", function()
 		local campaign = Campaign.new(7)
 		local agency = campaign:getAgency()
-		agency:setSpeed(5)
+		agency:setSpeed(20)
 		agency:update(60)
 
 		local callId = agency:getCalls()[1].id
@@ -130,7 +130,7 @@ describe("Campaign", function()
 		assert.are_not.equal(callId, campaign:getPlayerOrganisation().id)
 	end)
 
-	it("keeps the downed at home after a mission, longer if it failed", function()
+	it("keeps the downed at home after a mission, won or failed", function()
 		local campaign = Campaign.new(7)
 		local people = campaign:getPlayerPeople()
 		---@type Call
@@ -148,7 +148,7 @@ describe("Campaign", function()
 	it("keeps a call open until its mission has finished, through quitting", function()
 		local campaign = Campaign.new(7)
 		local agency = campaign:getAgency()
-		agency:setSpeed(5)
+		agency:setSpeed(20)
 		agency:update(60)
 		local call = agency:getCalls()[1]
 
