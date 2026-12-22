@@ -12,7 +12,7 @@ local Rect = require("core.math.rect")
 ---@field _heroSprites table<Unit, Sprite> Moved before each draw
 ---@field _heroNames table<Unit, string>
 ---@field _portraits table<Unit, Sprite> Bigger copies for the hero panels
----@field _villainSprites table<VillainType, Sprite> Each shared by all of its type, moved before each draw
+---@field _villainSprites table<RoleId, Sprite> Each shared by all of its role, moved before each draw
 ---@field _bossSprite Sprite
 ---@field _civilianSprite Sprite Shared by all civilians, moved before each draw
 ---@field _left number World position of the layout's top left corner
@@ -29,8 +29,8 @@ local FOCUS_SPENT_COLOUR = { 0.12, 0.18, 0.32 }
 local FOCUS_COLOUR = { 0.3, 0.6, 0.95 }
 local UNIT_SCALE = 2
 local PORTRAIT_SCALE = 3
----@type table<VillainType, integer>
-local VILLAIN_SPRITES = { thug = 11, brute = 12, medic = 10 }
+---@type table<RoleId, integer>
+local VILLAIN_SPRITES = { dps = 11, tank = 12, healer = 10 }
 local BOSS_SPRITE = 14
 local BOSS_SCALE = 3
 local CIVILIAN_SPRITE = 2
@@ -325,7 +325,7 @@ function IncidentView:draw(effects, scale)
 
 	for _, villain in ipairs(self._incident:getVillains()) do
 		if villain:isAlive() and self._incident:isRevealed(villain:getPosition():xy()) then
-			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprites[villain:getType()]
+			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprites[villain:getRole()]
 			self:_drawUnit(villain, sprite, effects:getTint(villain))
 		end
 	end

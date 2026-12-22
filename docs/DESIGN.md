@@ -276,8 +276,8 @@ first where two are level. A tank guards between attacks and is the only role th
 The hero screen suggests what to work on by role: the role's stats and those that scale the
 abilities it already has for it, and offered abilities of the role's kinds. It is only a hint.
 
-Villains have the same roles: thugs are DPS, brutes are tanks and medics heal. They never get each
-other up, so none is defeated twice. Small fights are all thugs, and the boss is DPS.
+Villains have the same roles, under the same names. They never get each other up, so none is
+defeated twice. Small fights are all DPS, and so is the boss.
 
 ### Which actions are open
 

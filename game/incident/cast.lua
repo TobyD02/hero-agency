@@ -1,5 +1,6 @@
 local characters = require("game.config.characters")
 local Civilian = require("game.incident.civilian")
+local Roles = require("game.people.roles")
 local Unit = require("game.incident.unit")
 local UnitSetup = require("game.incident.unit_setup")
 
@@ -12,15 +13,16 @@ local UnitSetup = require("game.incident.unit_setup")
 
 local Cast = {}
 
---- A villain on each tile, their types going by the mix. Each is named by its type and numbered.
+--- A villain on each tile, their roles going by the mix. Each is named by its role and numbered.
 ---@param tiles Vec2[]
 ---@return Unit[]
 local function villainsAt(tiles)
 	local units, counts = {}, {}
 	for index, tile in ipairs(tiles) do
-		local kind = characters.mix[(index - 1) % #characters.mix + 1]
-		counts[kind] = (counts[kind] or 0) + 1
-		table.insert(units, Unit.new(tile, characters.villains[kind], nil, kind .. " " .. counts[kind]))
+		local role = characters.mix[(index - 1) % #characters.mix + 1]
+		counts[role] = (counts[role] or 0) + 1
+		local name = Roles.get(role).label .. " " .. counts[role]
+		table.insert(units, Unit.new(tile, characters.villains[role], nil, name))
 	end
 	return units
 end

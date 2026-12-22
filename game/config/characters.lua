@@ -25,7 +25,7 @@ local Roles = require("game.people.roles")
 ---@field abilities CharacterAbility[]
 ---@field priorities ActionPriorities What it does, until the player says otherwise
 ---@field attack AbilityId? The attack it starts with in use, if not its strongest
----@field type VillainType? Which kind of villain it is
+---@field role RoleId? Civilians aside, everyone has one
 ---@field prey Prey? How it picks whom to attack. Without it, whoever is the shortest walk away.
 
 --- What makes an enemy look like easy prey, each as the tiles of extra walking it is worth
@@ -40,12 +40,10 @@ local Roles = require("game.people.roles")
 ---@field attackInterval number
 ---@field sight number
 
----@alias VillainType "thug"|"brute"|"medic"
-
 ---@class Characters
 ---@field hero HeroBasics
----@field villains table<VillainType, Character>
----@field mix VillainType[] The types of an incident's villains in order, starting again at the end
+---@field villains table<RoleId, Character>
+---@field mix RoleId[] The roles of an incident's villains in order, starting again at the end
 ---@field boss Character
 
 --- Villains and civilians are not generated, so their stats are set here. So far only their Stamina and
@@ -82,7 +80,6 @@ end
 local opportunist = { hurt = 4, exposed = 8, healer = 3, switch = 1.5 }
 
 ---@class VillainStats
----@field type VillainType? Left out for the boss
 ---@field role RoleId
 ---@field health number
 ---@field speed number
@@ -94,7 +91,7 @@ local opportunist = { hurt = 4, exposed = 8, healer = 3, switch = 1.5 }
 ---@return Character
 local function villain(values)
 	return {
-		type = values.type,
+		role = values.role,
 		health = values.health,
 		attackInterval = 1,
 		speed = values.speed,
@@ -114,11 +111,11 @@ return {
 	-- Heroes go to anyone in a room that has been entered, however far
 	hero = { attackInterval = 0.8, sight = math.huge },
 	villains = {
-		thug = villain({ type = "thug", role = "damage", health = 50, speed = 3.5, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 5), villainAbility("taunt") } }),
-		brute = villain({ type = "brute", role = "tank", health = 80, speed = 3, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 4), villainAbility("guard"), villainAbility("taunt") } }),
-		medic = villain({ type = "medic", role = "healer", health = 40, speed = 3.5, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 3), villainAbility("bandage", 4) } }),
+		dps = villain({ role = "dps", health = 50, speed = 3.5, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 5), villainAbility("taunt") } }),
+		tank = villain({ role = "tank", health = 80, speed = 3, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 4), villainAbility("guard"), villainAbility("taunt") } }),
+		healer = villain({ role = "healer", health = 40, speed = 3.5, avoidChance = 0.07, abilities = { villainAbility("basic_strike", 3), villainAbility("bandage", 4) } }),
 	},
-	-- One or two villains are all thugs, so that small incidents stay simple
-	mix = { "thug", "thug", "brute", "thug", "medic" },
-	boss = villain({ role = "damage", health = 300, speed = 3, avoidChance = 0.12, abilities = { villainAbility("basic_strike", 10), villainAbility("taunt") } }),
+	-- One or two villains are all DPS, so that small incidents stay simple
+	mix = { "dps", "dps", "tank", "dps", "healer" },
+	boss = villain({ role = "dps", health = 300, speed = 3, avoidChance = 0.12, abilities = { villainAbility("basic_strike", 10), villainAbility("taunt") } }),
 }

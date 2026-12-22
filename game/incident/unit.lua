@@ -84,11 +84,11 @@ function Unit:getPrey()
 	return self._character.prey
 end
 
---- Which kind of villain it is, which heroes and the boss are not
+--- Its role, as heroes and villains both have
 ---@param self Unit
----@return VillainType?
-function Unit:getType()
-	return self._character.type
+---@return RoleId?
+function Unit:getRole()
+	return self._character.role
 end
 
 --- Its abilities and which are in use

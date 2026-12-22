@@ -1,7 +1,7 @@
 --- The roles a character can have. A role is a label and a set of default settings, suggested by
 --- stats and abilities (`game/people/roles.lua`). It restricts nothing.
 
----@alias RoleId "tank"|"damage"|"healer"
+---@alias RoleId "tank"|"dps"|"healer"
 
 ---@class Role
 ---@field id RoleId
@@ -15,7 +15,7 @@
 ---@type Role[] Where two are suggested as strongly, the first is
 return {
 	{
-		id = "damage",
+		id = "dps",
 		label = "DPS",
 		stats = { "strength", "dexterity" },
 		kinds = { "offensive" },

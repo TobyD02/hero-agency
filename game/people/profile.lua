@@ -7,7 +7,6 @@ local Roles = require("game.people.roles")
 --- What an incident needs to play a person, worked out from who they are
 ---@class Profile : Character
 ---@field person Person
----@field role RoleId The one their stats and abilities suggest
 
 local Profile = {}
 

@@ -107,8 +107,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   and a hero's saved `setup` goes over it.
   `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones, for heroes
   and for the villains in `config/characters.lua`, which are not generated people and have their
-  stats set there. They come as thugs, brutes and medics, by the mix set there, and each takes its
-  role's priorities without revive and save. `Growth` gives experience and levels (`config/growth.lua`): each level gives stat
+  stats set there. They have the heroes' roles, by the mix set there, and each takes its role's
+  priorities without revive and save. `Growth` gives experience and levels (`config/growth.lua`): each level gives stat
   points, and some add an offer of abilities the person lacks to `offers`, which is taken or
   declined later, giving one up if they hold the most allowed. `AbilityText` words an ability's
   effect and cost. `Condition` is what a person has left of their health after a mission,

@@ -86,7 +86,7 @@ describe("Taunting", function()
 		return Unit.new(Vec2.new(1, 1), testHeroes.profile({ constitution = 14 }))
 	end
 
-	it("is off for a thug, and on for a new tank", function()
+	it("is off for a DPS villain, and on for a new tank", function()
 		assert.are.equal(1, tank():getTactics():get("support"))
 		assert.is_nil(newIncident({ "@v" }):getVillains()[1]:getTactics():get("support"))
 	end)

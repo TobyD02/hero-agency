@@ -23,20 +23,20 @@ local function roleOf(stats, ids)
 end
 
 describe("Roles", function()
-	it("suggests damage where nothing stands out", function()
-		assert.are.equal("damage", roleOf(nil, with()))
+	it("suggests DPS where nothing stands out", function()
+		assert.are.equal("dps", roleOf(nil, with()))
 	end)
 
 	it("goes by stats and by abilities beyond the basic ones", function()
 		assert.are.equal("tank", roleOf({ constitution = 13 }, with()))
 		assert.are.equal("tank", roleOf(nil, with("iron_guard")))
 		assert.are.equal("healer", roleOf(nil, with("bandage")))
-		assert.are.equal("damage", roleOf({ strength = 14, dexterity = 14 }, with("bandage")))
+		assert.are.equal("dps", roleOf({ strength = 14, dexterity = 14 }, with("bandage")))
 	end)
 
 	it("never suggests a healer with only first aid", function()
-		assert.are.equal("damage", roleOf({ wisdom = 18, charisma = 18 }, with()))
-		assert.are.equal("damage", Roles.suggest(testHeroes.profile().person.stats, BASIC).id)
+		assert.are.equal("dps", roleOf({ wisdom = 18, charisma = 18 }, with()))
+		assert.are.equal("dps", Roles.suggest(testHeroes.profile().person.stats, BASIC).id)
 	end)
 
 	it("starts a tank taunting and guarding between attacks", function()

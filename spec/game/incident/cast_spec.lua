@@ -9,19 +9,19 @@ local function villainsOf(rows)
 end
 
 describe("An incident's villains", function()
-	it("are thugs where there are few", function()
+	it("are DPS where there are few", function()
 		for _, villain in ipairs(villainsOf({ "@.vv" })) do
-			assert.are.equal("thug", villain:getType())
+			assert.are.equal("dps", villain:getRole())
 		end
 	end)
 
-	it("include a brute and a medic where there are more, each named by type", function()
+	it("include a tank and a healer where there are more, each named by role", function()
 		local names = {}
 		for index, villain in ipairs(villainsOf({ "@.vvvvv" })) do
 			names[index] = villain:getName()
 		end
 
-		assert.are.same({ "thug 1", "thug 2", "brute 1", "thug 3", "medic 1" }, names)
+		assert.are.same({ "DPS 1", "DPS 2", "Tank 1", "DPS 3", "Healer 1" }, names)
 	end)
 
 	it("never save civilians or get each other up", function()

@@ -56,5 +56,5 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 - Milestones 11 to 14 are built but unplayed (14, with role hints and hero sheet: PR #74). Next: 15, Buffs.
 - Seen: villains split between heroes despite taunt. Since: range, cost, and only tanks start taunting.
 - Offered, unanswered: a taunted villain stops hitting heroes it passes (`game/incident/engaging.lua`).
-- Watch in play: role picks, brute and medic numbers, taunt length, Focus, healer spots, heal threshold.
+- Watch in play: role picks, villain role numbers, taunt length, Focus, healer spots, heal threshold.
 - Heroes saved before roles keep their setup. Levelling, team screens, injuries, zoom unconfirmed.

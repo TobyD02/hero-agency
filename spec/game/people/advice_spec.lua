@@ -16,10 +16,10 @@ describe("Advice", function()
 		assert.are.same({ wisdom = true, charisma = true }, Advice.stats(healer))
 	end)
 
-	it("follows the stat behind a damage hero's attack", function()
-		local damage = person({ "basic_strike", "shock_palm" })
+	it("follows the stat behind a DPS hero's attack", function()
+		local dps = person({ "basic_strike", "shock_palm" })
 
-		assert.are.same({ strength = true, dexterity = true, intelligence = true }, Advice.stats(damage))
+		assert.are.same({ strength = true, dexterity = true, intelligence = true }, Advice.stats(dps))
 	end)
 
 	it("words the hint", function()
