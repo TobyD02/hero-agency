@@ -99,17 +99,22 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   both Focus numbers from the average of the six stats, for heroes and for the villains and civilians
   in `config/characters.lua`, which are not generated people and have their stats set there. All are
   plain Lua and tested. Charisma only scales abilities, and there is no accuracy. The campaign makes the heroes once, and they
-  are the same in every mission and after quitting.
+  are the same in every mission and after quitting. A hero down at the end of a mission has
+  `injuredUntil` set, and stays off missions until the agency's clock passes it.
 - `campaign/`: `Campaign` is the saved state (`CAMPAIGN.md`, Saved data): the player's
-  organisation, the people and the campaign's random stream, with IDs taken from one counter. It
+  organisation, the people, the world's Hope and Chaos and the campaign's random stream, with IDs
+  taken from one counter. `Standings` changes Hope, Chaos and money by the call's difficulty
+  (`config/stakes.lua`), and `Campaign.finishMission` applies how a mission went: the standings,
+  whether a failed call comes back, and who is injured. It
   is made from a seed or restored from a save (`restore` refuses one it cannot play), and
-  `toData` gives what to write. Only the player's heroes, in the order they joined, are played, up to
+  `toData` gives what to write. Only the player's fit heroes, in the order they joined, are played, up to
   the squad size. `main.lua` loads it at the start, or makes a new one, and writes it as each mission
   starts (without the call answered, so quitting does not bring it back), as it ends and on quitting.
   Nothing in it changes during a mission.
   The save is `campaign.lua` in LÖVE's save folder (`config/campaign.lua`). It also holds the
   agency's clock and calls (see `agency/`), so quitting mid-clock carries on from the same time. An
-  older save version is not played: a new campaign starts. There is no money yet.
+  older save version is not played: a new campaign starts. With no Hope left the campaign is over,
+  and `GameOverScene` offers a new one.
 - `agency/`: the agency's time and calls (`DESIGN.md`, Agency). `Agency` holds a `SimClock`, a
   `Schedule` and the open calls, all in a data table that is part of the campaign's save. `update`
   lets time pass: an event falls due at its own moment, is handled by its kind in
@@ -118,11 +123,15 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   makes a call (difficulty by weight, a kind of that difficulty from `content/calls.lua`, a seed for
   its mission, a random spot inside the land polygons, a lifetime from its difficulty) and the wait to the next. The agency keeps its own random stream, saved with it, so a
   reload carries on with the same calls. A game loaded mid-clock starts paused. `answerCall` takes a
-  call off the map. No time passes during a mission.
+  call off the map. No time passes during a mission. A call that expires is ignored, which
+  costs Hope and raises Chaos. An ignored call or failed mission comes back half the time
+  (`call_returns`): later, at the same spot, one difficulty harder, and only once. The more Chaos,
+  the likelier a hard call and the shorter the wait for the next. The agency is given the next ID,
+  the Chaos and what to do about an ignored call by the campaign.
   Calls in an older save that have no kind or seed are dropped. `GameTime` words
   times, and `CallColour` gives a call's colour from the share of its time left. The rest draw:
   `MapPanel` (the map and its dots, and which dot is under a point), `ClockBar` (time, speed
-  buttons, the last notice), `CallDetails` (with the Answer button's place), `MockPanel` for panels not built yet, and
+  buttons, the last notice), `CallDetails` (with the Answer button's place), `StandingsPanel` (Hope, Chaos, money and which heroes are injured), `MockPanel` for panels not built yet, and
   `PanelFrame`. The map is data in `content/maps/`, and the numbers are in `config/agency.lua`.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A mission of a single
@@ -140,7 +149,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   has failed.
 - `scenes/`: one file per scene. `AgencyScene` is where the game starts, with the map, standings
   and management panels, and the mission scenes return to it. Answering the selected call starts its
-  mission. A mission
+  mission, unless every hero is injured. A mission
   scene owns its camera and world objects. It draws the world
   through the camera and its text and controls through a `UiLayer`, including words that belong to
   something in the world, and converts mouse positions to whichever it is testing. It reports what

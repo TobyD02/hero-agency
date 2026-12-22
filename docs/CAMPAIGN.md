@@ -14,7 +14,7 @@ Everything refers to everything else by ID.
   nextId = 14,
   randomState = 8812734,
   agency = agency,        -- the clock, the schedule and the open calls
-  hope = 70, chaos = 20,  -- the world's (not built yet)
+  hope = 70, chaos = 20,  -- the world's
   playerId = 1,           -- the player's organisation
   organisations = { [1] = organisation },
   people = { [3] = person },
@@ -196,7 +196,7 @@ attacks hits harder while there is Focus, and the cheaper does more over a long 
 
 - No time passes during a mission, for now.
 - Any difficulty can arrive at any time, and higher Chaos makes the hard ones more likely
-  (Stakes, below).
+  (`ARCHITECTURE.md`).
 - Difficulty sets the size of each incident too (`game/config/mission.lua`):
 
 | Difficulty | 1 | 2 | 3 | 4 | 5 |
@@ -215,30 +215,5 @@ attacks hits harder while there is Focus, and the cheaper does more over a long 
 | Hope, 0 to 100 | 50 | Won +2 × difficulty, failed −4 × difficulty, ignored −2 × difficulty |
 | Chaos, 0 to 100 | 10 | Won −2 × difficulty, failed +4 × difficulty, ignored +2 × difficulty |
 
-A downed hero is injured for a day, or two if the mission failed.
-
-**Stakes** (milestone 8, not built)
-
-Decided:
-
-- There is no cap on difficulty. Chaos shifts the odds of each.
-- An ignored call or failed mission comes back harder half the time, and only once.
-- Injured heroes stay home, so a squad goes short-handed. With all of them injured no call can be
-  answered, and calls expire as usual.
-
-Proposed, to confirm before building:
-
-- The chance of each difficulty slides with Chaos between these:
-
-| Difficulty | 1 | 2 | 3 | 4 | 5 |
-| --- | --- | --- | --- | --- | --- |
-| At Chaos 0 | 52% | 26% | 13% | 6% | 3% |
-| At Chaos 100 | 13% | 19% | 26% | 26% | 16% |
-
-- The wait between calls shrinks with Chaos, to half at 100.
-- A call comes back 2 to 6 hours later at the same spot, as a kind one level harder, to a most of 5.
-- Calls that expire during a mission count as ignored.
-- At Hope 0 a game over screen offers a new campaign.
-- Charisma does not affect Hope gains yet.
-- One PR, a commit for each: the three numbers changing with results and shown in standings; ignored
-  calls and game over; Chaos changing calls; calls coming back; injuries. The save version goes up.
+Stakes are built (`ARCHITECTURE.md`; numbers in `game/config/stakes.lua` and `game/config/agency.lua`). Charisma does
+not affect Hope gains yet.
