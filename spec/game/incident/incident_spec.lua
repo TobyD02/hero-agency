@@ -4,6 +4,7 @@ local testHeroes = require("spec.heroes")
 local Squad = require("game.squad")
 local Log = require("core.log")
 local Vec2 = require("core.math.vec2")
+local UnitSetup = require("game.incident.unit_setup")
 
 --- An incident with a fresh squad filling every hero starting tile
 ---@param rows string[]
@@ -328,10 +329,28 @@ describe("Incident squad health", function()
 		incident:getHeroes()[1]:takeDamage(30)
 		incident:getHeroes()[2]:takeDamage(200)
 
-		incident:storeHealth()
+		incident:storeHeroes()
 
 		assert.are.equal(70, squad:getMembers()[1].health)
 		assert.are.equal(0, squad:getMembers()[2].health)
+	end)
+end)
+
+describe("Incident set up", function()
+	it("starts each hero as they were last left, in the next incident", function()
+		local squad = Squad.new({ testHeroes.profile(), testHeroes.profile() })
+		local layout = Layout.new({ "@@..........v" })
+		local incident = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck)
+		local healer = incident:getHeroes()[1]
+		healer:setPriority("support")
+		incident:chooseAbility(healer, "guard")
+		incident:chooseAbility(healer, "first_aid")
+		incident:storeHeroes()
+
+		local after = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck):getHeroes()
+
+		assert.are.same({ priority = "support", fight = "guard", support = "first_aid" }, UnitSetup.of(after[1]))
+		assert.are.same({ priority = "fight", fight = "punch", support = "field_medicine" }, UnitSetup.of(after[2]))
 	end)
 end)
 

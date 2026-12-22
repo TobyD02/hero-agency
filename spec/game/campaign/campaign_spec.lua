@@ -155,6 +155,14 @@ describe("Campaign", function()
 		assert.is_nil(loaded:getAgency():getCall(call.id))
 	end)
 
+	it("remembers how a hero was set up through saving and loading", function()
+		local campaign = Campaign.new(7)
+		local setup = { priority = "objective", fight = "guard", support = "first_aid" }
+		campaign:getPlayerPeople()[1].setup = setup
+
+		assert.are.same(setup, throughFile(campaign):getPlayerPeople()[1].setup)
+	end)
+
 	it("has a hero fit again once the injury has passed", function()
 		local data = Campaign.new(7):toData()
 		data.people[2].injuredUntil = 100

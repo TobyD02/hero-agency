@@ -77,7 +77,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   until it is done, and then they act on their own again. Several heroes can be ordered at once.
 - A hero who goes down stays down until someone gives them first aid or they are revived at a
   resupply.
-- A supply stop revives the squad and restores it to full health. It has no incident to play.
+- A supply stop revives the downed and gives every hero back half of their health. It has no incident
+  to play.
 - A hero saves a civilian by standing next to them for a few seconds, without attacking. A rescue
   has a time limit, longer for bigger layouts. It starts paused, so the time does not run until the
   player is ready. Villains ignore civilians for now.
@@ -177,7 +178,8 @@ stats, and milestones, or chance on levelling up, can teach a new ability or cha
 
 ## Priorities
 
-A hero always has one priority, which stays until the player changes it. A bar at the bottom of the
+A hero always has one priority, which stays until the player changes it, between incidents and
+missions too. A bar at the bottom of the
 screen sets the selected heroes' priority, as do the 1, 2 and 3 keys. It shows how many of them have
 each, and is greyed out with none selected. A priority that none of the selected heroes can take is
 greyed out too.
@@ -193,7 +195,8 @@ above the bar, and clicking one makes it active.
 | **Objective** | Saves civilians. With none to save, fights. |
 
 - With several heroes selected, the chosen priority applies to all of them who can take it.
-- A hero starts with their strongest attack and strongest support ability active.
+- A new hero starts with their strongest attack and strongest support ability active. Their priority
+  and active abilities are then kept from one incident and mission to the next.
 - Units can attack, heal and block on the move, but not while saving a civilian. A move order does
   not stop them: they act on whoever they pass.
 - Move orders work with every priority. Ordering an attack switches to fighting, with the strongest

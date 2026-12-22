@@ -1,5 +1,6 @@
 local class = require("core.class")
 local Log = require("core.log")
+local config = require("game.config.mission")
 
 ---@class SquadMember
 ---@field profile Profile
@@ -28,13 +29,14 @@ function Squad:getMembers()
 	return self._members
 end
 
---- Gives every member full health, reviving those that are down
+--- Gives every member back part of their health, reviving those that are down
 ---@param self Squad
-function Squad:restore()
+function Squad:resupply()
 	for _, member in ipairs(self._members) do
-		member.health = member.profile.health
+		local most = member.profile.health
+		member.health = math.min(most, member.health + most * config.supplyHealShare)
 	end
-	Log.info("Squad restored")
+	Log.info("Squad resupplied")
 end
 
 --- IDs of the people who are down

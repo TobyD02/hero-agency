@@ -100,7 +100,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   in `config/characters.lua`, which are not generated people and have their stats set there. All are
   plain Lua and tested. Charisma only scales abilities, and there is no accuracy. The campaign makes the heroes once, and they
   are the same in every mission and after quitting. A hero down at the end of a mission has
-  `injuredUntil` set, and stays off missions until the agency's clock passes it.
+  `injuredUntil` set, and stays off missions until the agency's clock passes it. `setup` holds the
+  priority and abilities in use as the last incident left them, which the next one starts with.
 - `campaign/`: `Campaign` is the saved state (`CAMPAIGN.md`, Saved data): the player's
   organisation, the people, the world's Hope and Chaos and the campaign's random stream, with IDs
   taken from one counter. `Standings` changes Hope, Chaos and money by the call's difficulty
@@ -110,7 +111,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `toData` gives what to write. Only the player's fit heroes, in the order they joined, are played, up to
   the squad size. `main.lua` loads it at the start, or makes a new one, and writes it as each mission
   starts, as it ends and on quitting.
-  Nothing in it changes during a mission.
+  During a mission only the heroes' `setup` changes, as each incident ends.
   The save is `campaign.lua` in LÖVE's save folder (`config/campaign.lua`). It also holds the
   agency's clock and calls (see `agency/`), so quitting mid-clock carries on from the same time. An
   older save version is not played: a new campaign starts. With no Hope left the campaign is over,
@@ -136,7 +137,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `PanelFrame`. The map is data in `content/maps/`, and the numbers are in `config/agency.lua`.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A mission of a single
-  incident goes straight to it, with no map. A supply stop restores the squad and has no incident.
+  incident goes straight to it, with no map. A supply stop gives the squad back part of its health and has no incident.
   The summary follows the last stop, or any incident that leaves the squad down, and the mission has
   failed if the squad is down or its single incident was lost. It tells `main.lua` as the mission
   ends, which saves the campaign.
@@ -172,7 +173,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   limit, outcome and events) and `Clock` (pause and slow). Each unit has a `Loadout`: its abilities,
   and the one in use for fighting and for support. A unit also has a `FocusPool`, which
   starts each incident full and comes back over time, a `FirstAid` for getting up again and a
-  `SaveTask` for the civilian it has taken on. Civilians have a `FocusPool` they never spend. Other
+  `SaveTask` for the civilian it has taken on. `UnitSetup` reads and applies how the player has set a
+  unit up. Civilians have a `FocusPool` they never spend. Other
   code and tests go through `Incident`, not the parts.
 
   An incident has heroes and villains (`Unit`), the selection (none, one hero or several, by click,

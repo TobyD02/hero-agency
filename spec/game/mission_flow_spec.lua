@@ -121,7 +121,7 @@ describe("MissionFlow", function()
 		assert.are_not.equal(forwards[2], forwards[3])
 	end)
 
-	it("restores the squad at a supply stop without starting an incident", function()
+	it("resupplies the squad at a supply stop without starting an incident", function()
 		local squad = testHeroes.squad(1)
 		squad:getMembers()[1].health = 0
 		math.randomseed(1)
@@ -129,7 +129,7 @@ describe("MissionFlow", function()
 
 		enterStop(MissionStop.new(1, "supply", {}))
 
-		assert.are.equal(100, squad:getMembers()[1].health)
+		assert.are.equal(50, squad:getMembers()[1].health)
 		assert.are.equal(0, incidentCount)
 	end)
 
