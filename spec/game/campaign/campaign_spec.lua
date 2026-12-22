@@ -56,8 +56,8 @@ describe("Campaign", function()
 				abilities = template.abilities,
 			}
 		end
-		data.people[99] = copy(99, 5)
-		data.people[50] = copy(50, data.playerId)
+		data.people[999] = copy(999, 5)
+		data.people[500] = copy(500, data.playerId)
 		local campaign = assert(Campaign.restore(data))
 
 		local ids = {}
@@ -68,7 +68,7 @@ describe("Campaign", function()
 		local sorted = { table.unpack(ids) }
 		table.sort(sorted)
 		assert.are.same(sorted, ids)
-		assert.are.equal(50, ids[#ids])
+		assert.are.equal(500, ids[#ids])
 		assert.are.equal(config.startingHeroes + 1, #ids)
 	end)
 

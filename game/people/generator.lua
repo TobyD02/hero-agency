@@ -65,18 +65,31 @@ local function rollAbilities(random)
 	return abilities
 end
 
+--- How many surnames are tried before someone shares a full name
+local NAME_TRIES = 20
+
 --- New heroes, who share no name or look while there are enough to go round
 ---@param count integer
 ---@param random RandomInteger
+---@param taken table<string, boolean>? Full names others have, which are avoided
 ---@return Person[]
-function Generator.generate(count, random)
+function Generator.generate(count, random, taken)
 	local firstNames, lastNames, looks = {}, {}, {}
 	local people = {}
 	for id = 1, count do
+		local firstName = draw(firstNames, names.first, random)
+		local lastName = draw(lastNames, names.last, random)
+		for _ = 1, NAME_TRIES do
+			if not (taken and taken[firstName .. " " .. lastName]) then
+				break
+			end
+			lastName = draw(lastNames, names.last, random)
+		end
+
 		people[id] = {
 			id = id,
-			firstName = draw(firstNames, names.first, random),
-			lastName = draw(lastNames, names.last, random),
+			firstName = firstName,
+			lastName = lastName,
 			look = draw(looks, config.looks, random),
 			stats = rollStats(random),
 			abilities = rollAbilities(random),

@@ -16,6 +16,8 @@ local config = {
 	callIntervalMin = 60,
 	callIntervalMax = 60,
 	maxOpenCalls = 2,
+	newcomerIntervalMin = 100000,
+	newcomerIntervalMax = 100000,
 	callsAtOnceWeights = { 1 },
 	chaoticIntervalShare = 0.5,
 	comebackPercent = 0,
@@ -42,6 +44,7 @@ local function makeAgency(data, ignored, chaos)
 		chaos = function()
 			return chaos or 0
 		end,
+		addNewcomer = function() end,
 	})
 	return agency, data
 end
@@ -196,7 +199,7 @@ describe("Agency", function()
 	it("starts paused after loading, and schedules a first call if there is none", function()
 		local agency, data = makeAgency()
 		assert.is_true(agency:getSpeed() == 0)
-		assert.are.equal(1, #data.schedule.entries)
+		assert.are.equal(2, #data.schedule.entries) -- The first call and the first newcomer
 	end)
 
 	it("drops saved calls that have no kind or seed to answer them with", function()

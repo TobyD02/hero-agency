@@ -3,8 +3,8 @@ return {
 	--- The player's organisation
 	organisationName = "Hero Agency",
 	--- Heroes it starts with
-	startingHeroes = 4,
+	startingHeroes = 2,
 	--- Where the save is kept, and what it is called. A later game converts an older version.
 	savePath = "campaign.lua",
-	saveVersion = 3,
+	saveVersion = 4,
 }

@@ -22,6 +22,14 @@ return {
 			end
 		end,
 	},
+	newcomer_arrives = {
+		pauses = false,
+		handle = function(agency)
+			if agency:welcomeNewcomer() then
+				return { kind = "newcomer_arrives" }
+			end
+		end,
+	},
 	call_returns = {
 		pauses = true,
 		handle = function(agency, data)
