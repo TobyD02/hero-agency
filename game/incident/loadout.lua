@@ -1,8 +1,8 @@
 local class = require("core.class")
 local config = require("game.config.people")
 
---- What an ability is used for. Offensive and defensive abilities are both for fighting.
----@alias AbilitySlot "fight"|"support"
+--- What an ability is used for
+---@alias AbilitySlot "attack"|"block"|"support"
 
 --- A unit's abilities, and which one it uses for each job
 ---@class Loadout
@@ -11,7 +11,7 @@ local config = require("game.config.people")
 local Loadout = class()
 
 ---@type table<AbilityKind, AbilitySlot>
-local SLOTS = { offensive = "fight", defensive = "fight", support = "support" }
+local SLOTS = { offensive = "attack", defensive = "block", support = "support" }
 
 --- The first of the strongest of a kind
 ---@param abilities CharacterAbility[]
@@ -51,12 +51,13 @@ function Loadout.guardedChance(avoidChance, ability)
 	return math.min(config.mostGuardedAvoid, avoidChance * ability.strength)
 end
 
---- Starts with the strongest attack and the strongest support in use
+--- Starts with the strongest of each kind in use
 ---@param abilities CharacterAbility[] Including an offensive one
 ---@return Loadout
 function Loadout.new(abilities)
 	local active = {
-		fight = assert(Loadout.strongest(abilities, "offensive"), "nothing to attack with"),
+		attack = assert(Loadout.strongest(abilities, "offensive"), "nothing to attack with"),
+		block = Loadout.strongest(abilities, "defensive"),
 		support = Loadout.strongest(abilities, "support"),
 	}
 	return setmetatable({ _abilities = abilities, _active = active }, Loadout) --[[@as Loadout]]
@@ -68,34 +69,22 @@ function Loadout:getAll()
 	return self._abilities
 end
 
---- The ability in use for fighting, which there always is
----@param self Loadout
----@return CharacterAbility
-function Loadout:getFighting()
-	return self._active.fight --[[@as CharacterAbility]]
-end
-
 ---@param self Loadout
 ---@param slot AbilitySlot
----@return CharacterAbility? ability Nil only for support, if it has none
+---@return CharacterAbility? ability Nil if it has none, which there always is for attack
 function Loadout:getActive(slot)
 	return self._active[slot]
 end
 
---- The ability an action would use. Fighting is with one ability at a time, so only one of attack
---- and block has one.
+--- The ability an action would use
 ---@param self Loadout
 ---@param action ActionId
 ---@return CharacterAbility? ability Nil if the action is not open to it, or uses none
 function Loadout:getAbility(action)
-	local fighting = self:getFighting()
-	if action == "attack" then
-		return fighting.kind == "offensive" and fighting or nil
-	elseif action == "block" then
-		return fighting.kind == "defensive" and fighting or nil
-	elseif action == "revive" or action == "heal" then
+	if action == "revive" or action == "heal" then
 		return self._active.support
 	end
+	return self._active[action]
 end
 
 --- Makes an ability the one in use for its job. One it does not have is ignored.
@@ -112,14 +101,6 @@ function Loadout:choose(id)
 	end
 
 	return false
-end
-
---- Puts the strongest attack in use, if fighting with something that is not one
----@param self Loadout
-function Loadout:chooseAttack()
-	if self._active.fight.kind ~= "offensive" then
-		self._active.fight = assert(Loadout.strongest(self._abilities, "offensive"))
-	end
 end
 
 return Loadout

@@ -107,17 +107,14 @@ function Orders:move(tile)
 	return ordered
 end
 
---- Sets what the selected heroes do until told otherwise. Those who cannot do it carry on as before.
+--- Sets the priority of one of a hero's actions, kept until told otherwise
 ---@param self Orders
----@param priority UnitPriority
-function Orders:setPriority(priority)
-	for _, hero in ipairs(self._selection:get()) do
-		if hero:isAlive() then
-			hero:setPriority(priority)
-			local message = hero:can(priority) and "Priority set" or "Priority refused"
-			Log.debug(message, { unit = hero:getName(), priority = priority })
-		end
-	end
+---@param hero Unit
+---@param action ActionId
+---@param priority integer? Nil to turn it off
+function Orders:setActionPriority(hero, action, priority)
+	hero:setActionPriority(action, priority)
+	Log.debug("Priority set", { unit = hero:getName(), action = action, priority = priority or "off" })
 end
 
 --- Changes which ability a hero uses for its job

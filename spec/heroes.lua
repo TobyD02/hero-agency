@@ -5,6 +5,23 @@ local statList = require("game.people.stats")
 
 local heroes = {}
 
+--- Sets of priorities for a test to start from, so that it does not depend on the usual ones
+---@type table<"fight"|"support"|"objective", ActionPriorities>
+heroes.priorities = {
+	fight = { attack = 3 },
+	support = { revive = 1, heal = 2 },
+	objective = { save = 2, attack = 3 },
+}
+
+--- Sets each unit to one of those
+---@param units Unit[]
+---@param kind "fight"|"support"|"objective"
+function heroes.set(units, kind)
+	for _, unit in ipairs(units) do
+		unit:getTactics():setAll(heroes.priorities[kind])
+	end
+end
+
 --- A hero with every stat at 10, the basic abilities, Punch and Field medicine, unless given
 --- otherwise
 ---@param stats table<StatName, integer>?

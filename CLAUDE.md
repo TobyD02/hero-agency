@@ -53,8 +53,8 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 10, Growth, is merged. It bumped the save version, so an old campaign starts again.
-- Unconfirmed in play: levelling, its pace and the hero screen, call pace and injuries, Focus refills, team screens, zoom.
-- Milestone 11, Priority list, is on `feat/priority-list` as a PR, unplayed. It should play as before.
-- Next: milestone 12, Priority grid (`docs/ROADMAP.md`, The plan; `docs/DESIGN.md`, Tactics).
+- Milestones 11 (priority list) and 12 (priority grid, `feat/priority-grid` as a PR) are unplayed.
+- To watch in play: the all-rounder defaults, the heal threshold, block and attack taking turns.
+- Unconfirmed from before: levelling and the hero screen, call pace, injuries, Focus, team screens, zoom.
+- Next: milestone 13, Targeting and taunt (`docs/ROADMAP.md`, The plan; `docs/DESIGN.md`, Tactics).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

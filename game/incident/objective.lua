@@ -85,13 +85,6 @@ function Objective:getRescueResult()
 	return self:_countSaved(), #self._civilians
 end
 
---- Whether a civilian is still to be saved
----@param self Objective
----@return boolean
-function Objective:hasCivilianWaiting()
-	return self:_countSaved() < #self._civilians
-end
-
 --- What has happened so far, for scoring
 ---@param self Objective
 ---@return IncidentEvent[]

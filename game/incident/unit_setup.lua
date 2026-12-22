@@ -1,34 +1,48 @@
 --- How the player has set a unit up: what it does, and with which abilities. Plain data, so that it
 --- is saved with the person.
 ---@class UnitSetup
----@field priority UnitPriority
----@field fight AbilityId
+---@field priorities ActionPriorities? Not in an older save, which starts with the usual ones
+---@field attack AbilityId?
+---@field block AbilityId? Only with a defensive ability
 ---@field support AbilityId? Only with a support ability
 
 local UnitSetup = {}
 
+--- In the order their abilities are applied
+---@type AbilitySlot[]
+local SLOTS = { "attack", "block", "support" }
+
+---@param unit Unit
+---@param slot AbilitySlot
+---@return AbilityId? id Of the ability in use for it, if any
+local function inUse(unit, slot)
+	local ability = unit:getLoadout():getActive(slot)
+	return ability and ability.id
+end
+
 ---@param unit Unit
 ---@return UnitSetup
 function UnitSetup.of(unit)
-	local loadout = unit:getLoadout()
-	local support = loadout:getActive("support")
 	return {
-		priority = unit:getPriority(),
-		fight = loadout:getFighting().id,
-		support = support and support.id,
+		priorities = unit:getTactics():getAll(),
+		attack = inUse(unit, "attack"),
+		block = inUse(unit, "block"),
+		support = inUse(unit, "support"),
 	}
 end
 
---- Sets the unit up as it was left before. An ability or priority it can't use is ignored.
+--- Sets the unit up as it was left before. An ability it can't use is ignored.
 ---@param unit Unit
 ---@param setup UnitSetup
 function UnitSetup.apply(unit, setup)
-	local loadout = unit:getLoadout()
-	loadout:choose(setup.fight)
-	if setup.support then
-		loadout:choose(setup.support)
+	for _, slot in ipairs(SLOTS) do
+		if setup[slot] then
+			unit:getLoadout():choose(setup[slot])
+		end
 	end
-	unit:setPriority(setup.priority)
+	if setup.priorities then
+		unit:getTactics():setAll(setup.priorities)
+	end
 end
 
 return UnitSetup

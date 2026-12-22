@@ -38,7 +38,7 @@ local Scorer = require("game.scorer")
 ---@field _gameLog GameLog
 ---@field _effects HitEffects
 ---@field _camera Camera
----@field _ui UiLayer Its coordinates are used for the priority bar, the buttons and the text
+---@field _ui UiLayer Its coordinates are used for the controls, the buttons and the text
 local IncidentScene = class(Scene)
 
 local BUTTON_WIDTH = 160
@@ -46,7 +46,7 @@ local BUTTON_HEIGHT = 48
 local BUTTON_GAP = 24
 local CENTRE_WIDTH = 110
 local CENTRE_HEIGHT = 40
---- From the window's right and bottom edges, in line with the priority bar
+--- From the window's right and bottom edges, in line with the priorities button
 local CENTRE_GAP = 16
 local TITLE_TOP = 20
 local STATUS_TOP = 34
@@ -73,6 +73,7 @@ local HELP = {
 	{
 		{ command = "pause", text = "pause" },
 		{ command = "slow", text = "slow" },
+		{ command = "grid", text = "priorities" },
 	},
 	{ { command = "pan", text = "pan" } },
 	{ { command = "zoom_in", text = "zoom in" }, { command = "zoom_out", text = "zoom out" } },
@@ -158,8 +159,8 @@ function IncidentScene:resize(width, height)
 
 	local uiWidth, uiHeight = self._ui:getSize()
 	-- There is no incident until the scene is entered
-	if self._incident then
-		self._controls = Controls.new(self._incident, uiWidth, uiHeight, self._view:getPortraits())
+	if self._controls then
+		self._controls:resize(uiWidth, uiHeight)
 	end
 	local bounds = Rect.new((uiWidth - BUTTON_WIDTH) / 2, uiHeight - BUTTON_HEIGHT - BUTTON_GAP, BUTTON_WIDTH, BUTTON_HEIGHT)
 	self._continueButton = Button.new(bounds, "Continue", look.buttonColours)
@@ -225,13 +226,6 @@ function IncidentScene:_drawUi()
 	if outcome then
 		self._continueButton:draw(self._continueButton:contains(mouseX, mouseY))
 	else
-		local keys = {
-			fight = self._input:nameOf("fight"),
-			support = self._input:nameOf("support"),
-			objective = self._input:nameOf("objective"),
-		}
-		self._controls:draw(keys, mouseX, mouseY)
-
 		local key = self._input:nameOf("centre")
 		local disabled = not self._incident:getSelectedCentre()
 		self._centreButton:setLabel(key and key .. ": Centre" or "Centre")
@@ -257,6 +251,11 @@ function IncidentScene:_drawUi()
 	local helpTop = height - helpHeight - HELP_MARGIN
 	love.graphics.print(self._input:describe(HELP), HELP_MARGIN, helpTop)
 	GameLogPanel.draw(self._gameLog:getLines(), HELP_MARGIN, helpTop - LOG_GAP)
+
+	-- Last, as the priority grid goes over the rest
+	if not outcome then
+		self._controls:draw(self._input:nameOf("grid"), mouseX, mouseY)
+	end
 end
 
 --- Whether a window position is on a control, so that a click there is not one on the world
@@ -344,9 +343,9 @@ function IncidentScene:command(command)
 		self._camera:zoom(-1)
 	elseif name == "select_all" then
 		self._incident:toggleSelectAll()
-	elseif name == "fight" or name == "support" or name == "objective" then
+	elseif name == "grid" then
 		if not self._incident:getOutcome() then
-			self._incident:setPriority(name --[[@as UnitPriority]])
+			self._controls:toggleGrid()
 		end
 	elseif name == "confirm" then
 		local outcome = self._incident:getOutcome()

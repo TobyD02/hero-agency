@@ -58,24 +58,33 @@ function Engaging:_inReach(unit, enemies)
 	end
 end
 
---- The ordered enemy, or else the nearest in sight
+--- Whether it can pay for a block, which is what gives blocking something to do
+---@param unit Unit
+---@return boolean
+local function canBlock(unit)
+	return unit:getEnergy():getUsable("block", 1) ~= nil
+end
+
+--- To attack, the ordered enemy or else the nearest in sight. To block, an enemy next to the unit.
 ---@param self Engaging
 ---@param unit Unit
 ---@param _friends Unit[]
 ---@param enemies Unit[]
----@param inPassing boolean? Only one to act on without stopping, so none when it does not strike
+---@param inPassing boolean? Only one to act on without stopping
 ---@return Unit?
 function Engaging:choose(unit, _friends, enemies, inPassing)
-	if not inPassing then
-		return unit:getOrderedTarget() or self:_nearestInSight(unit, enemies)
+	if not self._strikes then
+		return canBlock(unit) and self:_inReach(unit, enemies) or nil
 	end
 
-	if self._strikes then
+	if inPassing then
 		return self:_inReach(unit, enemies)
 	end
+	return unit:getOrderedTarget() or self:_nearestInSight(unit, enemies)
 end
 
---- Goes to the enemy, and hits them once next to them
+--- To attack, goes to the enemy and hits them once next to them. A block is taken next to them
+--- already, and does its work as the unit is hit.
 ---@param self Engaging
 ---@param unit Unit
 ---@param target Unit
@@ -90,6 +99,10 @@ function Engaging:perform(unit, target, _friends, enemies)
 		patrol:rest(0)
 	end
 
+	if not self._strikes then
+		return
+	end
+
 	-- A step under way is finished before anything else
 	if unit:getPath()[1] then
 		local passed = self:choose(unit, _friends, enemies, true)
@@ -98,7 +111,7 @@ function Engaging:perform(unit, target, _friends, enemies)
 		end
 	elseif not self._navigator:inReach(unit, target) then
 		return nil, self._navigator:stepTowards(unit, target)
-	elseif self._strikes then
+	else
 		return Attack.make(unit, target, self._random)
 	end
 end

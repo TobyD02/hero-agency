@@ -1,11 +1,28 @@
 --- Something a character can be doing, if it has the means and there is something to do it to
 ---@alias ActionId "revive"|"heal"|"block"|"attack"|"save"
 
---- The ready-made list of each priority, highest first. An action the character has no ability in
---- use for is left out, so only one of block and attack is on.
----@type table<UnitPriority, ActionId[]>
+--- How a character has been set to act: each action's priority, from 1 (highest) to 4. One left
+--- out is off.
+---@alias ActionPriorities table<ActionId, integer>
+
+---@class TacticsContent
+---@field actions { id: ActionId, label: string }[] Of two on the same priority, the first goes first
+---@field highest integer
+---@field lowest integer
+---@field hero ActionPriorities What a new hero starts with
+---@field villain ActionPriorities
+
+---@type TacticsContent
 return {
-	fight = { "block", "attack" },
-	support = { "revive", "heal" },
-	objective = { "save", "block", "attack" },
+	actions = {
+		{ id = "revive", label = "Revive" },
+		{ id = "heal", label = "Heal" },
+		{ id = "block", label = "Block" },
+		{ id = "attack", label = "Attack" },
+		{ id = "save", label = "Save" },
+	},
+	highest = 1,
+	lowest = 4,
+	hero = { revive = 1, heal = 2, attack = 3, save = 2 },
+	villain = { attack = 3 },
 }

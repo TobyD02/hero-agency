@@ -3,37 +3,44 @@ local Unit = require("game.incident.unit")
 local Vec2 = require("core.math.vec2")
 
 describe("A unit's list of actions", function()
+	---@param priorities ActionPriorities?
 	---@return Unit
-	local function guardian()
-		local character = heroes.profile(nil, { "punch", "guard", "first_aid" })
-		return Unit.new(Vec2.new(1, 1), character)
+	local function guardian(priorities)
+		local unit = Unit.new(Vec2.new(1, 1), heroes.profile(nil, { "punch", "guard", "first_aid" }))
+		if priorities then
+			unit:getTactics():setAll(priorities)
+		end
+		return unit
 	end
 
-	it("attacks to fight, with the attack in use", function()
-		assert.are.same({ "attack" }, guardian():getTactics():getActions())
+	it("starts a hero reviving, then healing and saving, then attacking", function()
+		assert.are.same({ "revive", "heal", "save", "attack" }, guardian():getTactics():getActions(true))
 	end)
 
-	it("blocks in place of attacking with a defensive ability in use", function()
-		local unit = guardian()
-		unit:getLoadout():choose("guard")
+	it("goes by the numbers, and left to right for the same one", function()
+		local tactics = guardian({ revive = 4, heal = 2, attack = 1, save = 2 }):getTactics()
 
-		assert.are.same({ "block" }, unit:getTactics():getActions())
+		assert.are.same({ "attack", "heal", "save", "revive" }, tactics:getActions(true))
+	end)
+
+	it("puts attack first when ready and block first when not, with the two level", function()
+		local tactics = guardian({ block = 2, attack = 2, save = 2 }):getTactics()
+
+		assert.is_true(tactics:takesTurns())
+		assert.are.same({ "attack", "block", "save" }, tactics:getActions(true))
+		assert.are.same({ "block", "attack", "save" }, tactics:getActions(false))
+	end)
+
+	it("goes after no enemies with attack off", function()
+		assert.is_true(guardian({ block = 1 }):getTactics():isSupporting())
+		assert.is_false(guardian({ attack = 4 }):getTactics():isSupporting())
+	end)
+
+	it("guards only while blocking", function()
+		local unit = guardian({ block = 1 })
+		assert.is_false(unit:isGuarding())
+
+		unit:setDoing("block")
 		assert.is_true(unit:isGuarding())
-	end)
-
-	it("revives before healing to support", function()
-		local unit = guardian()
-		unit:setPriority("support")
-
-		assert.are.same({ "revive", "heal" }, unit:getTactics():getActions())
-		assert.is_true(unit:getTactics():isSupporting())
-	end)
-
-	it("saves before fighting with the objective", function()
-		local unit = guardian()
-		unit:setPriority("objective")
-
-		assert.are.same({ "save", "attack" }, unit:getTactics():getActions())
-		assert.is_false(unit:getTactics():isSupporting())
 	end)
 end)

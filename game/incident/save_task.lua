@@ -4,6 +4,7 @@ local class = require("core.class")
 ---@class SaveTask
 ---@field _saver Unit
 ---@field _civilian Civilian?
+---@field _ordered boolean Whether the player asked for it
 local SaveTask = class()
 
 ---@param saver Unit
@@ -15,11 +16,13 @@ end
 --- Changing civilian loses the save under way. Taking the same one again does not.
 ---@param self SaveTask
 ---@param civilian Civilian?
-function SaveTask:take(civilian)
+---@param ordered boolean? Whether the player asked for it
+function SaveTask:take(civilian, ordered)
 	if civilian ~= self._civilian then
 		self:drop()
 		self._civilian = civilian
 	end
+	self._ordered = ordered == true
 end
 
 ---@param self SaveTask
@@ -28,6 +31,12 @@ function SaveTask:drop()
 		self._civilian:release(self._saver)
 		self._civilian = nil
 	end
+end
+
+---@param self SaveTask
+---@return boolean
+function SaveTask:isOrdered()
+	return self:get() ~= nil and self._ordered
 end
 
 --- The civilian, until they are saved

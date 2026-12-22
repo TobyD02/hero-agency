@@ -1,15 +1,36 @@
 local class = require("core.class")
+local Button = require("core.ui.button")
 local HeroPanel = require("game.incident.hero_panel")
-local PriorityBar = require("game.incident.priority_bar")
+local look = require("game.config.look")
+local PriorityGrid = require("game.incident.priority_grid")
+local Rect = require("core.math.rect")
 
---- The controls for what the heroes do, in UI coordinates: the priority bar along the bottom, and
---- a panel for each hero down the side
+--- The controls for what the heroes do, in UI coordinates: a panel for each hero down the side, and
+--- the priority grid with the button at the bottom that opens it
 ---@class Controls
 ---@field _incident Incident
----@field _priorityBar PriorityBar
+---@field _gridButton Button
+---@field _grid PriorityGrid
+---@field _gridOpen boolean
 ---@field _heroPanel HeroPanel
 ---@field _portraits table<Unit, Sprite>
 local Controls = class()
+
+local BUTTON_WIDTH = 130
+local BUTTON_HEIGHT = 40
+local BOTTOM_GAP = 16
+
+--- Places everything by the window's size, keeping the grid open or closed
+---@param self Controls
+---@param windowWidth number
+---@param windowHeight number
+function Controls:resize(windowWidth, windowHeight)
+	local top = windowHeight - BUTTON_HEIGHT - BOTTOM_GAP
+	local bounds = Rect.new((windowWidth - BUTTON_WIDTH) / 2, top, BUTTON_WIDTH, BUTTON_HEIGHT)
+	self._gridButton = Button.new(bounds, "Priorities", look.buttonColours)
+	self._grid = PriorityGrid.new(windowWidth, windowHeight, #self._incident:getHeroes())
+	self._heroPanel = HeroPanel.new(windowWidth)
+end
 
 ---@param incident Incident
 ---@param windowWidth number
@@ -17,13 +38,27 @@ local Controls = class()
 ---@param portraits table<Unit, Sprite> Each hero's, drawn at the size they have in their panel
 ---@return Controls
 function Controls.new(incident, windowWidth, windowHeight, portraits)
-	local self = setmetatable({
-		_incident = incident,
-		_priorityBar = PriorityBar.new(windowWidth, windowHeight),
-		_heroPanel = HeroPanel.new(windowWidth),
-		_portraits = portraits,
-	}, Controls)
+	local self = setmetatable({ _incident = incident, _gridOpen = false, _portraits = portraits }, Controls)
+	self:resize(windowWidth, windowHeight)
 	return self --[[@as Controls]]
+end
+
+---@param self Controls
+---@return boolean
+function Controls:isGridOpen()
+	return self._gridOpen
+end
+
+--- Opens or closes the priority grid. Time is stopped while it is open, unless the player starts it
+--- again.
+---@param self Controls
+function Controls:toggleGrid()
+	self._gridOpen = not self._gridOpen
+	if self._gridOpen then
+		self._incident:holdTime()
+	else
+		self._incident:releaseTime()
+	end
 end
 
 --- Whether the point is on a control, so that a click there is not one on the world
@@ -32,53 +67,69 @@ end
 ---@param y number
 ---@return boolean
 function Controls:covers(x, y)
-	return self._priorityBar:covers(x, y) or self._heroPanel:covers(#self._incident:getHeroes(), x, y)
+	return self._gridButton:contains(x, y)
+		or (self._gridOpen and self._grid:covers(x, y))
+		or self._heroPanel:covers(#self._incident:getHeroes(), x, y)
 end
 
 --- Does what the control at the point is for. Anywhere on a hero's panel but its abilities selects
---- the hero, or with `add` adds them to those selected, or takes them out if they were.
+--- the hero, or with `add` adds them to those selected, or takes them out if they were. On the grid,
+--- `add` changes a priority the other way.
 ---@param self Controls
 ---@param x number
 ---@param y number
----@param add boolean? Whether the click adds to the selection
+---@param add boolean? Whether the click was a shift click
 ---@return boolean used Whether there was one
 function Controls:click(x, y, add)
-	local hit = self._heroPanel:hitAt(self._incident:getHeroes(), x, y)
-	if hit then
-		if hit.ability then
-			self._incident:chooseAbility(hit.hero, hit.ability.id)
-		elseif not hit.hero:isAlive() then
+	-- The grid is drawn over everything else, so it comes first
+	if self._gridOpen and self._grid:covers(x, y) then
+		local cell = self._grid:cellAt(x, y)
+		if not cell then
 			return false
-		elseif add then
-			self._incident:toggleSelected(hit.hero)
-		else
-			self._incident:select(hit.hero)
 		end
+		local hero = self._incident:getHeroes()[cell.row] --[[@as Unit]]
+		local priority = PriorityGrid.next(hero:getTactics():get(cell.action), add)
+		self._incident:setActionPriority(hero, cell.action, priority)
 		return true
 	end
 
-	local priority = self._priorityBar:priorityAt(x, y)
-	if priority then
-		self._incident:setPriority(priority)
+	if self._gridButton:contains(x, y) then
+		self:toggleGrid()
 		return true
 	end
 
-	return false
+	local hit = self._heroPanel:hitAt(self._incident:getHeroes(), x, y)
+	if not hit then
+		return false
+	end
+	if hit.ability then
+		self._incident:chooseAbility(hit.hero, hit.ability.id)
+	elseif not hit.hero:isAlive() then
+		return false
+	elseif add then
+		self._incident:toggleSelected(hit.hero)
+	else
+		self._incident:select(hit.hero)
+	end
+	return true
 end
 
 ---@param self Controls
----@param keys table<UnitPriority, string> The name of the input for each priority
+---@param gridKey string? The name of the input that opens the grid
 ---@param mouseX number
 ---@param mouseY number
-function Controls:draw(keys, mouseX, mouseY)
-	local counts, available = self._incident:countSelectedPriorities(), self._incident:availableSelectedPriorities()
-	self._priorityBar:draw(counts, available, keys, mouseX, mouseY)
-
+function Controls:draw(gridKey, mouseX, mouseY)
 	local selected = {}
 	for _, hero in ipairs(self._incident:getSelected()) do
 		selected[hero] = true
 	end
 	self._heroPanel:draw(self._incident:getHeroes(), selected, self._portraits, mouseX, mouseY)
+
+	self._gridButton:setLabel(gridKey and gridKey .. ": Priorities" or "Priorities")
+	self._gridButton:draw(self._gridOpen or self._gridButton:contains(mouseX, mouseY))
+	if self._gridOpen then
+		self._grid:draw(self._incident:getHeroes(), mouseX, mouseY)
+	end
 end
 
 return Controls

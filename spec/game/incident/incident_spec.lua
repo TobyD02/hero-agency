@@ -11,7 +11,9 @@ local UnitSetup = require("game.incident.unit_setup")
 ---@return Incident
 local function newIncident(rows)
 	local layout = Layout.new(rows)
-	return Incident.new(layout, testHeroes.squad(#layout:getStarts()), "combat", nil, testHeroes.noLuck)
+	local incident = Incident.new(layout, testHeroes.squad(#layout:getStarts()), "combat", nil, testHeroes.noLuck)
+	testHeroes.set(incident:getHeroes(), "fight")
+	return incident
 end
 
 describe("Incident", function()
@@ -121,7 +123,7 @@ describe("Incident combat", function()
 		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
 		local villain = incident:getVillains()[1]
 		friend:takeDamage(50)
-		healer:setPriority("support")
+		testHeroes.set({ healer }, "support")
 		villain:takeDamage(villain:getMaxHealth())
 
 		run(incident, 2)
@@ -191,7 +193,7 @@ describe("Incident combat", function()
 	it("heals whoever it passes under a move order, without stopping", function()
 		local incident = newIncident({ "@@.....", ".......", "......v" })
 		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
-		healer:setPriority("support")
+		testHeroes.set({ healer }, "support")
 		friend:takeDamage(50)
 		incident:select(healer)
 		incident:orderMove(Vec2.new(1, 3))
@@ -205,7 +207,7 @@ describe("Incident combat", function()
 	it("blocks under a move order", function()
 		local incident = newIncident({ "v@....." })
 		local hero = incident:getHeroes()[1]
-		incident:chooseAbility(hero, "guard")
+		incident:setActionPriority(hero, "block", 1)
 		incident:orderMove(Vec2.new(7, 1))
 
 		incident:update(0.05)
@@ -283,17 +285,6 @@ describe("Incident group orders", function()
 		assert.are.equal(0, #incident:getSelected())
 	end)
 
-	it("counts what the selected heroes are doing", function()
-		local heroes = incident:getHeroes()
-		heroes[2]:setPriority("support")
-		incident:toggleSelectAll()
-
-		assert.are.same({ fight = #heroes - 1, support = 1 }, incident:countSelectedPriorities())
-
-		incident:clearSelection()
-		assert.are.same({}, incident:countSelectedPriorities())
-	end)
-
 	it("sets every selected hero on the same villain", function()
 		incident = newIncident({ "@....v", "@....." })
 		incident:selectWithin(0, 0, 2, 3)
@@ -342,15 +333,27 @@ describe("Incident set up", function()
 		local layout = Layout.new({ "@@..........v" })
 		local incident = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck)
 		local healer = incident:getHeroes()[1]
-		healer:setPriority("support")
-		incident:chooseAbility(healer, "guard")
+		incident:setActionPriority(healer, "attack", nil)
+		incident:setActionPriority(healer, "block", 4)
+		incident:chooseAbility(healer, "basic_strike")
 		incident:chooseAbility(healer, "first_aid")
 		incident:storeHeroes()
 
 		local after = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck):getHeroes()
 
-		assert.are.same({ priority = "support", fight = "guard", support = "first_aid" }, UnitSetup.of(after[1]))
-		assert.are.same({ priority = "fight", fight = "punch", support = "field_medicine" }, UnitSetup.of(after[2]))
+		local changed = { revive = 1, heal = 2, block = 4, save = 2 }
+		assert.are.same({ priorities = changed, attack = "basic_strike", block = "guard", support = "first_aid" }, UnitSetup.of(after[1]))
+		local usual = { revive = 1, heal = 2, attack = 3, save = 2 }
+		assert.are.same({ priorities = usual, attack = "punch", block = "guard", support = "field_medicine" }, UnitSetup.of(after[2]))
+	end)
+
+	it("keeps the chosen attack of a hero saved before there were priorities for each action", function()
+		local hero = newIncident({ "@" }):getHeroes()[1]
+
+		UnitSetup.apply(hero, { priority = "support", fight = "guard", attack = "basic_strike" })
+
+		assert.are.equal("basic_strike", UnitSetup.of(hero).attack)
+		assert.are.same({ attack = 3 }, UnitSetup.of(hero).priorities)
 	end)
 end)
 
@@ -371,19 +374,19 @@ describe("Incident priorities", function()
 		---@type AbilityId[]
 		local abilities = { "basic_strike", "guard", "first_aid", unpack(extra) }
 		local squad = Squad.new({ testHeroes.profile(nil, abilities) })
-		return Incident.new(Layout.new(rows), squad, "combat", nil, testHeroes.noLuck)
+		local incident = Incident.new(Layout.new(rows), squad, "combat", nil, testHeroes.noLuck)
+		testHeroes.set(incident:getHeroes(), "fight")
+		return incident
 	end
 
-	it("applies the chosen priority to every selected hero", function()
-		local incident = newIncident({ "@....", "@....", "@...." })
-		incident:selectWithin(0, 0, 2, 2)
+	it("changes the priority of the hero it is given, selected or not", function()
+		local incident = newIncident({ "@....", "@...." })
+		local first, second = incident:getHeroes()[1], incident:getHeroes()[2]
 
-		incident:setPriority("support")
+		incident:setActionPriority(second, "heal", 2)
 
-		local heroes = incident:getHeroes()
-		assert.are.equal("support", heroes[1]:getPriority())
-		assert.are.equal("support", heroes[2]:getPriority())
-		assert.are.equal("fight", heroes[3]:getPriority())
+		assert.are.equal(2, second:getTactics():get("heal"))
+		assert.is_nil(first:getTactics():get("heal"))
 	end)
 
 	it("changes the ability of the hero it is given, selected or not", function()
@@ -391,58 +394,126 @@ describe("Incident priorities", function()
 		local first, second = incident:getHeroes()[1], incident:getHeroes()[2]
 
 		incident:chooseAbility(second, "guard")
-		assert.are.equal("guard", second:getLoadout():getActive("fight").id)
-		assert.are.equal("punch", first:getLoadout():getActive("fight").id)
+		assert.are.equal("guard", second:getLoadout():getActive("block").id)
+		assert.are.equal("punch", first:getLoadout():getActive("attack").id)
 	end)
 
-	it("has a hero fighting with a block close in and deal no damage", function()
+	it("has a hero with only block stand their ground and deal no damage", function()
 		local incident = newIncident({ "@...v" })
-		incident:chooseAbility(incident:getHeroes()[1], "guard")
+		local hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
+		hero:getTactics():setAll({ block = 1 })
 
 		run(incident, 3)
 
-		local hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
 		assert.are.equal(50, villain:getHealth())
-		assert.is_true(hero:getPosition():xy() > 1)
+		assert.are.same(Vec2.new(1, 1), hero:getPosition())
+		assert.is_true(hero:isGuarding())
 	end)
+
+	--- A hero next to a villain, after some seconds in which hits land only on the unguarded
+	---@param priorities ActionPriorities
+	---@param seconds number
+	---@return Unit hero
+	---@return Unit villain
+	---@return CombatEvent[] events
+	local function duel(priorities, seconds)
+		local incident = Incident.new(Layout.new({ "@v" }), testHeroes.squad(1), "combat", nil, function()
+			return 0.2
+		end)
+		local hero = incident:getHeroes()[1]
+		hero:getTactics():setAll(priorities)
+		run(incident, seconds)
+		return hero, incident:getVillains()[1], incident:takeCombatEvents()
+	end
 
 	it("lets a guarding hero avoid hits that would otherwise land", function()
-		---@param ability AbilityId
-		---@return number health
-		local function healthAfter(ability)
-			local layout = Layout.new({ "@v" })
-			local incident = Incident.new(layout, testHeroes.squad(1), "combat", nil, function()
-				return 0.2
-			end)
-			incident:chooseAbility(incident:getHeroes()[1], ability)
-			run(incident, 2)
-			return incident:getHeroes()[1]:getHealth()
-		end
-
-		assert.are.equal(100, healthAfter("guard"))
-		assert.is_true(healthAfter("punch") < 100)
+		assert.are.equal(100, duel({ block = 1 }, 2):getHealth())
+		assert.is_true(duel({ attack = 1 }, 2):getHealth() < 100)
 	end)
 
-	it("goes back to an attack when ordered to attack", function()
+	it("attacks at full rate and guards in between with block and attack level", function()
+		local hero, villain = duel({ block = 3, attack = 3 }, 2)
+		local _, attacked = duel({ attack = 3 }, 2)
+
+		assert.are.equal(100, hero:getHealth())
+		assert.are.equal(attacked:getHealth(), villain:getHealth())
+		assert.is_true(villain:getHealth() < 50)
+	end)
+
+	it("blocks rather than attacks with block ranked higher, until it can't pay for it", function()
+		local _, villain = duel({ block = 2, attack = 3 }, 2)
+		assert.are.equal(50, villain:getHealth())
+
+		local incident = newIncident({ "@v" })
+		local hero = incident:getHeroes()[1]
+		hero:getTactics():setAll({ block = 2, attack = 3 })
+		hero:getEnergy():getPool("stamina"):set(0)
+		incident:update(0.05)
+		assert.are.equal("attack", hero:getDoing())
+	end)
+
+	it("takes a block on the move without striking", function()
+		local incident = newIncident({ "v@....." })
+		incident:getHeroes()[1]:getTactics():setAll({ block = 1 })
+		incident:orderMove(Vec2.new(7, 1))
+
+		incident:update(0.05)
+
+		assert.are.equal(50, incident:getVillains()[1]:getHealth())
+	end)
+
+	it("never blocks with attack ranked higher", function()
+		local _, _, events = duel({ block = 3, attack = 2 }, 2)
+
+		for _, event in ipairs(events) do
+			assert.are_not.equal("blocked", event.kind)
+		end
+	end)
+
+	it("attacks on an order, whatever the priorities, and keeps them", function()
 		local incident = newIncident({ "@...v" })
 		local hero = incident:getHeroes()[1]
-		incident:chooseAbility(hero, "guard")
-		incident:setPriority("support")
+		hero:getTactics():setAll({ heal = 1 })
 
 		incident:orderAttack(incident:getVillains()[1])
+		run(incident, 2)
 
-		assert.are.equal("fight", hero:getPriority())
-		assert.are.equal("punch", hero:getLoadout():getActive("fight").id)
+		assert.is_true(incident:getVillains()[1]:getHealth() < 50)
+		assert.are.same({ heal = 1 }, hero:getTactics():getAll())
+	end)
+
+	it("drops an attack order when the priorities change", function()
+		local incident = newIncident({ "@...v" })
+		local hero = incident:getHeroes()[1]
+		incident:orderAttack(incident:getVillains()[1])
+
+		incident:setActionPriority(hero, "attack", 2)
+
+		assert.is_nil(hero:getOrderedTarget())
+	end)
+
+	it("leaves a friend who is only scratched, and sees one who is hurt through to full health", function()
+		local incident = newIncident({ "@@" })
+		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
+		testHeroes.set({ healer }, "support")
+
+		friend:takeDamage(20)
+		run(incident, 1)
+		assert.are.equal(80, friend:getHealth())
+
+		friend:takeDamage(20)
+		run(incident, 6)
+		assert.are.equal(100, friend:getHealth())
 	end)
 
 	it("keeps the priority through a move order", function()
 		local incident = newIncident({ "@...." })
-		incident:setPriority("support")
+		testHeroes.set(incident:getHeroes(), "support")
 
 		incident:orderMove(Vec2.new(4, 1))
 		run(incident, 2)
 
-		assert.are.equal("support", incident:getHeroes()[1]:getPriority())
+		assert.are.same({ revive = 1, heal = 2 }, incident:getHeroes()[1]:getTactics():getAll())
 		assert.are.same(Vec2.new(4, 1), incident:getHeroes()[1]:getPosition())
 	end)
 
@@ -450,7 +521,7 @@ describe("Incident priorities", function()
 		local incident = newIncident({ "@...@" })
 		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
 		friend:takeDamage(50)
-		incident:setPriority("support")
+		testHeroes.set({ healer }, "support")
 
 		run(incident, 2)
 
@@ -461,10 +532,10 @@ describe("Incident priorities", function()
 	it("heals themselves, no further than full health", function()
 		local incident = newIncident({ "@...." })
 		local hero = incident:getHeroes()[1]
-		hero:takeDamage(10)
-		incident:setPriority("support")
+		hero:takeDamage(40)
+		testHeroes.set({ hero }, "support")
 
-		run(incident, 3)
+		run(incident, 6)
 
 		assert.are.equal(100, hero:getHealth())
 	end)
@@ -473,7 +544,7 @@ describe("Incident priorities", function()
 		local incident = newIncident({ "@@..." })
 		local friend = incident:getHeroes()[2]
 		friend:takeDamage(200)
-		incident:setPriority("support")
+		testHeroes.set({ incident:getHeroes()[1] }, "support")
 
 		run(incident, 2)
 		assert.are.equal(0, friend:getHealth())
@@ -499,21 +570,22 @@ describe("Incident priorities", function()
 		local incident = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck)
 		local friend = incident:getHeroes()[2]
 		friend:takeDamage(200)
-		incident:setPriority("support")
+		testHeroes.set({ incident:getHeroes()[1] }, "support")
+		testHeroes.set({ friend }, "fight")
 
 		run(incident, 10)
 
 		assert.are.equal(1, friend:getHealth())
 	end)
 
-	it("cannot support without a support ability", function()
+	it("has no means to heal without a support ability", function()
 		local squad = Squad.new({ testHeroes.profile(nil, { "basic_strike" }) })
 		local incident = Incident.new(Layout.new({ "@...." }), squad, "combat", nil, testHeroes.noLuck)
+		local tactics = incident:getHeroes()[1]:getTactics()
 
-		incident:setPriority("support")
-
-		assert.are.equal("fight", incident:getHeroes()[1]:getPriority())
-		assert.are.same({ fight = true }, incident:availableSelectedPriorities())
+		assert.is_false(tactics:isOpen("heal"))
+		assert.is_false(tactics:lists("heal"))
+		assert.is_true(tactics:isOpen("save"))
 	end)
 
 	it("stays with one patient rather than going back and forth", function()
@@ -521,7 +593,7 @@ describe("Incident priorities", function()
 		local heroes = incident:getHeroes()
 		heroes[1]:takeDamage(40)
 		heroes[3]:takeDamage(40)
-		heroes[2]:setPriority("support")
+		testHeroes.set({ heroes[2] }, "support")
 
 		run(incident, 1)
 
@@ -532,8 +604,7 @@ describe("Incident priorities", function()
 	it("follows a friend who is not supporting when nobody needs help", function()
 		local incident = newIncident({ "@@.....@" })
 		local heroes = incident:getHeroes()
-		incident:selectWithin(0, 0, 2, 2)
-		incident:setPriority("support")
+		testHeroes.set({ heroes[1], heroes[2] }, "support")
 
 		run(incident, 2)
 
@@ -545,11 +616,9 @@ describe("Incident priorities", function()
 		assert.are.same({ Vec2.new(6, 1), Vec2.new(7, 1) }, tiles)
 	end)
 
-	it("saves civilians by itself when that is the priority", function()
+	it("saves civilians by itself when saving is on", function()
 		local incident = Incident.new(Layout.new({ "@.c..c" }), testHeroes.squad(1), "rescue", 60, testHeroes.noLuck)
-		assert.is_true(incident:availableSelectedPriorities().objective)
 
-		incident:setPriority("objective")
 		run(incident, 12)
 
 		assert.are.equal("won", incident:getOutcome())
@@ -558,22 +627,41 @@ describe("Incident priorities", function()
 
 	it("shares civilians out between heroes saving them", function()
 		local incident = Incident.new(Layout.new({ "@.c.....c.@" }), testHeroes.squad(2), "rescue", 60, testHeroes.noLuck)
-		incident:toggleSelectAll()
 
-		incident:setPriority("objective")
 		run(incident, 6)
 
 		assert.are.equal("won", incident:getOutcome())
 	end)
 
-	it("fights when the objective is the priority and there is nobody to save", function()
+	it("fights with saving on and nobody to save", function()
 		local incident = withAbilities({ "@v" }, {})
-		assert.is_nil(incident:availableSelectedPriorities().objective)
+		testHeroes.set(incident:getHeroes(), "objective")
 
-		incident:setPriority("objective")
 		run(incident, 1)
 
 		assert.is_true(incident:getVillains()[1]:getHealth() < 50)
+	end)
+
+	it("lets go of a civilian it chose to revive a friend, but not of one it was sent to", function()
+		---@param ordered boolean
+		---@return number progress
+		local function progressAfterFriendFalls(ordered)
+			local incident = Incident.new(Layout.new({ "@c.@" }), testHeroes.squad(2), "rescue", 60, testHeroes.noLuck)
+			local saver, friend = incident:getHeroes()[1], incident:getHeroes()[2]
+			testHeroes.set({ friend }, "fight")
+			local civilian = incident:getCivilians()[1]
+			if ordered then
+				incident:orderSave(civilian)
+			end
+			run(incident, 1)
+			friend:takeDamage(200)
+			run(incident, 1)
+			assert.are.equal(ordered and "save" or "revive", saver:getDoing())
+			return civilian:getProgress()
+		end
+
+		assert.are.equal(0, progressAfterFriendFalls(false))
+		assert.is_true(progressAfterFriendFalls(true) > 0.4)
 	end)
 end)
 
@@ -591,6 +679,7 @@ describe("Incident rescue", function()
 	local function start(rows)
 		local layout = Layout.new(rows)
 		incident = Incident.new(layout, testHeroes.squad(#layout:getStarts()), "rescue", 60, testHeroes.noLuck)
+		testHeroes.set(incident:getHeroes(), "fight")
 		hero = incident:getHeroes()[1]
 		civilian = incident:getCivilians()[1]
 	end
@@ -942,7 +1031,10 @@ describe("Incident with people in the way", function()
 	---@return Incident
 	local function corridor(row)
 		local layout = Layout.new({ row })
-		return Incident.new(layout, testHeroes.squad(#layout:getStarts()), "rescue", 1000, testHeroes.noLuck)
+		local incident = Incident.new(layout, testHeroes.squad(#layout:getStarts()), "rescue", 1000, testHeroes.noLuck)
+		testHeroes.set(incident:getHeroes(), "fight")
+		testHeroes.set({ incident:getHeroes()[1] }, "objective")
+		return incident
 	end
 
 	---@param incident Incident
@@ -955,7 +1047,6 @@ describe("Incident with people in the way", function()
 
 	it("walks a hero past another to reach a civilian", function()
 		local incident = corridor("@@...c")
-		incident:setPriority("objective")
 
 		run(incident, 8)
 
@@ -965,7 +1056,6 @@ describe("Incident with people in the way", function()
 
 	it("has a hero attack a villain that is in the only way, then carry on", function()
 		local incident = corridor("@.v..c")
-		incident:setPriority("objective")
 
 		run(incident, 30)
 
