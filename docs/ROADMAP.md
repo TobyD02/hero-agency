@@ -122,11 +122,12 @@ starts with.
 | 13 | **Targeting and taunt** (done) | Villains act by a list too and choose whom to attack by more than distance. Everyone has a basic taunt, and there are stronger ones. A character going to treat a friend picks the side away from the attackers. |
 | 14 | **Roles** (done) | Tank, DPS and healer set a character's default list from their stats and abilities. Villain types use them. |
 | 15 | **Buffs** (done) | Abilities that raise a friend's stat for a time, used by the support action, and healers buff those without one. |
-| 16 | **Villain teams** | Villains are generated with names, stats and abilities much as heroes are, and arrive in teams of 1 to 5. |
-| 17 | **Sight** | Each team sees by shared line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |
-| 18 | **Explore** | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
-| 19 | **Stealth** | Stealth and perception are derived from stats for everyone, a character can explore without being seen, and there is a scout role. |
-| 20 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
+| 16 | **Cooldowns** | Every ability has a cooldown, in place of the time between attacks, and its icon on the hero panel greys out and is uncovered in a circular sweep. |
+| 17 | **Villain teams** | Villains are generated with names, stats and abilities much as heroes are, and arrive in teams of 1 to 5. |
+| 18 | **Sight** | Each team sees by shared line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |
+| 19 | **Explore** | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
+| 20 | **Stealth** | Stealth and perception are derived from stats for everyone, a character can explore without being seen, and there is a scout role. |
+| 21 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
 
 **Mocked in milestone 6**, to fill in later:
 
@@ -185,7 +186,7 @@ specific names of their own in place of those three, the same for heroes and vil
 
 ### Exploration and stealth
 
-Scouting ahead becomes part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 16 to 19 of
+Scouting ahead becomes part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 17 to 20 of
 the plan, before Tuning, as sight changes how every incident plays.
 
 - Villain teams come first: villains have fixed numbers now, and need stats and abilities for the
