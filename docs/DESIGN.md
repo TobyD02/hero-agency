@@ -111,7 +111,8 @@ relationships.
 
 ### Stats and traits
 
-Six core stats in the style of D&D. There are no others: everything else is derived from them.
+Six core stats in the style of D&D. There are no others for what someone can do: everything else is
+derived from them. What they are like is their personality, below. The stats may be rethought later.
 Traits are what someone is like, good or bad, such as refusing to kill.
 
 | Stat | Used for |
@@ -125,6 +126,16 @@ Traits are what someone is like, good or bad, such as refusing to kill.
 
 A person panics when their nerve fails, which Wisdom and level resist. They are not out of the player's control, but fail more
 often or take longer at whatever they are doing. Heroes never disobey an order.
+
+### Personality (later)
+
+Each character has a personality profile, apart from their stats, with values such as morality, grit,
+principles and psychopathy. Which values there are is not settled.
+
+- It may open and close actions in their priority list (Tactics), past a threshold.
+- To decide: which values there are and their ranges, how they change, how they relate to traits,
+  and whether the player sees them.
+- `CAMPAIGN.md` plans morality as a person's `alignment`, which is not built yet.
 
 ### Avoiding hits
 
@@ -259,12 +270,9 @@ Villains can have the same roles.
 ### Which actions are open
 
 - An action needs the means to do it, so taunting needs a taunt ability.
-- Later, what someone is like, such as their morality or psychopathy, opens some actions past a
+- Later, their personality (above), such as morality or psychopathy, opens some actions past a
   threshold and closes others below it. A far enough psychopath could be given a priority for
   attacking civilians, which would not show for most heroes.
-
-*Proposed:* these are values of personality, kept apart from the six stats, which stay the only ones
-(Stats and traits). Morality is already saved, as a person's alignment.
 
 ### To decide
 
