@@ -57,10 +57,10 @@ function MapPanel:setBounds(bounds)
 	self._bounds = bounds
 	local x, y, width, height = bounds:getValues()
 	local availableWidth = width - MAP_MARGIN * 2
-	local availableHeight = height - MAP_MARGIN * 2
+	local availableHeight = height - PanelFrame.TITLE_HEIGHT - MAP_MARGIN
 	self._scale = math.min(availableWidth / self._area.width, availableHeight / self._area.height)
 	self._left = x + (width - self._area.width * self._scale) / 2
-	self._top = y + (height - self._area.height * self._scale) / 2
+	self._top = y + PanelFrame.TITLE_HEIGHT + (availableHeight - self._area.height * self._scale) / 2
 end
 
 ---@param self MapPanel
