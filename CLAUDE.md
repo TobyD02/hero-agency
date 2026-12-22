@@ -55,5 +55,5 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 - Milestone 10, Growth, is merged. It bumped the save version, so an old campaign starts again.
 - Unconfirmed in play: levelling, its pace and the hero screen, call pace and injuries, Focus refills, team screens, zoom.
-- Next: plan Roles and tactics into milestones with the user (`docs/DESIGN.md`, Tactics and Personality; `docs/ROADMAP.md`).
+- Next: milestone 11, Priority list (`docs/ROADMAP.md`, The plan; `docs/DESIGN.md`, Tactics).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

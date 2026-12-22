@@ -247,6 +247,13 @@ action.
 
 - Each action is off, or has a priority from 1 (highest) to 4 (lowest). A character does the highest
   priority action that has something to do, so "heal" is passed over while nobody is hurt.
+- The actions to start with are revive, heal, buff, taunt, block, attack and save civilians.
+- Of two actions with the same number, the one further left goes first, as in RimWorld. Block and
+  attack are the exception: with the same number, the character takes turns at them.
+- Block is its own action. It has something to do while an enemy is next to the character, so ranked
+  above attack it stops them attacking until they can't pay for it.
+- Each action that uses an ability has one, which the player chooses on the hero panel.
+- How hurt someone is before they are healed, and numbers like it, are set in config.
 - Every character has the same kind of list, whichever side they are on. Heroes and villains differ
   in their settings and in which actions are open to them, not in how they work.
 - Saving civilians is an action like any other, placed wherever the player puts it.
@@ -262,8 +269,8 @@ starts with taking aggro and blocking high.
 | Role | By default |
 | --- | --- |
 | **Tank** | Draws enemies to them, then blocks. Attacks slowly. |
-| **Damage** | Hits hard and often, and does not push on alone. Often frail. |
-| **Support** | Heals the badly hurt, then buffs those without a buff, stays off the front, and otherwise makes cheap attacks. |
+| **Damage** | Hits hard and often. Often frail. |
+| **Support** | Heals the badly hurt, then buffs those without a buff, and otherwise makes cheap attacks. |
 
 Villains can have the same roles.
 
@@ -274,17 +281,11 @@ Villains can have the same roles.
   threshold and closes others below it. A far enough psychopath could be given a priority for
   attacking civilians, which would not show for most heroes.
 
-### To decide
+### Position
 
-- The actions to start with. *Proposed:* revive, heal, buff, taunt, block, attack and save civilians.
-- Which of two actions with the same number goes first. *Proposed:* the one further left, as in
-  RimWorld.
-- Which ability an action uses. *Proposed:* the best the character can pay for, unless the player
-  fixes one.
-- How holding back (staying off the front, not pushing on alone) is set: as actions, or as a setting
-  beside the list.
-- Numbers inside an action, such as how hurt someone is before they are healed, and whether the
-  player sets them.
+There is no setting for holding back: the player moves a character who should. A tank keeps enemies
+off the others by drawing them, and a character going to treat a friend picks the side of them away
+from the attackers.
 
 ## Hero panel
 
