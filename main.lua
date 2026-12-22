@@ -85,7 +85,7 @@ end
 
 local showAgency
 
---- Plays the mission of a call, then jumps the agency's clock past it
+--- Plays the mission of a call. The agency's clock stands still meanwhile.
 ---@param callId integer
 local function startMission(callId)
 	local agency = campaign:getAgency()
@@ -105,14 +105,8 @@ local function startMission(callId)
 	end
 	Log.info("Mission started", { seed = call.seed, difficulty = call.difficulty, squadSize = #profiles })
 
-	---@param stopsPlayed integer
-	local function endMission(stopsPlayed)
-		agency:passTime(stopsPlayed * config.minutesPerStop)
-		saveCampaign()
-	end
-
 	local squad = Squad.new(profiles)
-	MissionFlow.new(sceneManager, plan, call.seed, squad, Scorer.new(), audio, endMission, showAgency):begin()
+	MissionFlow.new(sceneManager, plan, call.seed, squad, Scorer.new(), audio, saveCampaign, showAgency):begin()
 end
 
 --- The agency is where the game starts and where a mission returns to

@@ -118,8 +118,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   makes a call (difficulty by weight, a kind of that difficulty from `content/calls.lua`, a seed for
   its mission, a random spot inside the land polygons, a lifetime from its difficulty) and the wait to the next. The agency keeps its own random stream, saved with it, so a
   reload carries on with the same calls. A game loaded mid-clock starts paused. `answerCall` takes a
-  call off the map, and `passTime` jumps the clock past a mission: everything due in that time
-  happens, nothing stops the clock, and the notice counts the calls that expired and arrived.
+  call off the map. No time passes during a mission.
   Calls in an older save that have no kind or seed are dropped. `GameTime` words
   times, and `CallColour` gives a call's colour from the share of its time left. The rest draw:
   `MapPanel` (the map and its dots, and which dot is under a point), `ClockBar` (time, speed
@@ -129,8 +128,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   the map, squad and scorer, so progress, health and score survive the switch. A mission of a single
   incident goes straight to it, with no map. A supply stop restores the squad and has no incident.
   The summary follows the last stop, or any incident that leaves the squad down, and the mission has
-  failed if the squad is down or its single incident was lost. It reports the stops played as the
-  mission ends, from which `main.lua` moves the agency's clock on.
+  failed if the squad is down or its single incident was lost. It tells `main.lua` as the mission
+  ends, which saves the campaign.
 - Sounds: `main.lua` makes one `Audio`, starts the music and passes it through `MissionFlow` to the
   scenes, which play a click for their buttons. In an incident, `IncidentSounds` compares health,
   saved civilians and the outcome with what it last saw, and plays what has changed, so the rules

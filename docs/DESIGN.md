@@ -278,9 +278,7 @@ The agency is about watching over an area, which grows from a neighbourhood to a
 - Calls come in every so often, with a difficulty from 1 to 5. A harder one is a longer mission,
   from a single incident up to a master plan, and stays open longer: a mugging for hours, a bank
   heist for about a day.
-- Starting a mission stops the clock, which then jumps forward by the mission's length: an hour for
-  each stop played. Other calls expire and arrive as usual in that time, and the player is told how
-  many once they are back.
+- Starting a mission stops the clock, and for now no time passes during it.
 - A call says what it is before it is answered, and a single incident also says whether it is combat
   or a rescue.
 - A call that is ignored lowers Hope, by less than a failed mission does.

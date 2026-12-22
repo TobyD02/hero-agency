@@ -4,8 +4,6 @@
 ---@class AgencyNotice What the player is told of an event
 ---@field kind string
 ---@field callId integer?
----@field arrived integer? Calls that came in during a mission
----@field expired integer? Calls that ran out during a mission
 
 ---@class EventKind
 ---@field pauses boolean Whether the clock stops for it, when it gives a notice

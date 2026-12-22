@@ -216,32 +216,6 @@ function Agency:_fire(event)
 	return notice
 end
 
---- Jumps the clock forward, as a mission does. Everything falls due as usual but nothing stops the
---- clock, which is left paused, with a notice counting the calls that expired and arrived.
----@param self Agency
----@param minutes number
-function Agency:passTime(minutes)
-	self._clock:setSpeed(0)
-	local target = self._clock:getTime() + minutes
-	local counts = { call_arrives = 0, call_expires = 0 }
-
-	local next = self._schedule:peek()
-	while next and next.at <= target do
-		self._clock:advance(math.max(0, next.at - self._clock:getTime()))
-		self._schedule:pop()
-		local notice = self:_fire(next)
-		if notice then
-			counts[notice.kind] = (counts[notice.kind] or 0) + 1
-		end
-		next = self._schedule:peek()
-	end
-
-	self._clock:advance(target - self._clock:getTime())
-	self._data.time = self._clock:getTime()
-	self._notice = { kind = "mission_over", arrived = counts.call_arrives, expired = counts.call_expires }
-	Log.info("Time passed", { minutes = minutes, arrived = counts.call_arrives, expired = counts.call_expires })
-end
-
 --- Lets real time pass. Events fall due at their own moment, and one that pauses the clock
 --- stops it there, dropping the rest of the time.
 ---@param self Agency

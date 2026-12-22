@@ -14,9 +14,8 @@ local SummaryScene = require("game.scenes.summary_scene")
 ---@field _squad Squad
 ---@field _scorer Scorer
 ---@field _audio Audio
----@field _onMissionEnd fun(stopsPlayed: integer)
+---@field _onMissionEnd fun()
 ---@field _onMissionDone fun()
----@field _stopsPlayed integer Supply stops included
 local MissionFlow = class()
 
 ---@param sceneManager SceneManager
@@ -25,7 +24,7 @@ local MissionFlow = class()
 ---@param squad Squad
 ---@param scorer Scorer
 ---@param audio Audio
----@param onMissionEnd fun(stopsPlayed: integer) Called as the mission ends, before its summary
+---@param onMissionEnd fun() Called as the mission ends, before its summary
 ---@param onMissionDone fun() Called when the player is done with the mission summary
 ---@return MissionFlow
 function MissionFlow.new(sceneManager, plan, seed, squad, scorer, audio, onMissionEnd, onMissionDone)
@@ -39,7 +38,6 @@ function MissionFlow.new(sceneManager, plan, seed, squad, scorer, audio, onMissi
 		_audio = audio,
 		_onMissionEnd = onMissionEnd,
 		_onMissionDone = onMissionDone,
-		_stopsPlayed = 0,
 	}, MissionFlow)
 	return self --[[@as MissionFlow]]
 end
@@ -73,7 +71,6 @@ end
 ---@param stop MissionStop
 function MissionFlow:_enterStop(stop)
 	Log.info("Entered stop", { id = stop.id, type = stop.type })
-	self._stopsPlayed = self._stopsPlayed + 1
 	if stop.type == "supply" then
 		self._squad:restore()
 		return
@@ -93,7 +90,7 @@ function MissionFlow:_enterStop(stop)
 				civiliansSaved = self._scorer:getCiviliansSaved(),
 				villainsDefeated = self._scorer:getVillainsDefeated(),
 			})
-			self._onMissionEnd(self._stopsPlayed)
+			self._onMissionEnd()
 			self._sceneManager:load(SummaryScene.new(completed, self._scorer, self._audio, self._onMissionDone))
 		else
 			self:showMap()

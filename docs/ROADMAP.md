@@ -113,7 +113,7 @@ starts with.
 | # | Milestone | Done when |
 | --- | --- | --- |
 | 6 | **Clock and calls** (done) | An agency screen has a clock that pauses and fast-forwards, and calls that arrive and expire, as dots on a map. They have no effect yet, and the clock and calls are saved. Standings and management panels are mocked (below). |
-| 7 | **Answering calls** (done) | Choosing a call plays its mission, sized by difficulty, and the clock then jumps forward. |
+| 7 | **Answering calls** (done) | Choosing a call plays its mission, sized by difficulty. |
 | 8 | **Stakes** | Hope, Chaos and money change with results and ignored calls, calls come more often as Chaos rises, the downed are injured, calls escalate, and no Hope ends the game. |
 | 9 | **Team** | Heroes can be hired, are paid wages, and are picked for each mission. |
 | 10 | **Growth** | Heroes gain experience and levels, the player spends stat points, and milestones offer abilities. |

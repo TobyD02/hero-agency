@@ -75,7 +75,6 @@ brief = { seed = 5519, kind = "robbery", difficulty = 2, heroes = { profile } }
 
 report = {
   outcome = "won",
-  minutes = 45,
   events = { { type = "villain_defeated", by = 3 }, { type = "hero_downed", id = 3 } },
 }
 ```
@@ -195,7 +194,7 @@ attacks hits harder while there is Focus, and the cheaper does more over a long 
 | Lasts (hours) | 2 | 4 | 8 | 16 | 24 |
 | Chance (weight) | 8 | 5 | 3 | 2 | 1 |
 
-- A stop takes an hour.
+- No time passes during a mission, for now.
 - Any difficulty can arrive at any time, and higher Chaos makes the hard ones more likely
   (Stakes, below).
 - Difficulty sets the size of each incident too (`game/config/mission.lua`):

@@ -136,21 +136,6 @@ describe("Agency", function()
 		assert.is_nil(agency:answerCall(call.id))
 	end)
 
-	it("jumps forward through arrivals and expiries without stopping, and counts them", function()
-		local agency, data = makeAgency()
-		agency:passTime(200)
-
-		assert.are.equal(200, agency:getTime())
-		assert.are.equal(200, data.time)
-		assert.is_true(agency:getSpeed() == 0)
-		-- Calls come at 60, 120 and 180, and each is open for 60
-		local notice = agency:getNotice() --[[@as AgencyNotice]]
-		assert.are.equal("mission_over", notice.kind)
-		assert.are.equal(3, notice.arrived)
-		assert.are.equal(2, notice.expired)
-		assert.are.equal(1, #agency:getCalls())
-	end)
-
 	it("drops saved calls that have no kind or seed to answer them with", function()
 		local data = Agency.newData(5)
 		---@diagnostic disable-next-line: missing-fields -- As an older save has it
