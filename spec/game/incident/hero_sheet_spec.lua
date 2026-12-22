@@ -9,7 +9,7 @@ describe("HeroSheet", function()
 	local member = squad:getMembers()[1]
 
 	it("names a hero with their role", function()
-		assert.are.equal("Test Hero, Damage", HeroSheet.title(member))
+		assert.are.equal("Test Hero, DPS", HeroSheet.title(member))
 	end)
 
 	it("lists health, stats and each ability", function()

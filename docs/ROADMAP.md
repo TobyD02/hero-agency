@@ -120,7 +120,7 @@ starts with.
 | 11 | **Priority list** (done) | Characters act by a list of actions (revive, heal, block, attack, save), each with its chosen ability. The bar sets ready-made lists for fight, support and objective, and the game plays the same. |
 | 12 | **Priority grid** (done) | A grid of heroes and actions, set from 1 to 4 or off, replaces the bar, and can be changed in a slowed or paused incident. Block and attack on the same number take turns. |
 | 13 | **Targeting and taunt** (done) | Villains act by a list too and choose whom to attack by more than distance. Everyone has a basic taunt, and there are stronger ones. A character going to treat a friend picks the side away from the attackers. |
-| 14 | **Roles** (done) | Tank, damage and healer set a character's default list from their stats and abilities. Villain types use them. |
+| 14 | **Roles** (done) | Tank, DPS and healer set a character's default list from their stats and abilities. Villain types use them. |
 | 15 | **Buffs** | Buff is an action, everyone has a basic one, and healers buff those without one. |
 | 16 | **Villain teams** | Villains are generated with names, stats and abilities much as heroes are, and arrive in teams of 1 to 5. |
 | 17 | **Sight** | Each team sees by shared line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |

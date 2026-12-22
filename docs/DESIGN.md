@@ -259,25 +259,25 @@ orders.
 
 ### Roles
 
-A role (tank, damage or healer) is a label and a set of default settings, suggested by a character's
+A role (tank, DPS or healer) is a label and a set of default settings, suggested by a character's
 stats and abilities. It restricts nothing: anyone can be given any priorities. A tank, for example,
 starts with taking aggro and blocking high.
 
 | Role | By default |
 | --- | --- |
 | **Tank** | Draws enemies to them, then blocks. Attacks slowly. |
-| **Damage** | Hits hard and often. Often frail. |
+| **DPS** | Hits hard and often. Often frail. |
 | **Healer** | Heals the badly hurt, then buffs those without a buff, and otherwise makes cheap attacks. |
 
 A role is suggested by the average of its stats, and each ability beyond the basic ones counts
-towards the role it suits. A healer needs a healing ability better than first aid. Damage comes
+towards the role it suits. A healer needs a healing ability better than first aid. DPS comes
 first where two are level. A tank guards between attacks and is the only role that starts taunting.
 
 The hero screen suggests what to work on by role: the role's stats and those that scale the
 abilities it already has for it, and offered abilities of the role's kinds. It is only a hint.
 
-Villains have the same roles: thugs do damage, brutes are tanks and medics heal. They never get each
-other up, so none is defeated twice. Small fights are all thugs, and the boss does damage.
+Villains have the same roles: thugs are DPS, brutes are tanks and medics heal. They never get each
+other up, so none is defeated twice. Small fights are all thugs, and the boss is DPS.
 
 ### Which actions are open
 

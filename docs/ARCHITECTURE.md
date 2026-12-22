@@ -93,7 +93,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
   `abilities.lua` the abilities, each offensive, defensive, healing or support, with a power, a cost in Stamina or Focus and
   often the stat that scales the power.
-  `tactics.lua` holds the actions, in the grid's column order, and `roles.lua` the tank, damage and
+  `tactics.lua` holds the actions, in the grid's column order, and `roles.lua` the tank, DPS and
   healer roles with the priorities each starts with.
 
 - `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and

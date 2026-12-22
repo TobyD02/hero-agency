@@ -16,7 +16,7 @@
 return {
 	{
 		id = "damage",
-		label = "Damage",
+		label = "DPS",
 		stats = { "strength", "dexterity" },
 		kinds = { "offensive" },
 		priorities = { revive = 1, heal = 2, attack = 3, save = 2 },
