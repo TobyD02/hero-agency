@@ -140,22 +140,14 @@ Wanted, but not yet ordered or dated, apart from Next above.
 
 ### Ability resource (done)
 
-It is called Focus (`DESIGN.md`, Abilities and priorities). Its numbers are in `CAMPAIGN.md`.
+It is now two, Stamina and Focus (below).
 
-- Later there may be more than one kind of resource.
-- Its bar shows for heroes only. Costs show in the hero panel tooltips.
+- Their bars show for heroes only. Costs show in the hero panel tooltips.
 
-### Stamina and Focus
+### Stamina and Focus (done)
 
-Asked for after playing Stakes: with one resource that refills at each incident, a team can be healed
-back to full at the start of every fight.
-
-- **Stamina** is for physical abilities, and comes back over time.
-- **Focus** is for specialist abilities, such as healing, and does not come back by itself.
-- A supply stop gives back up to half of the most Focus, as it does health.
-- To decide: which abilities use which, whether Focus refills between missions (at once, or over
-  time at the agency), and what the basic abilities cost.
-- Best built before Tuning (milestone 11), which would otherwise be done twice.
+Physical abilities take Stamina and specialist ones Focus, which carries between missions with
+health (`DESIGN.md`, Abilities and priorities). Its numbers are in `CAMPAIGN.md`, to be tuned.
 
 ### Ability experience
 

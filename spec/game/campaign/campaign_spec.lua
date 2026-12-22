@@ -132,8 +132,8 @@ describe("Campaign", function()
 		---@type Call
 		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
 
-		campaign:finishMission(call, true, { people[1].id })
-		campaign:finishMission(call, false, { people[2].id })
+		campaign:finishMission(call, true, { { id = people[1].id, health = 0, focus = 1 } })
+		campaign:finishMission(call, false, { { id = people[2].id, health = 0, focus = 1 } })
 
 		assert.are.equal(stakes.injuryMinutes, campaign:getInjuryLeft(people[1]))
 		assert.are.equal(stakes.failedInjuryMinutes, campaign:getInjuryLeft(people[2]))
@@ -161,6 +161,18 @@ describe("Campaign", function()
 		campaign:getPlayerPeople()[1].setup = setup
 
 		assert.are.same(setup, throughFile(campaign):getPlayerPeople()[1].setup)
+	end)
+
+	it("keeps what heroes have left after a mission, through saving and loading", function()
+		local campaign = Campaign.new(7)
+		local person = campaign:getPlayerPeople()[1]
+		---@type Call
+		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
+
+		campaign:finishMission(call, true, { { id = person.id, health = 0.5, focus = 0.25 } })
+
+		local loaded = throughFile(campaign)
+		assert.are.same({ health = 0.5, focus = 0.25 }, loaded:getCondition(loaded:getPlayerPeople()[1]))
 	end)
 
 	it("has a hero fit again once the injury has passed", function()

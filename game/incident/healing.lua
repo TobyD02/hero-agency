@@ -20,9 +20,11 @@ end
 ---@param friend Unit
 ---@return number
 local function needOf(healer, friend)
+	-- What it could keep up for a second
+	local ability = healer:getEnergy():getUsable("support", 1)
 	if not friend:isAlive() then
 		return friend:getMaxHealth() * DOWNED_WEIGHT
-	elseif healer:getLoadout():getActive("support").strength > 0 then
+	elseif ability and ability.strength > 0 then
 		return friend:getMaxHealth() - friend:getHealth()
 	end
 
@@ -100,12 +102,16 @@ end
 ---@param dt number
 ---@return CombatEvent? event Nil unless something came of it
 local function treat(healer, patient, dt)
-	local ability = healer:getLoadout():getActive("support") --[[@as CharacterAbility]]
-	local damaged = patient:getHealth() < patient:getMaxHealth() and ability.strength > 0
-	-- Too little Focus means waiting until there is enough
-	if (patient:isAlive() and not damaged) or not healer:getFocus():spend(ability.cost * dt) then
+	-- Too little to pay for it means waiting until there is enough
+	local ability = healer:getEnergy():getUsable("support", dt)
+	if not ability then
 		return
 	end
+	local damaged = patient:getHealth() < patient:getMaxHealth() and ability.strength > 0
+	if patient:isAlive() and not damaged then
+		return
+	end
+	healer:getEnergy():pay(ability, dt)
 
 	local kind, amount = "heal", 0
 	if not patient:isAlive() then

@@ -102,20 +102,21 @@ local function startMission(callId)
 	saveCampaign() -- The call stays until its mission ends, so quitting or a crash leaves it to be played again
 
 	local plan = MissionPlan.new(call, Random.new(call.seed):asFunction())
-	local profiles = {}
+	local profiles, conditions = {}, {}
 	for _, person in ipairs(heroes) do
 		if #profiles < config.squadSize then
 			table.insert(profiles, Profile.derive(person))
+			table.insert(conditions, campaign:getCondition(person))
 			Log.info("Hero", { name = person.firstName .. " " .. person.lastName, stats = person.stats })
 		end
 	end
 	Log.info("Mission started", { seed = call.seed, difficulty = call.difficulty, squadSize = #profiles })
 
-	local squad = Squad.new(profiles)
+	local squad = Squad.new(profiles, conditions)
 
 	---@param completed boolean
 	local function endMission(completed)
-		campaign:finishMission(call, completed, squad:getDowned())
+		campaign:finishMission(call, completed, squad:getStates())
 		saveCampaign()
 	end
 

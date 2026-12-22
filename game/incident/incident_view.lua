@@ -22,7 +22,9 @@ local IncidentView = class()
 
 local TILE = Constants.TILE_SIZE
 local HEALTH_BAR_HEIGHT = 4
-local FOCUS_BAR_HEIGHT = 4
+local RESOURCE_BAR_HEIGHT = 3
+local STAMINA_SPENT_COLOUR = { 0.32, 0.24, 0.08 }
+local STAMINA_COLOUR = { 0.92, 0.7, 0.25 }
 local FOCUS_SPENT_COLOUR = { 0.12, 0.18, 0.32 }
 local FOCUS_COLOUR = { 0.3, 0.6, 0.95 }
 local UNIT_SCALE = 2
@@ -216,18 +218,24 @@ function IncidentView:_drawUnit(unit, sprite, tint)
 	love.graphics.rectangle("fill", left, top, TILE * unit:getHealth() / unit:getMaxHealth(), HEALTH_BAR_HEIGHT)
 end
 
---- Below the health bar
+--- Stamina and then Focus, below the health bar
 ---@param self IncidentView
 ---@param hero Unit
-function IncidentView:_drawFocus(hero)
+function IncidentView:_drawResources(hero)
 	local x, y = self:toWorld(hero:getPosition())
 	local left, top = x - TILE / 2, y - TILE / 2
-	local focus = hero:getFocus()
+	local bars = {
+		{ pool = hero:getEnergy():getPool("stamina"), colour = STAMINA_COLOUR, spent = STAMINA_SPENT_COLOUR },
+		{ pool = hero:getEnergy():getPool("focus"), colour = FOCUS_COLOUR, spent = FOCUS_SPENT_COLOUR },
+	}
 
-	love.graphics.setColor(FOCUS_SPENT_COLOUR)
-	love.graphics.rectangle("fill", left, top, TILE, FOCUS_BAR_HEIGHT)
-	love.graphics.setColor(FOCUS_COLOUR)
-	love.graphics.rectangle("fill", left, top, TILE * focus:get() / focus:getMost(), FOCUS_BAR_HEIGHT)
+	for index, bar in ipairs(bars) do
+		local barTop = top + (index - 1) * RESOURCE_BAR_HEIGHT
+		love.graphics.setColor(bar.spent)
+		love.graphics.rectangle("fill", left, barTop, TILE, RESOURCE_BAR_HEIGHT)
+		love.graphics.setColor(bar.colour)
+		love.graphics.rectangle("fill", left, barTop, TILE * bar.pool:get() / bar.pool:getMost(), RESOURCE_BAR_HEIGHT)
+	end
 end
 
 --- A ring that fills round someone being saved or given first aid
@@ -321,7 +329,7 @@ function IncidentView:draw(effects, scale)
 	for _, hero in ipairs(self._incident:getHeroes()) do
 		if hero:isAlive() then
 			self:_drawUnit(hero, self._heroSprites[hero], effects:getTint(hero))
-			self:_drawFocus(hero)
+			self:_drawResources(hero)
 		end
 	end
 end

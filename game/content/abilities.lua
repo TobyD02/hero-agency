@@ -6,28 +6,33 @@
 --- may restore health
 ---@alias AbilityKind "offensive"|"defensive"|"support"
 
+--- What using an ability takes: Stamina for the physical, which comes back during an incident, and
+--- Focus for the specialist, which does not
+---@alias AbilityResource "stamina"|"focus"
+
 ---@class Ability
 ---@field name string
 ---@field kind AbilityKind
 ---@field stat StatName? What makes it stronger or weaker
----@field cost number Focus spent: by each attack, by each hit blocked, or by each second of support
+---@field resource AbilityResource
+---@field cost number How much of it is spent: by each attack, by each hit blocked, or by each second of support
 ---@field power number Damage, or health restored a second, at an average stat. A defensive one multiplies the chance of avoiding a hit by this.
 
 ---@type table<AbilityId, Ability>
 return {
-	basic_strike = { name = "Basic strike", kind = "offensive", stat = "strength", power = 6, cost = 8 },
-	jab = { name = "Jab", kind = "offensive", stat = "dexterity", power = 9, cost = 10 },
-	punch = { name = "Punch", kind = "offensive", stat = "strength", power = 12, cost = 16 },
-	shock_palm = { name = "Shock palm", kind = "offensive", stat = "intelligence", power = 15, cost = 24 },
-	haymaker = { name = "Haymaker", kind = "offensive", stat = "strength", power = 18, cost = 32 },
+	basic_strike = { resource = "stamina", name = "Basic strike", kind = "offensive", stat = "strength", power = 6, cost = 8 },
+	jab = { resource = "stamina", name = "Jab", kind = "offensive", stat = "dexterity", power = 9, cost = 10 },
+	punch = { resource = "stamina", name = "Punch", kind = "offensive", stat = "strength", power = 12, cost = 16 },
+	shock_palm = { resource = "focus", name = "Shock palm", kind = "offensive", stat = "intelligence", power = 15, cost = 24 },
+	haymaker = { resource = "stamina", name = "Haymaker", kind = "offensive", stat = "strength", power = 18, cost = 32 },
 
-	guard = { name = "Guard", kind = "defensive", power = 2, cost = 4 },
-	parry = { name = "Parry", kind = "defensive", power = 2.5, cost = 5 },
-	iron_guard = { name = "Iron guard", kind = "defensive", power = 3, cost = 6 },
-	stone_skin = { name = "Stone skin", kind = "defensive", power = 4, cost = 8 },
+	guard = { resource = "stamina", name = "Guard", kind = "defensive", power = 2, cost = 4 },
+	parry = { resource = "stamina", name = "Parry", kind = "defensive", power = 2.5, cost = 5 },
+	iron_guard = { resource = "stamina", name = "Iron guard", kind = "defensive", power = 3, cost = 6 },
+	stone_skin = { resource = "focus", name = "Stone skin", kind = "defensive", power = 4, cost = 8 },
 
-	first_aid = { name = "First aid", kind = "support", power = 0, cost = 5 },
-	bandage = { name = "Bandage", kind = "support", stat = "wisdom", power = 5, cost = 8 },
-	field_medicine = { name = "Field medicine", kind = "support", stat = "wisdom", power = 8, cost = 12 },
-	mending_touch = { name = "Mending touch", kind = "support", stat = "charisma", power = 12, cost = 18 },
+	first_aid = { resource = "stamina", name = "First aid", kind = "support", power = 0, cost = 5 },
+	bandage = { resource = "focus", name = "Bandage", kind = "support", stat = "wisdom", power = 5, cost = 8 },
+	field_medicine = { resource = "focus", name = "Field medicine", kind = "support", stat = "wisdom", power = 8, cost = 12 },
+	mending_touch = { resource = "focus", name = "Mending touch", kind = "support", stat = "charisma", power = 12, cost = 18 },
 }

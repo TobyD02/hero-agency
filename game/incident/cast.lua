@@ -39,6 +39,7 @@ function Cast.new(layout, squad, stopType)
 	for index, member in ipairs(members) do
 		local person = member.profile.person
 		heroes[index] = Unit.new(starts[index], member.profile, member.health, person.firstName)
+		heroes[index]:getEnergy():getPool("focus"):set(member.focus)
 		if person.setup then
 			UnitSetup.apply(heroes[index], person.setup)
 		end

@@ -12,6 +12,7 @@ local statList = require("game.people.stats")
 ---@field abilities AbilityId[]
 ---@field organisationId integer? The organisation they belong to, if any
 ---@field setup UnitSetup? How the player last had them set up in an incident
+---@field condition Condition? How worn they were after their last mission. Full without one.
 ---@field injuredUntil number? In the agency's minutes. They are fit once it has passed.
 
 local Generator = {}

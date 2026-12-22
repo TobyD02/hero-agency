@@ -9,7 +9,7 @@ local config = require("game.config.people")
 local Loadout = require("game.incident.loadout")
 local statList = require("game.people.stats")
 
---- Who is in the squad, with their health and stats, in UI coordinates
+--- Who is in the squad, with their health, Focus and stats, in UI coordinates
 ---@class SquadPanel
 ---@field _squad Squad
 ---@field _sprites Sprite[] In the order of the squad
@@ -37,7 +37,9 @@ end
 function SquadPanel.describe(member)
 	local person = member.profile.person
 	local health = member.health > 0 and math.ceil(member.health) .. " / " .. member.profile.health or "Down"
-	local lines = { person.firstName .. " " .. person.lastName, "Health: " .. health }
+	local focus = math.floor(member.focus) .. " / " .. math.floor(member.profile.focus)
+	-- On one line, so that a full squad still fits the smallest window
+	local lines = { person.firstName .. " " .. person.lastName, "Health: " .. health .. "   Focus: " .. focus }
 
 	for first = 1, #statList, STATS_PER_LINE do
 		local parts = {}

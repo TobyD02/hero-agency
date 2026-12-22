@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Open, to merge: [#58](https://github.com/TobyD02/hero-agency/pull/58) (half health at supply stops, hero set-ups kept).
-- Unconfirmed in play: that PR, Stakes, acting while moving, zoom, blocked routes, Focus costs.
-- Next: milestone 9, Team, or Stamina and Focus first (`docs/ROADMAP.md`): ask which.
+- Open, to merge: [#59](https://github.com/TobyD02/hero-agency/pull/59) (Stamina and Focus; health and Focus carry between missions).
+- Unconfirmed in play: that PR (Focus pool size, 24h recovery), supply stops, set-ups, Stakes, acting while moving, zoom.
+- Next: milestone 9, Team (`docs/ROADMAP.md`). Picking who goes is what gives rested and weaker heroes a use.
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

@@ -67,12 +67,13 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 	return self --[[@as Incident]]
 end
 
---- Writes back what carries into later incidents: each hero's health to the squad, and how they
+--- Writes back what carries into later incidents: each hero's health and Focus to the squad, and how they
 --- are set up to the person, which lasts beyond the mission
 ---@param self Incident
 function Incident:storeHeroes()
 	for index, member in ipairs(self._squad:getMembers()) do
 		member.health = self._heroes[index]:getHealth()
+		member.focus = self._heroes[index]:getEnergy():getPool("focus"):get()
 		member.profile.person.setup = UnitSetup.of(self._heroes[index])
 	end
 end

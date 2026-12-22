@@ -33,6 +33,7 @@ person = {
   abilities = { "basic_strike", "haymaker" },
   setup = { priority = "fight", fight = "haymaker" },  -- as last used
   traits = { "refuses_to_kill" },
+  condition = { health = 0.6, focus = 0.2, at = 2310 },  -- left after the last mission, as shares
   injuredUntil = nil,     -- in-game minutes
   record = { missions = 1, villainsDefeated = 3, civiliansSaved = 0, timesDowned = 0 },
 }
@@ -165,25 +166,28 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | Field medicine | Support | Wisdom | 8 |
 | Mending touch | Support | Charisma | 12 |
 
-Focus costs are for each attack, each hit blocked and each second of support:
+Costs are for each attack, each hit blocked and each second of support. Those marked * take Focus,
+and the rest Stamina:
 
 | Ability | Cost | Ability | Cost |
 | --- | --- | --- | --- |
 | Basic strike | 8 | Guard | 4 |
 | Jab | 10 | Parry | 5 |
 | Punch | 16 | Iron guard | 6 |
-| Shock palm | 24 | Stone skin | 8 |
+| Shock palm * | 24 | Stone skin * | 8 |
 | Haymaker | 32 | First aid | 5 |
-| Bandage | 8 | Field medicine | 12 |
-| Mending touch | 18 | | |
+| Bandage * | 8 | Field medicine * | 12 |
+| Mending touch * | 18 | | |
 
-The most Focus is 10 for each point of the average of the six stats, and 0.6 for each point comes
-back a second.
+The most Stamina is 10 for each point of the average of Strength, Dexterity and Constitution, and
+0.6 for each point comes back a second. The most Focus is 40 for each point of the average of
+Intelligence, Wisdom and Charisma. Health and Focus each take 24 hours of agency time to come back
+from nothing to full.
 
 An offensive power is damage a hit, a support one health restored a second, and a defensive one
 multiplies the chance of avoiding a hit, to a most of 75%. Heroes have 1 to 3 abilities besides the
 basic ones. The stronger of two
-attacks hits harder while there is Focus, and the cheaper does more over a long fight.
+attacks hits harder while it can be paid for, and the cheaper does more over a long fight.
 
 **Calls**
 
