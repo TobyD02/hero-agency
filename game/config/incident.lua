@@ -6,6 +6,12 @@ return {
 	healBelowShare = 0.7,
 	--- How much more damaged a friend must be for a healer to leave the one it is seeing to
 	healerSwitchMargin = 10,
+	--- How close, in tiles, an enemy makes a side of a friend one to avoid treating them from
+	treatClearance = 3,
+	--- How much clearer of enemies another side must be for a healer in reach to move round to it
+	treatSideMargin = 0.5,
+	--- How many tiles further than the nearest side a healer walks to get to a safer one
+	treatDetour = 4,
 	--- How fast time passes while slowed, compared with real time
 	slowTimeScale = 0.25,
 	--- Seconds a hero takes to save a civilian

@@ -112,7 +112,7 @@ end
 --- Whether it leaves enemies alone, going after none by itself
 ---@param self Tactics
 ---@return boolean
-function Tactics:isSupporting()
+function Tactics:isHoldingBack()
 	return not self:lists("attack")
 end
 

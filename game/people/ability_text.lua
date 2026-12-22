@@ -4,12 +4,15 @@ local AbilityText = {}
 ---@type table<AbilityResource, string>
 AbilityText.resources = { stamina = "Stamina", focus = "Focus" }
 
----@type table<AbilityKind, string>
-local EFFECTS = { offensive = "Damage", defensive = "Avoid chance x", support = "Health a second" }
+---@type table<string, string> By AbilityKind, but for support, which is worded apart
+local EFFECTS = { offensive = "Damage", defensive = "Avoid chance x", healing = "Health a second" }
 
 ---@param ability CharacterAbility
 ---@return string
 function AbilityText.effect(ability)
+	if ability.kind == "support" then
+		return string.format("Draws enemies within %d tiles for %ds", ability.range, ability.strength)
+	end
 	return string.format("%s: %.1f", EFFECTS[ability.kind], ability.strength)
 end
 

@@ -32,8 +32,8 @@ describe("A unit's list of actions", function()
 	end)
 
 	it("goes after no enemies with attack off", function()
-		assert.is_true(guardian({ block = 1 }):getTactics():isSupporting())
-		assert.is_false(guardian({ attack = 4 }):getTactics():isSupporting())
+		assert.is_true(guardian({ block = 1 }):getTactics():isHoldingBack())
+		assert.is_false(guardian({ attack = 4 }):getTactics():isHoldingBack())
 	end)
 
 	it("guards only while blocking", function()

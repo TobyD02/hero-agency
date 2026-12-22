@@ -6,48 +6,48 @@ local class = require("core.class")
 ---@field _navigator Navigator
 ---@field _visibility Visibility
 ---@field _random fun(): number Decides whether attacks are avoided
+---@field _taunts Taunts
+---@field _targeting Targeting
 ---@field _strikes boolean Whether it hits them. Blocking itself happens as the unit is hit.
 local Engaging = class()
 
 ---@param navigator Navigator
 ---@param visibility Visibility
 ---@param random fun(): number From 0 up to 1, as math.random gives
+---@param taunts Taunts
+---@param targeting Targeting
 ---@param strikes boolean
 ---@return Engaging
-function Engaging.new(navigator, visibility, random, strikes)
-	local self = { _navigator = navigator, _visibility = visibility, _random = random, _strikes = strikes }
+function Engaging.new(navigator, visibility, random, taunts, targeting, strikes)
+	local self = {
+		_navigator = navigator,
+		_visibility = visibility,
+		_random = random,
+		_taunts = taunts,
+		_targeting = targeting,
+		_strikes = strikes,
+	}
 	return setmetatable(self, Engaging) --[[@as Engaging]]
 end
 
---- The enemy with the shortest walk to it, if any is within sight and in a revealed room
+--- The one it has been sent after, or else the one who has taunted it
 ---@param self Engaging
 ---@param unit Unit
----@param enemies Unit[]
 ---@return Unit?
-function Engaging:_nearestInSight(unit, enemies)
-	local best, bestLength = nil, unit:getSight()
-
-	for _, enemy in ipairs(enemies) do
-		local seen = enemy:isAlive() and self._visibility:isRevealed(enemy:getPosition():xy())
-		local length = seen and self._navigator:walkingDistance(unit, enemy, bestLength)
-		if length then
-			best, bestLength = enemy, length
-		end
-	end
-
-	return best
+function Engaging:_forced(unit)
+	return unit:getOrderedTarget() or self._taunts:getTaunter(unit)
 end
 
---- The enemy to hit without leaving its path: the ordered one if it is next to the unit, or else any
---- that is
+--- The enemy to hit without leaving its path: the one it is made to go for if next to the unit, or
+--- else any that is
 ---@param self Engaging
 ---@param unit Unit
 ---@param enemies Unit[]
 ---@return Unit?
 function Engaging:_inReach(unit, enemies)
-	local ordered = unit:getOrderedTarget()
-	if ordered and self._navigator:inReach(unit, ordered) then
-		return ordered
+	local forced = self:_forced(unit)
+	if forced and self._navigator:inReach(unit, forced) then
+		return forced
 	end
 
 	for _, enemy in ipairs(enemies) do
@@ -65,7 +65,7 @@ local function canBlock(unit)
 	return unit:getEnergy():getUsable("block", 1) ~= nil
 end
 
---- To attack, the ordered enemy or else the nearest in sight. To block, an enemy next to the unit.
+--- To attack, the ordered or taunting enemy, or else whom it picks in sight. To block, an enemy next to the unit.
 ---@param self Engaging
 ---@param unit Unit
 ---@param _friends Unit[]
@@ -80,7 +80,7 @@ function Engaging:choose(unit, _friends, enemies, inPassing)
 	if inPassing then
 		return self:_inReach(unit, enemies)
 	end
-	return unit:getOrderedTarget() or self:_nearestInSight(unit, enemies)
+	return self:_forced(unit) or self._targeting:choose(unit, enemies)
 end
 
 --- To attack, goes to the enemy and hits them once next to them. A block is taken next to them

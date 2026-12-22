@@ -1,16 +1,18 @@
+local tactics = require("game.content.tactics")
+
 --- How the player has set a unit up: what it does, and with which abilities. Plain data, so that it
 --- is saved with the person.
 ---@class UnitSetup
 ---@field priorities ActionPriorities? Not in an older save, which starts with the usual ones
 ---@field attack AbilityId?
 ---@field block AbilityId? Only with a defensive ability
----@field support AbilityId? Only with a support ability
-
+---@field heal AbilityId? Only with a healing ability
+---@field support AbilityId? Only with a support ability. In an older save, without `heal`, it is the healing one.
 local UnitSetup = {}
 
 --- In the order their abilities are applied
 ---@type AbilitySlot[]
-local SLOTS = { "attack", "block", "support" }
+local SLOTS = { "attack", "block", "heal", "support" }
 
 ---@param unit Unit
 ---@param slot AbilitySlot
@@ -27,6 +29,7 @@ function UnitSetup.of(unit)
 		priorities = unit:getTactics():getAll(),
 		attack = inUse(unit, "attack"),
 		block = inUse(unit, "block"),
+		heal = inUse(unit, "heal"),
 		support = inUse(unit, "support"),
 	}
 end
@@ -42,6 +45,10 @@ function UnitSetup.apply(unit, setup)
 	end
 	if setup.priorities then
 		unit:getTactics():setAll(setup.priorities)
+		-- An older save, from before there was support to turn off, starts with the usual priority
+		if not setup.heal then
+			unit:getTactics():set("support", tactics.hero.support)
+		end
 	end
 end
 

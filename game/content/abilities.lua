@@ -1,10 +1,11 @@
 --- What people can do beyond walking and saving civilians. An ability is saved by its ID, so an ID
 --- is never reused or renamed.
 
----@alias AbilityId "basic_strike"|"jab"|"punch"|"shock_palm"|"haymaker"|"guard"|"parry"|"iron_guard"|"stone_skin"|"first_aid"|"bandage"|"field_medicine"|"mending_touch"
---- An offensive ability attacks, a defensive one guards and a support one gets downed friends up and
---- may restore health
----@alias AbilityKind "offensive"|"defensive"|"support"
+---@alias AbilityId "basic_strike"|"jab"|"punch"|"shock_palm"|"haymaker"|"guard"|"parry"|"iron_guard"|"stone_skin"|"first_aid"|"bandage"|"field_medicine"|"mending_touch"|"taunt"|"goad"|"war_cry"
+--- An offensive ability attacks, a defensive one guards and a healing one gets downed friends up and
+--- may restore health. A support one is used on others for a time: so far a taunt, which makes
+--- enemies go for the user
+---@alias AbilityKind "offensive"|"defensive"|"healing"|"support"
 
 --- What using an ability takes: Stamina for the physical, which comes back during an incident, and
 --- Focus for the specialist, which does not
@@ -15,8 +16,9 @@
 ---@field kind AbilityKind
 ---@field stat StatName? What makes it stronger or weaker
 ---@field resource AbilityResource
----@field cost number How much of it is spent: by each attack, by each hit blocked, or by each second of support
----@field power number Damage, or health restored a second, at an average stat. A defensive one multiplies the chance of avoiding a hit by this.
+---@field cost number How much of it is spent: by each attack, by each hit blocked, or by each second of healing, or by each use of support
+---@field power number Damage, or health restored a second, at an average stat. A defensive one multiplies the chance of avoiding a hit by this. A support one lasts this many seconds.
+---@field range number? How many tiles of walking away a support one reaches
 
 ---@type table<AbilityId, Ability>
 return {
@@ -31,8 +33,12 @@ return {
 	iron_guard = { resource = "stamina", name = "Iron guard", kind = "defensive", power = 3, cost = 6 },
 	stone_skin = { resource = "focus", name = "Stone skin", kind = "defensive", power = 4, cost = 8 },
 
-	first_aid = { resource = "stamina", name = "First aid", kind = "support", power = 0, cost = 5 },
-	bandage = { resource = "focus", name = "Bandage", kind = "support", stat = "wisdom", power = 5, cost = 8 },
-	field_medicine = { resource = "focus", name = "Field medicine", kind = "support", stat = "wisdom", power = 8, cost = 12 },
-	mending_touch = { resource = "focus", name = "Mending touch", kind = "support", stat = "charisma", power = 12, cost = 18 },
+	first_aid = { resource = "stamina", name = "First aid", kind = "healing", power = 0, cost = 5 },
+	bandage = { resource = "focus", name = "Bandage", kind = "healing", stat = "wisdom", power = 5, cost = 8 },
+	field_medicine = { resource = "focus", name = "Field medicine", kind = "healing", stat = "wisdom", power = 8, cost = 12 },
+	mending_touch = { resource = "focus", name = "Mending touch", kind = "healing", stat = "charisma", power = 12, cost = 18 },
+
+	taunt = { resource = "focus", name = "Taunt", kind = "support", power = 10, range = 7, cost = 8 },
+	goad = { resource = "focus", name = "Goad", kind = "support", power = 14, range = 9, cost = 12 },
+	war_cry = { resource = "focus", name = "War cry", kind = "support", power = 18, range = 11, cost = 18 },
 }

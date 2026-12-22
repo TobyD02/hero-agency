@@ -30,6 +30,14 @@ end
 ---@return string
 local function describe(line)
 	local event = line.event
+	if event.kind == "taunt" then
+		local names = {}
+		for index, unit in ipairs(event.targets) do
+			names[index] = capitalise(unit:getName())
+		end
+		return capitalise(event.by:getName()) .. " used " .. event.ability .. " on " .. table.concat(names, ", ")
+	end
+
 	local by, target = capitalise(event.by:getName()), capitalise(event.target:getName())
 	if event.target == event.by then
 		target = "themselves"
@@ -80,7 +88,7 @@ function GameLog:update(dt, events)
 			line.event.amount = line.event.amount + event.amount
 			line.age = 0
 		else
-			local copy = { kind = event.kind, by = event.by, target = event.target, ability = event.ability, amount = event.amount }
+			local copy = { kind = event.kind, by = event.by, target = event.target, targets = event.targets, ability = event.ability, amount = event.amount }
 			local downed = event.kind == "hit" and not event.target:isAlive()
 			table.insert(self._lines, { event = copy, age = 0, downed = downed })
 			if #self._lines > LINES then

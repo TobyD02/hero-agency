@@ -9,7 +9,11 @@ local Orders = require("game.incident.orders")
 local Patrol = require("game.incident.patrol")
 local Picker = require("game.incident.picker")
 local Rescuing = require("game.incident.rescuing")
+local SafeSide = require("game.incident.safe_side")
 local Selection = require("game.incident.selection")
+local Targeting = require("game.incident.targeting")
+local Taunting = require("game.incident.taunting")
+local Taunts = require("game.incident.taunts")
 local Visibility = require("game.incident.visibility")
 
 --- The parts an incident runs, wired to each other
@@ -22,6 +26,7 @@ local Visibility = require("game.incident.visibility")
 ---@field patrol Patrol
 ---@field objective Objective
 ---@field clock Clock
+---@field taunts Taunts
 
 local Parts = {}
 
@@ -39,12 +44,16 @@ function Parts.new(layout, cast, timeLimit, random)
 	local occupancy = Occupancy.new(heroes, villains, civilians)
 	local navigator = Navigator.new(layout, occupancy)
 	local patrol = Patrol.new(layout, occupancy, randomly)
-	local heal = Healing.new(navigator, false)
+	local safeSide = SafeSide.new(navigator)
+	local heal = Healing.new(navigator, safeSide, false)
+	local taunts = Taunts.new()
+	local targeting = Targeting.new(navigator, visibility)
 	local actions = {
-		revive = Healing.new(navigator, true),
+		revive = Healing.new(navigator, safeSide, true),
 		heal = heal,
-		block = Engaging.new(navigator, visibility, randomly, false),
-		attack = Engaging.new(navigator, visibility, randomly, true),
+		support = Taunting.new(navigator, visibility, taunts),
+		block = Engaging.new(navigator, visibility, randomly, taunts, targeting, false),
+		attack = Engaging.new(navigator, visibility, randomly, taunts, targeting, true),
 		save = Rescuing.new(civilians, navigator, visibility),
 	}
 
@@ -53,10 +62,11 @@ function Parts.new(layout, cast, timeLimit, random)
 		visibility = visibility,
 		selection = selection,
 		orders = Orders.new(layout, occupancy, selection),
-		behaviour = Behaviour.new(actions, navigator, heal, patrol, randomly),
+		behaviour = Behaviour.new(actions, navigator, heal, patrol, taunts, randomly),
 		patrol = patrol,
 		objective = Objective.new(heroes, villains, civilians, timeLimit),
 		clock = Clock.new(),
+		taunts = taunts,
 	}
 end
 

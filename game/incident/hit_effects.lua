@@ -27,6 +27,7 @@ local HIT_TINT = { 1, 0.3, 0.3 }
 local HEAL_TINT = { 0.4, 1, 0.4 }
 local DAMAGE_COLOUR = { 1, 0.5, 0.4 }
 local MISS_COLOUR = { 0.85, 0.85, 0.85 }
+local TAUNT_COLOUR = { 1, 0.85, 0.3 }
 
 ---@return HitEffects
 function HitEffects.new()
@@ -54,6 +55,11 @@ local SHOW = {
 	end,
 	blocked = function(effects, event)
 		effects:_float(event.target, "blocked", MISS_COLOUR)
+	end,
+	taunt = function(effects, event)
+		for _, target in ipairs(event.targets) do
+			effects:_float(target, "taunted", TAUNT_COLOUR)
+		end
 	end,
 	revive = function(effects, event)
 		effects._flashes[event.target] = { colour = HEAL_TINT, left = FLASH_TIME }

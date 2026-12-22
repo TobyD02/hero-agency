@@ -12,7 +12,7 @@ describe("Loadout", function()
 	it("starts with the strongest of each kind", function()
 		assert.are.equal("punch", loadout:getActive("attack").id)
 		assert.are.equal("guard", loadout:getActive("block").id)
-		assert.are.equal("bandage", loadout:getActive("support").id)
+		assert.are.equal("bandage", loadout:getActive("heal").id)
 	end)
 
 	it("puts a chosen ability in use for its job", function()
@@ -26,7 +26,7 @@ describe("Loadout", function()
 	end)
 
 	it("has nothing to support with without a support ability", function()
-		assert.is_nil(Loadout.new({ abilities[1] }):getActive("support"))
+		assert.is_nil(Loadout.new({ abilities[1] }):getActive("heal"))
 	end)
 
 	it("caps the chance of avoiding a hit while guarding", function()

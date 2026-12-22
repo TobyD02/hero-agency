@@ -20,6 +20,7 @@ local UnitSetup = require("game.incident.unit_setup")
 ---@field _behaviour Behaviour
 ---@field _objective Objective
 ---@field _clock Clock
+---@field _taunts Taunts
 ---@field _combatEvents CombatEvent[] Those not yet taken
 local Incident = class()
 
@@ -53,6 +54,7 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 		_behaviour = parts.behaviour,
 		_objective = parts.objective,
 		_clock = parts.clock,
+		_taunts = parts.taunts,
 		_combatEvents = {},
 	}, Incident)
 	for _, villain in ipairs(villains) do
@@ -102,6 +104,14 @@ end
 ---@return Unit?
 function Incident:getBoss()
 	return self._boss
+end
+
+--- Whether a unit is having to go for someone who taunted it
+---@param self Incident
+---@param unit Unit
+---@return boolean
+function Incident:isTaunted(unit)
+	return self._taunts:getTaunter(unit) ~= nil
 end
 
 --- Including those already saved
@@ -380,6 +390,7 @@ function Incident:_advance(dt)
 		end
 	end
 
+	self._taunts:update(scaled)
 	self._visibility:reveal(self._heroes)
 	self._selection:dropDowned()
 end

@@ -53,8 +53,9 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestones 11 (priority list) and 12 (priority grid, `feat/priority-grid` as a PR) are unplayed.
-- To watch in play: the all-rounder defaults, the heal threshold, block and attack taking turns.
+- Milestones 11 to 13 are unplayed; 13 (taunt, targeting) is a PR from `feat/targeting-taunt`.
+- To watch in play: taunt length, everyone taunting by default, whom villains pick, where healers
+  stand, the all-rounder defaults, the heal threshold, block and attack taking turns.
 - Unconfirmed from before: levelling and the hero screen, call pace, injuries, Focus, team screens, zoom.
-- Next: milestone 13, Targeting and taunt (`docs/ROADMAP.md`, The plan; `docs/DESIGN.md`, Tactics).
+- Next: milestone 14, Roles (`docs/ROADMAP.md`, The plan; `docs/DESIGN.md`, Roles).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

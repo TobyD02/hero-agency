@@ -9,7 +9,7 @@ describe("HeroPanel", function()
 	local panel = HeroPanel.new(WIDTH)
 	local abilities = testHeroes.profile(nil, { "basic_strike", "guard", "first_aid" }).abilities
 
-	it("shows attacks, then guards, then support", function()
+	it("shows attacks, then guards, then healing", function()
 		local mixed = testHeroes.profile(nil, { "first_aid", "guard", "basic_strike" }).abilities
 		local found = {}
 		for _, ability in ipairs(HeroPanel.shown(mixed)) do

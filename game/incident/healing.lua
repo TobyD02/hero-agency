@@ -4,14 +4,17 @@ local config = require("game.config.incident")
 --- The revive and heal actions: seeing to a friend who is down, or to one who is damaged
 ---@class Healing : Action
 ---@field _navigator Navigator
+---@field _safeSide SafeSide
 ---@field _downed boolean Whether it is those who are down that it sees to
 local Healing = class()
 
 ---@param navigator Navigator
+---@param safeSide SafeSide
 ---@param downed boolean
 ---@return Healing
-function Healing.new(navigator, downed)
-	return setmetatable({ _navigator = navigator, _downed = downed }, Healing) --[[@as Healing]]
+function Healing.new(navigator, safeSide, downed)
+	local self = { _navigator = navigator, _safeSide = safeSide, _downed = downed }
+	return setmetatable(self, Healing) --[[@as Healing]]
 end
 
 --- How badly a friend needs this action: 0 if there is nothing it can do for them
@@ -28,7 +31,7 @@ function Healing:_needOf(healer, friend)
 	end
 
 	-- What it could keep up for a second
-	local ability = healer:getEnergy():getUsable("support", 1)
+	local ability = healer:getEnergy():getUsable("heal", 1)
 	-- Once started, it carries on until they are well
 	local hurt = friend == healer:getPatient() or friend:getHealth() < friend:getMaxHealth() * config.healBelowShare
 	if ability and ability.strength > 0 and hurt then
@@ -93,7 +96,7 @@ function Healing:nearestToFollow(healer, friends)
 	local best, bestLength = nil, math.huge
 
 	for _, friend in ipairs(friends) do
-		if friend ~= healer and friend:isAlive() and not friend:getTactics():isSupporting() then
+		if friend ~= healer and friend:isAlive() and not friend:getTactics():isHoldingBack() then
 			local length = self._navigator:walkingDistance(healer, friend, math.huge)
 			if length and length < bestLength then
 				best, bestLength = friend, length
@@ -111,7 +114,7 @@ end
 ---@return CombatEvent? event Nil unless something came of it
 local function treat(healer, patient, dt)
 	-- Too little to pay for it means waiting until there is enough
-	local ability = healer:getEnergy():getUsable("support", dt)
+	local ability = healer:getEnergy():getUsable("heal", dt)
 	if not ability then
 		return
 	end
@@ -135,26 +138,33 @@ local function treat(healer, patient, dt)
 	end
 end
 
---- Treats the patient if next to them, even while walking, or else goes to them
+--- Treats the patient if next to them, even while walking, going to the side of them away from the
+--- enemies
 ---@param self Healing
 ---@param healer Unit
 ---@param patient Unit
 ---@param _friends Unit[]
----@param _enemies Unit[]
+---@param enemies Unit[]
 ---@param dt number
 ---@return CombatEvent? event Nil unless a friend was healed or got up
 ---@return Unit? blocker An enemy that is in the only way to the friend
-function Healing:perform(healer, patient, _friends, _enemies, dt)
+function Healing:perform(healer, patient, _friends, enemies, dt)
 	healer:setPatient(patient)
 
-	if self:_canTreat(healer, patient) then
-		return treat(healer, patient, dt)
+	local event
+	local inReach = self:_canTreat(healer, patient)
+	if inReach then
+		event = treat(healer, patient, dt)
 	end
 
 	-- A step under way is finished before anything else
-	if not healer:getPath()[1] then
-		return nil, self._navigator:stepTowards(healer, patient)
+	if patient ~= healer and not healer:getPath()[1] then
+		if not self._safeSide:approach(healer, patient, enemies) and not inReach then
+			return event, self._navigator:stepTowards(healer, patient)
+		end
 	end
+
+	return event
 end
 
 return Healing

@@ -25,7 +25,7 @@ local HeroPanel = class()
 ---@field hero Unit
 ---@field ability CharacterAbility? Set if the point is on an ability, and not elsewhere on the panel
 
-local WIDTH = 250
+local WIDTH = 292
 local HEIGHT = 84
 local GAP = 6
 local MARGIN = 8
@@ -48,10 +48,10 @@ local MODE_TOP = 29
 local MODE_HEIGHT = 14
 --- What an action is called in a hero's panel. One with an ability is followed by its name.
 ---@type table<ActionId, string>
-local DOING = { revive = "Reviving", heal = "Healing", block = "Blocking", attack = "Attacking", save = "Saving" }
+local DOING = { revive = "Reviving", heal = "Healing", support = "Taunting", block = "Blocking", attack = "Attacking", save = "Saving" }
 --- The order of the icons, so that those of a kind are together
 ---@type table<AbilityKind, integer>
-local KIND_ORDER = { offensive = 1, defensive = 2, support = 3 }
+local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3, support = 4 }
 local ICON_FILL = { 0.14, 0.14, 0.16 }
 local ICON_HOVER_FILL = { 0.22, 0.22, 0.25 }
 local PORTRAIT_COLOUR = { 0.08, 0.08, 0.1 }
@@ -75,12 +75,12 @@ function HeroPanel.new(windowWidth)
 	return setmetatable({ _left = windowWidth - WIDTH - MARGIN }, HeroPanel) --[[@as HeroPanel]]
 end
 
---- A hero's abilities in the order of their icons: attacks, then guards, then support
+--- A hero's abilities in the order of their icons: attacks, then guards, healing and support
 ---@param abilities CharacterAbility[]
 ---@return CharacterAbility[]
 function HeroPanel.shown(abilities)
 	local shown = {}
-	for kind = 1, 3 do
+	for kind = 1, 4 do
 		for _, ability in ipairs(abilities) do
 			if KIND_ORDER[ability.kind] == kind then
 				table.insert(shown, ability)
@@ -126,7 +126,7 @@ function HeroPanel.describeMode(hero)
 		return DOING[doing]
 	end
 
-	local slot = (doing == "revive" or doing == "heal") and "support" or doing --[[@as AbilitySlot]]
+	local slot = (doing == "revive" or doing == "heal") and "heal" or doing --[[@as AbilitySlot]]
 	local usable = hero:getEnergy():getUsable(slot, 1)
 	-- Out of Focus, another ability is doing the job
 	if usable and usable ~= active then
@@ -314,6 +314,7 @@ function HeroPanel:draw(heroes, selected, portraits, mouseX, mouseY)
 			local loadout = hero:getLoadout()
 			local lit = entry.ability == loadout:getActive("attack")
 				or entry.ability == loadout:getActive("block")
+				or entry.ability == loadout:getActive("heal")
 				or entry.ability == loadout:getActive("support")
 			love.graphics.setColor(hovered and ICON_HOVER_FILL or ICON_FILL)
 			love.graphics.rectangle("fill", bx, by, bw, bh)

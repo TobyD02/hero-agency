@@ -139,6 +139,16 @@ function Growth.take(person, id, replaced)
 	return true
 end
 
+--- Gives a person any basic ability they lack, as one saved before there was one does
+---@param person Person
+function Growth.learnBasics(person)
+	for _, id in ipairs(peopleConfig.basicAbilities) do
+		if not indexOf(person.abilities, id) then
+			table.insert(person.abilities, id)
+		end
+	end
+end
+
 --- Turns down the oldest offer
 ---@param person Person
 function Growth.decline(person)
