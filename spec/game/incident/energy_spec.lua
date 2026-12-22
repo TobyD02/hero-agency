@@ -109,7 +109,7 @@ describe("Stamina and Focus", function()
 
 	it("is spent by a block, and without it there is no block", function()
 		local guard = unit()
-		guard:getLoadout():choose("guard")
+		guard:setDoing("block")
 
 		assert.are.equal("blocked", Attack.make(unit(), guard, misses).kind)
 		assert.are.equal(96, left(guard, "stamina"))
@@ -122,6 +122,7 @@ describe("Stamina and Focus", function()
 	it("blocks with a guard that takes Stamina once Focus runs out", function()
 		local guard = unit({ "basic_strike", "guard", "stone_skin" })
 		guard:getLoadout():choose("stone_skin")
+		guard:setDoing("block")
 		drain(guard, "focus")
 
 		assert.are.equal("blocked", Attack.make(unit(), guard, misses).kind)

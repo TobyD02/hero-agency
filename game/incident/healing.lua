@@ -29,7 +29,9 @@ function Healing:_needOf(healer, friend)
 
 	-- What it could keep up for a second
 	local ability = healer:getEnergy():getUsable("support", 1)
-	if ability and ability.strength > 0 then
+	-- Once started, it carries on until they are well
+	local hurt = friend == healer:getPatient() or friend:getHealth() < friend:getMaxHealth() * config.healBelowShare
+	if ability and ability.strength > 0 and hurt then
 		return friend:getMaxHealth() - friend:getHealth()
 	end
 

@@ -2,6 +2,8 @@
 return {
 	--- Seconds of first aid it takes to get a downed hero up
 	reviveTime = 3,
+	--- A friend with less than this share of their health is healed
+	healBelowShare = 0.7,
 	--- How much more damaged a friend must be for a healer to leave the one it is seeing to
 	healerSwitchMargin = 10,
 	--- How fast time passes while slowed, compared with real time

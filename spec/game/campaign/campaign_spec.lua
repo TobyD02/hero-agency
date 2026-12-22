@@ -161,7 +161,7 @@ describe("Campaign", function()
 
 	it("remembers how a hero was set up through saving and loading", function()
 		local campaign = Campaign.new(7)
-		local setup = { priority = "objective", fight = "guard", support = "first_aid" }
+		local setup = { priorities = { heal = 1, save = 4 }, attack = "punch", block = "guard", support = "first_aid" }
 		campaign:getPlayerPeople()[1].setup = setup
 
 		assert.are.same(setup, throughFile(campaign):getPlayerPeople()[1].setup)

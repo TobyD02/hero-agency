@@ -173,12 +173,9 @@ principles and psychopathy. Which values there are is not settled.
     block does not happen.
 - Health stays as a mission leaves it, and comes back as time passes at the agency, so missions back
   to back have a cost. Focus is full again once a mission is over.
-- What they do by themselves is a **priority**: fight, support, or the objective (such as saving
-  civilians). See Priorities, below.
-- The priority says what to do, and the player picks which ability does it. Each hero has one active
-  ability for fighting and one for support, which the player can change during an incident.
-- Blocking is not a priority. A fighting hero's active ability may be an attack or a defensive one,
-  so a player might make a block active while the resource builds, then switch to a costly attack.
+- What they do by themselves follows their **priority list**: see Tactics, below.
+- Attack, block and support each have one active ability, which the player can change during an
+  incident.
 - Basic first aid only stabilises: it gets a downed person back up on 1 health. Every other healing
   ability does that too, and also restores health, and may give buffs (not built yet).
 
@@ -195,50 +192,10 @@ stats, and milestones, or chance on levelling up, can teach a new ability or cha
 - Later they have several parts (see Consequences), and meeting an old team mate as an enemy can
   give both sides new traits and objections.
 
-## Priorities
+## Tactics
 
-A hero always has one priority, which stays until the player changes it, between incidents and
-missions too. A bar at the bottom of the
-screen sets the selected heroes' priority, as do the 1, 2 and 3 keys. It shows how many of them have
-each, and is greyed out with none selected. A priority that none of the selected heroes can take is
-greyed out too.
-
-Clicking a hero selects only them. Shift click adds or removes one, dragging selects several, and `a`
-selects every hero, or none if all are already selected. With one hero selected, their abilities show
-above the bar, and clicking one makes it active.
-
-| Priority | Effect |
-| --- | --- |
-| **Fight** (the default) | Goes after villains and uses the active fighting ability. A defensive one deals no damage and avoids hits more often. |
-| **Support** | Gets downed friends up and heals damaged ones with the active support ability. |
-| **Objective** | Saves civilians. With none to save, fights. |
-
-- With several heroes selected, the chosen priority applies to all of them who can take it.
-- A new hero starts with their strongest attack and strongest support ability active. Their priority
-  and active abilities are then kept from one incident and mission to the next.
-- Units can attack, heal and block on the move, but not while saving a civilian. A move order does
-  not stop them: they act on whoever they pass.
-- Move orders work with every priority. Ordering an attack switches to fighting, with the strongest
-  attack if a defensive ability was active.
-- Support picks its own target: a downed friend first, or else the most damaged, themselves
-  included, in any room entered. It only leaves them for someone much worse off.
-- First aid takes 3 seconds to get someone up, and then heals them if the ability does.
-- With nobody to support, a hero stays near the closest one who is not supporting.
-- A hero saving civilians by themselves takes the nearest in a room already entered that nobody
-  else is saving.
-- Villains only attack.
-
-### Later
-
-- More UI for controlling what characters do.
-- Directing any ability at any recipient, including damaging allies or civilians. This opens up
-  villainous behaviour, which would tie into morality.
-
-## Tactics (next)
-
-Replaces Priorities, above, once built. Combat mostly runs itself, and follows how the player has set
-each character up. The player is not meant to step in all the time, but may slow or pause an incident
-to change someone's priorities.
+Combat mostly runs itself, and follows how the player has set each character up. The player is not
+meant to step in all the time, but may slow or pause an incident to change someone's priorities.
 
 ### The priority list
 
@@ -247,18 +204,51 @@ action.
 
 - Each action is off, or has a priority from 1 (highest) to 4 (lowest). A character does the highest
   priority action that has something to do, so "heal" is passed over while nobody is hurt.
-- The actions to start with are revive, heal, buff, taunt, block, attack and save civilians.
+- The actions are revive, heal, block, attack and save civilians. Buff and taunt come later.
 - Of two actions with the same number, the one further left goes first, as in RimWorld. Block and
-  attack are the exception: with the same number, the character takes turns at them.
+  attack are the exception: with the same number, the character attacks whenever ready to and guards
+  while waiting to.
 - Block is its own action. It has something to do while an enemy is next to the character, so ranked
-  above attack it stops them attacking until they can't pay for it.
-- Each action that uses an ability has one, which the player chooses on the hero panel.
-- How hurt someone is before they are healed, and numbers like it, are set in config.
+  above attack it stops them attacking until they can't pay for it. A character with attack off goes
+  after nobody.
+- Each action that uses an ability has one, which the player chooses on the hero panel. Revive and
+  heal share theirs.
+- A new hero has revive 1, heal 2, save 2, attack 3 and block off. Villains only attack.
+- A friend is healed once below a share of their health set in config, and then until full.
+- What a character is set to is kept from one incident and mission to the next.
 - Every character has the same kind of list, whichever side they are on. Heroes and villains differ
   in their settings and in which actions are open to them, not in how they work.
 - Saving civilians is an action like any other, placed wherever the player puts it.
 - Any action can be turned off, so that a character never does it.
-- Move and attack orders still override the list.
+- Move, attack and save orders override the list. Changing a hero's priorities drops their attack or
+  save order, and a move order carries on.
+
+### The grid
+
+A button at the bottom of an incident, or `g`, opens the grid over the middle of the screen and
+pauses; closing it lets time run again, unless it was paused already. A click raises a number by one,
+from off to 1 and on to 4, and a shift click goes back.
+
+Clicking a hero selects only them. Shift click adds or removes one, dragging selects several, and `a`
+selects every hero, or none if all are already selected. Selection is for move, attack and save
+orders.
+
+### How actions play
+
+- Units can attack, heal and block on the move, but not while saving a civilian. A move order does
+  not stop them: they act on whoever they pass.
+- Revive and heal pick their own target: a downed friend first, or else the most damaged, themselves
+  included, in any room entered. A healer only leaves them for someone much worse off.
+- First aid takes 3 seconds to get someone up, and then heals them if the ability does.
+- With nothing to do, a hero with attack off stays near the closest one who has it on.
+- A hero saving civilians by themselves takes the nearest in a room already entered that nobody
+  else is saving. Leaving off to do something else loses the save, unless they were ordered to it.
+
+### Later
+
+- More UI for controlling what characters do.
+- Directing any ability at any recipient, including damaging allies or civilians. This opens up
+  villainous behaviour, which would tie into morality.
 
 ### Roles
 
@@ -289,17 +279,13 @@ from the attackers.
 
 ## Hero panel
 
-Replaces the rows of ability names above the priority bar. The bar stays for setting the priority of
-several heroes at once, and the panel puts each one's own abilities within reach.
+Each hero has a panel: a portrait, bars for health, Stamina and Focus, what they are doing now, and
+their abilities as icons.
 
-Each hero has a panel: a portrait, bars for health, Stamina and Focus, and beside them their abilities
-as icons.
-
-- The icons are the abilities for the hero's current priority: offensive and defensive ones when
-  fighting, support ones when supporting. The active one is bright and the others dimmed. Clicking
-  one makes it active.
-- Hovering the portrait shows the name, and health, Stamina and Focus as numbers. The panel itself need
-  not show the name.
+- The icons are every ability: attacks, then defensive ones, then support. The one in use of each
+  kind is bright and the others dimmed. Clicking one puts it in use.
+- Hovering the portrait shows the name, and health, Stamina and Focus as numbers. The panel itself
+  need not show the name.
 - Hovering an ability shows its name, power, what it does, what it costs, and the damage, healing or
   chance of avoiding a hit it is expected to give that hero.
 
@@ -444,8 +430,6 @@ These keep the short-term work open to the later systems.
 ## Open questions
 
 - Where the hero panels go, and whether they fit a squad of 8.
-- What a panel shows for a hero whose priority is the objective. *Proposed:* the fighting abilities,
-  which are used when there is nobody to save.
 - Whether damage, healing and blocking vary at random. They are fixed now, apart from the chance of
   avoiding a hit. If they do, a tooltip shows a range.
 - Could abilities be generated, rather than only written by hand? A save holds an ability's ID, so

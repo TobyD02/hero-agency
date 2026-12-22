@@ -1,71 +1,119 @@
 local class = require("core.class")
-local lists = require("game.content.tactics")
+local content = require("game.content.tactics")
 
---- How a unit has been set to act: its priority, and the list of actions that gives it
+--- How a unit has been set to act: a priority for each action it is to take
 ---@class Tactics
 ---@field _loadout Loadout Decides which actions are open
----@field _priority UnitPriority
+---@field _priorities ActionPriorities
 local Tactics = class()
 
 ---@param loadout Loadout
+---@param priorities ActionPriorities What it starts with, which is copied
 ---@return Tactics
-function Tactics.new(loadout)
-	return setmetatable({ _loadout = loadout, _priority = "fight" }, Tactics) --[[@as Tactics]]
+function Tactics.new(loadout, priorities)
+	local self = setmetatable({ _loadout = loadout, _priorities = {} }, Tactics) --[[@as Tactics]]
+	self:setAll(priorities)
+	return self
 end
 
 ---@param self Tactics
----@return UnitPriority
-function Tactics:getPriority()
-	return self._priority
+---@param action ActionId
+---@return integer? priority Nil if it is off
+function Tactics:get(action)
+	return self._priorities[action]
 end
 
---- Whether its abilities allow a priority. Anyone can fight and save civilians.
 ---@param self Tactics
----@param priority UnitPriority
+---@return ActionPriorities priorities A new table each time
+function Tactics:getAll()
+	local all = {}
+	for action, priority in pairs(self._priorities) do
+		all[action] = priority
+	end
+
+	return all
+end
+
+---@param self Tactics
+---@param action ActionId
+---@param priority integer? Nil to turn it off
+function Tactics:set(action, priority)
+	self._priorities[action] = priority
+end
+
+--- Replaces every priority. Actions left out are off.
+---@param self Tactics
+---@param priorities ActionPriorities
+function Tactics:setAll(priorities)
+	self._priorities = {}
+	for action, priority in pairs(priorities) do
+		self._priorities[action] = priority
+	end
+end
+
+--- Whether it has the means. Anyone can save civilians.
+---@param self Tactics
+---@param action ActionId
 ---@return boolean
-function Tactics:can(priority)
-	return priority ~= "support" or self._loadout:getActive("support") ~= nil
+function Tactics:isOpen(action)
+	return action == "save" or self._loadout:getAbility(action) ~= nil
 end
 
+--- Whether an action is on and open to it
 ---@param self Tactics
----@param priority UnitPriority One it can take
-function Tactics:setPriority(priority)
-	self._priority = priority
+---@param action ActionId
+---@return boolean
+function Tactics:lists(action)
+	return self._priorities[action] ~= nil and self:isOpen(action)
 end
 
---- What the unit does by itself, highest first: its priority's list, without what it has no ability
---- in use for
+--- Whether it takes turns at blocking and attacking, which it does with both on the same priority
 ---@param self Tactics
+---@return boolean
+function Tactics:takesTurns()
+	return self:lists("block") and self:lists("attack") and self:get("block") == self:get("attack")
+end
+
+--- What the unit does by itself, highest first. Taking turns, it attacks when it is ready to and
+--- blocks while waiting to.
+---@param self Tactics
+---@param ready boolean Whether it could attack now
 ---@return ActionId[] actions A new list each time
-function Tactics:getActions()
-	local actions = {}
-	for _, action in ipairs(lists[self._priority]) do
-		if action == "save" or self._loadout:getAbility(action) then
-			table.insert(actions, action)
+function Tactics:getActions(ready)
+	local takesTurns = self:takesTurns()
+	local found = {}
+
+	for column, action in ipairs(content.actions) do
+		if self:lists(action.id) then
+			local place = column --[[@as number]]
+			if takesTurns and ready and action.id == "attack" then
+				-- Just ahead of block
+				place = column - 1.5
+			end
+			table.insert(found, { id = action.id, priority = self._priorities[action.id], place = place })
 		end
+	end
+
+	table.sort(found, function(first, second)
+		if first.priority ~= second.priority then
+			return first.priority < second.priority
+		end
+		return first.place < second.place
+	end)
+
+	local actions = {}
+	for index, entry in ipairs(found) do
+		actions[index] = entry.id
 	end
 
 	return actions
 end
 
----@param self Tactics
----@param action ActionId
----@return boolean
-function Tactics:lists(action)
-	for _, listed in ipairs(self:getActions()) do
-		if listed == action then
-			return true
-		end
-	end
-
-	return false
-end
-
---- Whether it sees to friends and leaves enemies alone
+--- Whether it leaves enemies alone, going after none by itself
 ---@param self Tactics
 ---@return boolean
 function Tactics:isSupporting()
-	return not (self:lists("attack") or self:lists("block"))
+	return not self:lists("attack")
 end
 
 return Tactics

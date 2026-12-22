@@ -9,20 +9,14 @@ describe("HeroPanel", function()
 	local panel = HeroPanel.new(WIDTH)
 	local abilities = testHeroes.profile(nil, { "basic_strike", "guard", "first_aid" }).abilities
 
-	it("shows fighting abilities for fighting and the objective, and support ones for support", function()
-		---@param priority UnitPriority
-		---@return AbilityId[]
-		local function ids(priority)
-			local found = {}
-			for _, ability in ipairs(HeroPanel.shown(abilities, priority)) do
-				table.insert(found, ability.id)
-			end
-			return found
+	it("shows attacks, then guards, then support", function()
+		local mixed = testHeroes.profile(nil, { "first_aid", "guard", "basic_strike" }).abilities
+		local found = {}
+		for _, ability in ipairs(HeroPanel.shown(mixed)) do
+			table.insert(found, ability.id)
 		end
 
-		assert.are.same({ "basic_strike", "guard" }, ids("fight"))
-		assert.are.same({ "basic_strike", "guard" }, ids("objective"))
-		assert.are.same({ "first_aid" }, ids("support"))
+		assert.are.same({ "basic_strike", "guard", "first_aid" }, found)
 	end)
 
 	it("stacks the panels down the window and lays the abilities out in a row", function()
@@ -37,7 +31,7 @@ describe("HeroPanel", function()
 	it("finds a hero by anywhere on their panel but the abilities, and an ability", function()
 		local incident = Incident.new(Layout.new({ "@@" }), testHeroes.squad(2), "combat")
 		local heroes = incident:getHeroes()
-		local layout = panel:arrange(2, HeroPanel.shown(heroes[2]:getLoadout():getAll(), "fight"))
+		local layout = panel:arrange(2, HeroPanel.shown(heroes[2]:getLoadout():getAll()))
 
 		local x, y = layout.portrait:getValues()
 		local hit = assert(panel:hitAt(heroes, x + 1, y + 1))
@@ -76,15 +70,17 @@ describe("HeroPanel", function()
 	it("says what a hero is doing", function()
 		local incident = Incident.new(Layout.new({ "@" }), testHeroes.squad(1), "combat")
 		local hero = incident:getHeroes()[1]
-		assert.are.equal("Fighting: Punch", HeroPanel.describeMode(hero))
+		assert.are.equal("Waiting", HeroPanel.describeMode(hero))
 
-		incident:chooseAbility(hero, "guard")
-		assert.are.equal("Fighting: Guard", HeroPanel.describeMode(hero))
-
-		incident:setPriority("support")
-		assert.are.equal("Supporting: Field medicine", HeroPanel.describeMode(hero))
-
-		incident:setPriority("objective")
-		assert.are.equal("Objective", HeroPanel.describeMode(hero))
+		hero:setDoing("attack")
+		assert.are.equal("Attacking: Punch", HeroPanel.describeMode(hero))
+		hero:setDoing("block")
+		assert.are.equal("Blocking: Guard", HeroPanel.describeMode(hero))
+		hero:setDoing("heal")
+		assert.are.equal("Healing: Field medicine", HeroPanel.describeMode(hero))
+		hero:getEnergy():getPool("focus"):set(0)
+		assert.are.equal("Healing: First aid (no Focus)", HeroPanel.describeMode(hero))
+		hero:setDoing("save")
+		assert.are.equal("Saving", HeroPanel.describeMode(hero))
 	end)
 end)

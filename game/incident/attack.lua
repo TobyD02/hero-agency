@@ -3,7 +3,7 @@ local Log = require("core.log")
 --- One unit's attack on another
 local Attack = {}
 
---- Attacks the target with the ability in use for fighting, or one that takes Stamina once Focus has
+--- Attacks the target with the ability in use for attacking, or one that takes Stamina once Focus has
 --- run out, if enough time has passed since the last attack and there is enough to pay for it. The target may avoid it, and pays for a block. Reach is
 --- not checked.
 ---@param unit Unit
@@ -15,7 +15,7 @@ function Attack.make(unit, target, random)
 		return
 	end
 
-	local ability = unit:getEnergy():getUsable("fight", 1)
+	local ability = unit:getEnergy():getUsable("attack", 1)
 	if not ability then
 		return
 	end

@@ -8,7 +8,7 @@ local class = require("core.class")
 ---@field perform fun(self: Action, unit: Unit, target: any, friends: Unit[], enemies: Unit[], dt: number): CombatEvent?, Unit?
 
 --- Chooses what a unit does each moment: the first action in its list with something to do, after
---- any order
+--- any order. What it takes is noted on the unit, which blocks only while doing that.
 ---@class Behaviour
 ---@field _actions table<ActionId, Action>
 ---@field _navigator Navigator
@@ -42,10 +42,11 @@ end
 ---@param dt number
 ---@return CombatEvent? event
 function Behaviour:_actInPassing(unit, friends, enemies, dt)
-	for _, id in ipairs(unit:getTactics():getActions()) do
+	for _, id in ipairs(unit:getTactics():getActions(unit:isReady())) do
 		local action = self._actions[id] --[[@as Action]]
 		local target = action:choose(unit, friends, enemies, true)
 		if target then
+			unit:setDoing(id)
 			local event = action:perform(unit, target, friends, enemies, dt)
 			return event
 		end
@@ -54,20 +55,16 @@ function Behaviour:_actInPassing(unit, friends, enemies, dt)
 	unit:setPatient(nil)
 end
 
---- Attacks an enemy that is in the way, switching to an attack if a block was in use. A unit that is
---- blocking to fight carries on doing so.
+--- Attacks an enemy that is in the way, whatever its priorities
 ---@param self Behaviour
 ---@param unit Unit
 ---@param blocker Unit?
 ---@return CombatEvent? event
 function Behaviour:_breakThrough(unit, blocker)
-	if not blocker or unit:isGuarding() or not self._navigator:inReach(unit, blocker) then
+	if not blocker or not self._navigator:inReach(unit, blocker) then
 		return
 	end
 
-	if unit:getLoadout():getFighting().kind == "defensive" then
-		unit:getLoadout():chooseAttack()
-	end
 	return Attack.make(unit, blocker, self._random)
 end
 
@@ -94,8 +91,75 @@ function Behaviour:_wait(unit, friends, enemies, dt)
 	end
 end
 
+--- A unit's list, with any order put at the top of it
+---@param unit Unit
+---@return ActionId[]
+local function actionsOf(unit)
+	local tactics = unit:getTactics()
+	local actions = tactics:getActions(unit:isReady())
+	local first = unit:getOrderedTarget() and "attack" or unit:hasSaveOrder() and "save"
+	if not first then
+		return actions
+	end
+
+	for index = #actions, 1, -1 do
+		if actions[index] == first then
+			table.remove(actions, index)
+		end
+	end
+	table.insert(actions, 1, first)
+	-- Taking turns, it still blocks while waiting to hit the one it was sent after
+	if first == "attack" and tactics:takesTurns() and not unit:isReady() then
+		table.insert(actions, 1, "block")
+	end
+
+	return actions
+end
+
+--- A unit taking turns that has just attacked is guarding straight away, not from its next moment
+---@param self Behaviour
+---@param unit Unit
+---@param friends Unit[]
+---@param enemies Unit[]
+function Behaviour:_guardAfterAttack(unit, friends, enemies)
+	if unit:getDoing() == "attack" and unit:getTactics():takesTurns() and not unit:isReady() then
+		local block = self._actions.block --[[@as Action]]
+		if block:choose(unit, friends, enemies) then
+			unit:setDoing("block")
+		end
+	end
+end
+
+--- Takes an action that has something to do
+---@param self Behaviour
+---@param unit Unit
+---@param id ActionId
+---@param target any What the action chose
+---@param friends Unit[]
+---@param enemies Unit[]
+---@param dt number
+---@return CombatEvent? event
+function Behaviour:_take(unit, id, target, friends, enemies, dt)
+	local action = self._actions[id] --[[@as Action]]
+	unit:setDoing(id)
+	if id ~= "revive" and id ~= "heal" then
+		unit:setPatient(nil)
+	end
+	-- Leaving a civilian it chose for itself to do something else loses the save
+	if id ~= "save" and not unit:hasSaveOrder() then
+		unit:setRescue(nil)
+	end
+
+	if action.actsOnTheWay and unit:getPath()[1] then
+		return self:_actInPassing(unit, friends, enemies, dt)
+	end
+
+	local event, blocker = action:perform(unit, target, friends, enemies, dt)
+	return event or self:_breakThrough(unit, blocker)
+end
+
 --- What a unit does by itself or under an order. Under a move order it only acts in passing, on what
---- is next to it. A save order comes before its list.
+--- is next to it. Attack and save orders come before its list.
 ---@param self Behaviour
 ---@param unit Unit
 ---@param friends Unit[]
@@ -107,24 +171,30 @@ function Behaviour:act(unit, friends, enemies, dt)
 		return
 	end
 
+	unit:setDoing(nil)
+	local event
 	if unit:isUnderMoveOrder() then
-		return self:_actInPassing(unit, friends, enemies, dt)
+		event = self:_actInPassing(unit, friends, enemies, dt)
+	else
+		event = self:_choose(unit, friends, enemies, dt)
 	end
+	self:_guardAfterAttack(unit, friends, enemies)
 
-	local actions = unit:getTactics():getActions()
-	if unit:getRescue() and not unit:getTactics():lists("save") then
-		table.insert(actions, 1, "save")
-	end
+	return event
+end
 
-	for _, id in ipairs(actions) do
+---@param self Behaviour
+---@param unit Unit
+---@param friends Unit[]
+---@param enemies Unit[]
+---@param dt number
+---@return CombatEvent? event
+function Behaviour:_choose(unit, friends, enemies, dt)
+	for _, id in ipairs(actionsOf(unit)) do
 		local action = self._actions[id] --[[@as Action]]
 		local target = action:choose(unit, friends, enemies)
 		if target then
-			if action.actsOnTheWay and unit:getPath()[1] then
-				return self:_actInPassing(unit, friends, enemies, dt)
-			end
-			local event, blocker = action:perform(unit, target, friends, enemies, dt)
-			return event or self:_breakThrough(unit, blocker)
+			return self:_take(unit, id, target, friends, enemies, dt)
 		end
 	end
 

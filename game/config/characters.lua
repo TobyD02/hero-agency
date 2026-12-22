@@ -1,6 +1,7 @@
 --- The kinds of character that can be in an incident
 local abilities = require("game.content.abilities")
 local Resources = require("game.people.resources")
+local tactics = require("game.content.tactics")
 
 --- An ability as a character has it
 ---@class CharacterAbility
@@ -21,6 +22,7 @@ local Resources = require("game.people.resources")
 ---@field sight number How far it looks for someone to fight or support, in tiles of walking
 ---@field avoidChance number Chance, from 0 to 1, that a hit on it misses
 ---@field abilities CharacterAbility[]
+---@field priorities ActionPriorities What it does, until the player says otherwise
 
 --- The rest of what a hero can do comes from their stats (`game/people/profile.lua`)
 ---@class HeroBasics
@@ -49,6 +51,6 @@ end
 return {
 	-- Heroes go to anyone in a room that has been entered, however far
 	hero = { attackInterval = 0.8, sight = math.huge },
-	villain = { health = 50, attackInterval = 1, speed = 3.5, sight = 7, avoidChance = 0.07, stamina = stamina, staminaRecovery = staminaRecovery, focus = focus, abilities = strikes(5) },
-	boss = { health = 300, attackInterval = 1, speed = 3, sight = 7, avoidChance = 0.12, stamina = stamina, staminaRecovery = staminaRecovery, focus = focus, abilities = strikes(10) },
+	villain = { health = 50, attackInterval = 1, speed = 3.5, sight = 7, avoidChance = 0.07, stamina = stamina, staminaRecovery = staminaRecovery, focus = focus, abilities = strikes(5), priorities = tactics.villain },
+	boss = { health = 300, attackInterval = 1, speed = 3, sight = 7, avoidChance = 0.12, stamina = stamina, staminaRecovery = staminaRecovery, focus = focus, abilities = strikes(10), priorities = tactics.villain },
 }

@@ -195,25 +195,6 @@ function Incident:toggleSelectAll()
 	self._selection:toggleAll()
 end
 
---- How many of the selected heroes have each priority. Those none have are left out.
----@param self Incident
----@return table<UnitPriority, integer>
-function Incident:countSelectedPriorities()
-	return self._selection:countPriorities()
-end
-
---- The priorities that at least one of the selected heroes can take. The objective is only one
---- while there is a civilian to save.
----@param self Incident
----@return table<UnitPriority, boolean>
-function Incident:availableSelectedPriorities()
-	local available = self._selection:availablePriorities()
-	if not self._objective:hasCivilianWaiting() then
-		available.objective = nil
-	end
-	return available
-end
-
 --- Adds a hero who is still up to the selection, or takes them out of it
 ---@param self Incident
 ---@param hero Unit
@@ -248,11 +229,13 @@ function Incident:isSelected(hero)
 	return self._selection:contains(hero)
 end
 
---- Sets what the selected heroes do until told otherwise
+--- Sets the priority of one of a hero's actions, selected or not
 ---@param self Incident
----@param priority UnitPriority
-function Incident:setPriority(priority)
-	self._orders:setPriority(priority)
+---@param hero Unit
+---@param action ActionId
+---@param priority integer? Nil to turn it off
+function Incident:setActionPriority(hero, action, priority)
+	self._orders:setActionPriority(hero, action, priority)
 end
 
 --- Changes which ability a hero uses for its job
@@ -314,6 +297,18 @@ end
 ---@param self Incident
 function Incident:togglePause()
 	self._clock:togglePause()
+end
+
+--- Stops time while the player looks something over, until releaseTime
+---@param self Incident
+function Incident:holdTime()
+	self._clock:hold()
+end
+
+--- Lets time go on again, if holdTime was what stopped it
+---@param self Incident
+function Incident:releaseTime()
+	self._clock:release()
 end
 
 ---@param self Incident

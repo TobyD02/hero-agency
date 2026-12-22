@@ -2,6 +2,7 @@ local abilities = require("game.content.abilities")
 local characters = require("game.config.characters")
 local config = require("game.config.people")
 local Resources = require("game.people.resources")
+local tactics = require("game.content.tactics")
 
 --- What an incident needs to play a person, worked out from who they are
 ---@class Profile : Character
@@ -48,6 +49,7 @@ function Profile.derive(person)
 		attackInterval = characters.hero.attackInterval,
 		sight = characters.hero.sight,
 		abilities = known,
+		priorities = tactics.hero,
 	}
 end
 

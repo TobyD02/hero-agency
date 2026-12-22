@@ -93,7 +93,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
   `abilities.lua` the abilities, each offensive, defensive or support, with a power, a cost in Stamina or Focus and
   often the stat that scales the power.
-  `tactics.lua` holds the list of actions each priority stands for.
+  `tactics.lua` holds the actions, in the grid's column order, and the priorities a new hero and a
+  villain start with.
 
 - `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and
   abilities: the basic ones and 1 to 3 others), with no name or look shared while there are enough.
@@ -109,7 +110,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   plain Lua and tested. Charisma only scales abilities, and there is no accuracy. The campaign makes the heroes once, and they
   are the same in every mission and after quitting. A hero down at the end of a mission has
   `injuredUntil` set, and stays off missions until the agency's clock passes it. `setup` holds the
-  priority and abilities in use as the last incident left them, which the next one starts with.
+  priorities and abilities in use as the last incident left them, which the next one starts with.
 - `campaign/`: `Campaign` is the saved state (`CAMPAIGN.md`, Saved data): the player's
   organisation, the people (those for hire included), the world's Hope and Chaos and the campaign's random stream, with IDs
   taken from one counter. `Standings` changes Hope, Chaos and money by the call's difficulty
@@ -194,29 +195,31 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   block), `Healing` (revive and heal) and `Rescuing` (saving civilians), `Attack` (one hit), `Patrol` (with each unit's `PatrolState`), `Navigator` (walking
   distance, steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk` (moving along a path), `Occupancy` (who is on or bound for a
   tile), `Visibility` (which rooms are shown), `Picker` (what is under a point), `Objective` (time
-  limit, outcome and events) and `Clock` (pause and slow). Each unit has a `Loadout`: its abilities,
-  and the one in use for fighting and for support. Its `Tactics` holds its priority and the list of
-  actions that gives it: the priority's list in `content/tactics.lua`, without those it has no ability
-  in use for, so a defensive fighting ability puts block in place of attack. A unit also has `Vitals` (health, and first aid once down), an `Energy` (a `ResourcePool`
-  each for Stamina and Focus: Stamina comes back during an incident and Focus does not), and a
-  `SaveTask` for the civilian it has taken on. `UnitSetup` reads and applies how the player has set a
-  unit up. Other
+  limit, outcome and events) and `Clock` (pause and slow, and a hold that stops time while the grid
+  is open). Each unit has a `Loadout`: its abilities, and the one in use for attacking, blocking and
+  support. Its `Tactics` holds a priority from 1 to 4, or off, for each action, starting with its
+  `Character`'s, and orders the actions it has the means for. A unit also has `Vitals` (health, and
+  first aid once down), an `Energy` (a `ResourcePool` each for Stamina and Focus: Stamina comes back
+  during an incident and Focus does not), and a `SaveTask` for the civilian it has taken on, ordered
+  or chosen. `UnitSetup` reads and applies how the player has set a unit up. Other
   code and tests go through `Incident`, not the parts.
 
   An incident has heroes and villains (`Unit`), the selection (none, one hero or several, by click,
-  drag, shift click, or all at once), move and attack orders, each hero's priority (fight, support or
-  objective; only those with a support ability can support) and active abilities, fighting, healing,
+  drag, shift click, or all at once), move and attack orders, each hero's priorities and active
+  abilities, fighting, healing,
   the outcome, and pause and slow. Once the outcome is decided nothing more happens: nobody moves,
   attacks or heals, so no more of their sounds play. Each action says whether there is something to do and does it, and `Behaviour`
-  takes the first in the unit's list that has. A move order comes before the list: a unit under one
-  keeps walking, and only does what its list can in passing, to what is next to it: it attacks, or
-  revives and heals. Any walking unit does the same, so chasing or following does not stop it. A save
-  order comes next, as an action put at the top of the list; a unit attacks, treats and blocks nothing
-  while saving. Attack and block go after the ordered target, or else the nearest enemy within sight
-  (measured as walking distance; a hero's has no limit, so it is any enemy in a room entered), and
-  only attack hits them. Revive and heal go to a friend who is down or damaged. With nothing to do, a
-  supporting unit (one with neither attack nor block) stays near a friend, and others patrol if they
-  have a home. Each attack may be
+  takes the first in the unit's list that has, noting it on the unit as what it is doing: a unit
+  blocks a hit only while that is block. With block and attack on the same number, the list puts
+  attack first when the unit is ready to and block first while it waits. A move order comes before
+  the list: a unit under one keeps walking, and only does what its list can in passing, to what is
+  next to it. Any walking unit does the same, so chasing or following does not stop it. Attack and
+  save orders are put at the top of the list; a saving unit attacks, treats and blocks nothing.
+  Attack goes after the ordered target, or else the nearest enemy within sight (measured as walking
+  distance; a hero's has no limit, so it is any enemy in a room entered). Block is only for an enemy
+  next to the unit, and while it can pay. Revive and heal go to a friend who is down, or one hurt
+  enough (`config/incident.lua`), and then heal them to full. With nothing to do, a unit with attack
+  off stays near a friend, and others patrol if they have a home. Each attack may be
   avoided, by the same random function as patrols use. An ability is paid for in Stamina or Focus:
   each attack, each hit blocked, and each second of support that does something. With too little
   Focus, the strongest ability of its kind that takes Stamina is used instead. With too little of
@@ -224,9 +227,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   first aid for long enough. A villain other than
   the boss has the room it starts in as home: with no enemy in sight it strolls a tile at a time to
   a random floor tile of it, rests, and picks another. `Incident.new` can be given the random
-  function this uses. `Controls` holds `PriorityBar`, three buttons along the bottom that set the selected
-  heroes' priority and count how many have each, and `HeroPanel`, a panel for each hero down the right: portrait (click
-  to select), health, Stamina and Focus bars, and the abilities for their priority, which a click puts in use. `Layout` reads a
+  function this uses. `Controls` holds `PriorityGrid`, a row for each hero and a column for each
+  action, opened by a button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click
+  to select), health, Stamina and Focus bars, what they are doing, and their abilities, which a click puts in use. `Layout` reads a
   grid of walls, starting tiles and the space outside from text rows, and knows which room each
   tile is in. `Generator` makes
   those rows at random for each incident: a start room, then more rooms from `room_set.lua` (written

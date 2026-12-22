@@ -6,7 +6,7 @@ local Rect = require("core.math.rect")
 local Vec2 = require("core.math.vec2")
 
 --- A panel for each hero down the right of the window, in UI coordinates: a portrait, bars for
---- health, Stamina and Focus, and the abilities for what the hero is doing now. Clicking the portrait
+--- health, Stamina and Focus, and the hero's abilities, those in use lit. Clicking the portrait
 --- selects the hero and clicking an ability puts it in use.
 ---@class HeroPanel
 ---@field _left number
@@ -26,7 +26,7 @@ local HeroPanel = class()
 ---@field ability CharacterAbility? Set if the point is on an ability, and not elsewhere on the panel
 
 local WIDTH = 250
-local HEIGHT = 80
+local HEIGHT = 84
 local GAP = 6
 local MARGIN = 8
 local TOP = 8
@@ -46,9 +46,12 @@ local ELLIPSIS = "..."
 local LABEL_MARGIN = 3
 local MODE_TOP = 29
 local MODE_HEIGHT = 14
---- What a hero's priority is called in their panel
----@type table<UnitPriority, string>
-local MODES = { fight = "Fighting", support = "Supporting", objective = "Objective" }
+--- What an action is called in a hero's panel. One with an ability is followed by its name.
+---@type table<ActionId, string>
+local DOING = { revive = "Reviving", heal = "Healing", block = "Blocking", attack = "Attacking", save = "Saving" }
+--- The order of the icons, so that those of a kind are together
+---@type table<AbilityKind, integer>
+local KIND_ORDER = { offensive = 1, defensive = 2, support = 3 }
 local ICON_FILL = { 0.14, 0.14, 0.16 }
 local ICON_HOVER_FILL = { 0.22, 0.22, 0.25 }
 local PORTRAIT_COLOUR = { 0.08, 0.08, 0.1 }
@@ -72,17 +75,16 @@ function HeroPanel.new(windowWidth)
 	return setmetatable({ _left = windowWidth - WIDTH - MARGIN }, HeroPanel) --[[@as HeroPanel]]
 end
 
---- The abilities a hero would use for a priority: attacks and guards to fight, and support to
---- support. A hero whose priority is the objective fights when there is nobody to save.
+--- A hero's abilities in the order of their icons: attacks, then guards, then support
 ---@param abilities CharacterAbility[]
----@param priority UnitPriority
 ---@return CharacterAbility[]
-function HeroPanel.shown(abilities, priority)
-	local support = priority == "support"
+function HeroPanel.shown(abilities)
 	local shown = {}
-	for _, ability in ipairs(abilities) do
-		if (ability.kind == "support") == support then
-			table.insert(shown, ability)
+	for kind = 1, 3 do
+		for _, ability in ipairs(abilities) do
+			if KIND_ORDER[ability.kind] == kind then
+				table.insert(shown, ability)
+			end
 		end
 	end
 
@@ -114,19 +116,23 @@ function HeroPanel.describeMode(hero)
 		return "Down"
 	end
 
-	local mode = MODES[hero:getPriority()]
-	if hero:getPriority() == "objective" then
-		return mode
+	local doing = hero:getDoing()
+	if not doing then
+		return "Waiting"
 	end
 
-	local slot = hero:getPriority() == "support" and "support" or "fight"
-	local active = hero:getLoadout():getActive(slot) --[[@as CharacterAbility]]
+	local active = hero:getLoadout():getAbility(doing)
+	if not active then
+		return DOING[doing]
+	end
+
+	local slot = (doing == "revive" or doing == "heal") and "support" or doing --[[@as AbilitySlot]]
 	local usable = hero:getEnergy():getUsable(slot, 1)
 	-- Out of Focus, another ability is doing the job
 	if usable and usable ~= active then
-		return mode .. ": " .. usable.name .. " (no Focus)"
+		return DOING[doing] .. ": " .. usable.name .. " (no Focus)"
 	end
-	return mode .. ": " .. active.name
+	return DOING[doing] .. ": " .. active.name
 end
 
 --- Where everything in the panel goes
@@ -138,10 +144,11 @@ function HeroPanel:arrange(index, abilities)
 	local left, top = self._left, TOP + (index - 1) * (HEIGHT + GAP)
 	local barLeft, barWidth = left + BAR_LEFT, WIDTH - BAR_LEFT - PADDING
 	local entries = {}
-	local fitting = (barWidth - (#abilities - 1) * ABILITY_GAP) / math.max(1, #abilities)
+	local rowWidth = WIDTH - PADDING * 2
+	local fitting = (rowWidth - (#abilities - 1) * ABILITY_GAP) / math.max(1, #abilities)
 	local iconWidth = math.min(ABILITY_WIDTH, fitting)
 	for column, ability in ipairs(abilities) do
-		local x = barLeft + (column - 1) * (iconWidth + ABILITY_GAP)
+		local x = left + PADDING + (column - 1) * (iconWidth + ABILITY_GAP)
 		entries[column] = { ability = ability, bounds = Rect.new(x, top + HEIGHT - PADDING - ABILITY_HEIGHT, iconWidth, ABILITY_HEIGHT) }
 	end
 
@@ -161,7 +168,7 @@ end
 ---@param index integer
 ---@return HeroPanelLayout
 function HeroPanel:_layoutOf(hero, index)
-	return self:arrange(index, HeroPanel.shown(hero:getLoadout():getAll(), hero:getPriority()))
+	return self:arrange(index, HeroPanel.shown(hero:getLoadout():getAll()))
 end
 
 --- Whether the point is on any panel
@@ -301,12 +308,13 @@ function HeroPanel:draw(heroes, selected, portraits, mouseX, mouseY)
 		local modeX, modeY, modeWidth = layout.mode:getValues()
 		love.graphics.printf(HeroPanel.describeMode(hero), modeX, modeY, modeWidth, "left")
 
-		local slot = hero:getPriority() == "support" and "support" or "fight"
-		local active = hero:getLoadout():getActive(slot)
 		for _, entry in ipairs(layout.abilities) do
 			local hovered = entry.bounds:contains(mouseX, mouseY)
 			local bx, by, bw, bh = entry.bounds:getValues()
-			local lit = entry.ability == active
+			local loadout = hero:getLoadout()
+			local lit = entry.ability == loadout:getActive("attack")
+				or entry.ability == loadout:getActive("block")
+				or entry.ability == loadout:getActive("support")
 			love.graphics.setColor(hovered and ICON_HOVER_FILL or ICON_FILL)
 			love.graphics.rectangle("fill", bx, by, bw, bh)
 			local tint = lit and 1 or INACTIVE_TINT
