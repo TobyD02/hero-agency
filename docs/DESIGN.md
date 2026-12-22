@@ -173,7 +173,7 @@ often or take longer at whatever they are doing. Heroes never disobey an order.
 
 ### Growth
 
-Training and missions give experience, up to level 20. Each level gives points for the player to put into the six
+Training (later) and missions give experience, up to level 20. Each level gives points for the player to put into the six
 stats, and milestones, or chance on levelling up, can teach a new ability or change one they have.
 
 ### Relationships

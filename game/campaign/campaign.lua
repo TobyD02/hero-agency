@@ -7,6 +7,7 @@ local teamConfig = require("game.config.team")
 local Roster = require("game.campaign.roster")
 local Standings = require("game.campaign.standings")
 local Condition = require("game.people.condition")
+local Growth = require("game.people.growth")
 local Agency = require("game.agency.agency")
 local agencyConfig = require("game.config.agency")
 local neighbourhood = require("game.content.maps.neighbourhood")
@@ -163,13 +164,21 @@ function Campaign:getFitPeople()
 	return fit
 end
 
+--- What a hero who went on a mission got from it
+---@class MissionGain
+---@field person Person
+---@field experience integer
+---@field levels integer How many they went up
+
 --- Applies how the mission of a call went: pay, Hope and Chaos, whether it comes back, what the
---- heroes have left and who is injured
+--- heroes have left, what they gained and who is injured
 ---@param self Campaign
 ---@param call Call
 ---@param completed boolean Whether it was won
 ---@param heroes HeroState[] Those who went, as they ended it
-function Campaign:finishMission(call, completed, heroes)
+---@param points integer What the mission scored, which they share as experience
+---@return MissionGain[] gains In the order of the heroes
+function Campaign:finishMission(call, completed, heroes, points)
 	self._agency:closeCall(call.id)
 	if completed then
 		self._standings:missionWon(call.difficulty)
@@ -180,14 +189,23 @@ function Campaign:finishMission(call, completed, heroes)
 
 	local lasts = completed and stakes.injuryMinutes or stakes.failedInjuryMinutes
 	local now = self._agency:getTime()
+	local gains = {}
 	for _, hero in ipairs(heroes) do
 		local person = self._data.people[hero.id]
+		local experience = math.floor(points / #heroes)
+		local levels = Growth.gain(person, experience, self._random:asFunction())
+		table.insert(gains, { person = person, experience = experience, levels = levels })
+		if levels > 0 then
+			Log.info("Hero levelled up", { id = hero.id, level = person.level })
+		end
 		Condition.record(person, hero.health, now)
 		if hero.health <= 0 then
 			person.injuredUntil = now + lasts
 			Log.info("Hero injured", { id = hero.id, minutes = lasts })
 		end
 	end
+
+	return gains
 end
 
 --- What to save. It is the live state, so write it out before changing the campaign again.

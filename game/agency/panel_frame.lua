@@ -7,6 +7,8 @@ local PanelFrame = {}
 local BACKGROUND = { 0.08, 0.09, 0.11 }
 local LINE = { 0.4, 0.4, 0.45 }
 local TITLE_PADDING = 6
+--- The room the title takes, so that what fills a panel can be kept below it
+PanelFrame.TITLE_HEIGHT = TITLE_PADDING * 2 + look.fontSize
 
 --- Draws the box and its title
 ---@param bounds Rect

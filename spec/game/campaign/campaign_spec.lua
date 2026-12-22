@@ -54,6 +54,10 @@ describe("Campaign", function()
 				look = template.look,
 				stats = template.stats,
 				abilities = template.abilities,
+				level = template.level,
+				experience = template.experience,
+				unspentPoints = template.unspentPoints,
+				offers = template.offers,
 			}
 		end
 		data.people[999] = copy(999, 5)
@@ -132,8 +136,8 @@ describe("Campaign", function()
 		---@type Call
 		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
 
-		campaign:finishMission(call, true, { { id = people[1].id, health = 0 } })
-		campaign:finishMission(call, false, { { id = people[2].id, health = 0 } })
+		campaign:finishMission(call, true, { { id = people[1].id, health = 0 } }, 0)
+		campaign:finishMission(call, false, { { id = people[2].id, health = 0 } }, 0)
 
 		assert.are.equal(stakes.injuryMinutes, campaign:getInjuryLeft(people[1]))
 		assert.are.equal(stakes.failedInjuryMinutes, campaign:getInjuryLeft(people[2]))
@@ -151,7 +155,7 @@ describe("Campaign", function()
 		local loaded = throughFile(campaign)
 		assert.are.same(call, loaded:getAgency():getCall(call.id))
 
-		loaded:finishMission(call, true, {})
+		loaded:finishMission(call, true, {}, 0)
 		assert.is_nil(loaded:getAgency():getCall(call.id))
 	end)
 
@@ -169,10 +173,28 @@ describe("Campaign", function()
 		---@type Call
 		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
 
-		campaign:finishMission(call, true, { { id = person.id, health = 0.5 } })
+		campaign:finishMission(call, true, { { id = person.id, health = 0.5 } }, 0)
 
 		local loaded = throughFile(campaign)
 		assert.are.equal(0.5, loaded:getHealthShare(loaded:getPlayerPeople()[1]))
+	end)
+
+	it("shares a mission's points among those who went as experience", function()
+		local campaign = Campaign.new(7)
+		local people = campaign:getPlayerPeople()
+		---@type Call
+		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
+		local heroes = {
+			{ id = people[1].id, health = 1 },
+			{ id = people[2].id, health = 0 },
+		}
+
+		local gains = campaign:finishMission(call, false, heroes, 301)
+
+		assert.are.same({ person = people[1], experience = 150, levels = 1 }, gains[1])
+		local loaded = throughFile(campaign):getPlayerPeople()[2]
+		assert.are.equal(2, loaded.level)
+		assert.are.equal(50, loaded.experience)
 	end)
 
 	it("has a hero fit again once the injury has passed", function()

@@ -6,5 +6,5 @@ return {
 	startingHeroes = 2,
 	--- Where the save is kept, and what it is called. A later game converts an older version.
 	savePath = "campaign.lua",
-	saveVersion = 4,
+	saveVersion = 5,
 }
