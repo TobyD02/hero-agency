@@ -194,6 +194,8 @@ above the bar, and clicking one makes it active.
 
 - With several heroes selected, the chosen priority applies to all of them who can take it.
 - A hero starts with their strongest attack and strongest support ability active.
+- Units can attack, heal and block on the move, but not while saving a civilian. A move order does
+  not stop them: they act on whoever they pass.
 - Move orders work with every priority. Ordering an attack switches to fighting, with the strongest
   attack if a defensive ability was active.
 - Support picks its own target: a downed friend first, or else the most damaged, themselves

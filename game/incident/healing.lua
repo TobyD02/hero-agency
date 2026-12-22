@@ -29,13 +29,23 @@ local function needOf(healer, friend)
 	return 0
 end
 
+--- Whether the friend can be treated from where the healer is
+---@param self Healing
+---@param healer Unit
+---@param friend Unit
+---@return boolean
+function Healing:_canTreat(healer, friend)
+	return friend == healer or self._navigator:inReach(healer, friend)
+end
+
 --- The friend within sight who is down or else most damaged, itself included, or the nearest of
 --- those equally so. The one already being seen to is kept unless another is much worse off.
 ---@param self Healing
 ---@param healer Unit
 ---@param friends Unit[]
+---@param inReachOnly boolean? Only those it can treat from where it is
 ---@return Unit?
-function Healing:_choosePatient(healer, friends)
+function Healing:_choosePatient(healer, friends, inReachOnly)
 	local current = healer:getPatient()
 	local best, bestNeed, bestLength = nil, 0, math.huge
 	local currentNeed
@@ -43,7 +53,7 @@ function Healing:_choosePatient(healer, friends)
 	for _, friend in ipairs(friends) do
 		local need = needOf(healer, friend)
 
-		if need > 0 then
+		if need > 0 and (not inReachOnly or self:_canTreat(healer, friend)) then
 			local length = self._navigator:walkingDistance(healer, friend, healer:getSight())
 
 			if length then
@@ -111,6 +121,20 @@ local function treat(healer, patient, dt)
 	end
 end
 
+--- Treats whoever needs it most of those next to the healer, itself included, without moving it
+---@param self Healing
+---@param healer Unit
+---@param friends Unit[]
+---@param dt number
+---@return CombatEvent? event Nil unless a friend was healed or got up
+function Healing:tendInReach(healer, friends, dt)
+	local patient = self:_choosePatient(healer, friends, true)
+	healer:setPatient(patient)
+	if patient then
+		return treat(healer, patient, dt)
+	end
+end
+
 --- Treats the patient if next to them, or else goes to them. With no patient, stays near a friend.
 ---@param self Healing
 ---@param healer Unit
@@ -123,15 +147,18 @@ function Healing:tend(healer, friends, dt)
 	healer:setPatient(patient)
 	local target = patient or self:_nearestToFollow(healer, friends)
 
+	-- Treating goes on while walking
+	if patient and self:_canTreat(healer, patient) then
+		return treat(healer, patient, dt)
+	end
+
 	-- A step under way is finished before anything else
 	if not target or healer:getPath()[1] then
 		return
 	end
 
-	if target ~= healer and not self._navigator:inReach(healer, target) then
+	if not self:_canTreat(healer, target) then
 		return nil, self._navigator:stepTowards(healer, target)
-	elseif patient then
-		return treat(healer, patient, dt)
 	end
 end
 

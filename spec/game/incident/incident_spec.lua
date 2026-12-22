@@ -172,18 +172,45 @@ describe("Incident combat", function()
 
 		run(incident, 1)
 
-		assert.are.equal(50, near:getHealth())
+		-- Hit once in passing, but not stayed for
+		assert.are.equal(38, near:getHealth())
 		assert.is_true(incident:getHeroes()[1]:getPosition():xy() > 5)
 	end)
 
-	it("does not fight while under a move order", function()
+	it("fights whoever it passes under a move order, without stopping", function()
 		local incident = newIncident({ "v@....." })
 		incident:orderMove(Vec2.new(7, 1))
 
 		incident:update(0.5)
 
-		assert.are.equal(50, incident:getVillains()[1]:getHealth())
+		assert.are.equal(38, incident:getVillains()[1]:getHealth())
 		assert.are.same(Vec2.new(4.5, 1), incident:getHeroes()[1]:getPosition())
+	end)
+
+	it("heals whoever it passes under a move order, without stopping", function()
+		local incident = newIncident({ "@@.....", ".......", "......v" })
+		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
+		healer:setPriority("support")
+		friend:takeDamage(50)
+		incident:select(healer)
+		incident:orderMove(Vec2.new(1, 3))
+
+		incident:update(0.1)
+
+		assert.is_true(friend:getHealth() > 50)
+		assert.is_true(select(2, healer:getPosition():xy()) > 1)
+	end)
+
+	it("blocks under a move order", function()
+		local incident = newIncident({ "v@....." })
+		local hero = incident:getHeroes()[1]
+		incident:chooseAbility(hero, "guard")
+		incident:orderMove(Vec2.new(7, 1))
+
+		incident:update(0.05)
+
+		assert.is_true(hero:canBlock())
+		assert.are.equal(50, incident:getVillains()[1]:getHealth())
 	end)
 
 	it("keeps attackers on tiles of their own", function()

@@ -170,7 +170,7 @@ function Unit:stroll(tile)
 	self._strolling = true
 end
 
---- Follows the path without attacking on the way, dropping any attack order
+--- Follows the path without stopping to fight, dropping any attack order
 ---@param self Unit
 ---@param path Vec2[]
 function Unit:orderMove(path)
@@ -289,12 +289,14 @@ function Unit:getOrderedTarget()
 	return self._target
 end
 
---- Whether it is fighting with a defensive ability, which deals no damage
+--- Whether it is fighting with a defensive ability, which deals no damage. It can on the way to a
+--- civilian, but not while saving one.
 ---@param self Unit
 ---@return boolean
 function Unit:isGuarding()
 	local ability = self._loadout:getFighting()
-	return ability.kind == "defensive" and self._priority ~= "support" and not self:getRescue()
+	local saving = self:getRescue() ~= nil and self._path[1] == nil
+	return ability.kind == "defensive" and self._priority ~= "support" and not saving
 end
 
 --- Whether it is guarding with the Focus to block a hit

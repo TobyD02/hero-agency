@@ -49,6 +49,50 @@ function Behaviour:_nearestInSight(unit, enemies)
 	return best
 end
 
+--- Attacks an enemy next to the unit without leaving its path: the ordered one if it is, or else
+--- any. Nothing if it is blocking.
+---@param self Behaviour
+---@param unit Unit
+---@param enemies Unit[]
+---@return CombatEvent? event
+function Behaviour:_strikeInReach(unit, enemies)
+	if unit:isGuarding() then
+		return
+	end
+
+	local target = unit:getOrderedTarget()
+	if not (target and self._navigator:inReach(unit, target)) then
+		target = nil
+		for _, enemy in ipairs(enemies) do
+			local seen = enemy:isAlive() and self._visibility:isRevealed(enemy:getPosition():xy())
+			if seen and self._navigator:inReach(unit, enemy) then
+				target = enemy
+				break
+			end
+		end
+	end
+
+	if target then
+		return Attack.make(unit, target, self._random)
+	end
+end
+
+--- What a unit can do on the move: support whoever is next to it, if that is its priority, or else
+--- attack
+---@param self Behaviour
+---@param unit Unit
+---@param friends Unit[]
+---@param enemies Unit[]
+---@param dt number
+---@return CombatEvent? event
+function Behaviour:_actInPassing(unit, friends, enemies, dt)
+	if unit:getPriority() == "support" then
+		return self._healing:tendInReach(unit, friends, dt)
+	end
+
+	return self:_strikeInReach(unit, enemies)
+end
+
 --- Attacks an enemy that is in the way, switching to an attack if a block was in use. A unit that is
 --- blocking to fight carries on doing so.
 ---@param self Behaviour
@@ -66,7 +110,8 @@ function Behaviour:_breakThrough(unit, blocker)
 	return Attack.make(unit, blocker, self._random)
 end
 
---- What a unit does by itself or under an attack or save order. A move order comes before both.
+--- What a unit does by itself or under an order. Under a move order it only acts in passing, on what
+--- is next to it.
 ---@param self Behaviour
 ---@param unit Unit
 ---@param friends Unit[]
@@ -74,13 +119,21 @@ end
 ---@param dt number
 ---@return CombatEvent? event What it did to another unit or itself, if anything
 function Behaviour:act(unit, friends, enemies, dt)
-	if not unit:isAlive() or unit:isUnderMoveOrder() then
+	if not unit:isAlive() then
 		return
+	end
+
+	if unit:isUnderMoveOrder() then
+		return self:_actInPassing(unit, friends, enemies, dt)
 	end
 
 	-- With nobody to save, a unit whose priority that is fights
 	local civilian = self._rescuing:choose(unit)
 	if civilian then
+		-- Only the way there leaves room for anything else: saving takes all of its attention
+		if unit:getPath()[1] then
+			return self:_actInPassing(unit, friends, enemies, dt)
+		end
 		return self:_breakThrough(unit, self._rescuing:save(unit, civilian, dt))
 	end
 
@@ -99,7 +152,7 @@ function Behaviour:act(unit, friends, enemies, dt)
 
 	-- A step under way is finished before anything else
 	if unit:getPath()[1] then
-		return
+		return self:_strikeInReach(unit, enemies)
 	end
 
 	if not target then
