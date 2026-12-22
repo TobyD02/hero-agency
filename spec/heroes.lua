@@ -28,6 +28,7 @@ function heroes.profile(stats, abilities)
 		level = 1,
 		experience = 0,
 		unspentPoints = 0,
+		offers = {},
 	})
 end
 

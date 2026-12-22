@@ -91,6 +91,9 @@ function SummaryScene:_drawUi()
 		if gain.levels > 0 then
 			line = line .. " and reaches level " .. gain.person.level
 		end
+		if #gain.person.offers > 0 then
+			line = line .. ", with an ability to choose"
+		end
 		table.insert(results, line)
 	end
 	for index, line in ipairs(results) do

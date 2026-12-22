@@ -3,7 +3,7 @@ local look = require("game.config.look")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 local abilities = require("game.content.abilities")
-local peopleConfig = require("game.config.people")
+local Growth = require("game.people.growth")
 local statList = require("game.people.stats")
 
 ---@class PersonRow
@@ -38,20 +38,13 @@ local PAGE_BUTTON_WIDTH = 90
 local GAP = 8
 local ROW_LINE = { 0.25, 0.25, 0.3 }
 
---- The abilities that set someone apart, as everyone has the basic ones
+--- The names of the abilities that set someone apart
 ---@param person Person
 ---@return string
 function PersonTable.describeAbilities(person)
-	local basic = {}
-	for _, id in ipairs(peopleConfig.basicAbilities) do
-		basic[id] = true
-	end
-
 	local names = {}
-	for _, id in ipairs(person.abilities) do
-		if not basic[id] then
-			table.insert(names, abilities[id].name)
-		end
+	for _, id in ipairs(Growth.extraAbilities(person)) do
+		table.insert(names, abilities[id].name)
 	end
 
 	return table.concat(names, ", ")

@@ -9,13 +9,16 @@ local AbilityText = require("game.people.ability_text")
 local Growth = require("game.people.growth")
 local Profile = require("game.people.profile")
 local statList = require("game.people.stats")
+local AbilityOffer = require("game.team.ability_offer")
 
---- One hero's growth: their level, the points to put into stats and what that comes to
+--- One hero's growth: their level, the points to put into stats, what that comes to and any abilities
+--- offered
 ---@class HeroScene : Scene
 ---@field _person Person
 ---@field _audio Audio
 ---@field _onBack fun()
 ---@field _ui UiLayer The whole screen is UI
+---@field _offer AbilityOffer
 ---@field _backButton Button
 ---@field _statButtons table<StatName, Button>
 ---@field _mouseX number In the UI's coordinates
@@ -34,6 +37,7 @@ local RAISE_LEFT = 170
 local RAISE_SIZE = 24
 --- Where the second column starts
 local DETAILS_LEFT = 300
+local OFFER_LEFT = 640
 
 ---@param person Person
 ---@param audio Audio
@@ -46,6 +50,7 @@ function HeroScene.new(person, audio, onBack)
 	self._onBack = onBack
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
 	self._mouseX, self._mouseY = 0, 0
+	self._offer = AbilityOffer.new(person, OFFER_LEFT, STATS_TOP)
 
 	self._statButtons = {}
 	for index, stat in ipairs(statList) do
@@ -123,6 +128,7 @@ function HeroScene:draw()
 
 		self:_drawStats()
 		self:_drawDetails()
+		self._offer:draw(self._mouseX, self._mouseY)
 	end)
 end
 
@@ -137,6 +143,10 @@ function HeroScene:command(command)
 	if self._backButton:contains(x, y) then
 		self._audio:play("click")
 		self._onBack()
+		return
+	end
+	if self._offer:press(x, y) then
+		self._audio:play("click")
 		return
 	end
 	for stat, button in pairs(self._statButtons) do

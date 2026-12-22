@@ -13,6 +13,7 @@ local statList = require("game.people.stats")
 ---@field level integer
 ---@field experience integer Gained towards the next level
 ---@field unspentPoints integer Stat points from levels, not yet put into a stat
+---@field offers AbilityId[][] Abilities to choose from, one offer for each not yet answered
 ---@field organisationId integer? The organisation they belong to, if any
 ---@field setup UnitSetup? How the player last had them set up in an incident
 ---@field condition Condition? How worn they were after their last mission. Full without one.
@@ -99,6 +100,7 @@ function Generator.generate(count, random, taken)
 			level = 1,
 			experience = 0,
 			unspentPoints = 0,
+			offers = {},
 		}
 	end
 

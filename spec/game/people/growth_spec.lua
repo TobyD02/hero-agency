@@ -3,6 +3,22 @@ local Generator = require("game.people.generator")
 local Random = require("core.random")
 local config = require("game.config.growth")
 
+local random = Random.new(9):asFunction()
+
+---@param person Person
+---@param experience integer
+---@return integer
+local function gain(person, experience)
+	return Growth.gain(person, experience, random)
+end
+
+--- Takes a person to the first level that offers an ability
+---@param person Person
+local function reachOffer(person)
+	person.level = 4
+	gain(person, Growth.needed(4))
+end
+
 ---@return Person
 local function newPerson()
 	return Generator.generate(1, Random.new(3):asFunction())[1]
@@ -20,8 +36,8 @@ describe("Growth", function()
 	it("takes a person up a level once they have enough, keeping the rest", function()
 		local person = newPerson()
 
-		assert.are.equal(0, Growth.gain(person, Growth.needed(1) - 1))
-		assert.are.equal(1, Growth.gain(person, 6))
+		assert.are.equal(0, gain(person, Growth.needed(1) - 1))
+		assert.are.equal(1, gain(person, 6))
 
 		assert.are.equal(2, person.level)
 		assert.are.equal(5, person.experience)
@@ -31,7 +47,7 @@ describe("Growth", function()
 	it("can take a person up several levels at once", function()
 		local person = newPerson()
 
-		assert.are.equal(2, Growth.gain(person, Growth.needed(1) + Growth.needed(2)))
+		assert.are.equal(2, gain(person, Growth.needed(1) + Growth.needed(2)))
 
 		assert.are.equal(3, person.level)
 		assert.are.equal(2 * config.pointsPerLevel, person.unspentPoints)
@@ -40,8 +56,8 @@ describe("Growth", function()
 	it("stops at the last level", function()
 		local person = newPerson()
 
-		assert.are.equal(config.mostLevel - 1, Growth.gain(person, 1000000))
-		assert.are.equal(0, Growth.gain(person, 1000000))
+		assert.are.equal(config.mostLevel - 1, gain(person, 1000000))
+		assert.are.equal(0, gain(person, 1000000))
 
 		assert.are.equal(config.mostLevel, person.level)
 		assert.are.equal(0, person.experience)
@@ -57,5 +73,56 @@ describe("Growth", function()
 
 		assert.are.equal(strength + 1, person.stats.strength)
 		assert.are.equal(0, person.unspentPoints)
+	end)
+
+	it("offers two abilities the person lacks at the levels that do", function()
+		local person = newPerson()
+
+		reachOffer(person)
+
+		assert.are.equal(5, person.level)
+		assert.are.equal(1, #person.offers)
+		local offer = person.offers[1]
+		assert.are.equal(config.offerSize, #offer)
+		assert.are_not.equal(offer[1], offer[2])
+		for _, id in ipairs(person.abilities) do
+			assert.are_not.equal(id, offer[1])
+			assert.are_not.equal(id, offer[2])
+		end
+	end)
+
+	it("adds a taken ability while there is room, ending the offer", function()
+		local person = newPerson()
+		person.abilities = { "basic_strike", "guard", "first_aid", "jab" }
+		person.offers = { { "punch", "parry" }, { "punch" } }
+
+		assert.is_false(Growth.take(person, "haymaker"))
+		assert.is_true(Growth.take(person, "punch"))
+
+		assert.are.same({ "basic_strike", "guard", "first_aid", "jab", "punch" }, person.abilities)
+		assert.are.same({}, person.offers)
+	end)
+
+	it("needs one given up to take another once there is no room, never a basic one", function()
+		local person = newPerson()
+		person.abilities = { "basic_strike", "guard", "first_aid", "jab", "parry", "bandage" }
+		person.offers = { { "punch", "haymaker" } }
+
+		assert.is_false(Growth.take(person, "punch"))
+		assert.is_false(Growth.take(person, "punch", "guard"))
+		assert.is_true(Growth.take(person, "punch", "parry"))
+
+		assert.are.same({ "basic_strike", "guard", "first_aid", "jab", "punch", "bandage" }, person.abilities)
+	end)
+
+	it("drops an offer that is declined", function()
+		local person = newPerson()
+		reachOffer(person)
+		local abilities = #person.abilities
+
+		Growth.decline(person)
+
+		assert.are.same({}, person.offers)
+		assert.are.equal(abilities, #person.abilities)
 	end)
 end)

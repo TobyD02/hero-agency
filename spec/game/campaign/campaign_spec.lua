@@ -57,6 +57,7 @@ describe("Campaign", function()
 				level = template.level,
 				experience = template.experience,
 				unspentPoints = template.unspentPoints,
+				offers = template.offers,
 			}
 		end
 		data.people[999] = copy(999, 5)

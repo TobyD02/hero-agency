@@ -5,4 +5,7 @@ return {
 	experiencePerLevel = 100,
 	--- Stat points a level gives
 	pointsPerLevel = 2,
+	--- The levels that offer a new ability, and how many there are to choose from
+	offerLevels = { [5] = true, [10] = true, [15] = true, [20] = true },
+	offerSize = 2,
 }

@@ -194,7 +194,7 @@ function Campaign:finishMission(call, completed, heroes, points)
 	for _, hero in ipairs(heroes) do
 		local person = self._data.people[hero.id]
 		local experience = math.floor(points / #heroes)
-		local levels = Growth.gain(person, experience)
+		local levels = Growth.gain(person, experience, self._random:asFunction())
 		table.insert(gains, { person = person, experience = experience, levels = levels })
 		if levels > 0 then
 			Log.info("Hero levelled up", { id = hero.id, level = person.level })

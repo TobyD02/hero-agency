@@ -88,7 +88,7 @@ function TeamScene:_list()
 				status = status,
 				statusColour = colour,
 				action = action,
-				extra = person.unspentPoints > 0 and "Level up" or "View",
+				extra = (person.unspentPoints > 0 or #person.offers > 0) and "Level up" or "View",
 				disabled = not self._roster:canDismiss(person.id),
 			}
 		end
