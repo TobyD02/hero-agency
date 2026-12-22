@@ -167,7 +167,8 @@ principles and psychopathy. Which values there are is not settled.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
 - Later, every ability has a cooldown, the basic ones included, and it takes the place of the fixed
-  time between attacks.
+  time between attacks. A block's starts once it has stopped a hit. Healing changes from a steady
+  amount a second to separate chunks, each followed by the cooldown.
 - Abilities cost **Stamina** or **Focus**, so a powerful one can't be used all the time. Nothing is
   free, the basic abilities included. Attacks and support cost by the use, healing by the second,
   and a block only when it stops a hit, for less than an attack. Everyone follows the same rules.
