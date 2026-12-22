@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- `feat/team` (milestone 9, `docs/ROADMAP.md`) is in a PR. It bumps the save version, so an old campaign starts again.
-- Unconfirmed in play: the team screens, wages and hiring, Stamina and Focus, supply stops, set-ups, Stakes, acting while moving, zoom.
-- Next: milestone 10, Growth. The starting team of 2 is a stopgap (`docs/ROADMAP.md`, Missions sized to the agency).
+- `feat/growth` (milestone 10, `docs/ROADMAP.md`) is in a PR. It bumps the save version, so an old campaign starts again.
+- Unconfirmed in play: levelling and the hero screen, team screens, wages, Stamina and Focus, supply stops, set-ups, Stakes, zoom.
+- Next: milestone 11, Tuning (XP pace included). Missions sized to the agency is still to do (`docs/ROADMAP.md`).
 - Sounds are placeholders, and the music file is local only (`assets/audio/README.md`).

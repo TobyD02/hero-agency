@@ -3,7 +3,7 @@ local look = require("game.config.look")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 local abilities = require("game.content.abilities")
-local peopleConfig = require("game.config.people")
+local Growth = require("game.people.growth")
 local statList = require("game.people.stats")
 
 ---@class PersonRow
@@ -12,6 +12,7 @@ local statList = require("game.people.stats")
 ---@field statusColour Colour?
 ---@field action string What the row's button says
 ---@field disabled boolean? The button can't be used
+---@field extra string? What a second button says, if the row has one
 ---@field marked boolean? Picked out, such as for being chosen
 
 --- People listed with their stats and abilities, a button for each, a page at a time
@@ -28,6 +29,7 @@ local HEADER_HEIGHT = 20
 local ROW_HEIGHT = 36
 local FOOTER_HEIGHT = 28
 local NAME_WIDTH = 130
+local LEVEL_WIDTH = 40
 local STAT_WIDTH = 34
 local STATUS_WIDTH = 180
 local ACTION_WIDTH = 90
@@ -36,20 +38,13 @@ local PAGE_BUTTON_WIDTH = 90
 local GAP = 8
 local ROW_LINE = { 0.25, 0.25, 0.3 }
 
---- The abilities that set someone apart, as everyone has the basic ones
+--- The names of the abilities that set someone apart
 ---@param person Person
 ---@return string
 function PersonTable.describeAbilities(person)
-	local basic = {}
-	for _, id in ipairs(peopleConfig.basicAbilities) do
-		basic[id] = true
-	end
-
 	local names = {}
-	for _, id in ipairs(person.abilities) do
-		if not basic[id] then
-			table.insert(names, abilities[id].name)
-		end
+	for _, id in ipairs(Growth.extraAbilities(person)) do
+		table.insert(names, abilities[id].name)
 	end
 
 	return table.concat(names, ", ")
@@ -127,6 +122,28 @@ function PersonTable:_shown()
 	end
 end
 
+--- Where a row's second button goes, to the left of the first
+---@param self PersonTable
+---@param place integer
+---@return Rect
+function PersonTable:_extraBounds(place)
+	local x, y, width, height = self:_actionBounds(place):getValues()
+	return Rect.new(x - width - GAP, y, width, height)
+end
+
+--- The row whose second button is at a point
+---@param self PersonTable
+---@param x number
+---@param y number
+---@return PersonRow?
+function PersonTable:extraAt(x, y)
+	for place, row in self:_shown() do
+		if row.extra and self:_extraBounds(place):contains(x, y) then
+			return row
+		end
+	end
+end
+
 --- The row whose button is at a point, unless it can't be used
 ---@param self PersonTable
 ---@param x number
@@ -164,14 +181,16 @@ end
 ---@param mouseY number
 function PersonTable:draw(mouseX, mouseY)
 	local x, y, width, height = self._bounds:getValues()
-	local statsLeft = x + NAME_WIDTH
+	local levelLeft = x + NAME_WIDTH
+	local statsLeft = levelLeft + LEVEL_WIDTH
 	local statusLeft = statsLeft + #statList * STAT_WIDTH
 	local abilitiesLeft = statusLeft + STATUS_WIDTH
-	local abilitiesWidth = x + width - ACTION_WIDTH - GAP - abilitiesLeft
+	local abilitiesWidth = x + width - ACTION_WIDTH * 2 - GAP * 2 - abilitiesLeft
 	local textTop = (ROW_HEIGHT - love.graphics.getFont():getHeight()) / 2
 
 	love.graphics.setColor(look.highlightColour)
 	love.graphics.print("Name", x, y)
+	love.graphics.print("Lvl", levelLeft, y)
 	for index, stat in ipairs(statList) do
 		love.graphics.print(stat.short, statsLeft + (index - 1) * STAT_WIDTH, y)
 	end
@@ -187,6 +206,7 @@ function PersonTable:draw(mouseX, mouseY)
 		love.graphics.setColor(row.marked and look.highlightColour or look.textColour)
 		love.graphics.print(person.firstName .. " " .. person.lastName, x, top + textTop)
 		love.graphics.setColor(look.textColour)
+		love.graphics.print(tostring(person.level), levelLeft, top + textTop)
 		for index, stat in ipairs(statList) do
 			love.graphics.print(tostring(person.stats[stat.name]), statsLeft + (index - 1) * STAT_WIDTH, top + textTop)
 		end
@@ -200,6 +220,10 @@ function PersonTable:draw(mouseX, mouseY)
 
 		local button = Button.new(self:_actionBounds(place), row.action, look.buttonColours)
 		button:draw(not row.disabled and button:contains(mouseX, mouseY), row.disabled)
+		if row.extra then
+			local extra = Button.new(self:_extraBounds(place), row.extra, look.buttonColours)
+			extra:draw(extra:contains(mouseX, mouseY))
+		end
 	end
 
 	if self:_pages() > 1 then

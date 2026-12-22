@@ -1,0 +1,148 @@
+local config = require("game.config.growth")
+local peopleConfig = require("game.config.people")
+
+--- How a person gains experience and levels, spends the points they give and takes up the abilities
+--- offered at some of them
+local Growth = {}
+
+--- The experience it takes to reach the next level from this one
+---@param level integer
+---@return integer
+function Growth.needed(level)
+	return config.experiencePerLevel * level
+end
+
+---@param list AbilityId[]
+---@param id AbilityId
+---@return integer? index
+local function indexOf(list, id)
+	for index, entry in ipairs(list) do
+		if entry == id then
+			return index
+		end
+	end
+end
+
+--- The abilities that set someone apart, as everyone has the basic ones
+---@param person Person
+---@return AbilityId[]
+function Growth.extraAbilities(person)
+	local extra = {}
+	for _, id in ipairs(person.abilities) do
+		if not indexOf(peopleConfig.basicAbilities, id) then
+			table.insert(extra, id)
+		end
+	end
+
+	return extra
+end
+
+--- Whether an ability must be given up to take another
+---@param person Person
+---@return boolean
+function Growth.isFull(person)
+	return #Growth.extraAbilities(person) >= peopleConfig.mostExtraAbilities
+end
+
+--- Abilities at random that the person doesn't have, to choose from
+---@param person Person
+---@param random RandomInteger
+---@return AbilityId[]
+local function makeOffer(person, random)
+	local pool = {}
+	for _, id in ipairs(peopleConfig.abilityChoices) do
+		if not indexOf(person.abilities, id) then
+			table.insert(pool, id)
+		end
+	end
+
+	local offer = {}
+	while #offer < config.offerSize and #pool > 0 do
+		table.insert(offer, table.remove(pool, random(1, #pool)))
+	end
+
+	return offer
+end
+
+--- Gives a person experience, taking them up as many levels as it covers. At the last level there is
+--- nothing more to gain.
+---@param person Person
+---@param experience integer
+---@param random RandomInteger What is offered at a level that offers abilities
+---@return integer levels How many they went up
+function Growth.gain(person, experience, random)
+	local levels = 0
+	person.experience = person.experience + experience
+	while person.level < config.mostLevel and person.experience >= Growth.needed(person.level) do
+		person.experience = person.experience - Growth.needed(person.level)
+		person.level = person.level + 1
+		person.unspentPoints = person.unspentPoints + config.pointsPerLevel
+		if config.offerLevels[person.level] then
+			table.insert(person.offers, makeOffer(person, random))
+		end
+		levels = levels + 1
+	end
+	if person.level >= config.mostLevel then
+		person.experience = 0
+	end
+
+	return levels
+end
+
+--- Puts one unspent point into a stat
+---@param person Person
+---@param stat StatName
+---@return boolean spent
+function Growth.spend(person, stat)
+	if person.unspentPoints < 1 then
+		return false
+	end
+
+	person.unspentPoints = person.unspentPoints - 1
+	person.stats[stat] = person.stats[stat] + 1
+	return true
+end
+
+--- Takes an ability from the oldest offer, which is then over
+---@param person Person
+---@param id AbilityId
+---@param replaced AbilityId? The one given up for it, needed once the person can hold no more
+---@return boolean taken
+function Growth.take(person, id, replaced)
+	local offer = person.offers[1]
+	if not offer or not indexOf(offer, id) then
+		return false
+	end
+
+	if Growth.isFull(person) then
+		if not replaced or not indexOf(Growth.extraAbilities(person), replaced) then
+			return false
+		end
+		person.abilities[indexOf(person.abilities, replaced)] = id
+	else
+		table.insert(person.abilities, id)
+	end
+	table.remove(person.offers, 1)
+
+	-- A later offer can't offer what they now have
+	for index = #person.offers, 1, -1 do
+		local later = person.offers[index]
+		local same = indexOf(later, id)
+		if same then
+			table.remove(later, same)
+		end
+		if #later == 0 then
+			table.remove(person.offers, index)
+		end
+	end
+
+	return true
+end
+
+--- Turns down the oldest offer
+---@param person Person
+function Growth.decline(person)
+	table.remove(person.offers, 1)
+end
+
+return Growth

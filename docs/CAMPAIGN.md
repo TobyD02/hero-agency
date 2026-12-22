@@ -27,7 +27,8 @@ person = {
   id = 3, name = "...", look = 6,
   organisationId = 1,     -- nil for someone who belongs to none
   alignment = 0.6,        -- morality, from -1 to 1
-  level = 2, experience = 40, unspentPoints = 0,
+  level = 2, experience = 40, unspentPoints = 0,  -- experience is towards the next level
+  offers = { { "jab", "parry" } },  -- abilities to choose from, not yet answered
   stats = { strength = 8, dexterity = 12, constitution = 10,
             intelligence = 9, wisdom = 11, charisma = 10 },
   abilities = { "basic_strike", "haymaker" },
@@ -146,7 +147,8 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
   avoiding a hit is defence × 1.5%, to a most of 50%. A villain's is 7% and a boss's 12%.
 - A level gives 2 points. Reaching the next level takes 100 × the current level in experience.
 - Experience is what the mission scores, shared among the heroes on it.
-- Levels 5, 10, 15 and 20 offer a new ability.
+- Levels 5, 10, 15 and 20 offer a choice of 2 new abilities, which can be declined. A hero with 3
+  besides the basic ones gives one up to take another.
 
 **Abilities**
 

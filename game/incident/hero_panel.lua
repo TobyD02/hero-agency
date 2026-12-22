@@ -1,6 +1,7 @@
 local class = require("core.class")
 local look = require("game.config.look")
 local Loadout = require("game.incident.loadout")
+local AbilityText = require("game.people.ability_text")
 local Rect = require("core.math.rect")
 local Vec2 = require("core.math.vec2")
 
@@ -64,12 +65,6 @@ local TOOLTIP_PADDING = 6
 local TOOLTIP_WIDTH = 190
 local TOOLTIP_COLOUR = { 0.05, 0.05, 0.07 }
 local TOOLTIP_GAP = 8
-
----@type table<AbilityResource, string>
-local RESOURCES = { stamina = "Stamina", focus = "Focus" }
-
----@type table<AbilityKind, string>
-local EFFECTS = { offensive = "Damage", defensive = "Avoid chance x", support = "Health a second" }
 
 ---@param windowWidth number
 ---@return HeroPanel
@@ -212,8 +207,8 @@ end
 function HeroPanel.describeAbility(hero, ability)
 	local lines = {
 		ability.name,
-		string.format("%s: %.1f", EFFECTS[ability.kind], ability.strength),
-		string.format("Costs %d %s", ability.cost, RESOURCES[ability.resource]),
+		AbilityText.effect(ability),
+		AbilityText.cost(ability),
 	}
 	if ability.kind == "defensive" then
 		local chance = math.min(1, hero:getAvoidChance())
@@ -230,7 +225,7 @@ function HeroPanel.describeHero(hero)
 	local lines = { hero:getName(), string.format("Health %d / %d", hero:getHealth(), hero:getMaxHealth()) }
 	for _, resource in ipairs({ "stamina", "focus" }) do
 		local pool = hero:getEnergy():getPool(resource)
-		table.insert(lines, string.format("%s %d / %d", RESOURCES[resource], pool:get(), pool:getMost()))
+		table.insert(lines, string.format("%s %d / %d", AbilityText.resources[resource], pool:get(), pool:getMost()))
 	end
 	return table.concat(lines, "\n")
 end
