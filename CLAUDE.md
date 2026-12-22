@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestones 11 to 13 are unplayed; 13 is PR #72 (`feat/targeting-taunt`), then milestone 14, Roles.
+- Milestones 11 to 13 are merged but unplayed. Next: milestone 14, Roles (`docs/ROADMAP.md`).
 - Seen: villains split between heroes despite taunt. Range and cost since changed, not replayed.
 - Offered, unanswered: a taunted villain stops hitting heroes it passes (`game/incident/engaging.lua`).
 - Watch in play: taunt length, Focus cost and default, villain picks, healer spots, heal threshold.
