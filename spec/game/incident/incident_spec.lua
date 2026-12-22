@@ -115,6 +115,21 @@ describe("Incident combat", function()
 		assert.is_true(incident:getHeroes()[1]:getHealth() < 100)
 	end)
 
+	it("does nothing more once decided, so nobody is healed", function()
+		local incident = newIncident({ "@@.........v" })
+		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
+		local villain = incident:getVillains()[1]
+		friend:takeDamage(50)
+		healer:setPriority("support")
+		villain:takeDamage(villain:getMaxHealth())
+
+		run(incident, 2)
+
+		assert.are.equal("won", incident:getOutcome())
+		assert.are.equal(50, friend:getHealth())
+		assert.are.same({}, incident:takeCombatEvents())
+	end)
+
 	it("is lost once every hero is down", function()
 		local incident = newIncident({ "vvv", "v@v", "vvv" })
 
@@ -848,8 +863,11 @@ describe("Incident patrols", function()
 			local row = y == 1 and "@" .. ("."):rep(10) .. "v" or ("."):rep(12)
 			rows[y] = row .. ("."):rep(36)
 		end
+		-- A second hero walled into the far corner, so that the incident is not lost with the first
+		rows[9] = rows[9]:sub(1, 46) .. "##"
+		rows[10] = rows[10]:sub(1, 46) .. "#@"
 		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2, ["3,1"] = 3, ["4,1"] = 4 })
-		local incident = Incident.new(layout, testHeroes.squad(1), "combat", nil, last)
+		local incident = Incident.new(layout, testHeroes.squad(2), "combat", nil, last)
 		local villain, hero = incident:getVillains()[1], incident:getHeroes()[1]
 
 		---@return integer?
@@ -858,13 +876,13 @@ describe("Incident patrols", function()
 			return layout:getRoom(math.floor(x + 0.5), math.floor(y + 0.5))
 		end
 
-		-- Draws the villain into the next room, then gets out of its sight
+		-- Draws the villain into the next room, then leaves it nobody to chase
 		hero:getLoadout():choose("guard")
 		incident:orderMove(Vec2.new(18, 1))
 		run(incident, 6)
 		assert.are.equal(2, roomOfVillain())
 
-		incident:orderMove(Vec2.new(48, 1))
+		hero:takeDamage(hero:getMaxHealth())
 		run(incident, 40)
 
 		assert.are.equal(1, roomOfVillain())

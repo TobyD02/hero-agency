@@ -42,15 +42,10 @@ end
 --- Counts down a rescue's time limit
 ---@param self Objective
 ---@param dt number
----@return boolean goesOn False once a rescue is decided or out of time, when nothing more happens
+---@return boolean goesOn False once a rescue is out of time
 function Objective:passTime(dt)
 	if not self._timeLeft then
 		return true
-	end
-
-	-- Nobody is saved after time is up
-	if self:getOutcome() then
-		return false
 	end
 
 	self._timeLeft = math.max(0, self._timeLeft - dt)
@@ -122,7 +117,7 @@ function Objective:getEvents()
 end
 
 --- Lost once every hero is down. A rescue is otherwise decided when everyone is saved or time runs
---- out, by the share saved; any other incident is won once every villain is down.
+--- out, by the share saved; any other incident is won once every villain is down, if it has any.
 ---@param self Objective
 ---@return IncidentOutcome? outcome Nil while undecided
 function Objective:getOutcome()
@@ -139,7 +134,7 @@ function Objective:getOutcome()
 		return saved / #self._civilians >= config.rescuePassShare and "won" or "lost"
 	end
 
-	if not anyAlive(self._villains) then
+	if #self._villains > 0 and not anyAlive(self._villains) then
 		return "won"
 	end
 end

@@ -290,7 +290,8 @@ function Incident:getEvents()
 end
 
 --- Lost once every hero is down. A rescue is otherwise decided when everyone is saved or time runs
---- out, by the share saved; any other incident is won once every villain is down.
+--- out, by the share saved; any other incident is won once every villain is down. Once decided,
+--- nothing more happens.
 ---@param self Incident
 ---@return IncidentOutcome? outcome Nil while undecided
 function Incident:getOutcome()
@@ -359,7 +360,7 @@ end
 ---@param dt number Real seconds
 function Incident:_advance(dt)
 	local scaled = dt * self:getTimeScale()
-	if scaled == 0 or not self._objective:passTime(scaled) then
+	if scaled == 0 or self:getOutcome() or not self._objective:passTime(scaled) then
 		return
 	end
 
