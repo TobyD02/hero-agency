@@ -196,7 +196,8 @@ attacks hits harder while it can be paid for, and the cheaper does more over a l
 **Calls**
 
 - A real second is an in-game minute, and fast forward is 5 or 20 times that.
-- Calls arrive every 1 to 3 hours (less with Chaos), one to three at a time, with at most 6 open. Harder calls last longer and are rarer:
+- Calls arrive every 4 to 10 hours (less with Chaos), one to three at a time, with at most 6 open. That
+  is about 7 or 8 a day at 50 Chaos. Harder calls last longer and are rarer:
 
 | Difficulty | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
