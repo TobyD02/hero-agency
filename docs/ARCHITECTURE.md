@@ -170,8 +170,11 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   drag, shift click, or all at once), move and attack orders, each hero's priority (fight, support or
   objective; only those with a support ability can support) and active abilities, fighting, healing,
   the outcome, and pause and slow. Once the outcome is decided nothing more happens: nobody moves,
-  attacks or heals, so no more of their sounds play. A unit under a move order only walks. A save order comes next,
-  and so does a hero with the objective priority while there is a civilian they can save. A
+  attacks or heals, so no more of their sounds play. A unit under a move order keeps walking, and only acts on
+  what is next to it: it attacks, or with the support priority treats, and a block works as usual.
+  Any walking unit does the same, so chasing or following does not stop it. A save order comes next,
+  and so does a hero with the objective priority while there is a civilian they can save; neither
+  attacks, treats or blocks while saving. A
   supporting unit goes to a downed or damaged friend, or else stays near one. Otherwise a unit goes
   after its ordered target, or else the nearest enemy within sight (measured as walking distance; a hero's has no limit, so it
   is any enemy in a room entered),
