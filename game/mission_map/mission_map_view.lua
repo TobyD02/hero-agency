@@ -20,6 +20,7 @@ local STOP_SPACING = 180
 local STOP_RADIUS = 30
 local HERO_OFFSET = 40
 local LINE_WIDTH = 2
+local TAKEN_LINE_WIDTH = 5
 local STOP_SCALE = 3
 local BOSS_SCALE = 4
 local HERO_SCALE = 2
@@ -31,9 +32,17 @@ local BOSS_SPRITE = 14
 
 local STOP_COLOUR = { 0.12, 0.12, 0.12 }
 local STOP_HOVER_COLOUR = { 0.45, 0.38, 0.15 }
---- Outlines and connections that lead nowhere the player can go now
+--- Outlines and connections further ahead
 local IDLE_COLOUR = { 0.35, 0.35, 0.35 }
+--- Those that can no longer be reached, and the tint of their sprites
+local GONE_COLOUR = { 0.16, 0.16, 0.16 }
+local GONE_TINT = { 0.3, 0.3, 0.3 }
+--- The route taken so far
+local TAKEN_COLOUR = { 0.4, 0.75, 1 }
 local WON_COLOUR = { 0.35, 0.8, 0.4 }
+
+---@type table<RouteState, Colour>
+local ROUTE_COLOURS = { taken = TAKEN_COLOUR, next = look.highlightColour, ahead = IDLE_COLOUR, gone = GONE_COLOUR }
 
 ---@type table<MissionStopType, string>
 local STOP_NAMES = { start = "Start", combat = "Combat", rescue = "Rescue", supply = "Supply", boss = "Boss" }
@@ -98,57 +107,55 @@ function MissionMapView:stopAt(x, y)
 	return nil
 end
 
+--- A stop on the route taken is ringed with how it went, or as the route if nothing was played
+---@param self MissionMapView
+---@param stop MissionStop
+---@param position Vec2
+---@param hovered MissionStop?
+function MissionMapView:_drawStop(stop, position, hovered)
+	local x, y = position:xy()
+	local state = self._map:getStopState(stop.id)
+
+	-- Cover the line ends so they don't run behind the sprite
+	love.graphics.setColor(state == "next" and hovered == stop and STOP_HOVER_COLOUR or STOP_COLOUR)
+	love.graphics.circle("fill", x, y, STOP_RADIUS)
+
+	local outline = ROUTE_COLOURS[state]
+	if stop.outcome == "won" then
+		outline = WON_COLOUR
+	elseif stop.outcome == "lost" then
+		outline = look.dangerColour
+	end
+	love.graphics.setLineWidth(state == "taken" and TAKEN_LINE_WIDTH or LINE_WIDTH)
+	love.graphics.setColor(outline)
+	love.graphics.circle("line", x, y, STOP_RADIUS)
+
+	local sprite = self._sprites[stop.type]
+	if sprite then
+		sprite:setPosition(position)
+		sprite:draw(state == "gone" and GONE_TINT or nil)
+	end
+end
+
 ---@param self MissionMapView
 ---@param hovered MissionStop?
 function MissionMapView:draw(hovered)
 	local current = self._map:getCurrentStop()
 
-	love.graphics.setLineWidth(LINE_WIDTH)
-
 	for id, position in pairs(self._positions) do
 		for _, connectedId in ipairs(self._map:getStop(id).connections) do
 			local stopX, stopY = position:xy()
 			local connectedX, connectedY = self._positions[connectedId]:xy()
+			local state = self._map:getLinkState(id, connectedId)
 
-			if id == current.id then
-				love.graphics.setColor(look.highlightColour)
-			else
-				love.graphics.setColor(IDLE_COLOUR)
-			end
-
+			love.graphics.setLineWidth(state == "taken" and TAKEN_LINE_WIDTH or LINE_WIDTH)
+			love.graphics.setColor(ROUTE_COLOURS[state])
 			love.graphics.line(stopX, stopY, connectedX, connectedY)
 		end
 	end
 
 	for id, position in pairs(self._positions) do
-		local stop = self._map:getStop(id)
-		local x, y = position:xy()
-		local reachable = self._map:isReachable(id)
-
-		-- Cover the line ends so they don't run behind the sprite
-		if reachable and hovered == stop then
-			love.graphics.setColor(STOP_HOVER_COLOUR)
-		else
-			love.graphics.setColor(STOP_COLOUR)
-		end
-		love.graphics.circle("fill", x, y, STOP_RADIUS)
-
-		if reachable then
-			love.graphics.setColor(look.highlightColour)
-		elseif stop.outcome == "won" then
-			love.graphics.setColor(WON_COLOUR)
-		elseif stop.outcome == "lost" then
-			love.graphics.setColor(look.dangerColour)
-		else
-			love.graphics.setColor(IDLE_COLOUR)
-		end
-		love.graphics.circle("line", x, y, STOP_RADIUS)
-
-		local sprite = self._sprites[stop.type]
-		if sprite then
-			sprite:setPosition(position)
-			sprite:draw()
-		end
+		self:_drawStop(self._map:getStop(id), position, hovered)
 	end
 
 	local currentX, currentY = self._positions[current.id]:xy()

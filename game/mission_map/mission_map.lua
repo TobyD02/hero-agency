@@ -6,12 +6,17 @@ local MissionStop = require("game.mission_map.mission_stop")
 --- Returns a whole number from `min` to `max`, like `math.random`
 ---@alias RandomInteger fun(min: integer, max: integer): integer
 
+--- Where a stop or a link between two stops stands: on the route `taken`, one step away (`next`),
+--- further `ahead` but still to be had, or `gone` for good
+---@alias RouteState "taken"|"next"|"ahead"|"gone"
+
 --- A branching route of stops arranged in floors, from a single start to a single last stop, which
 --- may be a boss. Holds no drawing state.
 ---@class MissionMap
 ---@field _stops table<number, MissionStop>
 ---@field _floors MissionStop[][] Start floor first, each floor ordered left to right
 ---@field _currentStop MissionStop
+---@field _route integer[] IDs of the stops moved through, from the start to the current one
 local MissionMap = class()
 
 ---@param random RandomInteger
@@ -131,6 +136,7 @@ function MissionMap.new(floorCount, random, lastType)
 	end
 
 	self._currentStop = self._floors[1][1]
+	self._route = { self._currentStop.id }
 	Log.debug("Map generated", { floors = floorCount, stops = nextStopId - 1 })
 
 	return self
@@ -169,6 +175,63 @@ function MissionMap:isReachable(id)
 	return false
 end
 
+--- Whether any route on from the current stop passes through this one
+---@param self MissionMap
+---@param id number
+---@return boolean
+function MissionMap:_isAhead(id)
+	local queue, seen = { self._currentStop }, {}
+	local next = 1
+	while queue[next] do
+		for _, connectedId in ipairs(queue[next].connections) do
+			if connectedId == id then
+				return true
+			end
+			if not seen[connectedId] then
+				seen[connectedId] = true
+				table.insert(queue, self._stops[connectedId])
+			end
+		end
+		next = next + 1
+	end
+
+	return false
+end
+
+---@param self MissionMap
+---@param id number
+---@return RouteState
+function MissionMap:getStopState(id)
+	for _, visited in ipairs(self._route) do
+		if visited == id then
+			return "taken"
+		end
+	end
+
+	if self:isReachable(id) then
+		return "next"
+	end
+	return self:_isAhead(id) and "ahead" or "gone"
+end
+
+--- The state of the link from a stop to one it connects to
+---@param self MissionMap
+---@param fromId number
+---@param toId number
+---@return RouteState
+function MissionMap:getLinkState(fromId, toId)
+	for index = 2, #self._route do
+		if self._route[index - 1] == fromId and self._route[index] == toId then
+			return "taken"
+		end
+	end
+
+	if fromId == self._currentStop.id then
+		return "next"
+	end
+	return self:_isAhead(fromId) and "ahead" or "gone"
+end
+
 --- Moves to the stop if it is reachable
 ---@param self MissionMap
 ---@param id number
@@ -179,6 +242,7 @@ function MissionMap:moveTo(id)
 	end
 
 	self._currentStop = self._stops[id]
+	table.insert(self._route, id)
 
 	return true
 end
