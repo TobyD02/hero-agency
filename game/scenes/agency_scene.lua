@@ -42,7 +42,7 @@ local MAP_SHARE = 0.66
 
 ---@param campaign Campaign
 ---@param audio Audio
----@param onAnswer fun(callId: integer) Called to play a call's mission
+---@param onAnswer fun(callId: integer) Called to answer a call
 ---@param onHopeLost fun() Called once ignored calls have left no Hope
 ---@param onManageTeam fun() Called to see the team and who is for hire
 ---@return AgencyScene
