@@ -53,7 +53,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 15, Buffs, is on `feat/buffs`, unplayed, as are 11 to 14. Next: 16, Villain teams.
+- Milestone 15, Buffs, is PR #75, unplayed, as are 11 to 14. Next: 16, Villain teams, once it is merged.
 - Seen: villains split between heroes despite taunt. Since: range, cost, and only tanks start taunting.
 - Offered, unanswered: a taunted villain stops hitting heroes it passes (`game/incident/engaging.lua`).
 - Watch in play: buffs (Focus spent, fewer healers rolled), roles, taunt, healer spots, villain numbers.
