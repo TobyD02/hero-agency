@@ -158,8 +158,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   happened through a callback given to `new` and does not load other scenes itself.
 - `mission_map/`: `MissionPlan` turns a call into its map and incident size, by its difficulty
   (`config/mission.lua`). `MissionMap` generates the stops, arranged in floors from a start to one
-  last stop (a boss at difficulty 4 and 5), and holds the current one and each stop's incident
-  outcome. One floor is all rescues. Maps long enough have supply stops, on floors that aren't next to each other, and the rest are combat or rescue by
+  last stop (a boss at difficulty 4 and 5), and holds the current one, the route taken and each stop's
+  incident outcome. It says whether a stop or link was taken, is next, is further ahead or can no
+  longer be reached, which the view colours. One floor is all rescues. Maps long enough have supply stops, on floors that aren't next to each other, and the rest are combat or rescue by
   their weights in `game/config/mission.lua`. It draws nothing, so it is tested. `MissionMapView` draws it in the world
   and finds the stop under the mouse, which it labels with its type. `SquadPanel` lists each
   hero's name, health and stats.

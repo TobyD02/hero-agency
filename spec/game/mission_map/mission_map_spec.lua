@@ -164,4 +164,31 @@ describe("MissionMap", function()
 		assert.are.equal(nextId, map:getCurrentStop().id)
 		assert.is_false(map:isReachable(start.id))
 	end)
+
+	it("tells the route taken from what is next, ahead and gone", function()
+		math.randomseed(3)
+		local map = MissionMap.new(FLOOR_COUNT, math.random, "boss")
+		local start = map:getCurrentStop()
+		local first = start.connections[1]
+		local boss = map:getFloors()[FLOOR_COUNT][1].id
+
+		assert.are.equal("taken", map:getStopState(start.id))
+		assert.are.equal("next", map:getStopState(first))
+		assert.are.equal("next", map:getLinkState(start.id, first))
+		assert.are.equal("ahead", map:getStopState(boss))
+
+		assert.is_true(map:moveTo(first))
+
+		assert.are.equal("taken", map:getStopState(first))
+		assert.are.equal("taken", map:getLinkState(start.id, first))
+		for _, stop in ipairs(map:getFloors()[2]) do
+			if stop.id ~= first then
+				assert.are.equal("gone", map:getStopState(stop.id))
+				assert.are.equal("gone", map:getLinkState(stop.id, stop.connections[1]))
+				assert.are.equal("gone", map:getLinkState(start.id, stop.id))
+			end
+		end
+		assert.are.equal("ahead", map:getStopState(boss))
+	end)
 end)
+
