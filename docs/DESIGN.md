@@ -273,6 +273,9 @@ A role is suggested by the average of its stats, and each ability beyond the bas
 towards the role it suits. A healer needs a healing ability better than first aid. Damage comes
 first where two are level. A tank guards between attacks and is the only role that starts taunting.
 
+The hero screen suggests what to work on by role: the role's stats and those that scale the
+abilities it already has for it, and offered abilities of the role's kinds. It is only a hint.
+
 Villains have the same roles: thugs do damage, brutes are tanks and medics heal. They never get each
 other up, so none is defeated twice. Small fights are all thugs, and the boss does damage.
 

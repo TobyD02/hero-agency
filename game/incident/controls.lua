@@ -14,6 +14,7 @@ local Rect = require("core.math.rect")
 ---@field _gridOpen boolean
 ---@field _heroPanel HeroPanel
 ---@field _portraits table<Unit, Sprite>
+---@field _members SquadMember[]
 local Controls = class()
 
 local BUTTON_WIDTH = 130
@@ -29,16 +30,17 @@ function Controls:resize(windowWidth, windowHeight)
 	local bounds = Rect.new((windowWidth - BUTTON_WIDTH) / 2, top, BUTTON_WIDTH, BUTTON_HEIGHT)
 	self._gridButton = Button.new(bounds, "Priorities", look.buttonColours)
 	self._grid = PriorityGrid.new(windowWidth, windowHeight, #self._incident:getHeroes())
-	self._heroPanel = HeroPanel.new(windowWidth)
+	self._heroPanel = HeroPanel.new(windowWidth, windowHeight)
 end
 
 ---@param incident Incident
 ---@param windowWidth number
 ---@param windowHeight number
 ---@param portraits table<Unit, Sprite> Each hero's, drawn at the size they have in their panel
+---@param members SquadMember[] The squad the incident was made with
 ---@return Controls
-function Controls.new(incident, windowWidth, windowHeight, portraits)
-	local self = setmetatable({ _incident = incident, _gridOpen = false, _portraits = portraits }, Controls)
+function Controls.new(incident, windowWidth, windowHeight, portraits, members)
+	local self = setmetatable({ _incident = incident, _gridOpen = false, _portraits = portraits, _members = members }, Controls)
 	self:resize(windowWidth, windowHeight)
 	return self --[[@as Controls]]
 end
@@ -123,7 +125,7 @@ function Controls:draw(gridKey, mouseX, mouseY)
 	for _, hero in ipairs(self._incident:getSelected()) do
 		selected[hero] = true
 	end
-	self._heroPanel:draw(self._incident:getHeroes(), selected, self._portraits, mouseX, mouseY)
+	self._heroPanel:draw(self._incident:getHeroes(), self._members, selected, self._portraits, mouseX, mouseY)
 
 	self._gridButton:setLabel(gridKey and gridKey .. ": Priorities" or "Priorities")
 	self._gridButton:draw(self._gridOpen or self._gridButton:contains(mouseX, mouseY))

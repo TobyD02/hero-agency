@@ -13,3 +13,4 @@ Known problems in existing code that are not being fixed yet. Features belong in
 - `spec/`: tests repeat values from `game/config/`, so tuning them breaks tests.
 - Villains and civilians are not `Person` records like heroes: their numbers are set in `config/characters.lua`.
 - `core/math/pathfinding.lua`: the open list is searched in full for each tile, so long paths are slow.
+- `game/scenes/hero_scene.lua`: the longest ability lines run under the offer column.

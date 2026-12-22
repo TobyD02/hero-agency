@@ -6,6 +6,7 @@ local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 local UiLayer = require("core.ui.ui_layer")
 local AbilityText = require("game.people.ability_text")
+local Advice = require("game.people.advice")
 local Growth = require("game.people.growth")
 local Profile = require("game.people.profile")
 local Roles = require("game.people.roles")
@@ -36,6 +37,8 @@ local STAT_HEIGHT = 30
 local STAT_VALUE_LEFT = 130
 local RAISE_LEFT = 170
 local RAISE_SIZE = 24
+--- Where a stat worth raising is marked
+local HINT_LEFT = 204
 --- Where the second column starts
 local DETAILS_LEFT = 300
 local OFFER_LEFT = 640
@@ -76,6 +79,7 @@ end
 function HeroScene:_drawStats()
 	local person = self._person
 	local spent = person.unspentPoints == 0
+	local wanted = Advice.stats(person)
 	for index, stat in ipairs(statList) do
 		local top = STATS_TOP + (index - 1) * STAT_HEIGHT
 		local textTop = top + (RAISE_SIZE - love.graphics.getFont():getHeight()) / 2
@@ -84,7 +88,15 @@ function HeroScene:_drawStats()
 		love.graphics.print(tostring(person.stats[stat.name]), MARGIN + STAT_VALUE_LEFT, textTop)
 		local button = self._statButtons[stat.name]
 		button:draw(not spent and button:contains(self._mouseX, self._mouseY), spent)
+		if wanted[stat.name] then
+			love.graphics.setColor(look.highlightColour)
+			love.graphics.print("Suggested", MARGIN + HINT_LEFT, textTop)
+		end
 	end
+
+	love.graphics.setColor(look.highlightColour)
+	local below = STATS_TOP + #statList * STAT_HEIGHT + MARGIN
+	love.graphics.printf(Advice.describe(person), MARGIN, below, DETAILS_LEFT - MARGIN * 3)
 end
 
 --- What the stats come to, and the abilities as this hero would use them

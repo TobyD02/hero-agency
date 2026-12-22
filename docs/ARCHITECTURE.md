@@ -102,7 +102,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Profile.derive` works out what an incident needs to play one: health, Stamina and its recovery,
   Focus, speed, the chance of avoiding a hit, and each ability with its stat counted. `Roles`
   suggests a role from stats and the abilities beyond the basic ones, which gives a hero their
-  starting priorities, and a healer their cheapest attack. It is worked out each time, not saved,
+  starting priorities, and a healer their cheapest attack. `Advice` says which stats and offered
+  abilities suit it, which the hero screen marks. It is worked out each time, not saved,
   and a hero's saved `setup` goes over it.
   `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones, for heroes
   and for the villains in `config/characters.lua`, which are not generated people and have their
@@ -240,7 +241,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   it, rests, and picks another. `Incident.new` can be given the random function this uses.
   `Controls` holds `PriorityGrid`, a row for each hero and a column for each action, opened by a
   button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
-  select), health, Stamina and Focus bars, what they are doing, and their abilities, which a click
+  select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing, and their abilities, which a click
   puts in use. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
   and knows which room each tile is in. `Generator` makes those rows at random for each incident: a
   start room, then more rooms from `room_set.lua` (written by hand in `rooms/`, in the format of

@@ -186,7 +186,7 @@ the plan, before Tuning, as sight changes how every incident plays.
 
 - Scouting a mission before it starts comes with the agency's scouting, in Phase 6.
 
-### Hero panel details
+### Hero panel details (done)
 
 Each hero's name shows below their portrait in an incident. Hovering the portrait shows their whole
 sheet: fighting and support abilities, health, Stamina and Focus, and stats.
