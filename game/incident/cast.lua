@@ -1,5 +1,6 @@
 local characters = require("game.config.characters")
 local Civilian = require("game.incident.civilian")
+local Roles = require("game.people.roles")
 local Unit = require("game.incident.unit")
 local UnitSetup = require("game.incident.unit_setup")
 
@@ -12,14 +13,16 @@ local UnitSetup = require("game.incident.unit_setup")
 
 local Cast = {}
 
+--- A villain on each tile, their roles going by the mix. Each is named by its role and numbered.
 ---@param tiles Vec2[]
----@param character Character
----@param kind string Numbered to name each unit
 ---@return Unit[]
-local function unitsAt(tiles, character, kind)
-	local units = {}
+local function villainsAt(tiles)
+	local units, counts = {}, {}
 	for index, tile in ipairs(tiles) do
-		table.insert(units, Unit.new(tile, character, nil, kind .. " " .. index))
+		local role = characters.mix[(index - 1) % #characters.mix + 1]
+		counts[role] = (counts[role] or 0) + 1
+		local name = Roles.get(role).label .. " " .. counts[role]
+		table.insert(units, Unit.new(tile, characters.villains[role], nil, name))
 	end
 	return units
 end
@@ -58,7 +61,7 @@ function Cast.new(layout, squad, stopType)
 		local bossStart = assert(layout:getBossStart(), "boss layout has no boss starting tile")
 		boss = Unit.new(bossStart, characters.boss, nil, "boss")
 	end
-	local villains = unitsAt(villainStarts, characters.villain, "villain")
+	local villains = villainsAt(villainStarts)
 	table.insert(villains, boss)
 
 	return { heroes = heroes, villains = villains, boss = boss, civilians = civilians }

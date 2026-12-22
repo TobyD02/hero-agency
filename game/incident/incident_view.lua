@@ -12,7 +12,7 @@ local Rect = require("core.math.rect")
 ---@field _heroSprites table<Unit, Sprite> Moved before each draw
 ---@field _heroNames table<Unit, string>
 ---@field _portraits table<Unit, Sprite> Bigger copies for the hero panels
----@field _villainSprite Sprite Shared by all villains, moved before each draw
+---@field _villainSprites table<RoleId, Sprite> Each shared by all of its role, moved before each draw
 ---@field _bossSprite Sprite
 ---@field _civilianSprite Sprite Shared by all civilians, moved before each draw
 ---@field _left number World position of the layout's top left corner
@@ -29,7 +29,8 @@ local FOCUS_SPENT_COLOUR = { 0.12, 0.18, 0.32 }
 local FOCUS_COLOUR = { 0.3, 0.6, 0.95 }
 local UNIT_SCALE = 2
 local PORTRAIT_SCALE = 3
-local VILLAIN_SPRITE = 11
+---@type table<RoleId, integer>
+local VILLAIN_SPRITES = { dps = 11, tank = 12, healer = 10 }
 local BOSS_SPRITE = 14
 local BOSS_SCALE = 3
 local CIVILIAN_SPRITE = 2
@@ -76,8 +77,11 @@ function IncidentView.new(incident, squad)
 		portraits[hero] = Sprite.new(spriteSheet:getRegion(member.profile.person.look))
 		portraits[hero]:setScale(Vec2.ONE * PORTRAIT_SCALE)
 	end
-	local villainSprite = Sprite.new(spriteSheet:getRegion(VILLAIN_SPRITE))
-	villainSprite:setScale(Vec2.ONE * UNIT_SCALE)
+	local villainSprites = {}
+	for kind, number in pairs(VILLAIN_SPRITES) do
+		villainSprites[kind] = Sprite.new(spriteSheet:getRegion(number))
+		villainSprites[kind]:setScale(Vec2.ONE * UNIT_SCALE)
+	end
 
 	local bossSprite = Sprite.new(spriteSheet:getRegion(BOSS_SPRITE))
 	bossSprite:setScale(Vec2.ONE * BOSS_SCALE)
@@ -91,7 +95,7 @@ function IncidentView.new(incident, squad)
 		_heroSprites = heroSprites,
 		_heroNames = heroNames,
 		_portraits = portraits,
-		_villainSprite = villainSprite,
+		_villainSprites = villainSprites,
 		_bossSprite = bossSprite,
 		_civilianSprite = civilianSprite,
 		_left = math.floor((Constants.GAME_WIDTH - width * TILE) / 2),
@@ -321,7 +325,7 @@ function IncidentView:draw(effects, scale)
 
 	for _, villain in ipairs(self._incident:getVillains()) do
 		if villain:isAlive() and self._incident:isRevealed(villain:getPosition():xy()) then
-			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprite
+			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprites[villain:getRole()]
 			self:_drawUnit(villain, sprite, effects:getTint(villain))
 		end
 	end

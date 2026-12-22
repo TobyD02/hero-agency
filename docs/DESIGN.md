@@ -217,7 +217,7 @@ action.
   again only as taunts wear off. It takes a moment and interrupts nothing.
 - A taunted enemy has to attack whoever taunted them, until it wears off or the taunter goes down.
   A player's order comes before a taunt.
-- A new hero has revive 1, heal 2, support 2, save 2, attack 3 and block off. Villains only attack.
+- What a new character has is set by their role (below).
 - Villains lean towards easy prey: they walk further for someone badly hurt, easy to hit or healing
   others, and stay on whom they chose unless another looks much better. Heroes take the nearest.
 - A friend is healed once below a share of their health set in config, and then until full.
@@ -259,17 +259,25 @@ orders.
 
 ### Roles
 
-A role (tank, damage or healer) is a label and a set of default settings, suggested by a character's
+A role (tank, DPS or healer) is a label and a set of default settings, suggested by a character's
 stats and abilities. It restricts nothing: anyone can be given any priorities. A tank, for example,
 starts with taking aggro and blocking high.
 
 | Role | By default |
 | --- | --- |
 | **Tank** | Draws enemies to them, then blocks. Attacks slowly. |
-| **Damage** | Hits hard and often. Often frail. |
+| **DPS** | Hits hard and often. Often frail. |
 | **Healer** | Heals the badly hurt, then buffs those without a buff, and otherwise makes cheap attacks. |
 
-Villains can have the same roles.
+A role is suggested by the average of its stats, and each ability beyond the basic ones counts
+towards the role it suits. A healer needs a healing ability better than first aid. DPS comes
+first where two are level. A tank guards between attacks and is the only role that starts taunting.
+
+The hero screen suggests what to work on by role: the role's stats and those that scale the
+abilities it already has for it, and offered abilities of the role's kinds. It is only a hint.
+
+Villains have the same roles, under the same names. They never get each other up, so none is
+defeated twice. Small fights are all DPS, and so is the boss.
 
 ### Which actions are open
 

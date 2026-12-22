@@ -38,8 +38,9 @@ describe("Controls with the priority grid", function()
 	local incident, controls
 
 	before_each(function()
-		incident = Incident.new(Layout.new({ "@@" }), testHeroes.squad(2), "combat")
-		controls = Controls.new(incident, WIDTH, HEIGHT, {})
+		local squad = testHeroes.squad(2)
+		incident = Incident.new(Layout.new({ "@@" }), squad, "combat")
+		controls = Controls.new(incident, WIDTH, HEIGHT, {}, squad:getMembers())
 	end)
 
 	--- The attack cell of the second hero

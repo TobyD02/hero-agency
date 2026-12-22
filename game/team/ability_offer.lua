@@ -5,6 +5,7 @@ local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 local abilities = require("game.content.abilities")
 local AbilityText = require("game.people.ability_text")
+local Advice = require("game.people.advice")
 local Growth = require("game.people.growth")
 local Profile = require("game.people.profile")
 
@@ -56,7 +57,12 @@ function AbilityOffer:_entries()
 	for _, id in ipairs(ids) do
 		-- What it would do for this person, whether or not they have it
 		local ability = self._taking and self:_find(worked, id) or self:_preview(id)
-		add(abilities[id].name, id, AbilityText.effect(ability) .. ". " .. AbilityText.cost(ability))
+		local label = abilities[id].name
+		-- Not while giving one up, when a mark would point at which to lose
+		if not self._taking and Advice.suits(self._person, id) then
+			label = label .. " (suggested)"
+		end
+		add(label, id, AbilityText.effect(ability) .. ". " .. AbilityText.cost(ability))
 	end
 	add(self._taking and "Cancel" or "Decline")
 

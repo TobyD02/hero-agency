@@ -2,19 +2,23 @@ local class = require("core.class")
 local look = require("game.config.look")
 local Loadout = require("game.incident.loadout")
 local AbilityText = require("game.people.ability_text")
+local HeroSheet = require("game.incident.hero_sheet")
 local Rect = require("core.math.rect")
 local Vec2 = require("core.math.vec2")
 
---- A panel for each hero down the right of the window, in UI coordinates: a portrait, bars for
+--- A panel for each hero down the right of the window, in UI coordinates: a portrait with their name
+--- and role below, bars for
 --- health, Stamina and Focus, and the hero's abilities, those in use lit. Clicking the portrait
---- selects the hero and clicking an ability puts it in use.
+--- selects the hero, hovering it or the name shows their whole sheet, and clicking an ability puts it in use.
 ---@class HeroPanel
 ---@field _left number
+---@field _windowHeight number
 local HeroPanel = class()
 
 ---@class HeroPanelLayout
 ---@field bounds Rect
 ---@field portrait Rect
+---@field name Rect
 ---@field health Rect
 ---@field stamina Rect
 ---@field focus Rect
@@ -26,12 +30,13 @@ local HeroPanel = class()
 ---@field ability CharacterAbility? Set if the point is on an ability, and not elsewhere on the panel
 
 local WIDTH = 292
-local HEIGHT = 84
+local HEIGHT = 102
 local GAP = 6
 local MARGIN = 8
 local TOP = 8
 local PADDING = 6
 local PORTRAIT_SIZE = 48
+local NAME_HEIGHT = 14
 local BAR_LEFT = PADDING + PORTRAIT_SIZE + PADDING
 local HEALTH_HEIGHT = 8
 local RESOURCE_HEIGHT = 5
@@ -66,13 +71,15 @@ local DOWNED_TINT = { 0.35, 0.35, 0.35 }
 local INACTIVE_TINT = 0.45
 local TOOLTIP_PADDING = 6
 local TOOLTIP_WIDTH = 190
+local SHEET_WIDTH = 300
 local TOOLTIP_COLOUR = { 0.05, 0.05, 0.07 }
 local TOOLTIP_GAP = 8
 
 ---@param windowWidth number
+---@param windowHeight number
 ---@return HeroPanel
-function HeroPanel.new(windowWidth)
-	return setmetatable({ _left = windowWidth - WIDTH - MARGIN }, HeroPanel) --[[@as HeroPanel]]
+function HeroPanel.new(windowWidth, windowHeight)
+	return setmetatable({ _windowHeight = windowHeight, _left = windowWidth - WIDTH - MARGIN }, HeroPanel) --[[@as HeroPanel]]
 end
 
 --- A hero's abilities in the order of their icons: attacks, then guards, healing and support
@@ -155,6 +162,7 @@ function HeroPanel:arrange(index, abilities)
 	return {
 		bounds = Rect.new(left, top, WIDTH, HEIGHT),
 		portrait = Rect.new(left + PADDING, top + PADDING, PORTRAIT_SIZE, PORTRAIT_SIZE),
+		name = Rect.new(left + PADDING, top + PADDING + PORTRAIT_SIZE + BAR_GAP, rowWidth, NAME_HEIGHT),
 		health = Rect.new(barLeft, top + PADDING, barWidth, HEALTH_HEIGHT),
 		stamina = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + BAR_GAP, barWidth, RESOURCE_HEIGHT),
 		focus = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + RESOURCE_HEIGHT + BAR_GAP * 2, barWidth, RESOURCE_HEIGHT),
@@ -226,17 +234,6 @@ function HeroPanel.describeAbility(hero, ability)
 	return table.concat(lines, "\n")
 end
 
----@param hero Unit
----@return string
-function HeroPanel.describeHero(hero)
-	local lines = { hero:getName(), string.format("Health %d / %d", hero:getHealth(), hero:getMaxHealth()) }
-	for _, resource in ipairs({ "stamina", "focus" }) do
-		local pool = hero:getEnergy():getPool(resource)
-		table.insert(lines, string.format("%s %d / %d", AbilityText.resources[resource], pool:get(), pool:getMost()))
-	end
-	return table.concat(lines, "\n")
-end
-
 ---@param rect Rect
 ---@param colour Colour
 ---@param fraction number
@@ -260,31 +257,37 @@ local function fitsWithin(font, width)
 	end
 end
 
---- A box of text beside the panel, so it does not hide the one hovered
----@param left number
+--- A box of text beside the panel, so it does not hide the one hovered, moved up if it would run off
+--- the bottom of the window
+---@param self HeroPanel
 ---@param text string
+---@param width number Of the text
 ---@param panel Rect
-local function drawTooltip(left, text, panel)
+function HeroPanel:_drawTooltip(text, width, panel)
 	local font = love.graphics.getFont()
-	local _, lines = font:getWrap(text, TOOLTIP_WIDTH)
+	local _, lines = font:getWrap(text, width)
 	local height = #lines * font:getHeight() + TOOLTIP_PADDING * 2
-	local _, top = panel:getValues()
+	local boxWidth = width + TOOLTIP_PADDING * 2
+	local left = self._left - boxWidth - TOOLTIP_GAP
+	local _, panelTop = panel:getValues()
+	local top = math.max(0, math.min(panelTop, self._windowHeight - height))
 	love.graphics.setColor(TOOLTIP_COLOUR)
-	love.graphics.rectangle("fill", left, top, TOOLTIP_WIDTH + TOOLTIP_PADDING * 2, height)
+	love.graphics.rectangle("fill", left, top, boxWidth, height)
 	love.graphics.setColor(look.buttonColours.line)
-	love.graphics.rectangle("line", left, top, TOOLTIP_WIDTH + TOOLTIP_PADDING * 2, height)
+	love.graphics.rectangle("line", left, top, boxWidth, height)
 	love.graphics.setColor(look.textColour)
-	love.graphics.printf(text, left + TOOLTIP_PADDING, top + TOOLTIP_PADDING, TOOLTIP_WIDTH, "left")
+	love.graphics.printf(text, left + TOOLTIP_PADDING, top + TOOLTIP_PADDING, width, "left")
 end
 
 ---@param self HeroPanel
 ---@param heroes Unit[]
+---@param members SquadMember[] The one each hero is playing, in the same order
 ---@param selected table<Unit, boolean>
 ---@param portraits table<Unit, Sprite> Drawn centred on the portrait
 ---@param mouseX number
 ---@param mouseY number
-function HeroPanel:draw(heroes, selected, portraits, mouseX, mouseY)
-	local tooltip, tooltipPanel
+function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY)
+	local tooltip, tooltipPanel, tooltipWidth
 	for index, hero in ipairs(heroes) do
 		local layout = self:_layoutOf(hero, index)
 		local x, y, width, height = layout.bounds:getValues()
@@ -326,17 +329,22 @@ function HeroPanel:draw(heroes, selected, portraits, mouseX, mouseY)
 			local label = HeroPanel.iconLabel(entry.ability.name, fitsWithin(font, bw - LABEL_MARGIN * 2))
 			love.graphics.printf(label, bx, by + (bh - textHeight) / 2, bw, "center")
 			if hovered then
-				tooltip, tooltipPanel = HeroPanel.describeAbility(hero, entry.ability), layout.bounds
+				tooltip, tooltipPanel, tooltipWidth = HeroPanel.describeAbility(hero, entry.ability), layout.bounds, TOOLTIP_WIDTH
 			end
 		end
 
-		if layout.portrait:contains(mouseX, mouseY) then
-			tooltip, tooltipPanel = HeroPanel.describeHero(hero), layout.bounds
+		local member = members[index] --[[@as SquadMember]]
+		local nameX, nameY, nameWidth = layout.name:getValues()
+		love.graphics.setColor(look.textColour)
+		love.graphics.printf(HeroSheet.title(member), nameX, nameY, nameWidth, "left")
+
+		if layout.portrait:contains(mouseX, mouseY) or layout.name:contains(mouseX, mouseY) then
+			tooltip, tooltipPanel, tooltipWidth = HeroSheet.describe(hero, member), layout.bounds, SHEET_WIDTH
 		end
 	end
 
 	if tooltip then
-		drawTooltip(self._left - TOOLTIP_WIDTH - TOOLTIP_PADDING * 2 - TOOLTIP_GAP, tooltip, tooltipPanel)
+		self:_drawTooltip(tooltip, tooltipWidth, tooltipPanel)
 	end
 end
 

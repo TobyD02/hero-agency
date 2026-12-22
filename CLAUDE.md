@@ -53,8 +53,8 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestones 11 to 13 are merged but unplayed. Next: milestone 14, Roles (`docs/ROADMAP.md`).
-- Seen: villains split between heroes despite taunt. Range and cost since changed, not replayed.
+- Milestones 11 to 14 are unplayed (14, Roles: PR #74). Next: 15, Buffs, from `main` once #74 is merged.
+- Seen: villains split between heroes despite taunt. Since: range, cost, and only tanks start taunting.
 - Offered, unanswered: a taunted villain stops hitting heroes it passes (`game/incident/engaging.lua`).
-- Watch in play: taunt length, Focus cost and default, villain picks, healer spots, heal threshold.
-- Also unconfirmed: levelling, hero and team screens, call pace, injuries, zoom. Sounds are placeholders.
+- Watch in play: role picks and hints, villain role numbers, hero sheet, taunt, Focus, healer spots.
+- Heroes saved before roles keep their setup. Levelling, team screens, injuries, zoom unconfirmed.

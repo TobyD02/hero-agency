@@ -93,17 +93,22 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
   `abilities.lua` the abilities, each offensive, defensive, healing or support, with a power, a cost in Stamina or Focus and
   often the stat that scales the power.
-  `tactics.lua` holds the actions, in the grid's column order, and the priorities a new hero and a
-  villain start with.
+  `tactics.lua` holds the actions, in the grid's column order, and `roles.lua` the tank, DPS and
+  healer roles with the priorities each starts with.
 
 - `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and
   abilities: the basic ones and 1 to 3 others, and any basic one a saved person lacks is given to
   them as the campaign is restored), with no name or look shared while there are enough.
   `Profile.derive` works out what an incident needs to play one: health, Stamina and its recovery,
-  Focus, speed, the chance of avoiding a hit, and each ability with its stat counted.
+  Focus, speed, the chance of avoiding a hit, and each ability with its stat counted. `Roles`
+  suggests a role from stats and the abilities beyond the basic ones, which gives a hero their
+  starting priorities, and a healer their cheapest attack. `Advice` says which stats and offered
+  abilities suit it, which the hero screen marks. It is worked out each time, not saved,
+  and a hero's saved `setup` goes over it.
   `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones, for heroes
   and for the villains in `config/characters.lua`, which are not generated people and have their
-  stats set there. `Growth` gives experience and levels (`config/growth.lua`): each level gives stat
+  stats set there. They have the heroes' roles, by the mix set there, and each takes its role's
+  priorities without revive and save. `Growth` gives experience and levels (`config/growth.lua`): each level gives stat
   points, and some add an offer of abilities the person lacks to `offers`, which is taken or
   declined later, giving one up if they hold the most allowed. `AbilityText` words an ability's
   effect and cost. `Condition` is what a person has left of their health after a mission,
@@ -236,7 +241,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   it, rests, and picks another. `Incident.new` can be given the random function this uses.
   `Controls` holds `PriorityGrid`, a row for each hero and a column for each action, opened by a
   button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
-  select), health, Stamina and Focus bars, what they are doing, and their abilities, which a click
+  select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing, and their abilities, which a click
   puts in use. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
   and knows which room each tile is in. `Generator` makes those rows at random for each incident: a
   start room, then more rooms from `room_set.lua` (written by hand in `rooms/`, in the format of

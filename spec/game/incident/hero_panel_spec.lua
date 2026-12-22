@@ -4,9 +4,10 @@ local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 
 local WIDTH = 1280
+local HEIGHT = 720
 
 describe("HeroPanel", function()
-	local panel = HeroPanel.new(WIDTH)
+	local panel = HeroPanel.new(WIDTH, HEIGHT)
 	local abilities = testHeroes.profile(nil, { "basic_strike", "guard", "first_aid" }).abilities
 
 	it("shows attacks, then guards, then healing", function()

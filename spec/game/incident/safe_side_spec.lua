@@ -23,7 +23,7 @@ describe("SafeSide", function()
 	local function scene(healer)
 		local layout = Layout.new({ "@......", ".......", ".......", ".......", "......." })
 		local friend = hero(4, 3)
-		local enemies = { Unit.new(Vec2.new(5, 3), characters.villain) }
+		local enemies = { Unit.new(Vec2.new(5, 3), characters.villains.dps) }
 		local navigator = Navigator.new(layout, Occupancy.new({ healer, friend }, enemies, {}))
 		return SafeSide.new(navigator), friend, enemies
 	end

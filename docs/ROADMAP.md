@@ -120,7 +120,7 @@ starts with.
 | 11 | **Priority list** (done) | Characters act by a list of actions (revive, heal, block, attack, save), each with its chosen ability. The bar sets ready-made lists for fight, support and objective, and the game plays the same. |
 | 12 | **Priority grid** (done) | A grid of heroes and actions, set from 1 to 4 or off, replaces the bar, and can be changed in a slowed or paused incident. Block and attack on the same number take turns. |
 | 13 | **Targeting and taunt** (done) | Villains act by a list too and choose whom to attack by more than distance. Everyone has a basic taunt, and there are stronger ones. A character going to treat a friend picks the side away from the attackers. |
-| 14 | **Roles** | Tank, damage and healer set a character's default list from their stats and abilities. Villain types use them. |
+| 14 | **Roles** (done) | Tank, DPS and healer set a character's default list from their stats and abilities. Villain types use them. |
 | 15 | **Buffs** | Buff is an action, everyone has a basic one, and healers buff those without one. |
 | 16 | **Villain teams** | Villains are generated with names, stats and abilities much as heroes are, and arrive in teams of 1 to 5. |
 | 17 | **Sight** | Each team sees by shared line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |
@@ -176,6 +176,13 @@ twice.
 - Left room for, not built yet: traits that bend the list, relationships that do, villains who
   remember a team, and actions opened by personality.
 
+### More roles
+
+DPS, tank and healer are stand-ins that make sense for now. Later there are more roles, with more
+specific names of their own in place of those three, the same for heroes and villains.
+
+- To decide: the names, and what stats, abilities and priorities set each apart.
+
 ### Exploration and stealth
 
 Scouting ahead becomes part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 16 to 19 of
@@ -186,7 +193,7 @@ the plan, before Tuning, as sight changes how every incident plays.
 
 - Scouting a mission before it starts comes with the agency's scouting, in Phase 6.
 
-### Hero panel details
+### Hero panel details (done)
 
 Each hero's name shows below their portrait in an incident. Hovering the portrait shows their whole
 sheet: fighting and support abilities, health, Stamina and Focus, and stats.

@@ -2,7 +2,7 @@ local abilities = require("game.content.abilities")
 local characters = require("game.config.characters")
 local config = require("game.config.people")
 local Resources = require("game.people.resources")
-local tactics = require("game.content.tactics")
+local Roles = require("game.people.roles")
 
 --- What an incident needs to play a person, worked out from who they are
 ---@class Profile : Character
@@ -24,6 +24,20 @@ local function workOut(id, stats)
 	return { id = id, name = ability.name, kind = ability.kind, strength = strength, range = ability.range, resource = ability.resource, cost = ability.cost }
 end
 
+--- The offensive ability that takes the least to use
+---@param known CharacterAbility[]
+---@return AbilityId?
+local function cheapestAttack(known)
+	local best
+	for _, ability in ipairs(known) do
+		if ability.kind == "offensive" and (not best or ability.cost < best.cost) then
+			best = ability
+		end
+	end
+
+	return best and best.id
+end
+
 ---@param person Person
 ---@return Profile
 function Profile.derive(person)
@@ -37,6 +51,8 @@ function Profile.derive(person)
 		known[index] = workOut(id, stats)
 	end
 
+	local role = Roles.suggest(stats, person.abilities)
+
 	---@type Profile
 	return {
 		person = person,
@@ -49,7 +65,9 @@ function Profile.derive(person)
 		attackInterval = characters.hero.attackInterval,
 		sight = characters.hero.sight,
 		abilities = known,
-		priorities = tactics.hero,
+		priorities = role.priorities,
+		role = role.id,
+		attack = role.cheapAttack and cheapestAttack(known) or nil,
 	}
 end
 
