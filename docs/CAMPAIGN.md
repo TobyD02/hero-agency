@@ -180,7 +180,7 @@ and the rest Stamina:
 | Mending touch * | 18 | | |
 
 The most Stamina is 10 for each point of the average of Strength, Dexterity and Constitution, and
-0.6 for each point comes back a second. The most Focus is 20 for each point of the average of
+0.6 for each point comes back a second. The most Focus is 40 for each point of the average of
 Intelligence, Wisdom and Charisma. Health and Focus each take 24 hours of agency time to come back
 from nothing to full.
 

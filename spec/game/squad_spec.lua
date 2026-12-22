@@ -6,7 +6,7 @@ describe("Squad", function()
 		local squad = Squad.new({ testHeroes.profile() }, { { health = 0.5, focus = 0.25 } })
 
 		assert.are.equal(50, squad:getMembers()[1].health)
-		assert.are.equal(50, squad:getMembers()[1].focus)
+		assert.are.equal(100, squad:getMembers()[1].focus)
 		assert.are.same({ { id = 1, health = 0.5, focus = 0.25 } }, squad:getStates())
 
 		squad:resupply()

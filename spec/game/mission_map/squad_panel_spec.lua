@@ -8,7 +8,7 @@ describe("SquadPanel", function()
 
 		assert.are.same({
 			"Test Hero",
-			"Health: 42 / 100   Focus: 200 / 200",
+			"Health: 42 / 100   Focus: 400 / 400",
 			"STR 10   DEX 10   CON 10",
 			"INT 10   WIS 10   CHA 10",
 			"Avoid hits: 15%, guarding 30%",
@@ -20,6 +20,6 @@ describe("SquadPanel", function()
 		local member = testHeroes.squad(1):getMembers()[1]
 		member.health = 0
 
-		assert.are.equal("Health: Down   Focus: 200 / 200", SquadPanel.describe(member)[2])
+		assert.are.equal("Health: Down   Focus: 400 / 400", SquadPanel.describe(member)[2])
 	end)
 end)

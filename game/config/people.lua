@@ -12,7 +12,7 @@ return {
 	staminaRecoveryPerAverageStat = 0.6,
 	--- Focus held for each point of the average of these stats. None comes back during an incident.
 	focusStats = { "intelligence", "wisdom", "charisma" },
-	focusPerAverageStat = 20,
+	focusPerAverageStat = 40,
 	--- Minutes of the agency's time for health and for Focus to come back from nothing to full
 	healthRecoveryMinutes = 24 * 60,
 	focusRecoveryMinutes = 24 * 60,

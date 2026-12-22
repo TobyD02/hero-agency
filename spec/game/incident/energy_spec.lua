@@ -44,11 +44,11 @@ end
 
 describe("Stamina and Focus", function()
 	it("grow with the physical stats and the mental ones", function()
-		assert.are.same({ 100, 6, 200 }, { Resources.derive(testHeroes.profile().person.stats) })
+		assert.are.same({ 100, 6, 400 }, { Resources.derive(testHeroes.profile().person.stats) })
 		local stamina, recovery = Resources.derive(testHeroes.profile({ strength = 16 }).person.stats)
 		assert.are.equal(120, stamina)
 		assert.are.near(7.2, recovery, 0.001)
-		assert.are.same({ 100, 6, 240 }, { Resources.derive(testHeroes.profile({ wisdom = 16 }).person.stats) })
+		assert.are.same({ 100, 6, 480 }, { Resources.derive(testHeroes.profile({ wisdom = 16 }).person.stats) })
 	end)
 
 	it("has Stamina come back, to no more than it was", function()
@@ -69,7 +69,7 @@ describe("Stamina and Focus", function()
 		Attack.make(attacker, unit(), hits)
 		attacker:update(10)
 
-		assert.are.equal(176, left(attacker, "focus"))
+		assert.are.equal(376, left(attacker, "focus"))
 		assert.are.equal(100, left(attacker, "stamina"))
 	end)
 
@@ -119,7 +119,7 @@ describe("Stamina and Focus", function()
 		friend:takeDamage(50)
 
 		healing:tend(healer, { friend }, 1)
-		assert.are.same({ 58, 188 }, { friend:getHealth(), left(healer, "focus") })
+		assert.are.same({ 58, 388 }, { friend:getHealth(), left(healer, "focus") })
 
 		drain(healer, "focus")
 		healing:tend(healer, { friend }, 1)
