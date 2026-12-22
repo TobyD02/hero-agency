@@ -326,6 +326,57 @@ The score starts as a single number. It is intended to grow to cover:
 A villain's profile may affect what they do. A psychopath might attack civilians once they know
 heroes are near, which would reward a stealthy approach.
 
+## Exploration and stealth (later)
+
+Sending someone ahead to look, ideally without being seen, becomes a job of its own. Everyone follows
+the same rules here, whichever side they are on: how someone sees, hides and notices comes from their
+stats and abilities, never their alignment.
+
+### Villains and teams
+
+- Villains are people, generated much as heroes are, with stats and abilities.
+- They arrive in teams of 1 to 5, placed together.
+- A team shares what its members can see. The heroes in an incident are one team. One villain team
+  does not share with another.
+
+### Sight
+
+- Everyone sees by line of sight, villains included, and walls block it.
+- People out of line of sight cannot be seen. The walls and floor of tiles already discovered stay
+  shown.
+- Characters act by their priorities only on discovered tiles, and on enemies only while they can be
+  seen. This replaces going after anyone in a room already entered.
+
+### Exploring
+
+- Explore is an action in the priority list. A character taking it goes to uncover undiscovered
+  tiles, and it has nothing to do once there are none it can reach.
+- It is how heroes come to explore by themselves. With it off, exploring is up to the player, as now.
+
+### Stealth and perception
+
+- **Stealth** and **perception** are skills derived from the six stats, as defence is: stealth mostly
+  from Dexterity, and perception from Wisdom. Abilities can raise either.
+- With a line of sight to someone who is hiding, a character rolls their perception against that
+  stealth to notice them.
+- *Proposed:* the roll is made when the line of sight starts, and again only after a while or a change
+  such as coming much closer, not every moment.
+- A scout explores without being seen. **Scout** is a role: it starts with explore high and fighting
+  low or off.
+
+### Scouting a mission
+
+A hero can be sent to scout a call before anyone answers it, to learn more about it. The chance of
+success grows with the scout's level and falls with the mission's difficulty.
+
+### To decide
+
+- Whether a team patrols together, and whether it can warn another, such as by being heard.
+- What a character does about an enemy who has gone out of sight, such as going to where they were.
+- How far sight reaches, and whether anyone only sees the way they face.
+- What gives stealth away, such as attacking, and what villains do once they have noticed.
+- What scouting a mission reveals, how long it takes, and what failing it costs.
+
 ## Agency (next)
 
 The agency is about watching over an area, which grows from a neighbourhood to a city to a country.

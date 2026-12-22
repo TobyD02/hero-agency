@@ -122,7 +122,11 @@ starts with.
 | 13 | **Targeting and taunt** | Villains act by a list too and choose whom to attack by more than distance. Everyone has a basic taunt, and there are stronger ones. A character going to treat a friend picks the side away from the attackers. |
 | 14 | **Roles** | Tank, damage and support set a character's default list from their stats and abilities. Villain types use them. |
 | 15 | **Buffs** | Buff is an action, everyone has a basic one, and support buffs those without one. |
-| 16 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
+| 16 | **Villain teams** | Villains are generated with names, stats and abilities much as heroes are, and arrive in teams of 1 to 5. |
+| 17 | **Sight** | Each team sees by shared line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |
+| 18 | **Explore** | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
+| 19 | **Stealth** | Stealth and perception are derived from stats for everyone, a character can explore without being seen, and there is a scout role. |
+| 20 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
 
 **Mocked in milestone 6**, to fill in later:
 
@@ -171,6 +175,16 @@ twice.
 - Every role needs a weak basic ability, as abilities are random and a team may lack one.
 - Left room for, not built yet: traits that bend the list, relationships that do, villains who
   remember a team, and actions opened by personality.
+
+### Exploration and stealth
+
+Scouting ahead becomes part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 16 to 19 of
+the plan, before Tuning, as sight changes how every incident plays.
+
+- Villain teams come first: villains have fixed numbers now, and need stats and abilities for the
+  same rules to apply to both sides (`TECHNICAL_DEBT.md`).
+
+- Scouting a mission before it starts comes with the agency's scouting, in Phase 6.
 
 ### Hero panel details
 
