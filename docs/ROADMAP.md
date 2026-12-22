@@ -157,6 +157,36 @@ heroes until then, and any difficulty can arrive.
 
 - To decide: what counts as the agency's size.
 
+### Roles and tactics
+
+Combat that mostly runs itself and follows how the player has set each hero up, with less to watch
+at once. To be planned into milestones, and *proposed* to come before Tuning, so that numbers are
+not tuned twice.
+
+**Roles**: each hero is labelled, from their stats and abilities, to help the player choose what they
+use and how they level.
+
+| Role | Does |
+| --- | --- |
+| **Tank** | Holds the front: draws enemies to them, then blocks. Attacks slowly. |
+| **Damage** | Hits hard and often, is often frail, and avoids pushing on alone. |
+| **Support** | Heals the badly hurt, buffs those without a buff, stays off the front, and otherwise makes cheap attacks. |
+
+**Tactics**: each hero has a list of actions in order of priority, and does the first that applies,
+such as taunt then block for a tank. It takes over from the fight, support and objective priorities.
+Move and attack orders still override it.
+
+- Needs: taunt and buff abilities, enemies that choose whom to attack by more than distance, and
+  heroes who position themselves by where their friends are.
+- To decide: whether a role is only a label or also gives the starting list, whether the player can
+  override it, how much of a list they can edit, where saving civilians goes, and whether villains
+  have roles too.
+
+### Hero panel details
+
+Each hero's name shows below their portrait in an incident. Hovering the portrait shows their whole
+sheet: fighting and support abilities, health, Stamina and Focus, and stats.
+
 ### Ability experience
 
 Each of a hero's abilities gains experience as it is used, and levels up on its own.
