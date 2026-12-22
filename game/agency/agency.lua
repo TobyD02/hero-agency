@@ -19,6 +19,7 @@ local eventKinds = require("game.agency.event_kinds")
 ---@field callIgnored fun(call: Call) A call ran out unanswered
 ---@field chaos fun(): number How much Chaos there is, from 0 to 1
 ---@field addNewcomer fun(): Person? Someone new is for hire, unless there are enough
+---@field payWages fun(): integer Pays the team, and says how much it came to
 
 --- The agency's time, and what happens in it: the clock, what is scheduled and the open calls.
 --- It draws nothing. It works on the data it is given, which is always what to save.
@@ -91,6 +92,9 @@ function Agency.new(data, config, area, hooks)
 	end
 	if not self._schedule:has("newcomer_arrives") then
 		self:scheduleNewcomer()
+	end
+	if not self._schedule:has("wages_due") then
+		self:scheduleWages()
 	end
 	return self
 end
@@ -167,6 +171,21 @@ function Agency:welcomeNewcomer()
 	local person = self._hooks.addNewcomer()
 	self:scheduleNewcomer()
 	return person
+end
+
+--- Schedules the next payday
+---@param self Agency
+function Agency:scheduleWages()
+	self._schedule:add(self._clock:getTime() + self._config.wageIntervalMinutes, "wages_due")
+end
+
+--- Pays the team, and schedules the next payday
+---@param self Agency
+---@return integer paid
+function Agency:payDay()
+	local paid = self._hooks.payWages()
+	self:scheduleWages()
+	return paid
 end
 
 --- Brings in the calls that arrive together, as many of them as there is room for

@@ -56,6 +56,9 @@ local function make(data, random)
 		chaos = function()
 			return self._standings:getChaos() / stakes.mostChaos
 		end,
+		payWages = function()
+			return self._roster:payWages()
+		end,
 		addNewcomer = function()
 			return self._roster:addNewcomer()
 		end,

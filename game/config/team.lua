@@ -5,4 +5,7 @@ return {
 	--- Newcomers stop once this many are for hire
 	mostCandidates = 40,
 	hiringCost = 300,
+	--- What each member of the team is paid every day. Without the money for it, what there is goes
+	--- and no more is owed.
+	dailyWage = 50,
 }

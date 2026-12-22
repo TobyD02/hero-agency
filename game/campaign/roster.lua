@@ -88,6 +88,24 @@ function Roster:_organisation()
 	return self._data.organisations[self._data.playerId]
 end
 
+--- What the team is paid each day
+---@param self Roster
+---@return integer
+function Roster:getWageBill()
+	return #self:getTeam() * config.dailyWage
+end
+
+--- Pays the team, with what money there is if that is less
+---@param self Roster
+---@return integer paid
+function Roster:payWages()
+	local organisation = self:_organisation()
+	local paid = math.min(organisation.money, self:getWageBill())
+	organisation.money = organisation.money - paid
+	Log.info("Wages paid", { paid = paid, money = organisation.money })
+	return paid
+end
+
 --- Whether there is the money to hire someone
 ---@param self Roster
 ---@return boolean

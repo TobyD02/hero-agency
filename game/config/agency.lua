@@ -20,6 +20,8 @@ return {
 	--- The wait before someone new is for hire, in minutes
 	newcomerIntervalMin = 24 * 60,
 	newcomerIntervalMax = 72 * 60,
+	--- How often the team is paid, in minutes
+	wageIntervalMinutes = 24 * 60,
 
 	--- How often an ignored call or failed mission comes back one difficulty harder, out of 100
 	comebackPercent = 50,

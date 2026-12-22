@@ -60,6 +60,24 @@ describe("Roster", function()
 		assert.is_true(#roster:getCandidates() > config.startingCandidates)
 	end)
 
+	it("pays the team each day, and takes no more than there is", function()
+		local campaign = Campaign.new(7)
+		local roster = campaign:getRoster()
+		local bill = #roster:getTeam() * config.dailyWage
+		local money = campaign:getStandings():getMoney()
+		local agency = campaign:getAgency()
+
+		while agency:getTime() < 24 * 60 do
+			agency:setSpeed(20) -- A call coming in pauses it
+			agency:update(math.min(1, (24 * 60 - agency:getTime()) / 20))
+		end
+		assert.are.equal(money - bill, campaign:getStandings():getMoney())
+
+		campaign:getPlayerOrganisation().money = bill - 1
+		assert.are.equal(bill - 1, roster:payWages())
+		assert.are.equal(0, campaign:getStandings():getMoney())
+	end)
+
 	it("adds newcomers as the agency's time passes, up to a limit", function()
 		local campaign = Campaign.new(7)
 		local roster = campaign:getRoster()
