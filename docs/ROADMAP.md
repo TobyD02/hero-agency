@@ -176,6 +176,13 @@ twice.
 - Left room for, not built yet: traits that bend the list, relationships that do, villains who
   remember a team, and actions opened by personality.
 
+### More roles
+
+DPS, tank and healer are stand-ins that make sense for now. Later there are more roles, with more
+specific names of their own in place of those three, the same for heroes and villains.
+
+- To decide: the names, and what stats, abilities and priorities set each apart.
+
 ### Exploration and stealth
 
 Scouting ahead becomes part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 16 to 19 of
