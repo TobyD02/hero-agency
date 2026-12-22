@@ -1,11 +1,15 @@
 local class = require("core.class")
 
---- How units save civilians, whether ordered to or because it is their priority
----@class Rescuing
+--- The save action, taken because a unit was ordered to or because its list has it
+---@class Rescuing : Action
+---@field actsOnTheWay boolean
 ---@field _civilians Civilian[]
 ---@field _navigator Navigator
 ---@field _visibility Visibility
 local Rescuing = class()
+
+--- On the way to a civilian there is still room for what can be done in passing
+Rescuing.actsOnTheWay = true
 
 ---@param civilians Civilian[]
 ---@param navigator Navigator
@@ -37,14 +41,20 @@ function Rescuing:_nearest(hero)
 	return best
 end
 
---- The civilian a unit is to save: the one it has, or with the objective as its priority the
---- nearest it can
+--- The civilian a unit is to save: the one it has, or if saving is in its list the nearest it can
 ---@param self Rescuing
 ---@param unit Unit
+---@param _friends Unit[]
+---@param _enemies Unit[]
+---@param inPassing boolean? Saving takes standing still, so there is never anyone to save in passing
 ---@return Civilian?
-function Rescuing:choose(unit)
+function Rescuing:choose(unit, _friends, _enemies, inPassing)
+	if inPassing then
+		return
+	end
+
 	local civilian = unit:getRescue()
-	if unit:getPriority() ~= "objective" then
+	if not unit:getTactics():lists("save") then
 		return civilian
 	end
 
@@ -60,9 +70,12 @@ end
 ---@param self Rescuing
 ---@param hero Unit
 ---@param civilian Civilian
+---@param _friends Unit[]
+---@param _enemies Unit[]
 ---@param dt number
+---@return CombatEvent? event Never one
 ---@return Unit? blocker An enemy that is in the only way there
-function Rescuing:save(hero, civilian, dt)
+function Rescuing:perform(hero, civilian, _friends, _enemies, dt)
 	-- A step under way is finished before anything else
 	if hero:getPath()[1] then
 		return
@@ -71,7 +84,7 @@ function Rescuing:save(hero, civilian, dt)
 	if self._navigator:inReach(hero, civilian) then
 		civilian:save(hero, dt)
 	else
-		return self._navigator:stepTowards(hero, civilian)
+		return nil, self._navigator:stepTowards(hero, civilian)
 	end
 end
 

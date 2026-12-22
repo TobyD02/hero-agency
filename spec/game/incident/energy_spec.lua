@@ -36,10 +36,24 @@ local function drain(spender, resource)
 	spender:getEnergy():getPool(resource):set(0)
 end
 
----@return Healing
+--- Revives or else heals, as a supporting unit's list does, with everyone next to each other
+---@return fun(healer: Unit, friends: Unit[], dt: number): CombatEvent?
 local function healingAcrossAnyDistance()
 	local navigator = { walkingDistance = function() return 0 end, inReach = function() return true end }
-	return Healing.new(navigator --[[@as Navigator]])
+	local actions = {
+		Healing.new(navigator --[[@as Navigator]], true),
+		Healing.new(navigator --[[@as Navigator]], false),
+	}
+
+	return function(healer, friends, dt)
+		for _, action in ipairs(actions) do
+			local patient = action:choose(healer, friends, {})
+			if patient then
+				local event = action:perform(healer, patient, friends, {}, dt)
+				return event
+			end
+		end
+	end
 end
 
 describe("Stamina and Focus", function()
@@ -115,19 +129,19 @@ describe("Stamina and Focus", function()
 	end)
 
 	it("spends Focus on healing, and without it can still revive but not heal", function()
-		local healing, healer, friend = healingAcrossAnyDistance(), unit(), unit()
+		local heal, healer, friend = healingAcrossAnyDistance(), unit(), unit()
 		friend:takeDamage(50)
 
-		healing:tend(healer, { friend }, 1)
+		heal(healer, { friend }, 1)
 		assert.are.same({ 58, 388 }, { friend:getHealth(), left(healer, "focus") })
 
 		drain(healer, "focus")
-		healing:tend(healer, { friend }, 1)
+		heal(healer, { friend }, 1)
 		assert.are.equal(58, friend:getHealth())
 
 		friend:takeDamage(100)
 		for _ = 1, 10 do
-			healing:tend(healer, { friend }, 1)
+			heal(healer, { friend }, 1)
 		end
 		assert.is_true(friend:isAlive())
 	end)

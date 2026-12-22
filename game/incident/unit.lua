@@ -4,6 +4,7 @@ local Loadout = require("game.incident.loadout")
 local Log = require("core.log")
 local PatrolState = require("game.incident.patrol_state")
 local SaveTask = require("game.incident.save_task")
+local Tactics = require("game.incident.tactics")
 local config = require("game.config.incident")
 local Vec2 = require("core.math.vec2")
 local Vitals = require("game.incident.vitals")
@@ -31,7 +32,7 @@ local Walk = require("game.incident.walk")
 ---@field _path Vec2[] Tiles still to step through, next one first
 ---@field _moveOrdered boolean Whether the path was ordered by the player
 ---@field _target Unit? The enemy the player ordered this unit to attack
----@field _priority UnitPriority
+---@field _tactics Tactics Its priority and list of actions
 ---@field _loadout Loadout
 ---@field _patient Unit? The friend this unit is supporting or on its way to
 ---@field _energy Energy Its Stamina and Focus
@@ -55,11 +56,11 @@ function Unit.new(tile, character, health, name)
 		_cooldown = 0,
 		_path = {},
 		_moveOrdered = false,
-		_priority = "fight",
 		_loadout = Loadout.new(character.abilities),
 		_strolling = false,
 	}, Unit)
 	self._energy = Energy.new(character, self._loadout)
+	self._tactics = Tactics.new(self._loadout)
 	self._saveTask = SaveTask.new(self --[[@as Unit]])
 	return self --[[@as Unit]]
 end
@@ -185,7 +186,7 @@ end
 function Unit:orderAttack(target)
 	self:follow({})
 	self._moveOrdered = false
-	self._priority = "fight"
+	self._tactics:setPriority("fight")
 	self._loadout:chooseAttack()
 	self._patient = nil
 	self._target = target
@@ -195,15 +196,21 @@ end
 ---@param self Unit
 ---@return UnitPriority
 function Unit:getPriority()
-	return self._priority
+	return self._tactics:getPriority()
 end
 
---- Whether its abilities allow a priority. Anyone can fight and save civilians.
 ---@param self Unit
 ---@param priority UnitPriority
 ---@return boolean
 function Unit:can(priority)
-	return priority ~= "support" or self._loadout:getActive("support") ~= nil
+	return self._tactics:can(priority)
+end
+
+--- Its list of actions
+---@param self Unit
+---@return Tactics
+function Unit:getTactics()
+	return self._tactics
 end
 
 --- Changes what the unit does, dropping any attack order. A move order carries on. A priority the
@@ -211,14 +218,14 @@ end
 ---@param self Unit
 ---@param priority UnitPriority
 function Unit:setPriority(priority)
-	if priority == self._priority or not self:can(priority) then
+	if priority == self:getPriority() or not self:can(priority) then
 		return
 	end
 
 	if not self:isUnderMoveOrder() then
 		self:follow({})
 	end
-	self._priority = priority
+	self._tactics:setPriority(priority)
 	self._patient = nil
 	self._target = nil
 	self._saveTask:drop()
@@ -292,9 +299,8 @@ end
 ---@param self Unit
 ---@return boolean
 function Unit:isGuarding()
-	local ability = self._loadout:getFighting()
 	local saving = self:getRescue() ~= nil and self._path[1] == nil
-	return ability.kind == "defensive" and self._priority ~= "support" and not saving
+	return self._tactics:lists("block") and not saving
 end
 
 --- The defensive ability it would block a hit with, if it is guarding and can pay for one

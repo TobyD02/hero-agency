@@ -117,7 +117,7 @@ starts with.
 | 8 | **Stakes** (done) | Hope, Chaos and money change with results and ignored calls, calls come more often as Chaos rises, the downed are injured, calls escalate, and no Hope ends the game. |
 | 9 | **Team** (done) | Heroes can be hired, are paid wages, and are picked for each mission. |
 | 10 | **Growth** (done) | Heroes gain experience and levels, the player spends stat points, and milestones offer abilities. |
-| 11 | **Priority list** | Characters act by a list of actions (revive, heal, block, attack, save), each with its chosen ability. The bar sets ready-made lists for fight, support and objective, and the game plays the same. |
+| 11 | **Priority list** (done) | Characters act by a list of actions (revive, heal, block, attack, save), each with its chosen ability. The bar sets ready-made lists for fight, support and objective, and the game plays the same. |
 | 12 | **Priority grid** | A grid of heroes and actions, set from 1 to 4 or off, replaces the bar, and can be changed in a slowed or paused incident. Block and attack on the same number take turns. |
 | 13 | **Targeting and taunt** | Villains act by a list too and choose whom to attack by more than distance. Everyone has a basic taunt, and there are stronger ones. A character going to treat a friend picks the side away from the attackers. |
 | 14 | **Roles** | Tank, damage and support set a character's default list from their stats and abilities. Villain types use them. |

@@ -1,84 +1,40 @@
 local Attack = require("game.incident.attack")
 local class = require("core.class")
 
---- Chooses what a unit does each moment, by itself or under an attack or save order
+--- One thing a unit can be doing. Another is another of these, listed in content/tactics.lua.
+---@class Action
+---@field actsOnTheWay boolean? Whether, on the way to its target, the unit does what it can in passing
+---@field choose fun(self: Action, unit: Unit, friends: Unit[], enemies: Unit[], inPassing: boolean?): any What there is to do it to, if anything. In passing means without leaving its path.
+---@field perform fun(self: Action, unit: Unit, target: any, friends: Unit[], enemies: Unit[], dt: number): CombatEvent?, Unit?
+
+--- Chooses what a unit does each moment: the first action in its list with something to do, after
+--- any order
 ---@class Behaviour
+---@field _actions table<ActionId, Action>
 ---@field _navigator Navigator
----@field _visibility Visibility
----@field _healing Healing
----@field _rescuing Rescuing
+---@field _follow Healing Finds whom a supporting unit with nothing to do stays near
 ---@field _patrol Patrol
 ---@field _random fun(): number Decides whether attacks are avoided
 local Behaviour = class()
 
+---@param actions table<ActionId, Action>
 ---@param navigator Navigator
----@param visibility Visibility
----@param healing Healing
----@param rescuing Rescuing
+---@param follow Healing
 ---@param patrol Patrol
 ---@param random fun(): number From 0 up to 1, as math.random gives
 ---@return Behaviour
-function Behaviour.new(navigator, visibility, healing, rescuing, patrol, random)
+function Behaviour.new(actions, navigator, follow, patrol, random)
 	local self = {
+		_actions = actions,
 		_navigator = navigator,
-		_visibility = visibility,
-		_healing = healing,
-		_rescuing = rescuing,
+		_follow = follow,
 		_patrol = patrol,
 		_random = random,
 	}
 	return setmetatable(self, Behaviour) --[[@as Behaviour]]
 end
 
---- The enemy with the shortest walk to it, if any is within sight and in a revealed room
----@param self Behaviour
----@param unit Unit
----@param enemies Unit[]
----@return Unit?
-function Behaviour:_nearestInSight(unit, enemies)
-	local best, bestLength = nil, unit:getSight()
-
-	for _, enemy in ipairs(enemies) do
-		local seen = enemy:isAlive() and self._visibility:isRevealed(enemy:getPosition():xy())
-		local length = seen and self._navigator:walkingDistance(unit, enemy, bestLength)
-		if length then
-			best, bestLength = enemy, length
-		end
-	end
-
-	return best
-end
-
---- Attacks an enemy next to the unit without leaving its path: the ordered one if it is, or else
---- any. Nothing if it is blocking.
----@param self Behaviour
----@param unit Unit
----@param enemies Unit[]
----@return CombatEvent? event
-function Behaviour:_strikeInReach(unit, enemies)
-	if unit:isGuarding() then
-		return
-	end
-
-	local target = unit:getOrderedTarget()
-	if not (target and self._navigator:inReach(unit, target)) then
-		target = nil
-		for _, enemy in ipairs(enemies) do
-			local seen = enemy:isAlive() and self._visibility:isRevealed(enemy:getPosition():xy())
-			if seen and self._navigator:inReach(unit, enemy) then
-				target = enemy
-				break
-			end
-		end
-	end
-
-	if target then
-		return Attack.make(unit, target, self._random)
-	end
-end
-
---- What a unit can do on the move: support whoever is next to it, if that is its priority, or else
---- attack
+--- What a unit can do without leaving its path: the first in its list with something in reach
 ---@param self Behaviour
 ---@param unit Unit
 ---@param friends Unit[]
@@ -86,11 +42,16 @@ end
 ---@param dt number
 ---@return CombatEvent? event
 function Behaviour:_actInPassing(unit, friends, enemies, dt)
-	if unit:getPriority() == "support" then
-		return self._healing:tendInReach(unit, friends, dt)
+	for _, id in ipairs(unit:getTactics():getActions()) do
+		local action = self._actions[id] --[[@as Action]]
+		local target = action:choose(unit, friends, enemies, true)
+		if target then
+			local event = action:perform(unit, target, friends, enemies, dt)
+			return event
+		end
 	end
 
-	return self:_strikeInReach(unit, enemies)
+	unit:setPatient(nil)
 end
 
 --- Attacks an enemy that is in the way, switching to an attack if a block was in use. A unit that is
@@ -110,8 +71,31 @@ function Behaviour:_breakThrough(unit, blocker)
 	return Attack.make(unit, blocker, self._random)
 end
 
+--- What a unit does with nothing in its list to do: a supporting one stays near a friend, and any
+--- other patrols
+---@param self Behaviour
+---@param unit Unit
+---@param friends Unit[]
+---@param enemies Unit[]
+---@param dt number
+---@return CombatEvent? event
+function Behaviour:_wait(unit, friends, enemies, dt)
+	unit:setPatient(nil)
+
+	if unit:getTactics():isSupporting() then
+		local friend = self._follow:nearestToFollow(unit, friends)
+		if friend and not unit:getPath()[1] and not self._navigator:inReach(unit, friend) then
+			return self:_breakThrough(unit, self._navigator:stepTowards(unit, friend))
+		end
+	elseif unit:getPath()[1] then
+		return self:_actInPassing(unit, friends, enemies, dt)
+	else
+		self._patrol:walk(unit, dt)
+	end
+end
+
 --- What a unit does by itself or under an order. Under a move order it only acts in passing, on what
---- is next to it.
+--- is next to it. A save order comes before its list.
 ---@param self Behaviour
 ---@param unit Unit
 ---@param friends Unit[]
@@ -127,41 +111,24 @@ function Behaviour:act(unit, friends, enemies, dt)
 		return self:_actInPassing(unit, friends, enemies, dt)
 	end
 
-	-- With nobody to save, a unit whose priority that is fights
-	local civilian = self._rescuing:choose(unit)
-	if civilian then
-		-- Only the way there leaves room for anything else: saving takes all of its attention
-		if unit:getPath()[1] then
-			return self:_actInPassing(unit, friends, enemies, dt)
+	local actions = unit:getTactics():getActions()
+	if unit:getRescue() and not unit:getTactics():lists("save") then
+		table.insert(actions, 1, "save")
+	end
+
+	for _, id in ipairs(actions) do
+		local action = self._actions[id] --[[@as Action]]
+		local target = action:choose(unit, friends, enemies)
+		if target then
+			if action.actsOnTheWay and unit:getPath()[1] then
+				return self:_actInPassing(unit, friends, enemies, dt)
+			end
+			local event, blocker = action:perform(unit, target, friends, enemies, dt)
+			return event or self:_breakThrough(unit, blocker)
 		end
-		return self:_breakThrough(unit, self._rescuing:save(unit, civilian, dt))
 	end
 
-	if unit:getPriority() == "support" then
-		local event, blocker = self._healing:tend(unit, friends, dt)
-		return event or self:_breakThrough(unit, blocker)
-	end
-
-	local target = unit:getOrderedTarget() or self:_nearestInSight(unit, enemies)
-
-	-- A unit that has chased someone sets off home without resting first
-	local patrol = unit:getPatrol()
-	if target and patrol then
-		patrol:rest(0)
-	end
-
-	-- A step under way is finished before anything else
-	if unit:getPath()[1] then
-		return self:_strikeInReach(unit, enemies)
-	end
-
-	if not target then
-		self._patrol:walk(unit, dt)
-	elseif not self._navigator:inReach(unit, target) then
-		return self:_breakThrough(unit, self._navigator:stepTowards(unit, target))
-	elseif not unit:isGuarding() then
-		return Attack.make(unit, target, self._random)
-	end
+	return self:_wait(unit, friends, enemies, dt)
 end
 
 return Behaviour

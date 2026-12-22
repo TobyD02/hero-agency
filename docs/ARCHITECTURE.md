@@ -93,6 +93,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
   `abilities.lua` the abilities, each offensive, defensive or support, with a power, a cost in Stamina or Focus and
   often the stat that scales the power.
+  `tactics.lua` holds the list of actions each priority stands for.
+
 - `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and
   abilities: the basic ones and 1 to 3 others), with no name or look shared while there are enough.
   `Profile.derive` works out what an incident needs to play one: health, Stamina and its recovery,
@@ -188,12 +190,14 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested. `Cast` sets up the units and `Parts` wires up the parts below. `Incident` passes orders
   and questions on to them, and each has one job: `Selection` (the heroes orders go to), `Orders`,
-  `Behaviour` (what a unit does each moment), `Attack`, `Healing` (the support priority),
-  `Rescuing` (saving civilians), `Patrol` (with each unit's `PatrolState`), `Navigator` (walking
+  `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
+  block), `Healing` (revive and heal) and `Rescuing` (saving civilians), `Attack` (one hit), `Patrol` (with each unit's `PatrolState`), `Navigator` (walking
   distance, steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk` (moving along a path), `Occupancy` (who is on or bound for a
   tile), `Visibility` (which rooms are shown), `Picker` (what is under a point), `Objective` (time
   limit, outcome and events) and `Clock` (pause and slow). Each unit has a `Loadout`: its abilities,
-  and the one in use for fighting and for support. A unit also has `Vitals` (health, and first aid once down), an `Energy` (a `ResourcePool`
+  and the one in use for fighting and for support. Its `Tactics` holds its priority and the list of
+  actions that gives it: the priority's list in `content/tactics.lua`, without those it has no ability
+  in use for, so a defensive fighting ability puts block in place of attack. A unit also has `Vitals` (health, and first aid once down), an `Energy` (a `ResourcePool`
   each for Stamina and Focus: Stamina comes back during an incident and Focus does not), and a
   `SaveTask` for the civilian it has taken on. `UnitSetup` reads and applies how the player has set a
   unit up. Other
@@ -203,15 +207,16 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   drag, shift click, or all at once), move and attack orders, each hero's priority (fight, support or
   objective; only those with a support ability can support) and active abilities, fighting, healing,
   the outcome, and pause and slow. Once the outcome is decided nothing more happens: nobody moves,
-  attacks or heals, so no more of their sounds play. A unit under a move order keeps walking, and only acts on
-  what is next to it: it attacks, or with the support priority treats, and a block works as usual.
-  Any walking unit does the same, so chasing or following does not stop it. A save order comes next,
-  and so does a hero with the objective priority while there is a civilian they can save; neither
-  attacks, treats or blocks while saving. A
-  supporting unit goes to a downed or damaged friend, or else stays near one. Otherwise a unit goes
-  after its ordered target, or else the nearest enemy within sight (measured as walking distance; a hero's has no limit, so it
-  is any enemy in a room entered),
-  and hits it when next to it unless its fighting ability is a defensive one. Each attack may be
+  attacks or heals, so no more of their sounds play. Each action says whether there is something to do and does it, and `Behaviour`
+  takes the first in the unit's list that has. A move order comes before the list: a unit under one
+  keeps walking, and only does what its list can in passing, to what is next to it: it attacks, or
+  revives and heals. Any walking unit does the same, so chasing or following does not stop it. A save
+  order comes next, as an action put at the top of the list; a unit attacks, treats and blocks nothing
+  while saving. Attack and block go after the ordered target, or else the nearest enemy within sight
+  (measured as walking distance; a hero's has no limit, so it is any enemy in a room entered), and
+  only attack hits them. Revive and heal go to a friend who is down or damaged. With nothing to do, a
+  supporting unit (one with neither attack nor block) stays near a friend, and others patrol if they
+  have a home. Each attack may be
   avoided, by the same random function as patrols use. An ability is paid for in Stamina or Focus:
   each attack, each hit blocked, and each second of support that does something. With too little
   Focus, the strongest ability of its kind that takes Stamina is used instead. With too little of

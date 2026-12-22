@@ -1,5 +1,6 @@
 local Behaviour = require("game.incident.behaviour")
 local Clock = require("game.incident.clock")
+local Engaging = require("game.incident.engaging")
 local Healing = require("game.incident.healing")
 local Navigator = require("game.incident.navigator")
 local Objective = require("game.incident.objective")
@@ -38,15 +39,21 @@ function Parts.new(layout, cast, timeLimit, random)
 	local occupancy = Occupancy.new(heroes, villains, civilians)
 	local navigator = Navigator.new(layout, occupancy)
 	local patrol = Patrol.new(layout, occupancy, randomly)
-	local healing = Healing.new(navigator)
-	local rescuing = Rescuing.new(civilians, navigator, visibility)
+	local heal = Healing.new(navigator, false)
+	local actions = {
+		revive = Healing.new(navigator, true),
+		heal = heal,
+		block = Engaging.new(navigator, visibility, randomly, false),
+		attack = Engaging.new(navigator, visibility, randomly, true),
+		save = Rescuing.new(civilians, navigator, visibility),
+	}
 
 	return {
 		picker = Picker.new(heroes, villains, civilians, visibility),
 		visibility = visibility,
 		selection = selection,
 		orders = Orders.new(layout, occupancy, selection),
-		behaviour = Behaviour.new(navigator, visibility, healing, rescuing, patrol, randomly),
+		behaviour = Behaviour.new(actions, navigator, heal, patrol, randomly),
 		patrol = patrol,
 		objective = Objective.new(heroes, villains, civilians, timeLimit),
 		clock = Clock.new(),
