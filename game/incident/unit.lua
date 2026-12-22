@@ -10,15 +10,6 @@ local Vec2 = require("core.math.vec2")
 local Vitals = require("game.incident.vitals")
 local Walk = require("game.incident.walk")
 
---- Something one unit did to another, for showing the player
----@class CombatEvent
----@field kind "hit"|"miss"|"blocked"|"heal"|"revive"|"taunt"
----@field by Unit
----@field target Unit
----@field targets Unit[]? Everyone it was done to, for a taunt
----@field ability string The name of the ability used
----@field amount number Health taken off or restored
-
 --- A character in an incident. Positions are in tiles; whole numbers are tile centres.
 ---@class Unit
 ---@field _name string What the logs call it
@@ -85,6 +76,12 @@ end
 ---@return number
 function Unit:getSight()
 	return self._character.sight
+end
+
+---@param self Unit
+---@return Prey?
+function Unit:getPrey()
+	return self._character.prey
 end
 
 --- Its abilities and which are in use

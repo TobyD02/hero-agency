@@ -131,8 +131,8 @@ describe("Growth.learnBasics", function()
 	it("gives only the basic abilities someone lacks", function()
 		local person = { abilities = { "basic_strike", "guard", "first_aid", "punch" } }
 
-		Growth.learnBasics(person)
-		Growth.learnBasics(person)
+		Growth.learnBasics(person --[[@as Person]])
+		Growth.learnBasics(person --[[@as Person]])
 
 		assert.are.same({ "basic_strike", "guard", "first_aid", "punch", "taunt" }, person.abilities)
 	end)

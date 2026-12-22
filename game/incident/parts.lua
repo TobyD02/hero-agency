@@ -10,6 +10,7 @@ local Patrol = require("game.incident.patrol")
 local Picker = require("game.incident.picker")
 local Rescuing = require("game.incident.rescuing")
 local Selection = require("game.incident.selection")
+local Targeting = require("game.incident.targeting")
 local Taunting = require("game.incident.taunting")
 local Taunts = require("game.incident.taunts")
 local Visibility = require("game.incident.visibility")
@@ -44,12 +45,13 @@ function Parts.new(layout, cast, timeLimit, random)
 	local patrol = Patrol.new(layout, occupancy, randomly)
 	local heal = Healing.new(navigator, false)
 	local taunts = Taunts.new()
+	local targeting = Targeting.new(navigator, visibility)
 	local actions = {
 		revive = Healing.new(navigator, true),
 		heal = heal,
 		support = Taunting.new(navigator, visibility, taunts),
-		block = Engaging.new(navigator, visibility, randomly, taunts, false),
-		attack = Engaging.new(navigator, visibility, randomly, taunts, true),
+		block = Engaging.new(navigator, visibility, randomly, taunts, targeting, false),
+		attack = Engaging.new(navigator, visibility, randomly, taunts, targeting, true),
 		save = Rescuing.new(civilians, navigator, visibility),
 	}
 
