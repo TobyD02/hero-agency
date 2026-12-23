@@ -17,12 +17,17 @@ local Log = require("core.log")
 ---@field _patrol Patrol
 ---@field _taunts Taunts
 ---@field _pursuit Pursuit
+---@field _sneaking Sneaking
 ---@field _random fun(): number Decides whether attacks are avoided
 local Behaviour = class()
 
 --- Those that take a moment, and so interrupt nothing
 ---@type table<ActionId, boolean>
-local MOMENTARY = { support = true, sneak = true }
+local MOMENTARY = { support = true }
+
+--- Those a unit sneaks on the way to
+---@type table<ActionId, boolean>
+local GOING = { explore = true, save = true }
 
 ---@param actions table<ActionId, Action>
 ---@param navigator Navigator
@@ -30,9 +35,10 @@ local MOMENTARY = { support = true, sneak = true }
 ---@param patrol Patrol
 ---@param taunts Taunts
 ---@param pursuit Pursuit
+---@param sneaking Sneaking
 ---@param random fun(): number From 0 up to 1, as math.random gives
 ---@return Behaviour
-function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, random)
+function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, sneaking, random)
 	local self = {
 		_actions = actions,
 		_navigator = navigator,
@@ -40,6 +46,7 @@ function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, rand
 		_patrol = patrol,
 		_taunts = taunts,
 		_pursuit = pursuit,
+		_sneaking = sneaking,
 		_random = random,
 	}
 	return setmetatable(self, Behaviour) --[[@as Behaviour]]
@@ -102,6 +109,7 @@ function Behaviour:_wait(unit, friends, enemies, dt)
 		return self:_actInPassing(unit, friends, enemies, dt)
 	else
 		self._patrol:walk(unit, dt)
+		self._sneaking:start(unit)
 	end
 end
 
@@ -165,12 +173,18 @@ function Behaviour:_take(unit, id, target, friends, enemies, dt)
 		unit:setRescue(nil)
 	end
 
+	local event, blocker
 	if action.actsOnTheWay and unit:getPath()[1] then
-		return self:_actInPassing(unit, friends, enemies, dt)
+		event = self:_actInPassing(unit, friends, enemies, dt)
+	else
+		event, blocker = action:perform(unit, target, friends, enemies, dt)
+		event = event or self:_breakThrough(unit, blocker)
+	end
+	if GOING[id] then
+		self._sneaking:start(unit)
 	end
 
-	local event, blocker = action:perform(unit, target, friends, enemies, dt)
-	return event or self:_breakThrough(unit, blocker)
+	return event
 end
 
 --- Gives up an attack order, a taunt or a chase once there is nothing left to go on: its object is
@@ -215,6 +229,7 @@ function Behaviour:act(unit, friends, enemies, dt)
 	local event
 	if unit:isUnderMoveOrder() then
 		event = self:_actInPassing(unit, friends, enemies, dt)
+		self._sneaking:start(unit)
 	else
 		event = self:_choose(unit, friends, enemies, dt)
 	end

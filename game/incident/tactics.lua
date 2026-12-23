@@ -41,13 +41,14 @@ function Tactics:set(action, priority)
 	self._priorities[action] = priority
 end
 
---- Replaces every priority. Actions left out are off.
+--- Replaces every priority. Actions left out are off, and any there is no such action for, as an old
+--- save may have, is ignored.
 ---@param self Tactics
 ---@param priorities ActionPriorities
 function Tactics:setAll(priorities)
 	self._priorities = {}
-	for action, priority in pairs(priorities) do
-		self._priorities[action] = priority
+	for _, action in ipairs(content.actions) do
+		self._priorities[action.id] = priorities[action.id]
 	end
 end
 

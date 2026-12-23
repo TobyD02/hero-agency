@@ -100,14 +100,14 @@ function Parts.new(layout, cast, timeLimit, random)
 			support = Taunting.new(navigator, taunts),
 			buff = Buffing.new(navigator, boosts),
 		}),
-		sneak = Sneaking.new(effects.sneaks),
 		block = Engaging.new(navigator, randomly, taunts, targeting, pursuit, false),
 		attack = Engaging.new(navigator, randomly, taunts, targeting, pursuit, true),
 		save = Rescuing.new(civilians, navigator, visibility),
 		explore = Exploring.new(navigator, visibility),
 	}
 
-	local behaviour = Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, randomly)
+	local sneaking = Sneaking.new(effects.sneaks)
+	local behaviour = Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, sneaking, randomly)
 
 	return {
 		picker = Picker.new(heroes, villains, civilians, visibility),

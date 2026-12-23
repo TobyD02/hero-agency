@@ -343,14 +343,14 @@ describe("Incident set up", function()
 
 		local after = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck):getHeroes()
 
-		local changed = { revive = 1, heal = 2, block = 4, save = 2, explore = 4 }
+		local changed = { revive = 3, heal = 3, block = 4, save = 1, explore = 4 }
 		assert.are.same(
-			{ priorities = changed, explores = true, sneaks = true, attack = "basic_strike", block = "guard", heal = "first_aid", sneak = "basic_sneak" },
+			{ priorities = changed, explores = true, revised = true, attack = "basic_strike", block = "guard", heal = "first_aid" },
 			UnitSetup.of(after[1])
 		)
-		local usual = { revive = 1, heal = 2, attack = 3, save = 2, explore = 4 }
+		local usual = { revive = 3, heal = 3, attack = 2, save = 1, explore = 4 }
 		assert.are.same(
-			{ priorities = usual, explores = true, sneaks = true, attack = "punch", block = "guard", heal = "field_medicine", sneak = "basic_sneak" },
+			{ priorities = usual, explores = true, revised = true, attack = "punch", block = "guard", heal = "field_medicine" },
 			UnitSetup.of(after[2])
 		)
 	end)
@@ -664,6 +664,8 @@ describe("Incident priorities", function()
 			local incident = Incident.new(Layout.new({ "@c.@" }), testHeroes.squad(2), "rescue", 60, testHeroes.noLuck)
 			local saver, friend = incident:getHeroes()[1], incident:getHeroes()[2]
 			testHeroes.set({ friend }, "fight")
+			-- Set so that reviving comes first
+			saver:getTactics():setAll({ revive = 1, save = 2 })
 			local civilian = incident:getCivilians()[1]
 			if ordered then
 				incident:orderSave(civilian)

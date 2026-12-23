@@ -13,8 +13,8 @@ describe("A unit's list of actions", function()
 		return unit
 	end
 
-	it("starts a hero reviving, then healing and saving, then attacking", function()
-		assert.are.same({ "revive", "heal", "save", "attack", "explore" }, guardian():getTactics():getActions(true))
+	it("starts a hero saving, then attacking, then reviving and healing", function()
+		assert.are.same({ "save", "attack", "revive", "heal", "explore" }, guardian():getTactics():getActions(true))
 	end)
 
 	it("goes by the numbers, and left to right for the same one", function()

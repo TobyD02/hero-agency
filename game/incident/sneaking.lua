@@ -1,8 +1,8 @@
 local class = require("core.class")
 local Log = require("core.log")
 
---- The sneak action: starting to sneak, which can only be done with no enemy looking
----@class Sneaking : Action
+--- Starting to sneak, which a unit does by itself while going about, with no enemy looking
+---@class Sneaking
 ---@field _sneaks Sneaks
 local Sneaking = class()
 
@@ -12,21 +12,15 @@ function Sneaking.new(sneaks)
 	return setmetatable({ _sneaks = sneaks }, Sneaking) --[[@as Sneaking]]
 end
 
---- Itself, while it is neither sneaking nor in an enemy's sight and can pay
----@param _self Sneaking
----@param unit Unit
----@return Unit?
-function Sneaking.choose(_self, unit)
-	local open = unit:getEnergy():getReady("sneak")
-		and not unit:getAttributes():isSneaking()
-		and not unit:getCover():isWatched()
-	return open and unit or nil
-end
-
---- Starts without stopping
+--- Starts a unit on its way somewhere sneaking, if it has the means, can pay, is not sneaking
+--- already and is in no enemy's sight. It interrupts nothing.
 ---@param self Sneaking
 ---@param unit Unit
-function Sneaking:perform(unit)
+function Sneaking:start(unit)
+	if not unit:getPath()[1] or unit:getAttributes():isSneaking() or unit:getCover():isWatched() then
+		return
+	end
+
 	local ability = unit:getEnergy():getReady("sneak")
 	if ability then
 		unit:getEnergy():use(ability)
