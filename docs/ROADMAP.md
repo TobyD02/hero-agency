@@ -166,6 +166,11 @@ The size and difficulty of missions grow with the agency. A lone hero starting o
 difficulty 1 calls, and harder ones would come as the team and area grow. A campaign starts with two
 heroes until then, and any difficulty can arrive.
 
+- From the first playtest: hard calls come far too often for a new agency. A small one in a
+  neighbourhood should see big missions very rarely, even with the most Chaos and little Hope.
+- Chaos and Hope alone can't unlock harder calls, as winning lowers Chaos: a player who keeps winning
+  would never see any.
+
 - To decide: what counts as the agency's size.
 
 ### Roles and tactics
