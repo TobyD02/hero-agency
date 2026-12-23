@@ -156,6 +156,9 @@ function Healing:perform(healer, patient, _friends, enemies)
 	local inReach = self:_canTreat(healer, patient)
 	if inReach then
 		event = treat(healer, patient)
+		if event and event.kind == "revive" then
+			self._navigator:stepAside(patient)
+		end
 	end
 
 	-- A step under way is finished before anything else
