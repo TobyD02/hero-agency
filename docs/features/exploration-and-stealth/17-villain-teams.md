@@ -34,3 +34,13 @@ level.
 in `TECHNICAL_DEBT.md`.
 
 **Decisions**
+
+- A team's villains are as many as the layout's villain places, up to `maxVillains`, so each difficulty has about as many as before.
+- Villains' strikes cool down like heroes' (0.8 s, was 1 s), with lower Strength, so about 4.2 damage rather than 5.
+- They get 1.75 times the Stamina their low stats give, so they keep fighting about as long as before.
+- Stats at level 1 are by role, with 2 points at random: about 9% to avoid (tank 10.5%, healer 7.5%).
+- Villains have the four basic abilities, and only the healer has others at level 1.
+- The boss is a generated DPS with multiplied health and added damage and avoidance (`config/villains.lua`).
+- Villains go by first name, as heroes do, and it is written in a reddish colour. No "boss" or role in the label or log.
+- First names differ from the squad's, not from those of heroes left at home or for hire.
+- A team moves off once every member has arrived or been shut out, so one away fighting keeps the rest waiting.

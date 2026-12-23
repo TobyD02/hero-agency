@@ -1,6 +1,7 @@
 local Arrangement = require("game.incident.arrangement")
 local grid = require("game.incident.room")
 local Log = require("core.log")
+local Teams = require("game.incident.teams")
 
 --- Makes a random layout: rooms joined at their doorways in a branching tree, growing from a start
 --- room
@@ -225,25 +226,6 @@ local function moveToOrigin(placed, doors)
 	end
 end
 
---- Turns villain places into floor, picked at random, until no more than `most` are left
----@param rows string[] Changed in place
----@param most integer
----@param random RandomInteger
-local function limitVillains(rows, most, random)
-	local places = {}
-	for y, row in ipairs(rows) do
-		for x in row:gmatch("()v") do
-			table.insert(places, { x = x, y = y })
-		end
-	end
-
-	while #places > most do
-		local place = table.remove(places, random(1, #places)) --[[@as { x: integer, y: integer }]]
-		local row = rows[place.y]
-		rows[place.y] = row:sub(1, place.x - 1) .. "." .. row:sub(place.x + 1)
-	end
-end
-
 --- The boss incident has the boss in the room furthest from the start, in place of that room's
 --- villains. No other layout has a boss place.
 ---@param stopType MissionStopType
@@ -270,7 +252,7 @@ function Generator.generate(stopType, rooms, size, random)
 	Log.debug("Layout generated", { rooms = #placed, rescueTime = rescueTime })
 
 	local rows, cells = Arrangement.join(placed, doors)
-	limitVillains(rows, size.maxVillains, random)
+	Teams.place(rows, cells, size.maxVillains, random)
 	return { rows = rows, cells = cells, rescueTime = rescueTime }
 end
 

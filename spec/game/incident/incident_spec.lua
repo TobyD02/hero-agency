@@ -6,6 +6,8 @@ local Log = require("core.log")
 local Vec2 = require("core.math.vec2")
 local UnitSetup = require("game.incident.unit_setup")
 
+testHeroes.plainVillains()
+
 --- An incident with a fresh squad filling every hero starting tile
 ---@param rows string[]
 ---@return Incident
@@ -427,18 +429,19 @@ describe("Incident priorities", function()
 	end
 
 	it("lets a guarding hero avoid hits that would otherwise land", function()
-		assert.are.equal(100, duel({ block = 1 }, 0.9):getHealth())
-		assert.is_true(duel({ attack = 1 }, 0.9):getHealth() < 100)
+		assert.are.equal(100, duel({ block = 1 }, 0.7):getHealth())
+		assert.is_true(duel({ attack = 1 }, 0.7):getHealth() < 100)
 	end)
 
 	it("gets no help from a guard that is still cooling down from the last hit", function()
-		assert.are.equal(95, duel({ block = 1 }, 1.4):getHealth())
-		assert.are.equal(95, duel({ block = 1 }, 1.6):getHealth())
+		local once = 100 - testHeroes.villain("dps").abilities[1].strength
+		assert.are.equal(once, duel({ block = 1 }, 1.2):getHealth())
+		assert.are.equal(once, duel({ block = 1 }, 1.4):getHealth())
 	end)
 
 	it("attacks at full rate and guards in between with block and attack level", function()
-		local hero, villain = duel({ block = 3, attack = 3 }, 0.9)
-		local _, attacked = duel({ attack = 3 }, 0.9)
+		local hero, villain = duel({ block = 3, attack = 3 }, 0.7)
+		local _, attacked = duel({ attack = 3 }, 0.7)
 
 		assert.are.equal(100, hero:getHealth())
 		assert.are.equal(attacked:getHealth(), villain:getHealth())
