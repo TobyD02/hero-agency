@@ -24,6 +24,11 @@ local STEPS = {
 ---@field estimate number Cost plus the least possible distance left
 ---@field previous PathNode?
 ---@field closed boolean
+---@field order integer How many were found before it, which settles ties
+---@field place integer Where it is in the heap
+
+--- Spreads rows far enough apart that no two tiles share a key
+local ROW_KEY = 2 ^ 20
 
 --- Length of the shortest path between two tiles if nothing is in the way
 ---@param dx number
@@ -34,18 +39,61 @@ local function distance(dx, dy)
 	return STRAIGHT_COST * math.abs(dx - dy) + DIAGONAL_COST * math.min(dx, dy)
 end
 
----@param open PathNode[]
+---@param node PathNode
+---@param other PathNode
+---@return boolean
+local function isBefore(node, other)
+	if node.estimate ~= other.estimate then
+		return node.estimate < other.estimate
+	end
+	return node.order < other.order
+end
+
+--- Moves a node up the heap to where it belongs, given that it is new or its estimate has fallen
+---@param open PathNode[] A binary heap, the best first
+---@param node PathNode
+local function moveUp(open, node)
+	local place = node.place
+	while place > 1 do
+		local above = math.floor(place / 2)
+		local parent = open[above] --[[@as PathNode]]
+		if not isBefore(node, parent) then
+			break
+		end
+		open[place], parent.place = parent, place
+		place = above
+	end
+	open[place], node.place = node, place
+end
+
+--- Takes the best node out of the heap
+---@param open PathNode[] Not empty
 ---@return PathNode
 local function takeBest(open)
-	local best = 1
-	for i = 2, #open do
-		if open[i].estimate < open[best].estimate then
-			best = i
-		end
+	local best = open[1] --[[@as PathNode]]
+	local count = #open - 1
+	local node = table.remove(open) --[[@as PathNode]]
+	if count == 0 then
+		return best
 	end
-	local node = open[best] --[[@as PathNode]]
-	table.remove(open, best)
-	return node
+
+	-- The last one goes in its place, and down to where it belongs
+	local place = 1
+	while place * 2 <= count do
+		local below = place * 2
+		if below < count and isBefore(open[below + 1], open[below]) then
+			below = below + 1
+		end
+		local child = open[below] --[[@as PathNode]]
+		if not isBefore(child, node) then
+			break
+		end
+		open[place], child.place = child, place
+		place = below
+	end
+	open[place], node.place = node, place
+
+	return best
 end
 
 ---@param node PathNode
@@ -65,21 +113,36 @@ end
 --- past a blocked tile.
 ---@param start Vec2 Whole tile coordinates
 ---@param goal Vec2 Whole tile coordinates
----@param isWalkable fun(x: number, y: number): boolean Must be false outside the grid
+---@param isWalkable fun(x: number, y: number): boolean Must be false outside the grid. Asked once for each tile.
 ---@return Vec2[]? path Nil if the goal cannot be reached, empty if it is the start
 function Pathfinding.find(start, goal, isWalkable)
 	local startX, startY = start:xy()
 	local goalX, goalY = goal:xy()
 
-	if not isWalkable(goalX, goalY) then
+	---@type table<number, boolean>
+	local known = {}
+	---@param x number
+	---@param y number
+	---@return boolean
+	local function isOpen(x, y)
+		local key = y * ROW_KEY + x
+		local answer = known[key]
+		if answer == nil then
+			answer = isWalkable(x, y)
+			known[key] = answer
+		end
+		return answer
+	end
+
+	if not isOpen(goalX, goalY) then
 		return nil
 	end
 
-	---@type table<string, PathNode>
+	---@type table<number, PathNode>
 	local nodes = {}
-	local first = { x = startX, y = startY, cost = 0, estimate = 0, closed = false }
-	nodes[startX .. "," .. startY] = first
-	local open = { first }
+	local first = { x = startX, y = startY, cost = 0, estimate = 0, closed = false, order = 1, place = 1 }
+	nodes[startY * ROW_KEY + startX] = first
+	local open, found = { first }, 1
 
 	while #open > 0 do
 		local node = takeBest(open)
@@ -93,21 +156,23 @@ function Pathfinding.find(start, goal, isWalkable)
 			local x, y = node.x + dx, node.y + dy
 			local diagonal = dx ~= 0 and dy ~= 0
 
-			if isWalkable(x, y) and (not diagonal or (isWalkable(x, node.y) and isWalkable(node.x, y))) then
+			if isOpen(x, y) and (not diagonal or (isOpen(x, node.y) and isOpen(node.x, y))) then
 				local cost = node.cost + (diagonal and DIAGONAL_COST or STRAIGHT_COST)
-				local key = x .. "," .. y
+				local key = y * ROW_KEY + x
 				local neighbour = nodes[key]
 
 				if not neighbour then
-					neighbour = { x = x, y = y, cost = math.huge, estimate = math.huge, closed = false }
+					found = found + 1
+					neighbour = { x = x, y = y, cost = math.huge, estimate = math.huge, closed = false, order = found, place = #open + 1 }
 					nodes[key] = neighbour
-					table.insert(open, neighbour)
+					open[neighbour.place] = neighbour
 				end
 
 				if not neighbour.closed and cost < neighbour.cost then
 					neighbour.cost = cost
 					neighbour.estimate = cost + distance(goalX - x, goalY - y)
 					neighbour.previous = node
+					moveUp(open, neighbour)
 				end
 			end
 		end

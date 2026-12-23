@@ -12,7 +12,6 @@ Known problems in existing code that are not being fixed yet. Features belong in
 - `game/`, `core/ui/button.lua`: shapes drawn directly with `love.graphics` need replacing with sprites.
 - `spec/`: tests repeat values from `game/config/`, so tuning them breaks tests.
 - Civilians are not `Person` records like heroes.
-- `core/math/pathfinding.lua`: the open list is searched in full for each tile, so long paths are slow.
 - `game/scenes/hero_scene.lua`: the longest ability lines run under the offer column.
 - `game/incident/hero_panel.lua`: a buffed ability is worded as "(no Focus)" in what a hero is doing.
-- `game/incident/navigator.lua`: a unit crowded out from its target searches the whole map every frame.
+- `game/incident/navigator.lua`: a unit crowded out from its target searches all it can reach every frame.
