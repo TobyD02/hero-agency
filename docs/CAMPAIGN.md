@@ -196,7 +196,6 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | Clarity | Buff to Intelligence | Wisdom | 4 points, 15 seconds, 7 tiles | 5 s |
 | Insight | Buff to Wisdom | Charisma | 4 points, 15 seconds, 7 tiles | 5 s |
 | Inspire | Buff to Charisma | Wisdom | 4 points, 15 seconds, 7 tiles | 5 s |
-| Sneak | Sneak, everyone has it | None | +4 stealth, 20 seconds | 2 s |
 | Shadow walk | Sneak | None | +10 stealth, 25 seconds | 2 s |
 | Vanish | Sneak | None | +14 stealth, 30 seconds | 2 s |
 
@@ -211,8 +210,8 @@ First aid takes 3 uses to get someone up.
   inside sight they are, down to nothing at 10 tiles.
 - Each enemy rolls again after 2 seconds, or on coming 2 tiles closer. A team forgets whom it
   noticed once they have been out of its sight for 3 seconds.
-- For an average hero with the basic sneak against a DPS villain the chance is 75% next to them, 26%
-  at 4 tiles and 8% at 6. A scout with Dexterity 14 and Shadow walk has 39%, 14% and 4%.
+- For an average hero with Shadow walk against a DPS villain the chance is 51% next to them, 18%
+  at 4 tiles and 5% at 6. A scout with Dexterity 14 and Shadow walk has 39%, 14% and 4%.
 
 Costs are for each attack, each hit blocked and each use of healing or support. Those marked * take Focus,
 and the rest Stamina:

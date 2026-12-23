@@ -168,8 +168,8 @@ principles and psychopathy. Which values there are is not settled.
 - An ability has a power, and the stats of whoever uses it decide how much it does. A powerful
   punch does little for a weak hero, and a great deal once their Strength has grown. A recruit's
   potential is in abilities they cannot yet make the most of.
-- Everyone can save civilians and has five basic abilities: a strike, a block, first aid, a taunt
-  and a sneak. There is no basic buff. They are the weakest there are, the least that does each job.
+- Everyone can save civilians and has four basic abilities: a strike, a block, first aid and a
+  taunt. There is no basic buff. They are the weakest there are, the least that does each job.
 - A person also has 1 to 3 other abilities, picked at random. These tend to lean them towards a
   speciality, though not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
@@ -221,7 +221,7 @@ action.
 
 - Each action is off, or has a priority from 1 (highest) to 4 (lowest). A character does the highest
   priority action that has something to do, so "heal" is passed over while nobody is hurt.
-- The actions are revive, heal, support, sneak, block, attack, save civilians and explore.
+- The actions are revive, heal, support, block, attack, save civilians and explore.
 - Of two actions with the same number, the one further left goes first, as in RimWorld. Block and
   attack are the exception: with the same number, the character attacks whenever ready to and guards
   while waiting to.
@@ -289,13 +289,18 @@ starts with taking aggro and blocking high.
 | **Tank** | Draws enemies to them, then blocks. Attacks slowly. |
 | **DPS** | Hits hard and often. Often frail. |
 | **Healer** | Heals the badly hurt, then buffs those without a buff, and otherwise makes cheap attacks. |
-| **Scout** | Sneaks, explores ahead of fighting, and fights last. |
+| **Scout** | Explores ahead of fighting, sneaking as it goes, and fights last. |
 
 A role is suggested by the average of its stats, and each ability beyond the basic ones counts
 towards the role it suits, buffs towards healer. Anyone with a buff but a tank starts with it in
-use and support on. A healer needs a healing ability better than first aid, and a scout a sneak
-ability better than the basic one. Sneak starts off for every role but scout, and for any hero set
-up before there was sneaking. DPS comes first where two are level. A tank guards between attacks and is the only role that starts taunting.
+use and support on, and DPS has it level with attack. A healer needs a healing ability better than
+first aid, and a scout a sneak ability. DPS comes first where two are level. A tank guards between
+attacks and is the only role that starts taunting.
+
+DPS and tanks save and attack ahead of reviving and healing, so a team does not stop fighting when
+one goes down: with an enemy in sight only healers and scouts go to a downed friend, and with none
+in sight anyone does. A hero saved with the former usual priorities of their role gets these, and
+one the player had changed is left alone.
 
 The hero screen suggests what to work on by role: the role's stats and those that scale the
 abilities it already has for it, and offered abilities of the role's kinds. It is only a hint.
@@ -415,10 +420,13 @@ stats and abilities, never their alignment.
 - **Stealth** and **perception** are skills derived from the six stats, as defence is: stealth mostly
   from Dexterity, with some Intelligence, and perception from Wisdom. Buffs to those stats count.
   Both show on the hero sheet and hero screen.
-- Sneaking is an ability that raises stealth for a time and slows walking. Everyone has a weak basic
-  one, which takes Stamina, and there are better ones which take Focus.
-- It is used by the sneak action, which has something to do while the character is neither sneaking
-  nor in any enemy's line of sight. It takes a moment and interrupts nothing.
+- Sneaking is an ability that raises stealth for a time and slows walking. Only some have one, and
+  it takes Focus.
+- It is not something the player ranks. A character with one starts sneaking by themselves when
+  exploring, on their way to save, under a move order or patrolling, if they are not sneaking, in no
+  enemy's line of sight and can pay. They do not start one to attack, treat a friend or stand still,
+  and starting interrupts nothing.
+- Sneaking is itself the avoiding of enemies: exploring does not steer round them.
 - Someone who is not sneaking is noticed at once by anyone with a line of sight to them. Against
   someone who is, each enemy with a line of sight rolls their perception against that stealth.
 - The roll is made when the line of sight starts, and again only after a while or on coming much

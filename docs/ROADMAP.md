@@ -191,6 +191,8 @@ Scouting ahead is part of tactics (`DESIGN.md`, Exploration and stealth). Milest
 the plan.
 
 - Scouting a mission before it starts comes with the agency's scouting, in Phase 6.
+- Changes from the first playtest (done): sneaking is done by those who can, without a priority, and
+  DPS and tanks keep fighting when a friend goes down.
 
 ### Hero panel details (done)
 
