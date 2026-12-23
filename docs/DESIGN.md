@@ -289,8 +289,9 @@ first where two are level. A tank guards between attacks and is the only role th
 The hero screen suggests what to work on by role: the role's stats and those that scale the
 abilities it already has for it, and offered abilities of the role's kinds. It is only a hint.
 
-Villains have the same roles, under the same names. They never get each other up, so none is
-defeated twice. Small fights are all DPS, and so is the boss.
+Villains have the same roles, under the same names, given by their place in their team rather than
+suggested. They never get each other up, so none is defeated twice. Teams of one or two are all DPS,
+and so is the boss.
 
 ### Which actions are open
 
@@ -360,7 +361,7 @@ heroes are near, which would reward a stealthy approach.
 Sending someone ahead to look, ideally without being seen, becomes a job of its own. Everyone follows
 the same rules here, whichever side they are on: how someone sees, hides and notices comes from their
 stats and abilities, never their alignment. Milestones 17 to 21 of `ROADMAP.md`; until one is done, the
-sections above say how the game is.
+sections above say how the game is. Villains and teams (17) is built.
 
 ### Villains and teams
 
@@ -369,7 +370,8 @@ sections above say how the game is.
   A harder call has more of them, not stronger ones for its difficulty.
 - At level 1 a villain is about as tough as before they were generated, so weaker than a new hero.
 - They arrive in teams of 1 to 5, placed together in a room. A boss is on their own.
-- A team patrols its own room together, and does not warn other teams.
+- A team patrols its own room together, and does not warn other teams. A boss stays put.
+- A villain has a role like a hero's: teams of one or two are all DPS, and so is the boss.
 - A team shares what its members can see. The heroes in an incident are one team. One villain team
   does not share with another.
 

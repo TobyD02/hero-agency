@@ -22,7 +22,8 @@ In debug mode (`game/config/debug.lua`) the callbacks go to an `Overlay` in fron
 
 Each call gets a seed from the agency's stream when it arrives, which `main.lua` logs when its mission starts. The mission map is generated from it, and each
 stop's layout from the seed derived from it and the stop's ID, so a layout does not depend on the
-order stops are played in. Only what is generated is reproduced: patrols and avoided hits use `math.random`, and a
+order stops are played in. Villains are generated from the same stream after the layout, so the same seed and squad level give the
+same ones. Only what is generated is reproduced: patrols and avoided hits use `math.random`, and a
 fight also depends on frame timing and the player's orders. When debugging a layout, note the logged
 seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
 
@@ -84,7 +85,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 ## Game
 
 - `config/`: the values you would tune, as plain Lua tables: `characters.lua`, `people.lua` (how
-  heroes are generated and what their stats come to), `growth.lua` (levels, stat points and ability
+  heroes are generated and what their stats come to), `villains.lua` (villains' stats by role,
+  teams and the boss), `growth.lua` (levels, stat points and ability
   offers), `incident.lua`
   (healing, slow motion, rescue, rooms in a layout, patrols), `mission.lua` (squad and map size),
   `score.lua` (points and rescue ratings), `sounds.lua` (sound and music files and volumes) `team.lua` (people for hire, hiring cost and wages) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
@@ -106,10 +108,11 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   healer their cheapest attack. `Advice` says which stats and offered
   abilities suit it, which the hero screen marks. It is worked out each time, not saved,
   and a hero's saved `setup` goes over it.
-  `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones, for heroes
-  and for the villains in `config/characters.lua`, which are not generated people and have their
-  stats set there. They have the heroes' roles, by the mix set there, and each takes its role's
-  priorities without revive and save. `Growth` gives experience and levels (`config/growth.lua`): each level gives stat
+  `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones.
+  `Villains` makes a `Person` for each role asked for, at about the squad's level, raising them and
+  spending their points and offers itself, and `VillainProfile` derives their profile: the same as a
+  hero's, but slower, with shorter sight and easy prey, no revive or save, and more for the boss.
+  They are made for each incident and not saved. `Growth` gives experience and levels (`config/growth.lua`): each level gives stat
   points, and some add an offer of abilities the person lacks to `offers`, which is taken or
   declined later, giving one up if they hold the most allowed. `AbilityText` words an ability's
   effect and cost. `Condition` is what a person has left of their health after a mission,
@@ -196,14 +199,14 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   and finds the stop under the mouse, which it labels with its type. `SquadPanel` lists each
   hero's name, health and stats.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
-  tested. `Cast` sets up the units and `Parts` wires up the parts below. `Incident` passes orders
+  tested. `Cast` sets up the units, generating the villains, and `Parts` wires up the parts below. `Incident` passes orders
   and questions on to them, and each has one job: `Selection` (the heroes orders go to), `Orders`,
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
   use, with `Effects` holding the `Taunts` and `Boosts` and wearing them off) and `Rescuing` (saving
   civilians), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
-  `Attack` (one hit), `Patrol` (with each unit's `PatrolState`), `Navigator` (walking distance,
+  `Attack` (one hit), `Patrol` (with each team's `PatrolTeam`), `Navigator` (walking distance,
   steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk`
   (moving along a path), `Occupancy` (who is on or bound for a tile), `Visibility` (which rooms are
   shown), `Picker` (what is under a point), `Objective` (time limit, outcome and events) and `Clock`
@@ -230,7 +233,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   so chasing or following does not stop it. Attack and save orders are put at the top of the list; a
   saving unit attacks, treats and blocks nothing. Attack goes after the ordered target, or else
   whoever has taunted the unit, or else its own pick of the enemies within sight (the nearest, or
-  with `prey` in `config/characters.lua` the one most worth the walk, measured as walking distance;
+  with `prey` in `config/villains.lua` the one most worth the walk, measured as walking distance;
   a hero's has no limit, so it is any enemy in a room entered). Block is only for an enemy next to
   the unit, and while it can pay. Revive and heal go to a friend who is down, or one hurt enough
   (`config/incident.lua`), and then heal them to full. Support taunts every enemy within the
@@ -242,9 +245,11 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   ability's cooldown, a block's when it stops a hit. With too little
   Focus, the strongest ability of its kind that takes Stamina is used instead. With too little of
   that, an attack, healing or support waits, and a defensive ability gives no bonus. A downed hero
-  takes no part until given first aid for long enough. A villain other than the boss has the room it
-  starts in as home: with no enemy in sight it strolls a tile at a time to a random floor tile of
-  it, rests, and picks another. `Incident.new` can be given the random function this uses.
+  takes no part until given first aid for long enough. Villains in one room
+  are a team, and the boss is in none. A team patrols its room a leg at a time: with no enemy in
+  sight each strolls a tile at a time towards its own floor tile near a random spot, and once all
+  have arrived or been shut out they rest and pick another. `Incident.new` can be given the random
+  function this uses, and the one the villains are generated with.
   `Controls` holds `PriorityGrid`, a row for each hero, with their role, and a column for each action, opened by a
   button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
   select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing, and their abilities, which a click
@@ -252,8 +257,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   and knows which room each tile is in. `Generator` makes those rows at random for each incident: a
   start room, then more rooms from `room_set.lua` (written by hand in `rooms/`, in the format of
   `room.lua`), each added at a free doorway of one already placed, on a grid of cells. The number of
-  rooms and the most villains come from the call's difficulty, and villain places over that are left
-  as floor. Only one room is added to the start room. It keeps the boss place in one of the rooms
+  rooms and the most villains come from the call's difficulty. A layout has as many villains as its
+  rooms have places, up to that most, which `Teams` gathers into teams of 1 to 5, each standing
+  together in one room, out of sight of the start and never in the start or boss room. Only one room is added to the start room. It keeps the boss place in one of the rooms
   furthest from the start, only in the boss incident, and that room has no villains. `Arrangement`
   joins the placed rooms, opening the doorways that make up the tree and walling up the rest.
   `Visibility` records the rooms a hero has been in: those next to them are drawn dimmed and the
@@ -267,7 +273,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   the ability. The scene gives them to `GameLog`, which words them as lines that `GameLogPanel`
   draws, and to `HitEffects`, which holds the flashes and floating words. Both go by the incident's
   time, so they hold while paused. Positions are in tiles. `IncidentView` draws it all in the world,
-  with each hero's name under them. `Incident:update` is the only place time is scaled, by `Clock`'s
+  with names under heroes and villains. `Incident:update` is the only place time is scaled, by `Clock`'s
   scale. A rescue's scene starts it paused. The scene shows Continue once the incident is won or
   lost, and stores the heroes' health in the squad on the way out. The arrow keys and dragging with
   the middle or right button pan the scene's camera, whose position stays inside the layout. A

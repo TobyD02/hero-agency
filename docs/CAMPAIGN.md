@@ -144,13 +144,29 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 - A new hero has 8 in each stat and 12 more points spread at random. 10 plays like today.
 - Maximum health is Constitution × 10. Speed in tiles a second is 4 + Dexterity ÷ 10.
 - Defence is the better of Dexterity and the average of Strength and Constitution. The chance of
-  avoiding a hit is defence × 1.5%, to a most of 50%. A villain's is 7% and a boss's 12%.
+  avoiding a hit is defence × 1.5%, to a most of 50%.
 - A level gives 2 points. Level 2 takes 250 experience, and each level after it 1.3 times the one
   before.
 - A mission gives 50 experience for a villain defeated and 100 for a civilian saved, shared among
   the heroes on it. A failed one loses what the losing incident gave, and half of the rest.
 - Levels 5, 10, 15 and 20 offer a choice of 2 new abilities, which can be declined. A hero with 3
   besides the basic ones gives one up to take another.
+
+**Villains** (`game/config/villains.lua`)
+
+- A villain's level is the squad's average, rounded, or one either side of it, from 1 to 20.
+- At level 1 it has its role's stats and 2 more points spread at random. Speed is 3 + Dexterity ÷ 10.
+
+| Role | STR | DEX | CON | INT | WIS | CHA | Usual health | Beyond the basic abilities |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DPS | 7 | 5 | 5 | 4 | 4 | 4 | 50 | None |
+| Tank | 6 | 3 | 8 | 4 | 4 | 4 | 80 | None |
+| Healer | 5 | 5 | 4 | 4 | 8 | 7 | 40 | Bandage, Embolden |
+
+- Each level's points go at random to the stats of its role, and of an offered ability it takes one
+  of its role's kinds, or else any it has the Stamina or Focus to use, until it can hold no more.
+- The boss is a DPS with 6 times the health, 6 more damage a strike, 1.75 times the Stamina, 3 more
+  points of avoidance and a base speed of 2.5.
 
 **Abilities**
 
@@ -179,7 +195,7 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | Insight | Buff to Wisdom | Charisma | 4 points, 15 seconds, 7 tiles | 5 s |
 | Inspire | Buff to Charisma | Wisdom | 4 points, 15 seconds, 7 tiles | 5 s |
 
-A villain's strikes have a cooldown of 1 second, and first aid takes 3 uses to get someone up.
+First aid takes 3 uses to get someone up.
 
 Costs are for each attack, each hit blocked and each use of healing or support. Those marked * take Focus,
 and the rest Stamina:
