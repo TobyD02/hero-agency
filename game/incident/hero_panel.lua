@@ -10,7 +10,7 @@ local Vec2 = require("core.math.vec2")
 
 --- A panel for each hero down the right of the window, in UI coordinates: a portrait with their name
 --- and role below, bars for
---- health, Stamina and Focus, and the hero's abilities, those in use lit. Clicking the portrait
+--- health, Stamina and Focus, a button for Auto, and the hero's abilities, those in use lit. Clicking the portrait
 --- selects the hero, hovering it or the name shows their whole sheet, and clicking an ability puts it in use.
 ---@class HeroPanel
 ---@field _left number
@@ -26,11 +26,13 @@ local HeroPanel = class()
 ---@field focus Rect
 ---@field mode Rect
 ---@field cover Rect
+---@field auto Rect
 ---@field abilities { ability: CharacterAbility, bounds: Rect }[]
 
 ---@class HeroPanelHit
 ---@field hero Unit
 ---@field ability CharacterAbility? Set if the point is on an ability, and not elsewhere on the panel
+---@field auto boolean? Set if it is on the Auto button
 
 local WIDTH = 330
 local HEIGHT = 102
@@ -56,6 +58,10 @@ local MODE_TOP = 29
 local MODE_HEIGHT = 14
 --- Under what they are doing: whether they are sneaking, and have been noticed
 local COVER_TOP = MODE_TOP + MODE_HEIGHT
+--- The Auto button, to the right of those words
+local AUTO_WIDTH = 58
+local AUTO_HEIGHT = 20
+local AUTO_TOP = MODE_TOP + 3
 local HIDDEN_COLOUR = { 0.55, 0.75, 1 }
 --- The order of the icons, so that those of a kind are together
 ---@type table<AbilityKind, integer>
@@ -142,8 +148,9 @@ function HeroPanel:arrange(index, abilities)
 		health = Rect.new(barLeft, top + PADDING, barWidth, HEALTH_HEIGHT),
 		stamina = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + BAR_GAP, barWidth, RESOURCE_HEIGHT),
 		focus = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + RESOURCE_HEIGHT + BAR_GAP * 2, barWidth, RESOURCE_HEIGHT),
-		mode = Rect.new(barLeft, top + MODE_TOP, barWidth, MODE_HEIGHT),
-		cover = Rect.new(barLeft, top + COVER_TOP, barWidth, MODE_HEIGHT),
+		mode = Rect.new(barLeft, top + MODE_TOP, barWidth - AUTO_WIDTH - PADDING, MODE_HEIGHT),
+		cover = Rect.new(barLeft, top + COVER_TOP, barWidth - AUTO_WIDTH - PADDING, MODE_HEIGHT),
+		auto = Rect.new(left + WIDTH - PADDING - AUTO_WIDTH, top + AUTO_TOP, AUTO_WIDTH, AUTO_HEIGHT),
 		abilities = entries,
 	}
 end
@@ -182,6 +189,9 @@ function HeroPanel:hitAt(heroes, x, y)
 	for index, hero in ipairs(heroes) do
 		local layout = self:_layoutOf(hero, index)
 		if layout.bounds:contains(x, y) then
+			if layout.auto:contains(x, y) then
+				return { hero = hero, auto = true }
+			end
 			for _, entry in ipairs(layout.abilities) do
 				if entry.bounds:contains(x, y) then
 					return { hero = hero, ability = entry.ability }
@@ -257,6 +267,20 @@ function HeroPanel:_drawTooltip(text, width, panel)
 	love.graphics.printf(text, left + TOOLTIP_PADDING, top + TOOLTIP_PADDING, width, "left")
 end
 
+--- Lit while on, and in the colour of a warning while off, as the hero then waits to be told
+---@param bounds Rect
+---@param auto boolean
+---@param hovered boolean
+local function drawAuto(bounds, auto, hovered)
+	local x, y, width, height = bounds:getValues()
+	love.graphics.setColor(hovered and ICON_HOVER_FILL or ICON_FILL)
+	love.graphics.rectangle("fill", x, y, width, height)
+	love.graphics.setColor(auto and look.buttonColours.line or look.dangerColour)
+	love.graphics.rectangle("line", x, y, width, height)
+	local textTop = y + (height - love.graphics.getFont():getHeight()) / 2
+	love.graphics.printf(auto and "Auto on" or "Auto off", x, textTop, width, "center")
+end
+
 ---@param self HeroPanel
 ---@param heroes Unit[]
 ---@param members SquadMember[] The one each hero is playing, in the same order
@@ -285,6 +309,8 @@ function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY, re
 		local stamina, focus = hero:getEnergy():getPool("stamina"), hero:getEnergy():getPool("focus")
 		drawBar(layout.stamina, STAMINA_COLOUR, stamina:get() / stamina:getMost(), STAMINA_SPENT_COLOUR)
 		drawBar(layout.focus, FOCUS_COLOUR, focus:get() / focus:getMost(), FOCUS_SPENT_COLOUR)
+
+		drawAuto(layout.auto, hero:isAuto(), layout.auto:contains(mouseX, mouseY))
 
 		love.graphics.setColor(look.textColour)
 		local modeX, modeY, modeWidth = layout.mode:getValues()

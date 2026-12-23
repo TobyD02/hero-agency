@@ -13,11 +13,11 @@ function Sneaking.new(sneaks)
 end
 
 --- Starts a unit on its way somewhere sneaking, if it has the means, can pay, is not sneaking
---- already and is in no enemy's sight. It interrupts nothing.
+--- already, is on auto and is in no enemy's sight. It interrupts nothing.
 ---@param self Sneaking
 ---@param unit Unit
 function Sneaking:start(unit)
-	if not unit:getPath()[1] or unit:getAttributes():isSneaking() or unit:getCover():isWatched() then
+	if not unit:isAuto() or not unit:getPath()[1] or unit:getAttributes():isSneaking() or unit:getCover():isWatched() then
 		return
 	end
 

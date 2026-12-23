@@ -174,6 +174,15 @@ function Incident:heroAt(x, y)
 	return self._picker:heroAt(x, y)
 end
 
+--- The hero covering a point given in tiles, up or down, preferring one who is up
+---@param self Incident
+---@param x number
+---@param y number
+---@return Unit?
+function Incident:friendAt(x, y)
+	return self._picker:friendAt(x, y)
+end
+
 --- The villain still up and in sight covering a point given in tiles
 ---@param self Incident
 ---@param x number
@@ -228,12 +237,14 @@ function Incident:selectWithin(x, y, otherX, otherY)
 end
 
 --- Orders the selected heroes to a tile and, when there are several, the free tiles around it.
---- Refused if the tile is undiscovered, a wall or one another unit in sight is bound for.
+--- Refused if the tile is undiscovered or a wall, or, unless queued, one another unit in sight is
+--- bound for.
 ---@param self Incident
 ---@param tile Vec2
+---@param add boolean? Whether to queue it rather than replace what they have, as for any order
 ---@return boolean ordered Whether any hero was sent
-function Incident:orderMove(tile)
-	return self._orders:move(tile)
+function Incident:orderMove(tile, add)
+	return self._orders:move(tile, add)
 end
 
 ---@param self Incident
@@ -278,15 +289,33 @@ end
 --- Orders the selected heroes to attack a villain
 ---@param self Incident
 ---@param villain Unit
-function Incident:orderAttack(villain)
-	self._orders:attack(villain)
+---@param add boolean?
+function Incident:orderAttack(villain, add)
+	self._orders:attack(villain, add)
 end
 
 --- Orders the selected heroes to save a civilian
 ---@param self Incident
 ---@param civilian Civilian
-function Incident:orderSave(civilian)
-	self._orders:save(civilian)
+---@param add boolean?
+function Incident:orderSave(civilian, add)
+	self._orders:save(civilian, add)
+end
+
+--- Orders the selected heroes to treat a friend, who may be down, or themselves
+---@param self Incident
+---@param friend Unit
+---@param add boolean?
+function Incident:orderTreat(friend, add)
+	self._orders:treat(friend, add)
+end
+
+--- Turns Auto for a hero, or for the selected ones: off if any of them has it on, or else on. With
+--- it off a hero does only what they are told.
+---@param self Incident
+---@param hero Unit?
+function Incident:toggleAuto(hero)
+	self._orders:toggleAuto(hero)
 end
 
 --- How many were saved in a decided rescue. There is nothing for other incidents, or once the

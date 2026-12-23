@@ -12,13 +12,21 @@ function HeroStatus.describeMode(hero, response)
 	if not hero:isAlive() then
 		return "Down"
 	end
-	if response then
+	if response and hero:isAuto() then
 		return response == "flee" and "Fleeing" or "Fighting back"
 	end
 
 	local doing = hero:getDoing()
+	local order = hero:getInstructions():getCurrent()
 	if not doing then
+		if order then
+			return order.kind == "move" and "Moving" or "On an order"
+		end
 		return "Waiting"
+	end
+	if doing == "treat" and order then
+		local friend = order.friend --[[@as Unit]]
+		return "Treating " .. (friend == hero and "self" or friend:getName())
 	end
 	local sought = hero:getChase():getSought()
 	if doing == "attack" and sought then

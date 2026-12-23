@@ -13,6 +13,7 @@ local Layout = require("game.incident.layout")
 local Generator = require("game.incident.generator")
 local roomSet = require("game.incident.room_set")
 local Vec2 = require("core.math.vec2")
+local WorldClicks = require("game.incident.world_clicks")
 local WorldWords = require("game.incident.world_words")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
@@ -62,12 +63,13 @@ local ZOOM_STEP = 0.5
 local PAN_SPEED = 600
 ---@type HelpEntry[][]
 local HELP = {
-	{ { command = "select", text = "select, move, attack or save" } },
-	{ { command = "drag_select", text = "select several" }, { command = "toggle_select", text = "add or remove" } },
+	{ { command = "select", text = "select, move, attack or save" }, { command = "treat", text = "treat" } },
+	{ { command = "drag_select", text = "select several" }, { command = "toggle_select", text = "add, remove or queue" } },
 	{
 		{ command = "pause", text = "pause" },
 		{ command = "slow", text = "slow" },
 		{ command = "grid", text = "priorities" },
+		{ command = "toggle_auto", text = "auto" },
 	},
 	{ { command = "pan", text = "pan" } },
 	{ { command = "zoom_in", text = "zoom in" }, { command = "zoom_out", text = "zoom out" } },
@@ -268,53 +270,39 @@ end
 ---@param self IncidentScene
 ---@param x number
 ---@param y number
----@param add boolean? Whether a click on a hero's panel adds them to the selection
+---@param add boolean? Whether it was a shift click
 function IncidentScene:_click(x, y, add)
 	if self._incident:getOutcome() then
 		return
 	end
 
-	if self:_onControls(x, y) then
-		local uiX, uiY = self._ui:fromScreen(x, y)
-		if self._controls:click(uiX, uiY, add) then
-			self._audio:play("click")
-		elseif self._centreButton:contains(uiX, uiY) then
-			self._audio:play("click")
-			self:_centreOnSelected()
-		elseif self:_onMinimap(x, y) then
-			self:_lookAt(x, y)
-		end
+	if not self:_onControls(x, y) then
+		local tileX, tileY = self:_toTiles(x, y)
+		WorldClicks.click(self._incident, tileX, tileY, add)
 		return
 	end
 
-	local tileX, tileY = self:_toTiles(x, y)
-	local hero = self._incident:heroAt(tileX, tileY)
-	local villain = self._incident:villainAt(tileX, tileY)
-	local civilian = self._incident:civilianAt(tileX, tileY)
-
-	if hero then
-		self._incident:select(hero)
-	elseif villain then
-		self._incident:orderAttack(villain)
-	elseif civilian then
-		self._incident:orderSave(civilian)
-	else
-		self._incident:orderMove(Vec2.new(math.floor(tileX + 0.5), math.floor(tileY + 0.5)))
+	local uiX, uiY = self._ui:fromScreen(x, y)
+	if self._controls:click(uiX, uiY, add) then
+		self._audio:play("click")
+	elseif self._centreButton:contains(uiX, uiY) then
+		self._audio:play("click")
+		self:_centreOnSelected()
+	elseif self:_onMinimap(x, y) then
+		self:_lookAt(x, y)
 	end
 end
 
---- Adds or removes the hero at the point. Anywhere else it is a click.
+--- A right click orders those selected to treat a friend
 ---@param self IncidentScene
 ---@param x number
 ---@param y number
-function IncidentScene:_toggleSelect(x, y)
-	local hero = self._incident:heroAt(self:_toTiles(x, y))
-	if not hero or self:_onControls(x, y) then
-		self:_click(x, y, true)
-		return
+---@param add boolean?
+function IncidentScene:_treat(x, y, add)
+	if not self._incident:getOutcome() and not self:_onControls(x, y) then
+		local tileX, tileY = self:_toTiles(x, y)
+		WorldClicks.treat(self._incident, tileX, tileY, add)
 	end
-
-	self._incident:toggleSelected(hero)
 end
 
 ---@param self IncidentScene
@@ -325,7 +313,13 @@ function IncidentScene:command(command)
 	if name == "select" then
 		self:_click(command.x, command.y)
 	elseif name == "toggle_select" then
-		self:_toggleSelect(command.x, command.y)
+		self:_click(command.x, command.y, true)
+	elseif name == "treat" or name == "queue_treat" then
+		self:_treat(command.x, command.y, name == "queue_treat")
+	elseif name == "toggle_auto" then
+		if not self._incident:getOutcome() then
+			self._incident:toggleAuto()
+		end
 	elseif name == "drag_select" and self:_onMinimap(command.fromX, command.fromY) then
 		self:_lookAt(command.x, command.y)
 	elseif name == "drag_select" then

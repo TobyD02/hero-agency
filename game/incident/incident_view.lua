@@ -55,7 +55,7 @@ local HIDDEN_TINT = { 0.6, 0.7, 1, 0.55 }
 --- Added to the name of a hero doing something other than attacking. Kept short, as neighbours are
 --- only a tile apart.
 ---@type table<ActionId, string>
-local ACTION_MARKS = { revive = "Aid", heal = "Aid", block = "Guard", save = "Save" }
+local ACTION_MARKS = { revive = "Aid", heal = "Aid", treat = "Aid", block = "Guard", save = "Save" }
 
 ---@param incident Incident
 ---@param squad Squad The one the incident was made with
@@ -305,6 +305,8 @@ function IncidentView:draw(effects, scale)
 			self:_drawResources(hero)
 		end
 	end
+
+	OrderMarks.drawOrders(self, self._incident)
 end
 
 --- The word under a unit's name, if any
@@ -318,10 +320,14 @@ local function markFor(unit)
 	return ACTION_MARKS[unit:getDoing()]
 end
 
---- The word under a hero's name: whether they are sneaking comes before what they are doing
+--- The word under a hero's name: that they are waiting to be told what to do comes first, and then
+--- whether they are sneaking, before what they are doing
 ---@param hero Unit
 ---@return string?
 local function heroMarkFor(hero)
+	if hero:isAlive() and not hero:isAuto() and not hero:getInstructions():getCurrent() then
+		return "Waiting"
+	end
 	if hero:isAlive() and hero:getAttributes():isSneaking() then
 		return hero:getCover():isNoticed() and "Noticed" or "Hidden"
 	end

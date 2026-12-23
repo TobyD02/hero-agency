@@ -28,7 +28,7 @@ function Targeting:_appeal(unit, enemy)
 	local appeal = prey.hurt * (1 - enemy:getHealth() / enemy:getMaxHealth())
 		+ prey.exposed * (1 - enemy:getAvoidChance())
 	local doing = enemy:getDoing()
-	if doing == "heal" or doing == "revive" then
+	if doing == "heal" or doing == "revive" or doing == "treat" then
 		appeal = appeal + prey.healer
 	end
 	-- Staying on one keeps it from turning back and forth between two much alike

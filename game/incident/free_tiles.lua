@@ -43,8 +43,9 @@ end
 ---@param tile Vec2
 ---@param count integer
 ---@param leftOut Unit[] Units that are not in the way
+---@param anyUnits boolean? Whether no unit is in the way, for a move that starts later
 ---@return Vec2[]
-function FreeTiles:around(tile, count, leftOut)
+function FreeTiles:around(tile, count, leftOut, anyUnits)
 	local free = {}
 	local queue = { tile }
 	local seen = {}
@@ -55,7 +56,13 @@ function FreeTiles:around(tile, count, leftOut)
 		local x, y = current:xy()
 		next = next + 1
 
-		if not self:isTaken(current, leftOut) then
+		local taken
+		if anyUnits then
+			taken = self._occupancy:hasCivilianOn(current)
+		else
+			taken = self:isTaken(current, leftOut)
+		end
+		if not taken then
 			table.insert(free, current)
 		end
 

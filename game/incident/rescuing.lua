@@ -53,7 +53,7 @@ function Rescuing:choose(unit, _friends, _enemies, inPassing)
 	end
 
 	local civilian = unit:getRescue()
-	if not unit:getTactics():lists("save") then
+	if not unit:isAuto() or not unit:getTactics():lists("save") then
 		return civilian
 	end
 

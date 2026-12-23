@@ -1,5 +1,6 @@
---- Something a character can be doing, if it has the means and there is something to do it to
----@alias ActionId "revive"|"heal"|"support"|"block"|"attack"|"save"|"explore"
+--- Something a character can be doing, if it has the means and there is something to do it to. It
+--- only treats under an order, so that has no priority.
+---@alias ActionId "revive"|"heal"|"support"|"block"|"attack"|"save"|"explore"|"treat"
 
 --- How a character has been set to act: each action's priority, from 1 (highest) to 4. One left
 --- out is off.
