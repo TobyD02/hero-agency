@@ -7,8 +7,9 @@ apart at a glance.
 
 **Handover**
 
-- Milestones 1 to 21 are built. Exploration and stealth (17 to 21) was changed after a first playtest:
-  no sneak priority, reactions to being attacked, a minimap and a debug window for the campaign.
+- Milestones 1 to 21 are built. Exploration and stealth (17 to 21) was changed after playtests: no sneak
+  priority, reactions to being attacked, a minimap, a debug window for the campaign, and manual control
+  of heroes (an Auto toggle and queued orders), which the user has not played yet.
 - Its numbers are first guesses: `config/villains.lua`, `config/incident.lua`. Two new heroes given no
   orders lose about three in five difficulty 2 incidents in simulation.
 - Hard calls come too often early on. The user wants this settled along with progression (`ROADMAP.md`,
