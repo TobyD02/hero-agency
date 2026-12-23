@@ -55,10 +55,9 @@ end
 
 --- Gives first aid to someone who is down, who gets up on 1 health once they have had enough
 ---@param self Vitals
----@param seconds number
 ---@return boolean revived
-function Vitals:tend(seconds)
-	if self:isUp() or not self._firstAid:tend(seconds) then
+function Vitals:tend()
+	if self:isUp() or not self._firstAid:tend() then
 		return false
 	end
 

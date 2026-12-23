@@ -17,7 +17,6 @@ local Walk = require("game.incident.walk")
 ---@field _position Vec2
 ---@field _attributes Attributes What it is like, buffs counted
 ---@field _vitals Vitals Its health, and first aid once down
----@field _cooldown number Seconds until the next attack
 ---@field _path Vec2[] Tiles still to step through, next one first
 ---@field _moveOrdered boolean Whether the path was ordered by the player
 ---@field _doing ActionId? The action it took last
@@ -25,7 +24,7 @@ local Walk = require("game.incident.walk")
 ---@field _tactics Tactics The priority of each of its actions
 ---@field _loadout Loadout
 ---@field _patient Unit? The friend this unit is supporting or on its way to
----@field _energy Energy Its Stamina and Focus
+---@field _energy Energy Its Stamina, Focus and cooldowns
 ---@field _saveTask SaveTask The civilian this unit is saving or on its way to
 ---@field _patrol PatrolState? Without one it does not patrol
 ---@field _strolling boolean Whether the path is a step of its patrol, taken at a slower pace
@@ -43,7 +42,6 @@ function Unit.new(tile, character, health, name)
 		_position = Vec2.new(x, y),
 		_attributes = Attributes.new(character),
 		_vitals = Vitals.new(character.health, health or character.health),
-		_cooldown = 0,
 		_path = {},
 		_moveOrdered = false,
 		_loadout = Loadout.new(character.abilities, character.attack, character.support),
@@ -302,7 +300,7 @@ end
 ---@return CharacterAbility?
 function Unit:getBlock()
 	if self:isGuarding() then
-		return self._energy:getUsable("block", 1)
+		return self._energy:getReady("block")
 	end
 end
 
@@ -343,10 +341,9 @@ end
 
 --- Gives first aid to a unit that is down, which gets up on 1 health once it has had enough
 ---@param self Unit
----@param seconds number
 ---@return boolean revived
-function Unit:tendDowned(seconds)
-	local revived = self._vitals:tend(seconds)
+function Unit:tendDowned()
+	local revived = self._vitals:tend()
 	if revived then
 		Log.info("Unit revived", { unit = self._name })
 	end
@@ -360,24 +357,18 @@ function Unit:getReviveProgress()
 	return self._vitals:getReviveProgress()
 end
 
---- Whether enough time has passed since its last attack to make another
+--- Whether its attack has cooled down, whether or not it can pay for another
 ---@param self Unit
 ---@return boolean
 function Unit:isReady()
-	return self._cooldown <= 0
-end
-
---- Starts the wait after an attack
----@param self Unit
-function Unit:startCooldown()
-	self._cooldown = self._attributes:getCharacter().attackInterval
+	return self._energy:isCooled("attack")
 end
 
 ---@param self Unit
 ---@param dt number
 function Unit:update(dt)
 	self._energy:recover(dt * self._attributes:getRecoveryScale())
-	self._cooldown = math.max(0, self._cooldown - dt)
+	self._energy:cool(dt)
 	local speed = self._attributes:getSpeed()
 	if self._strolling then
 		speed = speed * config.patrolSpeedShare

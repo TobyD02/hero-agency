@@ -5,7 +5,7 @@ local AbilityText = {}
 AbilityText.resources = { stamina = "Stamina", focus = "Focus" }
 
 ---@type table<string, string> By AbilityKind, but for support and buffs, which are worded apart
-local EFFECTS = { offensive = "Damage", defensive = "Avoid chance x", healing = "Health a second" }
+local EFFECTS = { offensive = "Damage", defensive = "Avoid chance x", healing = "Health restored" }
 
 ---@param ability CharacterAbility
 ---@return string

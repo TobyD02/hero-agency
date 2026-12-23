@@ -135,7 +135,7 @@ function HeroPanel.describeMode(hero)
 
 	local verb = active.kind == "buff" and "Buffing" or DOING[doing]
 	local slot = (doing == "revive" or doing == "heal") and "heal" or doing --[[@as AbilitySlot]]
-	local usable = hero:getEnergy():getUsable(slot, 1)
+	local usable = hero:getEnergy():getUsable(slot)
 	-- Out of Focus, another ability is doing the job
 	if usable and usable ~= active then
 		return verb .. ": " .. usable.name .. " (no Focus)"

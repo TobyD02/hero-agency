@@ -37,6 +37,7 @@ local function workOut(id, stats)
 		duration = ability.duration,
 		resource = ability.resource,
 		cost = ability.cost,
+		cooldown = ability.cooldown,
 	}
 end
 
@@ -78,7 +79,6 @@ function Profile.derive(person)
 		focus = focus,
 		speed = config.baseSpeed + stats.dexterity * config.speedPerDexterity,
 		avoidChance = Defence.avoidChance(stats),
-		attackInterval = characters.hero.attackInterval,
 		sight = characters.hero.sight,
 		abilities = known,
 		priorities = priorities,

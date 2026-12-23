@@ -30,8 +30,8 @@ function Healing:_needOf(healer, friend)
 		return friend:getMaxHealth()
 	end
 
-	-- What it could keep up for a second
-	local ability = healer:getEnergy():getUsable("heal", 1)
+	-- One it could pay for, whether or not it has cooled down
+	local ability = healer:getEnergy():getUsable("heal")
 	-- Once started, it carries on until they are well
 	local hurt = friend == healer:getPatient() or friend:getHealth() < friend:getMaxHealth() * config.healBelowShare
 	if ability and ability.strength > 0 and hurt then
@@ -80,7 +80,10 @@ function Healing:choose(healer, friends, _enemies, inPassing)
 		end
 	end
 
-	if currentNeed and bestNeed - currentNeed < config.healerSwitchMargin then
+	-- One use lowers a need by as much as it restores, which is no reason to leave
+	local ability = healer:getEnergy():getUsable("heal")
+	local margin = config.healerSwitchMargin + (ability and ability.strength or 0)
+	if currentNeed and bestNeed - currentNeed < margin then
 		return current
 	end
 
@@ -107,14 +110,13 @@ function Healing:nearestToFollow(healer, friends)
 	return best
 end
 
---- Gets a downed patient up, or restores a damaged one's health
+--- Gives a downed patient one use of first aid, or restores some of a damaged one's health
 ---@param healer Unit
 ---@param patient Unit
----@param dt number
 ---@return CombatEvent? event Nil unless something came of it
-local function treat(healer, patient, dt)
-	-- Too little to pay for it means waiting until there is enough
-	local ability = healer:getEnergy():getUsable("heal", dt)
+local function treat(healer, patient)
+	-- Cooling down, or too little to pay for it, means waiting
+	local ability = healer:getEnergy():getReady("heal")
 	if not ability then
 		return
 	end
@@ -122,15 +124,15 @@ local function treat(healer, patient, dt)
 	if patient:isAlive() and not damaged then
 		return
 	end
-	healer:getEnergy():pay(ability, dt)
+	healer:getEnergy():use(ability)
 
 	local kind, amount = "heal", 0
 	if not patient:isAlive() then
-		if patient:tendDowned(dt) then
+		if patient:tendDowned() then
 			kind, amount = "revive", patient:getHealth()
 		end
 	else
-		amount = patient:heal(ability.strength * dt)
+		amount = patient:heal(ability.strength)
 	end
 
 	if amount > 0 then
@@ -145,16 +147,15 @@ end
 ---@param patient Unit
 ---@param _friends Unit[]
 ---@param enemies Unit[]
----@param dt number
 ---@return CombatEvent? event Nil unless a friend was healed or got up
 ---@return Unit? blocker An enemy that is in the only way to the friend
-function Healing:perform(healer, patient, _friends, enemies, dt)
+function Healing:perform(healer, patient, _friends, enemies)
 	healer:setPatient(patient)
 
 	local event
 	local inReach = self:_canTreat(healer, patient)
 	if inReach then
-		event = treat(healer, patient, dt)
+		event = treat(healer, patient)
 	end
 
 	-- A step under way is finished before anything else

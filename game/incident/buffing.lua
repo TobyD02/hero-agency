@@ -41,7 +41,7 @@ end
 ---@param enemies Unit[]
 ---@return Unit?
 function Buffing:choose(unit, friends, enemies)
-	local ability = unit:getEnergy():getUsable("support", 1)
+	local ability = unit:getEnergy():getReady("support")
 	if not ability or not self:_fighting(unit, enemies) then
 		return
 	end
@@ -66,11 +66,11 @@ end
 ---@param target Unit
 ---@return CombatEvent? event
 function Buffing:perform(unit, target)
-	local ability = unit:getEnergy():getUsable("support", 1)
+	local ability = unit:getEnergy():getReady("support")
 	if not ability then
 		return
 	end
-	unit:getEnergy():pay(ability, 1)
+	unit:getEnergy():use(ability)
 	self._boosts:apply(target, ability)
 	Log.debug("Buff", { by = unit:getName(), target = target:getName(), ability = ability.name })
 

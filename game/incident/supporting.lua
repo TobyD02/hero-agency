@@ -15,7 +15,7 @@ end
 ---@param unit Unit
 ---@return Action?
 function Supporting:_actionFor(unit)
-	local ability = unit:getEnergy():getUsable("support", 1)
+	local ability = unit:getEnergy():getUsable("support")
 	return ability and self._byKind[ability.kind]
 end
 

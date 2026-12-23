@@ -1,10 +1,11 @@
 --- How incidents play, apart from the characters in them
 return {
-	--- Seconds of first aid it takes to get a downed hero up
-	reviveTime = 3,
+	--- Uses of first aid it takes to get a downed hero up
+	reviveUses = 3,
 	--- A friend with less than this share of their health is healed
 	healBelowShare = 0.7,
-	--- How much more damaged a friend must be for a healer to leave the one it is seeing to
+	--- How much more damaged a friend must be, beyond what one use restores, for a healer to leave the
+	--- one it is seeing to
 	healerSwitchMargin = 10,
 	--- How close, in tiles, an enemy makes a side of a friend one to avoid treating them from
 	treatClearance = 3,

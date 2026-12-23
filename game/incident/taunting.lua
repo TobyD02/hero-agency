@@ -18,14 +18,14 @@ function Taunting.new(navigator, visibility, taunts)
 	return setmetatable(self, Taunting) --[[@as Taunting]]
 end
 
---- The enemies it would taunt from where it is, if it can pay to
+--- The enemies it would taunt from where it is, if it can this moment
 ---@param self Taunting
 ---@param unit Unit
 ---@param _friends Unit[]
 ---@param enemies Unit[]
 ---@return Unit[]?
 function Taunting:choose(unit, _friends, enemies)
-	local ability = unit:getEnergy():getUsable("support", 1)
+	local ability = unit:getEnergy():getReady("support")
 	if not ability then
 		return
 	end
@@ -49,11 +49,11 @@ end
 ---@param targets Unit[]
 ---@return CombatEvent? event
 function Taunting:perform(unit, targets)
-	local ability = unit:getEnergy():getUsable("support", 1)
+	local ability = unit:getEnergy():getReady("support")
 	if not ability then
 		return
 	end
-	unit:getEnergy():pay(ability, 1)
+	unit:getEnergy():use(ability)
 
 	for _, target in ipairs(targets) do
 		self._taunts:apply(target, unit, ability.strength)
