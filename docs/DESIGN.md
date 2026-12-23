@@ -64,10 +64,15 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   and any boss in the room furthest from them.
 - Villains patrol their own room until they see a hero, and go back to it once they lose sight.
   A boss stays put.
-- A room is hidden until a hero enters it, then stays shown. The walls and floor of the rooms next
-  to it show dimmed, so the player can see where to go. Nobody in a hidden room does anything,
-  and heroes don't go after them by themselves, so exploring is up to the player. In the rooms
-  already entered, heroes go after enemies and friends to support however far away they are.
+- Everyone sees about 10 tiles all round, and walls block it. The heroes share what they see. Tiles
+  any of them has seen stay shown, dimmed while out of sight, and the rest are not drawn. A villain
+  is shown only while a hero sees them, and a civilian from when first seen.
+- Villains act from the start, seen or not, and each goes only after heroes it sees itself. No
+  villain can see where the heroes start.
+- Heroes act by themselves only on what they have discovered, and go after enemies in sight however
+  far the walk. Friends can always be found. Exploring is up to the player.
+- An enemy who goes out of sight is given up on at once, ordered and taunting ones included.
+- A move order is only to a discovered tile, and the way there only over discovered tiles.
 - A layout may be bigger than the window. The arrow keys, or dragging with the middle or right
   button, pan it, and a button or `c` returns to the selected heroes.
 - The wheel, or `-` and `=`, zooms an incident out and back in, in steps that keep the pixel art
@@ -255,12 +260,12 @@ orders.
 - Units can attack, heal and block on the move, but not while saving a civilian. A move order does
   not stop them: they act on whoever they pass.
 - Revive and heal pick their own target: a downed friend first, or else the most damaged, themselves
-  included, in any room entered. A healer only leaves them for someone much worse off, and treats
+  included, in sight or not. A healer only leaves them for someone much worse off, and treats
   them from the side away from enemies.
 - First aid takes 3 uses to get someone up, which is 3 seconds, and then heals them if the ability
   does.
 - With nothing to do, a hero with attack off stays near the closest one who has it on.
-- A hero saving civilians by themselves takes the nearest in a room already entered that nobody
+- A hero saving civilians by themselves takes the nearest already seen that nobody
   else is saving. Leaving off to do something else loses the save, unless they were ordered to it.
 
 ### Later
@@ -361,7 +366,8 @@ heroes are near, which would reward a stealthy approach.
 Sending someone ahead to look, ideally without being seen, becomes a job of its own. Everyone follows
 the same rules here, whichever side they are on: how someone sees, hides and notices comes from their
 stats and abilities, never their alignment. Milestones 17 to 21 of `ROADMAP.md`; until one is done, the
-sections above say how the game is. Villains and teams (17) is built.
+sections above say how the game is. Villains and teams (17) and Sight (18) are built: what a team
+shares, and going to where someone was last seen, are Pursuit (19).
 
 ### Villains and teams
 

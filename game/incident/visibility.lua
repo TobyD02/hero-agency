@@ -9,7 +9,7 @@ local class = require("core.class")
 ---@field _isMember table<Unit, boolean>
 ---@field _inSight table<integer, boolean> Tiles seen now, by index, walls beside seen floor included
 ---@field _discovered table<integer, boolean> Those that have ever been
----@field _from string Which tiles it was last worked out from
+---@field _from integer[] The tiles it was last worked out from, by index
 local Visibility = class()
 
 ---@param layout Layout
@@ -29,7 +29,7 @@ function Visibility.new(layout, vision, members)
 		_isMember = isMember,
 		_inSight = {},
 		_discovered = {},
-		_from = "",
+		_from = {},
 	}, Visibility)
 	self:update()
 	return self --[[@as Visibility]]
@@ -61,26 +61,36 @@ function Visibility:_mark(marks, index)
 	end
 end
 
+--- Whether anyone is on another tile than last time, or is no longer up, noting where all now are
+---@param self Visibility
+---@return boolean
+function Visibility:_hasMoved()
+	local moved, count = false, 0
+	for _, member in ipairs(self._members) do
+		if member:isAlive() then
+			count = count + 1
+			local index = self._vision:indexOf(tileOf(member))
+			moved = moved or self._from[count] ~= index
+			self._from[count] = index
+		end
+	end
+	for index = #self._from, count + 1, -1 do
+		self._from[index], moved = nil, true
+	end
+
+	return moved
+end
+
 --- Looks again, if anyone has moved to another tile since the last time
 ---@param self Visibility
 function Visibility:update()
-	local tiles, key = {}, {}
-	for _, member in ipairs(self._members) do
-		if member:isAlive() then
-			local x, y = tileOf(member)
-			table.insert(tiles, { x, y })
-			table.insert(key, self._vision:indexOf(x, y))
-		end
-	end
-
-	local from = table.concat(key, ",")
-	if from == self._from then
+	if not self:_hasMoved() then
 		return
 	end
-	self._from, self._inSight = from, {}
+	self._inSight = {}
 
-	for _, tile in ipairs(tiles) do
-		local view = self._vision:from(tile[1], tile[2])
+	for _, from in ipairs(self._from) do
+		local view = self._vision:from(self._vision:tileAt(from))
 		for _, index in ipairs(view.seen) do
 			self:_mark(self._inSight, index)
 			self:_mark(self._discovered, index)

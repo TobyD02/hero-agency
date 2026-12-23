@@ -72,7 +72,9 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
   reads it back, through file functions it is given (`main.lua` gives it `love.filesystem`'s). Keys
   are sorted so the same table gives the same text. Reading runs the text with no access to
   anything, refuses compiled code, and gives nil, with a warning, for a damaged file.
-- `math/`: `Vec2`, `Rect`, `Polygon` (whether a point is inside, and a bounding box), and
+- `math/`: `Vec2`, `Rect`, `Polygon` (whether a point is inside, and a bounding box),
+  `LineOfSight` (whether the straight line between two tiles of a grid is clear, the same both ways),
+  and
   `Pathfinding` (A* on a square grid, eight directions, no cutting past a blocked tile).
 - `time/`: `SimClock` counts game minutes at a speed of 0 (paused) or a multiple of a base rate,
   and starts paused. `Schedule` is a queue of events, each with a time, a kind (a name) and plain
@@ -111,7 +113,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones.
   `Villains` makes a `Person` for each role asked for, at about the squad's level, raising them and
   spending their points and offers itself, and `VillainProfile` derives their profile: the same as a
-  hero's, but slower, with shorter sight and easy prey, no revive or save, and more for the boss.
+  hero's, but slower, with less far to walk for a target, easy prey, no revive or save, and more for the boss.
   They are made for each incident and not saved. `Growth` gives experience and levels (`config/growth.lua`): each level gives stat
   points, and some add an offer of abilities the person lacks to `offers`, which is taken or
   declined later, giving one up if they hold the most allowed. `AbilityText` words an ability's
@@ -201,6 +203,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested. `Cast` sets up the units, generating the villains, and `Parts` wires up the parts below. `Incident` passes orders
   and questions on to them, and each has one job: `Selection` (the heroes orders go to), `Orders`,
+  `Turns` (gives each unit its moment with the enemies it can see, moves them, and drops any event
+  that would give away someone out of sight),
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
@@ -208,8 +212,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   civilians), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Patrol` (with each team's `PatrolTeam`), `Navigator` (walking distance,
   steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk`
-  (moving along a path), `Occupancy` (who is on or bound for a tile), `Visibility` (which rooms are
-  shown), `Picker` (what is under a point), `Objective` (time limit, outcome and events) and `Clock`
+  (moving along a path), `Occupancy` (who is on or bound for a tile), `Vision` (what can be seen
+  from a tile, worked out once for each), `Visibility` (what the heroes see between them and have
+  discovered), `Picker` (what is under a point), `Objective` (time limit, outcome and events) and `Clock`
   (pause and slow, and a hold that stops time while the grid is open). Each unit has a `Loadout`:
   its abilities, and the one in use for attacking, blocking, healing and support. Its `Tactics`
   holds a priority from 1 to 4, or off, for each action, starting with its `Character`'s, and orders
@@ -234,7 +239,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   saving unit attacks, treats and blocks nothing. Attack goes after the ordered target, or else
   whoever has taunted the unit, or else its own pick of the enemies within sight (the nearest, or
   with `prey` in `config/villains.lua` the one most worth the walk, measured as walking distance;
-  a hero's has no limit, so it is any enemy in a room entered). Block is only for an enemy next to
+  a hero's has no limit, so it is any enemy in sight). The enemies a unit is given are only those it
+  can see, and an attack order or taunt is given up once its object is not among them. Block is only for an enemy next to
   the unit, and while it can pay. Revive and heal go to a friend who is down, or one hurt enough
   (`config/incident.lua`), and then heal them to full. Support taunts every enemy within the
   ability's reach that is not taunted already, or, with a buff in use, buffs the nearest friend in
@@ -259,12 +265,16 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `room.lua`), each added at a free doorway of one already placed, on a grid of cells. The number of
   rooms and the most villains come from the call's difficulty. A layout has as many villains as its
   rooms have places, up to that most, which `Teams` gathers into teams of 1 to 5, each standing
-  together in one room, out of sight of the start and never in the start or boss room. Only one room is added to the start room. It keeps the boss place in one of the rooms
+  together in one room, where none can be seen from a hero's starting tile, and never in the start or boss room. Only one room is added to the start room. It keeps the boss place in one of the rooms
   furthest from the start, only in the boss incident, and that room has no villains. `Arrangement`
   joins the placed rooms, opening the doorways that make up the tree and walling up the rest.
-  `Visibility` records the rooms a hero has been in: those next to them are drawn dimmed and the
-  rest not at all. In a room not entered, nobody is drawn, villains don't act, and neither a click
-  nor a hero's own choice of enemy finds anyone there. A rescue also has `Civilian`s and a time
+  `Visibility` is worked out again as a hero changes tile: the tiles in sight, and those ever
+  discovered, walls beside seen floor included. A hero sees what any of them does, and a villain only
+  what is in its own sight, within `sightRange` (`config/incident.lua`). How far a unit walks to
+  someone (`seek`) is separate. Only discovered tiles are drawn, dimmed out of sight, and a villain
+  only while seen. Heroes plan paths over discovered tiles alone, and a move order elsewhere is
+  refused. An order to where an unseen villain stands is taken, and stops short once they are seen.
+  A rescue also has `Civilian`s and a time
   limit, the rooms' times added together: a save order sends a hero to stand next to one until the
   save is done, and it ends when everyone is saved or time runs out, won if enough were. The boss
   incident adds a boss to the layout's villains. `getEvents` reports what has happened (villains
