@@ -3,7 +3,6 @@ local class = require("core.class")
 local Energy = require("game.incident.energy")
 local Loadout = require("game.incident.loadout")
 local Log = require("core.log")
-local PatrolState = require("game.incident.patrol_state")
 local SaveTask = require("game.incident.save_task")
 local Tactics = require("game.incident.tactics")
 local config = require("game.config.incident")
@@ -26,7 +25,7 @@ local Walk = require("game.incident.walk")
 ---@field _patient Unit? The friend this unit is supporting or on its way to
 ---@field _energy Energy Its Stamina, Focus and cooldowns
 ---@field _saveTask SaveTask The civilian this unit is saving or on its way to
----@field _patrol PatrolState? Without one it does not patrol
+---@field _patrol PatrolTeam? Those it patrols with. Without any it does not patrol.
 ---@field _strolling boolean Whether the path is a step of its patrol, taken at a slower pace
 local Unit = class()
 
@@ -135,16 +134,15 @@ function Unit:follow(path)
 	self._strolling = false
 end
 
---- Makes the unit patrol a room, setting off after a first rest
+--- Makes the unit one of a team that patrols a room
 ---@param self Unit
----@param room integer
----@param rest number Seconds
-function Unit:setHome(room, rest)
-	self._patrol = PatrolState.new(room, rest)
+---@param team PatrolTeam
+function Unit:setPatrol(team)
+	self._patrol = team
 end
 
 ---@param self Unit
----@return PatrolState? patrol Nil if it has no home
+---@return PatrolTeam?
 function Unit:getPatrol()
 	return self._patrol
 end

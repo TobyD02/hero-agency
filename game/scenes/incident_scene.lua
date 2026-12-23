@@ -52,7 +52,7 @@ local TITLE_TOP = 20
 local STATUS_TOP = 34
 local TIME_LEFT_TOP = 48
 local HELP_MARGIN = 8
-local HERO_LABEL_WIDTH = 128
+local LABEL_WIDTH = 128
 local FLOATING_WIDTH = 80
 --- How far above a character's middle words start, in the world, to clear their health bar
 local FLOATING_RAISE = 36
@@ -112,7 +112,7 @@ end
 function IncidentScene:onEnter(input)
 	self._input = input
 	local generated = Generator.generate(self._stopType, roomSet, self._size, self._layoutRandom)
-	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
+	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime, nil, self._layoutRandom)
 	self._view = IncidentView.new(self._incident, self._squad)
 	local uiWidth, uiHeight = self._ui:getSize()
 	self._controls = Controls.new(self._incident, uiWidth, uiHeight, self._view:getPortraits(), self._squad:getMembers())
@@ -194,12 +194,12 @@ function IncidentScene:_drawUi()
 	local width, height = self._ui:getSize()
 	local mouseX, mouseY = self._ui:fromScreen(self._mouseX, self._mouseY)
 
-	love.graphics.setColor(look.highlightColour)
-	-- Zoomed out, heroes on neighbouring tiles are too close for their names to be read
-	local labels = self._camera:getScale() >= 1 and self._view:getHeroLabels() or {}
+	-- Zoomed out, those on neighbouring tiles are too close for their names to be read
+	local labels = self._camera:getScale() >= 1 and self._view:getLabels() or {}
 	for _, label in ipairs(labels) do
 		local x, y = self._ui:fromScreen(self._camera:toScreen(label.x, label.y))
-		love.graphics.printf(label.text, x - HERO_LABEL_WIDTH / 2, y, HERO_LABEL_WIDTH, "center")
+		love.graphics.setColor(label.colour)
+		love.graphics.printf(label.text, x - LABEL_WIDTH / 2, y, LABEL_WIDTH, "center")
 	end
 
 	for _, floating in ipairs(self._effects:getFloating()) do

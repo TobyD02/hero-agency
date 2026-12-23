@@ -96,7 +96,7 @@ function Engaging:perform(unit, target, _friends, enemies)
 	-- A unit that has chased someone sets off home without resting first
 	local patrol = unit:getPatrol()
 	if patrol then
-		patrol:rest(0)
+		patrol:hurry(unit)
 	end
 
 	if not self._strikes then

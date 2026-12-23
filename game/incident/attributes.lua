@@ -53,7 +53,7 @@ end
 ---@return number chance Before any block
 function Attributes:getAvoidChance()
 	local character = self._character
-	-- In proportion, as villains are not worked out from their stats
+	-- In proportion, as a boss has more than its stats give
 	return character.avoidChance * Defence.avoidChance(self:_stats()) / Defence.avoidChance(character.stats)
 end
 

@@ -2,6 +2,14 @@ local class = require("core.class")
 local grid = require("game.incident.room")
 local Vec2 = require("core.math.vec2")
 
+--- A tile as a table key
+---@param tile Vec2
+---@return string
+local function keyOf(tile)
+	local x, y = tile:xy()
+	return x .. "," .. y
+end
+
 --- The walls, rooms and starting tiles of an incident. Tiles are counted from (1, 1).
 ---@class Layout
 ---@field _width integer
@@ -20,6 +28,9 @@ local START = "@"
 local VILLAIN_START = "v"
 local CIVILIAN_START = "c"
 local BOSS_START = "B"
+
+--- To the tiles beside one
+local STEPS = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }
 
 ---@param rows string[] One string per row: "#" wall, "." floor, "@" floor where a hero starts,
 --- "v" floor where a villain starts, "c" floor where a civilian waits in a rescue, "B" floor where
@@ -149,6 +160,38 @@ function Layout:getFloor(room)
 	return floor
 end
 
+--- The tile and those nearest it on foot, in the same room, nearest first
+---@param self Layout
+---@param tile Vec2 Floor
+---@param count integer
+---@param isAllowed (fun(tile: Vec2): boolean)? Tiles that are not are walked through but left out
+---@return Vec2[] tiles Fewer than asked for if the room has no more
+function Layout:getNearest(tile, count, isAllowed)
+	local room = self:getRoom(tile:xy())
+	local queue, seen, found = { tile }, { [keyOf(tile)] = true }, {}
+	local index = 1
+
+	while queue[index] and #found < count do
+		local current = queue[index]
+		if not isAllowed or isAllowed(current) then
+			table.insert(found, current)
+		end
+
+		local x, y = current:xy()
+		for _, step in ipairs(STEPS) do
+			local next = Vec2.new(x + step[1], y + step[2])
+			local nextX, nextY = next:xy()
+			if not seen[keyOf(next)] and self:isWalkable(nextX, nextY) and self:getRoom(nextX, nextY) == room then
+				seen[keyOf(next)] = true
+				table.insert(queue, next)
+			end
+		end
+		index = index + 1
+	end
+
+	return found
+end
+
 --- The rooms that can be walked into straight from this one
 ---@param self Layout
 ---@param room integer
@@ -159,7 +202,7 @@ function Layout:getNeighbours(room)
 	for y = 1, self._height do
 		for x = 1, self._width do
 			if self:isWalkable(x, y) and self:getRoom(x, y) == room then
-				for _, step in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) do
+				for _, step in ipairs(STEPS) do
 					local otherX, otherY = x + step[1], y + step[2]
 					local other = self:isWalkable(otherX, otherY) and self:getRoom(otherX, otherY)
 

@@ -6,6 +6,8 @@ local UnitSetup = require("game.incident.unit_setup")
 local testHeroes = require("spec.heroes")
 local Squad = require("game.squad")
 
+testHeroes.plainVillains()
+
 local ABILITIES = { "basic_strike", "guard", "first_aid", "taunt" }
 
 ---@param rows string[]

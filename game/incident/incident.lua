@@ -26,15 +26,16 @@ local Incident = class()
 
 --- The squad's members take the starting tiles in order. Those that are down stay down.
 --- A rescue has the layout's civilians and a time limit. The boss incident has the boss as well as
---- the layout's villains, and it is the only villain that does not patrol its room.
+--- the layout's villains, and it is the only villain that does not patrol with a team.
 ---@param layout Layout Must have a hero starting tile for each member of the squad
 ---@param squad Squad Must have a member who is still up
 ---@param stopType MissionStopType
 ---@param rescueTime number? Seconds a rescue lasts. A rescue must have it.
 ---@param random (fun(m: integer?): number)? Used in place of math.random
+---@param villainRandom RandomInteger? What the villains are generated with, in place of math.random
 ---@return Incident
-function Incident.new(layout, squad, stopType, rescueTime, random)
-	local cast = Cast.new(layout, squad, stopType)
+function Incident.new(layout, squad, stopType, rescueTime, random, villainRandom)
+	local cast = Cast.new(layout, squad, stopType, villainRandom or math.random)
 	local heroes, villains, boss, civilians = cast.heroes, cast.villains, cast.boss, cast.civilians
 	local timeLimit = stopType == "rescue" and assert(rescueTime, "rescue has no time limit") or nil
 
@@ -57,10 +58,8 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 		_effects = parts.effects,
 		_combatEvents = {},
 	}, Incident)
-	for _, villain in ipairs(villains) do
-		if villain ~= boss then
-			parts.patrol:settle(villain)
-		end
+	for _, team in ipairs(cast.teams) do
+		parts.patrol:settle(team)
 	end
 	Log.info("Incident started", { type = stopType, villains = #villains, civilians = #civilians })
 	parts.visibility:reveal(heroes)
