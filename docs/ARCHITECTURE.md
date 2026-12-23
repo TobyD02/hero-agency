@@ -60,7 +60,7 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
   cannot keep held keys from the game. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`. A `Camera` shows
   the world around its position, zoomed so that a given area fits the window, and converts between
-  window and world positions, and can be panned within limits. Given a scale step, its scale is the
+  window and world positions, says what part of the world it shows, and can be panned within limits. Given a scale step, its scale is the
   nearest multiple of it to what fits, and it can be zoomed out a step at a time. The incident's
   step is 0.5, which puts a whole number of screen pixels on each pixel of its sprites (apart from
   the boss, drawn at three times its size). The mission map has no step.
@@ -310,7 +310,12 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   the ability. The scene gives them to `GameLog`, which words them as lines that `GameLogPanel`
   draws, and to `HitEffects`, which holds the flashes and floating words. Both go by the incident's
   time, so they hold while paused. Positions are in tiles. `IncidentView` draws it all in the world,
-  with names under heroes and villains. `Incident:update` is the only place time is scaled, by `Clock`'s
+  and `WorldWords` puts the names under heroes and villains, and the floating words, over it in the
+  UI. `Heading` draws the title, status and time left. `Minimap` fits what the heroes have discovered
+  into a box in UI coordinates, turns points of it into tiles and back, and lists whom to mark; it is
+  tested, and `MinimapView` draws it. It works the tiles out again only when
+  `Incident:getSightRevision` changes. The scene moves the camera for a click or drag on it.
+  `Incident:update` is the only place time is scaled, by `Clock`'s
   scale. A rescue's scene starts it paused. The scene shows Continue once the incident is won or
   lost, and stores the heroes' health in the squad on the way out. The arrow keys and dragging with
   the middle or right button pan the scene's camera, whose position stays inside the layout. A
