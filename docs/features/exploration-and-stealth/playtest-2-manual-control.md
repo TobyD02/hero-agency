@@ -55,3 +55,12 @@ job, not to fit. Also `orders.lua`, `behaviour.lua`, `healing.lua`, `picker.lua`
 **Out of scope:** retreating by themselves, villains, formations, changing how priorities work.
 
 **Decisions**
+
+- A hero with Auto off on an attack order hits only that target, not others in passing; on any order
+  they still hit an enemy in the only way through.
+- Stamina running short does not end a treat order, as it comes back.
+- A treat order on a healthy friend still replaces what the hero was doing, and is then over.
+- A queued move to a tile someone is on or bound for is accepted, and settled as it starts.
+- Under their name "Waiting" goes before "Hidden"; their panel still says they are sneaking.
+- A hero under a move order with nothing to do in passing now reads "Moving" in their panel, not "Waiting".
+- A priority change drops treat orders, queued or under way, as it does attack and save orders.

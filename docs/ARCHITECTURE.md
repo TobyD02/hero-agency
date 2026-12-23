@@ -209,6 +209,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested. `Cast` sets up the units, generating the villains, and `Parts` wires up the parts below. `Incident` passes orders
   and questions on to them, and each has one job: `Selection` (the heroes orders go to), `Orders`,
+  `FreeTiles` (where a hero can be sent), `Obeying` (sets about each unit's orders in turn and drops
+  those done or impossible),
   `Turns` (gives each unit its moment with the enemies its team can see, moves them, has every team look again, and drops any event
   that would give away someone out of sight),
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
@@ -219,7 +221,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Reacting` (what is done about being attacked: which reaction applies, and where one fleeing runs),
   `Sneaking` (not an action: `Behaviour` has it start a unit going about sneaking), `Rescuing` (saving
   civilians) and `Exploring` (walking to where something is left to discover, or failing that
-  searching for the villains left, apart from where friends are going), `Targeting` (whom to go after:
+  searching for the villains left, apart from where friends are going), `Treating` (the treat order,
+  done by `Healing`), `Targeting` (whom to go after:
   the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Pursuit` (walking to where an
   enemy out of sight was last seen, and saying when to give up), `Sightings` (one for each team: what
@@ -238,25 +241,28 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   Focus. Attributes also hold
   whether it is sneaking, and give its stealth and perception. Its `Cover` holds which enemy teams
   have a line of sight to it and which have noticed it. A unit also has a `Chase` (whom it is after, its team's `Sightings` and the way it is
-  taking there), `Vitals` (health, and first aid once down), an
+  taking there), `Instructions` (whether it is on Auto, the order under way and those queued, each
+  with a kind whose start and end are in `Obeying`), `Vitals` (health, and first aid once down), an
   `Energy` (a `ResourcePool` each for Stamina and Focus: Stamina comes back during an incident and
   Focus does not; and `Cooldowns`, for the abilities just used), and a `SaveTask` for the civilian it has taken on, ordered or chosen. `UnitSetup`
   reads and applies how the player has set a unit up. Other code and tests go through `Incident`,
   not the parts.
 
   An incident has heroes and villains (`Unit`), the selection (none, one hero or several, by click,
-  drag, shift click, or all at once), move and attack orders, each hero's priorities and active
+  drag, shift click, or all at once), orders and their queue, Auto, each hero's priorities and active
   abilities, fighting, healing, the outcome, and pause and slow. Once the outcome is decided nothing
   more happens: nobody moves, attacks or heals, so no more of their sounds play. Each action says
   whether there is something to do and does it, and `Behaviour` takes the first in the unit's list
   that has, noting it on the unit as what it is doing: a unit blocks a hit only while that is block.
   With block and attack on the same number, the list puts attack first when the unit is ready to and
   block first while it waits. A move order comes before the list: a unit under one keeps walking,
-  and only does what its list can in passing, to what is next to it. Any walking unit does the same,
-  so chasing or following does not stop it. A unit under attack, with no attack or save order or
+  and only does what its list can in passing, to what is next to it. A unit not on Auto has no list,
+  passing, reaction, patrol or sneaking: only the action its order names. `Behaviour` has `Obeying`
+  move on to the next order before it chooses. Any walking unit does the same,
+  so chasing or following does not stop it. A unit under attack, with no order or
   taunt, reacts before going by its list: fighting back puts the attacker in place of the list unless
   it would attack or block anyway, and fleeing moves it a tile at a time, acting in passing but not
-  attacking. Attack and save orders are put at the top of the list; a
+  attacking. Attack, save and treat orders are put at the top of the list; a
   saving unit attacks, treats and blocks nothing. Attack goes after the ordered target, or else
   whoever has taunted the unit, or else its own pick of the enemies within sight (the nearest, or
   with `prey` in `config/villains.lua` the one most worth the walk, measured as walking distance;
@@ -279,7 +285,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   function this uses, and the one the villains are generated with.
   `Controls` holds `PriorityGrid`, a row for each hero, with their role, a column for each action and one for their reaction, opened by a
   button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
-  select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing, and their abilities, which a click
+  select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing (worded by `HeroStatus`), a button for Auto, and their abilities, which a click
   puts in use and `CooldownSweep` shades while they cool down. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
   and knows which room each tile is in. `Generator` makes those rows at random for each incident: a
   start room, then more rooms from `room_set.lua` (written by hand in `rooms/`, in the format of
@@ -320,7 +326,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   draws, and to `HitEffects`, which holds the flashes and floating words. Both go by the incident's
   time, so they hold while paused. Positions are in tiles. `IncidentView` draws it all in the world,
   and `WorldWords` puts the names under heroes and villains, and the floating words, over it in the
-  UI. `Heading` draws the title, status and time left. `Minimap` fits what the heroes have discovered
+  UI. `OrderMarks` draws each hero's path and the orders of the selected, and `WorldClicks` says what a
+  click on the world orders. `Heading` draws the title, status and time left. `Minimap` fits what the heroes have discovered
   into a box in UI coordinates, turns points of it into tiles and back, and lists whom to mark; it is
   tested, and `MinimapView` draws it. It works the tiles out again only when
   `Visibility:getRevision` changes. The scene moves the camera for a click or drag on it.
