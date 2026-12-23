@@ -28,6 +28,9 @@ describe("Turns", function()
 				getSeen = function()
 					return sight
 				end,
+				giveAway = function()
+					return false
+				end,
 			}
 		end
 		-- Each villain heals the other, and the hero hits the one it sees

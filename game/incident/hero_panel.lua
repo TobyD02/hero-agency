@@ -24,13 +24,14 @@ local HeroPanel = class()
 ---@field stamina Rect
 ---@field focus Rect
 ---@field mode Rect
+---@field cover Rect
 ---@field abilities { ability: CharacterAbility, bounds: Rect }[]
 
 ---@class HeroPanelHit
 ---@field hero Unit
 ---@field ability CharacterAbility? Set if the point is on an ability, and not elsewhere on the panel
 
-local WIDTH = 292
+local WIDTH = 330
 local HEIGHT = 102
 local GAP = 6
 local MARGIN = 8
@@ -52,12 +53,15 @@ local ELLIPSIS = "..."
 local LABEL_MARGIN = 3
 local MODE_TOP = 29
 local MODE_HEIGHT = 14
+--- Under what they are doing: whether they are sneaking, and have been noticed
+local COVER_TOP = MODE_TOP + MODE_HEIGHT
+local HIDDEN_COLOUR = { 0.55, 0.75, 1 }
 --- What an action is called in a hero's panel. One with an ability is followed by its name.
 ---@type table<ActionId, string>
-local DOING = { revive = "Reviving", heal = "Healing", support = "Taunting", block = "Blocking", attack = "Attacking", save = "Saving", explore = "Exploring" }
+local DOING = { revive = "Reviving", heal = "Healing", support = "Taunting", sneak = "Sneaking", block = "Blocking", attack = "Attacking", save = "Saving", explore = "Exploring" }
 --- The order of the icons, so that those of a kind are together
 ---@type table<AbilityKind, integer>
-local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3, support = 4, buff = 5 }
+local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3, support = 4, buff = 5, sneak = 6 }
 local ICON_FILL = { 0.14, 0.14, 0.16 }
 local ICON_HOVER_FILL = { 0.22, 0.22, 0.25 }
 local PORTRAIT_COLOUR = { 0.08, 0.08, 0.1 }
@@ -83,12 +87,12 @@ function HeroPanel.new(windowWidth, windowHeight)
 	return setmetatable({ _windowHeight = windowHeight, _left = windowWidth - WIDTH - MARGIN }, HeroPanel) --[[@as HeroPanel]]
 end
 
---- A hero's abilities in the order of their icons: attacks, then guards, healing and support
+--- A hero's abilities in the order of their icons: attacks, then guards, healing, support and sneaking
 ---@param abilities CharacterAbility[]
 ---@return CharacterAbility[]
 function HeroPanel.shown(abilities)
 	local shown = {}
-	for kind = 1, 5 do
+	for kind = 1, 6 do
 		for _, ability in ipairs(abilities) do
 			if KIND_ORDER[ability.kind] == kind then
 				table.insert(shown, ability)
@@ -148,6 +152,19 @@ function HeroPanel.describeMode(hero)
 	return verb .. ": " .. active.name
 end
 
+--- What is said of a sneaking hero
+---@param hero Unit
+---@return string? text Nil unless they are sneaking
+---@return boolean? noticed Whether an enemy has noticed them
+function HeroPanel.describeCover(hero)
+	if not hero:isAlive() or not hero:getAttributes():isSneaking() then
+		return
+	end
+
+	local noticed = hero:getCover():isNoticed()
+	return noticed and "Sneaking: noticed" or "Sneaking: hidden", noticed
+end
+
 --- Where everything in the panel goes
 ---@param self HeroPanel
 ---@param index integer Which panel, from the top
@@ -173,6 +190,7 @@ function HeroPanel:arrange(index, abilities)
 		stamina = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + BAR_GAP, barWidth, RESOURCE_HEIGHT),
 		focus = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + RESOURCE_HEIGHT + BAR_GAP * 2, barWidth, RESOURCE_HEIGHT),
 		mode = Rect.new(barLeft, top + MODE_TOP, barWidth, MODE_HEIGHT),
+		cover = Rect.new(barLeft, top + COVER_TOP, barWidth, MODE_HEIGHT),
 		abilities = entries,
 	}
 end
@@ -317,6 +335,12 @@ function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY)
 		love.graphics.setColor(look.textColour)
 		local modeX, modeY, modeWidth = layout.mode:getValues()
 		love.graphics.printf(HeroPanel.describeMode(hero), modeX, modeY, modeWidth, "left")
+		local cover, noticed = HeroPanel.describeCover(hero)
+		if cover then
+			local coverX, coverY, coverWidth = layout.cover:getValues()
+			love.graphics.setColor(noticed and look.dangerColour or HIDDEN_COLOUR)
+			love.graphics.printf(cover, coverX, coverY, coverWidth, "left")
+		end
 
 		for _, entry in ipairs(layout.abilities) do
 			local hovered = entry.bounds:contains(mouseX, mouseY)
@@ -326,6 +350,7 @@ function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY)
 				or entry.ability == loadout:getActive("block")
 				or entry.ability == loadout:getActive("heal")
 				or entry.ability == loadout:getActive("support")
+				or entry.ability == loadout:getActive("sneak")
 			love.graphics.setColor(hovered and ICON_HOVER_FILL or ICON_FILL)
 			love.graphics.rectangle("fill", bx, by, bw, bh)
 			local tint = lit and 1 or INACTIVE_TINT

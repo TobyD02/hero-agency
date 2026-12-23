@@ -1,7 +1,7 @@
 --- The roles a character can have. A role is a label and a set of default settings, suggested by
 --- stats and abilities (`game/people/roles.lua`). It restricts nothing.
 
----@alias RoleId "tank"|"dps"|"healer"
+---@alias RoleId "tank"|"dps"|"healer"|"scout"
 
 ---@class Role
 ---@field id RoleId
@@ -40,5 +40,15 @@ return {
 		priorities = { revive = 1, heal = 2, attack = 4, save = 3, explore = 4 },
 		buffs = 3,
 		cheapAttack = true,
+	},
+	{
+		id = "scout",
+		label = "Scout",
+		stats = { "dexterity" },
+		kinds = { "sneak" },
+		needs = "sneak",
+		-- Fighting comes last, so it carries on exploring past enemies
+		priorities = { revive = 1, heal = 2, sneak = 1, attack = 4, save = 3, explore = 2 },
+		buffs = 3,
 	},
 }

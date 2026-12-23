@@ -2,6 +2,26 @@
 return {
 	--- How far anyone sees, in tiles in a straight line. Walls block it.
 	sightRange = 10,
+	--- How someone sneaking is noticed. The chance of a roll next to them is nearChance, with
+	--- chancePerPoint for each point perception is above their stealth, kept within leastChance and
+	--- mostChance. Further off it falls away to nothing at the edge of sight, by the power falloff.
+	notice = {
+		nearChance = 1.15,
+		chancePerPoint = 0.04,
+		leastChance = 0.05,
+		mostChance = 0.95,
+		falloff = 3,
+		--- Tiles within which it is as likely as next to them
+		nearDistance = 1.5,
+		--- Seconds before the same one rolls again
+		interval = 2,
+		--- Coming this many tiles closer than at the last roll brings another at once
+		closer = 2,
+		--- Seconds out of a team's sight after which someone it noticed can hide from it again
+		forgetAfter = 3,
+	},
+	--- How fast someone sneaking walks, compared with their speed
+	sneakSpeedShare = 0.7,
 	--- How close, in tiles, to where a friend is exploring makes a place less worth exploring. Each
 	--- tile closer counts as one more to walk.
 	exploreSpacing = 10,

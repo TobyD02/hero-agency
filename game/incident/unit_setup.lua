@@ -6,12 +6,14 @@
 ---@field block AbilityId? Only with a defensive ability
 ---@field heal AbilityId? Only with a healing ability
 ---@field explores boolean? Set once there is exploring to turn off. An older save lacks it.
+---@field sneaks boolean? Set once there is sneaking to turn off. An older save lacks it.
+---@field sneak AbilityId? Only with a sneak ability
 ---@field support AbilityId? Only with a support ability. In an older save, without `heal`, it is the healing one.
 local UnitSetup = {}
 
 --- In the order their abilities are applied
 ---@type AbilitySlot[]
-local SLOTS = { "attack", "block", "heal", "support" }
+local SLOTS = { "attack", "block", "heal", "support", "sneak" }
 
 ---@param unit Unit
 ---@param slot AbilitySlot
@@ -27,10 +29,12 @@ function UnitSetup.of(unit)
 	return {
 		priorities = unit:getTactics():getAll(),
 		explores = true,
+		sneaks = true,
 		attack = inUse(unit, "attack"),
 		block = inUse(unit, "block"),
 		heal = inUse(unit, "heal"),
 		support = inUse(unit, "support"),
+		sneak = inUse(unit, "sneak"),
 	}
 end
 
@@ -53,6 +57,10 @@ function UnitSetup.apply(unit, setup)
 		-- Likewise from before there was exploring
 		if not setup.explores then
 			unit:getTactics():set("explore", explore)
+		end
+		-- From before there was sneaking, it is off whatever the role
+		if not setup.sneaks then
+			unit:getTactics():set("sneak", nil)
 		end
 	end
 end

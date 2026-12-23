@@ -53,6 +53,8 @@ local TARGET_COLOUR = { 0.9, 0.25, 0.2 }
 local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
 local HEALTH_COLOUR = { 0.3, 0.75, 0.3 }
 local DOWNED_TINT = { 0.35, 0.35, 0.35 }
+--- A hero nobody has noticed is faded
+local HIDDEN_TINT = { 0.6, 0.7, 1, 0.55 }
 --- Added to the name of a hero doing something other than attacking. Kept short, as neighbours are
 --- only a tile apart.
 ---@type table<ActionId, string>
@@ -323,7 +325,8 @@ function IncidentView:draw(effects, scale)
 
 	for _, hero in ipairs(self._incident:getHeroes()) do
 		if hero:isAlive() then
-			self:_drawUnit(hero, self._heroSprites[hero], effects:getTint(hero))
+			local faded = hero:getCover():isHidden() and HIDDEN_TINT or nil
+			self:_drawUnit(hero, self._heroSprites[hero], effects:getTint(hero) or faded)
 			self:_drawResources(hero)
 		end
 	end
@@ -340,6 +343,17 @@ local function markFor(unit)
 	return ACTION_MARKS[unit:getDoing()]
 end
 
+--- The word under a hero's name: whether they are sneaking comes before what they are doing
+---@param hero Unit
+---@return string?
+local function heroMarkFor(hero)
+	if hero:isAlive() and hero:getAttributes():isSneaking() then
+		return hero:getCover():isNoticed() and "Noticed" or "Hidden"
+	end
+
+	return markFor(hero)
+end
+
 --- What to write under each hero and each villain to be seen, centred on the world position
 ---@param self IncidentView
 ---@return { text: string, x: number, y: number, colour: Colour }[]
@@ -348,8 +362,8 @@ function IncidentView:getLabels()
 
 	---@param unit Unit
 	---@param colour Colour
-	local function add(unit, colour)
-		local mark = markFor(unit)
+	---@param mark string?
+	local function add(unit, colour, mark)
 		local name = unit:getName()
 		local x, y = self:toWorld(unit:getPosition())
 		local text = mark and name .. "\n" .. mark or name
@@ -360,11 +374,11 @@ function IncidentView:getLabels()
 
 	for _, villain in ipairs(self._incident:getVillains()) do
 		if villain:isAlive() and self._incident:isShown(villain) then
-			add(villain, VILLAIN_NAME_COLOUR)
+			add(villain, VILLAIN_NAME_COLOUR, markFor(villain))
 		end
 	end
 	for _, hero in ipairs(self._incident:getHeroes()) do
-		add(hero, look.highlightColour)
+		add(hero, look.highlightColour, heroMarkFor(hero))
 	end
 
 	return labels

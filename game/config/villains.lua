@@ -31,7 +31,7 @@ return {
 	--- The roles of a team's members in order, starting again at the end. One or two are all DPS, so
 	--- that small fights stay simple.
 	---@type RoleId[]
-	mix = { "dps", "dps", "tank", "dps", "healer" },
+	mix = { "dps", "dps", "tank", "scout", "healer" },
 	---@type table<RoleId, VillainRole>
 	roles = {
 		dps = {
@@ -51,6 +51,12 @@ return {
 			stats = { strength = 5, dexterity = 5, constitution = 4, intelligence = 4, wisdom = 8, charisma = 7 },
 			growth = { wisdom = 4, charisma = 3, constitution = 3 },
 			abilities = { "bandage", "embolden" },
+		},
+		scout = {
+			look = 9,
+			stats = { strength = 6, dexterity = 8, constitution = 4, intelligence = 4, wisdom = 5, charisma = 4 },
+			growth = { dexterity = 4, strength = 3, constitution = 2, wisdom = 1 },
+			abilities = { "shadow_walk" },
 		},
 	},
 	---@type VillainBoss

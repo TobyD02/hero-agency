@@ -17,13 +17,13 @@ describe("An incident's villains", function()
 		end
 	end)
 
-	it("include a tank and a healer in a bigger team", function()
+	it("include a tank, a scout and a healer in a bigger team", function()
 		local roles = {}
 		for index, villain in ipairs(villainsOf({ "@.vvvvv" })) do
 			roles[index] = villain:getAttributes():getCharacter().role
 		end
 
-		assert.are.same({ "dps", "dps", "tank", "dps", "healer" }, roles)
+		assert.are.same({ "dps", "dps", "tank", "scout", "healer" }, roles)
 	end)
 
 	it("are about as tough at level 1 as their role's numbers", function()

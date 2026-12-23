@@ -377,7 +377,7 @@ function Incident:_advance(dt)
 
 	self._turns:take(scaled, self._combatEvents)
 	self._effects:update(scaled)
-	self._turns:look()
+	self._turns:look(scaled, self._combatEvents)
 	self._orders:giveWay(self._heroes, self._villains)
 	self._selection:dropDowned()
 end

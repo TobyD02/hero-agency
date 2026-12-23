@@ -11,6 +11,7 @@ local class = require("core.class")
 ---@field _discovered table<integer, boolean> Those that have ever been
 ---@field _from integer[] The tiles it was last worked out from, by index
 ---@field _revision integer Goes up each time it is worked out again
+---@field _hidden table<Unit, boolean> Enemies sneaking unnoticed, whom the team cannot make out
 local Visibility = class()
 
 --- To the tiles that share a side with one, which are always seen from it
@@ -35,6 +36,7 @@ function Visibility.new(layout, vision, members)
 		_discovered = {},
 		_from = {},
 		_revision = 0,
+		_hidden = {},
 	}, Visibility)
 	self:update()
 	return self --[[@as Visibility]]
@@ -166,12 +168,20 @@ function Visibility:isMember(unit)
 	return self._isMember[unit] == true
 end
 
+--- Sets whether an enemy is one the team cannot make out, though in its line of sight
+---@param self Visibility
+---@param unit Unit
+---@param hidden boolean
+function Visibility:setHidden(unit, hidden)
+	self._hidden[unit] = hidden or nil
+end
+
 --- Whether the team sees someone now
 ---@param self Visibility
 ---@param who Unit|Civilian
 ---@return boolean
 function Visibility:sees(who)
-	return self:isInSight(tileOf(who))
+	return not self._hidden[who] and self:isInSight(tileOf(who))
 end
 
 --- Whether someone has been found who does not move, as civilians don't

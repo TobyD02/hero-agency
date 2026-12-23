@@ -157,8 +157,8 @@ principles and psychopathy. Which values there are is not settled.
 ### Abilities and priorities
 
 - A person's abilities decide what they can do. The kinds are offensive, defensive, healing,
-  support and buff. Support and buffs are used for a time: taunts make enemies go for the user, and
-  a buff raises one of a friend's stats. Later there are ways to weaken an enemy.
+  support, buff and sneak. Support and buffs are used for a time: taunts make enemies go for the
+  user, and a buff raises one of a friend's stats. Sneaking is under Exploration and stealth. Later there are ways to weaken an enemy.
 - There is a buff for each of the six stats, and nobody has one to start with for free. One use
   buffs one person, the user included. Different buffs add up, and the same one does not stack.
 - A raised stat changes what comes of it: ability strength, the chance of avoiding a hit, speed and
@@ -168,8 +168,8 @@ principles and psychopathy. Which values there are is not settled.
 - An ability has a power, and the stats of whoever uses it decide how much it does. A powerful
   punch does little for a weak hero, and a great deal once their Strength has grown. A recruit's
   potential is in abilities they cannot yet make the most of.
-- Everyone can save civilians and has four basic abilities: a strike, a block, first aid and a
-  taunt. There is no basic buff. They are the weakest there are, the least that does each job.
+- Everyone can save civilians and has five basic abilities: a strike, a block, first aid, a taunt
+  and a sneak. There is no basic buff. They are the weakest there are, the least that does each job.
 - A person also has 1 to 3 other abilities, picked at random. These tend to lean them towards a
   speciality, though not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
@@ -191,7 +191,7 @@ principles and psychopathy. Which values there are is not settled.
 - Health stays as a mission leaves it, and comes back as time passes at the agency, so missions back
   to back have a cost. Focus is full again once a mission is over.
 - What they do by themselves follows their **priority list**: see Tactics, below.
-- Attack, block, healing and support each have one active ability, which the player can change during an
+- Attack, block, healing, support and sneaking each have one active ability, which the player can change during an
   incident. Support's is either a taunt or a buff.
 - Basic first aid only stabilises: it gets a downed person back up on 1 health. Every other healing
   ability does that too, and also restores health.
@@ -221,7 +221,7 @@ action.
 
 - Each action is off, or has a priority from 1 (highest) to 4 (lowest). A character does the highest
   priority action that has something to do, so "heal" is passed over while nobody is hurt.
-- The actions are revive, heal, support, block, attack, save civilians and explore.
+- The actions are revive, heal, support, sneak, block, attack, save civilians and explore.
 - Of two actions with the same number, the one further left goes first, as in RimWorld. Block and
   attack are the exception: with the same number, the character attacks whenever ready to and guards
   while waiting to.
@@ -280,7 +280,7 @@ orders.
 
 ### Roles
 
-A role (tank, DPS or healer) is a label and a set of default settings, suggested by a character's
+A role (tank, DPS, healer or scout) is a label and a set of default settings, suggested by a character's
 stats and abilities. It restricts nothing: anyone can be given any priorities. A tank, for example,
 starts with taking aggro and blocking high.
 
@@ -289,17 +289,19 @@ starts with taking aggro and blocking high.
 | **Tank** | Draws enemies to them, then blocks. Attacks slowly. |
 | **DPS** | Hits hard and often. Often frail. |
 | **Healer** | Heals the badly hurt, then buffs those without a buff, and otherwise makes cheap attacks. |
+| **Scout** | Sneaks, explores ahead of fighting, and fights last. |
 
 A role is suggested by the average of its stats, and each ability beyond the basic ones counts
 towards the role it suits, buffs towards healer. Anyone with a buff but a tank starts with it in
-use and support on. A healer needs a healing ability better than first aid. DPS comes
-first where two are level. A tank guards between attacks and is the only role that starts taunting.
+use and support on. A healer needs a healing ability better than first aid, and a scout a sneak
+ability better than the basic one. Sneak starts off for every role but scout, and for any hero set
+up before there was sneaking. DPS comes first where two are level. A tank guards between attacks and is the only role that starts taunting.
 
 The hero screen suggests what to work on by role: the role's stats and those that scale the
 abilities it already has for it, and offered abilities of the role's kinds. It is only a hint.
 
 Villains have the same roles, under the same names, given by their place in their team rather than
-suggested. They never get each other up, so none is defeated twice. Teams of one or two are all DPS,
+suggested. They never get each other up, so none is defeated twice, and do not explore. Teams of one or two are all DPS,
 and so is the boss.
 
 ### Which actions are open
@@ -320,7 +322,7 @@ from the attackers.
 Each hero has a panel: a portrait, bars for health, Stamina and Focus, what they are doing now, and
 their abilities as icons.
 
-- The icons are every ability: attacks, then defensive ones, healing and support. The one in use of each
+- The icons are every ability: attacks, then defensive ones, healing, support and sneaking. The one in use of each
   kind is bright and the others dimmed. Clicking one puts it in use.
 - An ability that is cooling down is greyed out, and its icon is uncovered in a circular sweep.
 - Hovering the portrait shows the name, and health, Stamina and Focus as numbers. The panel itself
@@ -365,13 +367,11 @@ The score starts as a single number. It is intended to grow to cover:
 A villain's profile may affect what they do. A psychopath might attack civilians once they know
 heroes are near, which would reward a stealthy approach.
 
-## Exploration and stealth (being built)
+## Exploration and stealth
 
-Sending someone ahead to look, ideally without being seen, becomes a job of its own. Everyone follows
+Sending someone ahead to look, ideally without being seen, is a job of its own. Everyone follows
 the same rules here, whichever side they are on: how someone sees, hides and notices comes from their
-stats and abilities, never their alignment. Milestones 17 to 21 of `ROADMAP.md`; until one is done, the
-sections above say how the game is. Villains and teams (17), Sight (18), Pursuit (19)
-and Explore (20) are built.
+stats and abilities, never their alignment.
 
 ### Villains and teams
 
@@ -381,7 +381,8 @@ and Explore (20) are built.
 - At level 1 a villain is about as tough as before they were generated, so weaker than a new hero.
 - They arrive in teams of 1 to 5, placed together in a room. A boss is on their own.
 - A team patrols its own room together, and does not warn other teams. A boss stays put.
-- A villain has a role like a hero's: teams of one or two are all DPS, and so is the boss.
+- A villain has a role like a hero's: teams of one or two are all DPS, and so is the boss. A scout
+  comes with the fourth member of a team.
 - A team shares what its members can see. The heroes in an incident are one team. One villain team
   does not share with another.
 
@@ -392,7 +393,7 @@ and Explore (20) are built.
 - People out of line of sight cannot be seen. The walls and floor of tiles already discovered stay
   shown, and so does a civilian once seen, as they do not move.
 - Characters act by their priorities only on discovered tiles, and on enemies only while they can be
-  seen. This replaces going after anyone in a room already entered.
+  seen.
 - When the enemy a character is after goes out of their team's sight, they go to where the team last
   saw them. With nobody in sight there they give up: a villain goes back to their room and a hero to
   their priorities.
@@ -405,23 +406,30 @@ and Explore (20) are built.
 - Several exploring make for places apart where there is a choice. Each keeps to the place chosen for
   as long as there is something to uncover there.
 - One with attack off does not explore while an enemy is in sight.
-- Every hero starts with it on, at the lowest priority, so they explore with nothing else to do. With
-  it off, exploring is up to the player. Villains keep to their rooms, so it is not open to them.
+- Every hero starts with it on, at the lowest priority unless their role puts it higher, so they
+  explore with nothing else to do. With it off, exploring is up to the player. Villains keep to their
+  rooms, so it is not open to them.
 
 ### Stealth and perception
 
 - **Stealth** and **perception** are skills derived from the six stats, as defence is: stealth mostly
-  from Dexterity, and perception from Wisdom. Abilities can raise either.
-- Sneaking is an ability. Everyone has a basic one, and there are better ones. It is used by a sneak
-  action in the priority list, lasts for a time, and is used again as it wears off.
+  from Dexterity, with some Intelligence, and perception from Wisdom. Buffs to those stats count.
+  Both show on the hero sheet and hero screen.
+- Sneaking is an ability that raises stealth for a time and slows walking. Everyone has a weak basic
+  one, which takes Stamina, and there are better ones which take Focus.
+- It is used by the sneak action, which has something to do while the character is neither sneaking
+  nor in any enemy's line of sight. It takes a moment and interrupts nothing.
 - Someone who is not sneaking is noticed at once by anyone with a line of sight to them. Against
-  someone who is, a character rolls their perception against that stealth to notice them.
+  someone who is, each enemy with a line of sight rolls their perception against that stealth.
 - The roll is made when the line of sight starts, and again only after a while or on coming much
-  closer, not every moment.
+  closer. It is likely next to them and falls away quickly with distance.
+- Until a team notices them, a character is not targeted, followed or taunted by it, and a villain is
+  not shown to the player.
 - Being noticed gives a sneaking character away to that whole team, and attacking to every team that
   has a line of sight to them. They are hidden again after a few seconds out of its sight.
-- A scout explores without being seen. **Scout** is a role: it starts with sneak and explore high and
-  fighting low.
+- One who has not been noticed does not attack in passing, so a scout can be led past enemies.
+- A hidden hero is faded on the map. Their panel and the word under their name say whether they are
+  hidden or noticed, and the log says when someone is noticed.
 
 ### Scouting a mission
 
@@ -430,6 +438,7 @@ success grows with the scout's level and falls with the mission's difficulty.
 
 ### To decide
 
+- Whether exploring should keep away from enemies: it takes the shortest way, however close.
 - What scouting a mission reveals, how long it takes, and what failing it costs.
 
 ## Agency (next)

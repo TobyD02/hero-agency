@@ -96,10 +96,10 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
-  `abilities.lua` the abilities, each offensive, defensive, healing, support or buff, with a power, a cost in Stamina or Focus and
+  `abilities.lua` the abilities, each offensive, defensive, healing, support, buff or sneak, with a power, a cost in Stamina or Focus and
   often the stat that scales the power.
-  `tactics.lua` holds the actions, in the grid's column order, and `roles.lua` the tank, DPS and
-  healer roles with the priorities each starts with.
+  `tactics.lua` holds the actions, in the grid's column order, and `roles.lua` the tank, DPS,
+  healer and scout roles with the priorities each starts with.
 
 - `people/`: `Generator` makes a `Person` (id, name, look, the six stats in `stats.lua` and
   abilities: the basic ones and 1 to 3 others, and any basic one a saved person lacks is given to
@@ -111,6 +111,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   healer their cheapest attack. `Advice` says which stats and offered
   abilities suit it, which the hero screen marks. It is worked out each time, not saved,
   and a hero's saved `setup` goes over it.
+  `Senses` gets stealth and perception from the stats.
   `Resources.derive` gets Stamina from the physical stats and Focus from the mental ones.
   `Villains` makes a `Person` for each role asked for, at about the squad's level, raising them and
   spending their points and offers itself, and `VillainProfile` derives their profile: the same as a
@@ -209,22 +210,26 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
-  use, with `Effects` holding the `Taunts` and `Boosts` and wearing them off), `Rescuing` (saving
+  use, with `Effects` holding the `Taunts`, `Boosts` and `Sneaks` and wearing them off), `Sneaking` (starting to sneak with no enemy looking), `Rescuing` (saving
   civilians) and `Exploring` (walking to where something is left to discover, apart from where friends
   are going), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Pursuit` (walking to where an
   enemy out of sight was last seen, and saying when to give up), `Sightings` (one for each team: what
-  its members see between them, and where they last saw each enemy), `Patrol` (with each team's `PatrolTeam`), `Navigator` (walking distance,
+  its members see between them, and where they last saw each enemy), `Noticing` (part of each
+  `Sightings`: which enemies in line of sight the team has made out, rolling against those
+  sneaking), `Patrol` (with each team's `PatrolTeam`), `Navigator` (walking distance,
   steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk`
   (moving along a path), `Occupancy` (who is on or bound for a tile), `Vision` (what can be seen
   from a tile, worked out once for each), `Visibility` (what a team sees between them and has
   discovered), `Picker` (what is under a point), `Objective` (time limit, outcome and events) and `Clock`
   (pause and slow, and a hold that stops time while the grid is open). Each unit has a `Loadout`:
-  its abilities, and the one in use for attacking, blocking, healing and support. Its `Tactics`
+  its abilities, and the one in use for attacking, blocking, healing, support and sneaking. Its `Tactics`
   holds a priority from 1 to 4, or off, for each action, starting with its `Character`'s, and orders
   the actions it has the means for. Its `Attributes` are its `Character` with any buffs counted: the chance of
   avoiding a hit, speed, Stamina recovery and ability strength, but not the most health, Stamina or
-  Focus. A unit also has a `Chase` (whom it is after, its team's `Sightings` and the way it is
+  Focus. Attributes also hold
+  whether it is sneaking, and give its stealth and perception. Its `Cover` holds which enemy teams
+  have a line of sight to it and which have noticed it. A unit also has a `Chase` (whom it is after, its team's `Sightings` and the way it is
   taking there), `Vitals` (health, and first aid once down), an
   `Energy` (a `ResourcePool` each for Stamina and Focus: Stamina comes back during an incident and
   Focus does not; and `Cooldowns`, for the abilities just used), and a `SaveTask` for the civilian it has taken on, ordered or chosen. `UnitSetup`
@@ -276,7 +281,11 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   Each team has a `Visibility`, worked out again as one of them changes tile: the tiles in sight, and
   those ever discovered, walls beside seen floor included. A team sees what any of its members does,
   within `sightRange` (`config/incident.lua`), and no other team learns of it. The heroes are one
-  team, and the boss is one by itself. A villain's friends, whom they heal, buff and follow, are their
+  team, and the boss is one by itself.
+  A sneaking enemy that a team has not noticed is hidden in its `Visibility`, so `sees` and `isShown`
+  are false for them, and so is everything that goes by those: what units act on, what the player is
+  shown and may click, and last seen places. `Turns` has every other team with a line of sight notice
+  an attacker, and reports a `noticed` event for one given away. A villain's friends, whom they heal, buff and follow, are their
   own team. A unit goes after any enemy its team sees, and to treat a friend within `treatWithin` of
   walking. An attack order, taunt or chase whose object goes out of sight leads to where the team last
   saw them; arriving there, or finding no way, has the whole team forget, which ends it. The way is

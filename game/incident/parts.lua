@@ -6,6 +6,7 @@ local Engaging = require("game.incident.engaging")
 local Exploring = require("game.incident.exploring")
 local Healing = require("game.incident.healing")
 local Navigator = require("game.incident.navigator")
+local Noticing = require("game.incident.noticing")
 local Objective = require("game.incident.objective")
 local Occupancy = require("game.incident.occupancy")
 local Orders = require("game.incident.orders")
@@ -16,6 +17,7 @@ local Rescuing = require("game.incident.rescuing")
 local SafeSide = require("game.incident.safe_side")
 local Selection = require("game.incident.selection")
 local Sightings = require("game.incident.sightings")
+local Sneaking = require("game.incident.sneaking")
 local Supporting = require("game.incident.supporting")
 local Targeting = require("game.incident.targeting")
 local Taunting = require("game.incident.taunting")
@@ -43,13 +45,22 @@ local Parts = {}
 ---@param vision Vision Shared by all of them
 ---@param cast Cast
 ---@param visibility Visibility The heroes'
+---@param random fun(): number Decides who is noticed
 ---@return Sightings[]
-local function teamsOf(layout, vision, cast, visibility)
-	local teams = { Sightings.new(visibility, cast.heroes, cast.villains) }
+local function teamsOf(layout, vision, cast, visibility, random)
+	---@param own Visibility
+	---@param members Unit[]
+	---@param enemies Unit[]
+	---@return Sightings
+	local function sightingsOf(own, members, enemies)
+		return Sightings.new(own, members, enemies, Noticing.new(vision, own, members, random))
+	end
+
+	local teams = { sightingsOf(visibility, cast.heroes, cast.villains) }
 	local others = { unpack(cast.teams) }
 	table.insert(others, cast.boss and { cast.boss } or nil)
 	for _, members in ipairs(others) do
-		table.insert(teams, Sightings.new(Visibility.new(layout, vision, members), members, cast.heroes))
+		table.insert(teams, sightingsOf(Visibility.new(layout, vision, members), members, cast.heroes))
 	end
 
 	for _, team in ipairs(teams) do
@@ -89,6 +100,7 @@ function Parts.new(layout, cast, timeLimit, random)
 			support = Taunting.new(navigator, taunts),
 			buff = Buffing.new(navigator, boosts),
 		}),
+		sneak = Sneaking.new(effects.sneaks),
 		block = Engaging.new(navigator, randomly, taunts, targeting, pursuit, false),
 		attack = Engaging.new(navigator, randomly, taunts, targeting, pursuit, true),
 		save = Rescuing.new(civilians, navigator, visibility),
@@ -102,7 +114,7 @@ function Parts.new(layout, cast, timeLimit, random)
 		visibility = visibility,
 		selection = selection,
 		orders = Orders.new(layout, occupancy, selection, visibility),
-		turns = Turns.new(behaviour, visibility, teamsOf(layout, vision, cast, visibility)),
+		turns = Turns.new(behaviour, visibility, teamsOf(layout, vision, cast, visibility, randomly)),
 		patrol = patrol,
 		objective = Objective.new(heroes, villains, civilians, timeLimit),
 		clock = Clock.new(),
