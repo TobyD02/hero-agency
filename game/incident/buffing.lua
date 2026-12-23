@@ -5,16 +5,14 @@ local config = require("game.config.incident")
 --- The support action with a buff in use: raising a stat of one friend at a time, itself included
 ---@class Buffing : Action
 ---@field _navigator Navigator
----@field _visibility Visibility
 ---@field _boosts Boosts
 local Buffing = class()
 
 ---@param navigator Navigator
----@param visibility Visibility
 ---@param boosts Boosts
 ---@return Buffing
-function Buffing.new(navigator, visibility, boosts)
-	local self = { _navigator = navigator, _visibility = visibility, _boosts = boosts }
+function Buffing.new(navigator, boosts)
+	local self = { _navigator = navigator, _boosts = boosts }
 	return setmetatable(self, Buffing) --[[@as Buffing]]
 end
 
@@ -25,8 +23,7 @@ end
 ---@return boolean
 function Buffing:_fighting(unit, enemies)
 	for _, enemy in ipairs(enemies) do
-		local seen = enemy:isAlive() and self._visibility:isRevealed(enemy:getPosition():xy())
-		if seen and self._navigator:walkingDistance(unit, enemy, config.buffEnemyWithin) then
+		if enemy:isAlive() and self._navigator:walkingDistance(unit, enemy, config.buffEnemyWithin) then
 			return true
 		end
 	end

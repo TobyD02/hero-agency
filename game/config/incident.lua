@@ -1,5 +1,7 @@
 --- How incidents play, apart from the characters in them
 return {
+	--- How far anyone sees, in tiles in a straight line. Walls block it.
+	sightRange = 10,
 	--- Uses of first aid it takes to get a downed hero up
 	reviveUses = 3,
 	--- A friend with less than this share of their health is healed

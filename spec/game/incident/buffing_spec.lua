@@ -22,11 +22,6 @@ local navigator = {
 		return length <= limit and length or nil
 	end,
 }
-local visibility = {
-	isRevealed = function()
-		return true
-	end,
-}
 
 ---@param unit Unit
 ---@param id AbilityId
@@ -45,7 +40,7 @@ describe("buffs", function()
 
 	before_each(function()
 		boosts = Boosts.new()
-		buffing = Buffing.new(navigator --[[@as Navigator]], visibility --[[@as Visibility]], boosts)
+		buffing = Buffing.new(navigator --[[@as Navigator]], boosts)
 	end)
 
 	it("gives one with a buff support, using it in place of a taunt", function()

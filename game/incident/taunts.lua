@@ -33,6 +33,13 @@ function Taunts:getTaunter(unit)
 	end
 end
 
+--- Ends the taunt a unit is under, if any
+---@param self Taunts
+---@param unit Unit
+function Taunts:remove(unit)
+	self._entries[unit] = nil
+end
+
 ---@param self Taunts
 ---@param dt number
 function Taunts:update(dt)

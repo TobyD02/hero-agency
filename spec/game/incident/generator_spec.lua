@@ -1,5 +1,6 @@
-local config = require("game.config.villains")
 local Generator = require("game.incident.generator")
+local Vision = require("game.incident.vision")
+local incident = require("game.config.incident")
 local grid = require("game.incident.room")
 local Layout = require("game.incident.layout")
 local Pathfinding = require("core.math.pathfinding")
@@ -79,14 +80,20 @@ describe("Generator", function()
 		end
 	end)
 
-	it("has no villain within sight of the heroes at the start", function()
+	it("has no villain in sight of a hero's starting tile", function()
 		for seed = 1, SEEDS do
-			local layout = generate("combat", seed)
+			for _, stopType in ipairs({ "combat", "boss" }) do
+				local layout = generate(stopType, seed)
+				local vision = Vision.new(layout, incident.sightRange)
+				local villains = { layout:getBossStart(), unpack(layout:getVillainStarts()) }
 
-			for _, villain in ipairs(layout:getVillainStarts()) do
 				for _, hero in ipairs(layout:getStarts()) do
-					local steps = assert(stepsBetween(layout, hero, villain))
-					assert.are.equal(true, steps > config.sight, "seed " .. seed)
+					local x, y = hero:xy()
+					---@cast x integer
+					---@cast y integer
+					for _, villain in ipairs(villains) do
+						assert.are.equal(false, vision:canSee(x, y, villain:xy() --[[@as integer]]), stopType .. " seed " .. seed)
+					end
 				end
 			end
 		end

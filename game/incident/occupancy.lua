@@ -44,8 +44,9 @@ end
 ---@param self Occupancy
 ---@param tile Vec2
 ---@param leftOut Unit[]
+---@param counts (fun(unit: Unit): boolean)? Units it says no to are left out as well
 ---@return boolean
-function Occupancy:isTaken(tile, leftOut)
+function Occupancy:isTaken(tile, leftOut, counts)
 	if self:hasCivilianOn(tile) then
 		return true
 	end
@@ -57,7 +58,8 @@ function Occupancy:isTaken(tile, leftOut)
 
 	for _, units in ipairs({ self._heroes, self._villains }) do
 		for _, unit in ipairs(units) do
-			if not ignored[unit] and self:_isThere(unit, units) and unit:getDestination() == tile then
+			local counted = not ignored[unit] and self:_isThere(unit, units) and (not counts or counts(unit))
+			if counted and unit:getDestination() == tile then
 				return true
 			end
 		end

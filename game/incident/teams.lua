@@ -1,24 +1,14 @@
 local config = require("game.config.villains")
+local incident = require("game.config.incident")
 local Layout = require("game.incident.layout")
 local Log = require("core.log")
-local Vec2 = require("core.math.vec2")
+local Vision = require("game.incident.vision")
 
 --- Gathers a layout's villains into teams, each standing together in a room of its own
 local Teams = {}
 
 local VILLAIN_START = "v"
 local FLOOR = "."
-
---- To every tile around one, as walking goes diagonally too
-local STEPS = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }, { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } }
-
---- A tile as a table key
----@param tile Vec2
----@return string
-local function keyOf(tile)
-	local x, y = tile:xy()
-	return x .. "," .. y
-end
 
 ---@param rows string[] Changed in place
 ---@param tile Vec2
@@ -29,32 +19,21 @@ local function write(rows, tile, mark)
 	rows[y] = rows[y]:sub(1, column - 1) .. mark .. rows[y]:sub(column + 1)
 end
 
---- The tiles from which a hero at a starting tile is within a villain's sight
+--- The tiles in sight of a hero's starting tile, which are those that can see one
 ---@param layout Layout
----@return table<string, boolean>
-local function nearStarts(layout)
-	local near, edge = {}, {}
+---@return table<integer, boolean> tiles By index
+---@return Vision
+local function inSightOfStarts(layout)
+	local vision = Vision.new(layout, incident.sightRange)
+	local seen = {}
 	for _, start in ipairs(layout:getStarts()) do
-		near[keyOf(start)] = true
-		table.insert(edge, start)
-	end
-
-	for _ = 1, config.sight do
-		local next = {}
-		for _, tile in ipairs(edge) do
-			local x, y = tile:xy()
-			for _, step in ipairs(STEPS) do
-				local other = Vec2.new(x + step[1], y + step[2])
-				if not near[keyOf(other)] and layout:isWalkable(other:xy()) then
-					near[keyOf(other)] = true
-					table.insert(next, other)
-				end
-			end
+		local x, y = start:xy()
+		for _, index in ipairs(vision:from(x --[[@as integer]], y --[[@as integer]]).seen) do
+			seen[index] = true
 		end
-		edge = next
 	end
 
-	return near
+	return seen, vision
 end
 
 --- Takes out the villain places, listed by the room each is in
@@ -122,13 +101,13 @@ function Teams.place(rows, cells, most, random)
 	assert(fewest <= #rooms, "too few rooms for the villains")
 	local sizes = sizesOf(count, random(fewest, math.min(#rooms, count)), random)
 
-	local near = nearStarts(layout)
+	local seen, vision = inSightOfStarts(layout)
 	---@param tile Vec2
 	---@return boolean
 	local function isAllowed(tile)
 		local x, y = tile:xy()
 		local column = x --[[@as integer]]
-		return rows[y]:sub(column, column) == FLOOR and not near[keyOf(tile)]
+		return rows[y]:sub(column, column) == FLOOR and not seen[vision:indexOf(column, y --[[@as integer]])]
 	end
 
 	for _, size in ipairs(sizes) do

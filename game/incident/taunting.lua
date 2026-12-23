@@ -18,7 +18,8 @@ function Taunting.new(navigator, visibility, taunts)
 	return setmetatable(self, Taunting) --[[@as Taunting]]
 end
 
---- The enemies it would taunt from where it is, if it can this moment
+--- The enemies it would taunt from where it is, if it can this moment. One who cannot see it would
+--- forget the taunt at once, so is left alone.
 ---@param self Taunting
 ---@param unit Unit
 ---@param _friends Unit[]
@@ -34,7 +35,7 @@ function Taunting:choose(unit, _friends, enemies)
 	for _, enemy in ipairs(enemies) do
 		local open = enemy:isAlive()
 			and not self._taunts:getTaunter(enemy)
-			and self._visibility:isRevealed(enemy:getPosition():xy())
+			and self._visibility:canSee(enemy, unit)
 		if open and self._navigator:walkingDistance(unit, enemy, ability.range) then
 			table.insert(found, enemy)
 		end

@@ -177,6 +177,12 @@ function Unit:orderAttack(target)
 	self._saveTask:drop()
 end
 
+--- Gives up an attack order
+---@param self Unit
+function Unit:dropTarget()
+	self._target = nil
+end
+
 --- Its priorities and list of actions
 ---@param self Unit
 ---@return Tactics

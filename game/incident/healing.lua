@@ -50,7 +50,7 @@ function Healing:_canTreat(healer, friend)
 	return friend == healer or self._navigator:inReach(healer, friend)
 end
 
---- The friend within sight who needs this most, itself included, or the nearest of those equally
+--- The friend near enough, seen or not, who needs this most, itself included, or the nearest of those equally
 --- in need. The one already being seen to is kept unless another is much worse off.
 ---@param self Healing
 ---@param healer Unit
@@ -67,7 +67,7 @@ function Healing:choose(healer, friends, _enemies, inPassing)
 		local need = self:_needOf(healer, friend)
 
 		if need > 0 and (not inPassing or self:_canTreat(healer, friend)) then
-			local length = self._navigator:walkingDistance(healer, friend, healer:getAttributes():getCharacter().sight)
+			local length = self._navigator:walkingDistance(healer, friend, healer:getAttributes():getCharacter().treatWithin)
 
 			if length then
 				if friend == current then
@@ -100,7 +100,7 @@ function Healing:nearestToFollow(healer, friends)
 
 	for _, friend in ipairs(friends) do
 		if friend ~= healer and friend:isAlive() and not friend:getTactics():isHoldingBack() then
-			local length = self._navigator:walkingDistance(healer, friend, math.huge)
+			local length = self._navigator:walkingDistance(healer, friend, bestLength)
 			if length and length < bestLength then
 				best, bestLength = friend, length
 			end

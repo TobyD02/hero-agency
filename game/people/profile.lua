@@ -80,7 +80,7 @@ function Profile.derive(person, roleId)
 		focus = focus,
 		speed = config.baseSpeed + stats.dexterity * config.speedPerDexterity,
 		avoidChance = Defence.avoidChance(stats),
-		sight = characters.hero.sight,
+		treatWithin = characters.hero.treatWithin,
 		abilities = known,
 		priorities = priorities,
 		support = buff,

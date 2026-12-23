@@ -20,8 +20,7 @@ function Rescuing.new(civilians, navigator, visibility)
 	return setmetatable(self, Rescuing) --[[@as Rescuing]]
 end
 
---- The civilian with the shortest walk, of those still waiting in a revealed room whom nobody else
---- is saving
+--- The civilian with the shortest walk, of those found and still waiting whom nobody else is saving
 ---@param self Rescuing
 ---@param hero Unit
 ---@return Civilian?
@@ -31,7 +30,7 @@ function Rescuing:_nearest(hero)
 	for _, civilian in ipairs(self._civilians) do
 		local open = not civilian:isSaved()
 			and not civilian:isBeingSavedByOther(hero)
-			and self._visibility:isRevealed(civilian:getPosition():xy())
+			and self._visibility:hasFound(civilian)
 		local length = open and self._navigator:walkingDistance(hero, civilian, bestLength)
 		if length then
 			best, bestLength = civilian, length
