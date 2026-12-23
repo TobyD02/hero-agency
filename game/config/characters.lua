@@ -10,7 +10,7 @@
 ---@field range number? How many tiles of walking away a support one or a buff reaches
 ---@field stat StatName? The stat that makes it stronger or weaker
 ---@field boost StatName? The stat a buff raises
----@field duration number? Seconds a buff lasts
+---@field duration number? Seconds a buff or a sneak lasts
 ---@field cooldown number Seconds before it can be used again
 
 ---@class Character

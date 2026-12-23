@@ -1,14 +1,17 @@
 local class = require("core.class")
 local Defence = require("game.people.defence")
 local Resources = require("game.people.resources")
+local Senses = require("game.people.senses")
 local config = require("game.config.people")
+local incidentConfig = require("game.config.incident")
 
 --- What a character is like in an incident, with any buffs on its stats counted. A buffed stat
 --- changes ability strength, the chance of avoiding a hit, speed and how fast Stamina comes back,
---- but not the most health, Stamina or Focus.
+--- but not the most health, Stamina or Focus. Whether it is sneaking is counted here too.
 ---@class Attributes
 ---@field _character Character
 ---@field _bonus table<StatName, number> Points added by buffs
+---@field _sneak number? Stealth added by sneaking, while it is
 local Attributes = class()
 
 ---@param character Character
@@ -57,10 +60,44 @@ function Attributes:getAvoidChance()
 	return character.avoidChance * Defence.avoidChance(self:_stats()) / Defence.avoidChance(character.stats)
 end
 
+--- Starts or stops it sneaking
 ---@param self Attributes
+---@param stealth number? What sneaking adds, or nil to stop
+function Attributes:setSneak(stealth)
+	self._sneak = stealth
+end
+
+---@param self Attributes
+---@return boolean
+function Attributes:isSneaking()
+	return self._sneak ~= nil
+end
+
+---@param self Attributes
+---@return number stealth With what sneaking adds
+function Attributes:getStealth()
+	return Senses.stealth(self:_stats()) + (self._sneak or 0)
+end
+
+---@param self Attributes
+---@return number
+function Attributes:getPerception()
+	return Senses.perception(self:_stats())
+end
+
+---@param self Attributes
+---@param strolling boolean? Whether on patrol, which is slower, as sneaking is
 ---@return number tiles A second
-function Attributes:getSpeed()
-	return self._character.speed + self:getBonus("dexterity") * config.speedPerDexterity
+function Attributes:getSpeed(strolling)
+	local speed = self._character.speed + self:getBonus("dexterity") * config.speedPerDexterity
+	if strolling then
+		speed = speed * incidentConfig.patrolSpeedShare
+	end
+	if self._sneak then
+		speed = speed * incidentConfig.sneakSpeedShare
+	end
+
+	return speed
 end
 
 --- How much faster than usual Stamina comes back

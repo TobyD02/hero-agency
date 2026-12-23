@@ -35,7 +35,7 @@ function heroes.profile(stats, abilities)
 		all[stat.name] = stats and stats[stat.name] or 10
 	end
 
-	abilities = abilities or { "basic_strike", "punch", "guard", "first_aid", "field_medicine" }
+	abilities = abilities or { "basic_strike", "punch", "guard", "first_aid", "field_medicine", "basic_sneak" }
 
 	return Profile.derive({
 		id = 1,
@@ -65,7 +65,7 @@ end
 ---@param role RoleId
 ---@return Profile
 function heroes.villain(role)
-	local abilities = { "basic_strike", "guard", "first_aid", "taunt" }
+	local abilities = { "basic_strike", "guard", "first_aid", "taunt", "basic_sneak" }
 	for _, id in ipairs(villains.roles[role].abilities) do
 		table.insert(abilities, id)
 	end

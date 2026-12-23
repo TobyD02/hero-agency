@@ -20,6 +20,10 @@ local Log = require("core.log")
 ---@field _random fun(): number Decides whether attacks are avoided
 local Behaviour = class()
 
+--- Those that take a moment, and so interrupt nothing
+---@type table<ActionId, boolean>
+local MOMENTARY = { support = true, sneak = true }
+
 ---@param actions table<ActionId, Action>
 ---@param navigator Navigator
 ---@param follow Healing
@@ -51,7 +55,8 @@ end
 function Behaviour:_actInPassing(unit, friends, enemies, dt)
 	for _, id in ipairs(unit:getTactics():getActions(unit:isReady())) do
 		local action = self._actions[id] --[[@as Action]]
-		local target = action:choose(unit, friends, enemies, true)
+		-- One who has not been noticed does not give themselves away in passing
+		local target = not (id == "attack" and unit:getCover():isHidden()) and action:choose(unit, friends, enemies, true)
 		if target then
 			unit:setDoing(id)
 			local event = action:perform(unit, target, friends, enemies, dt)
@@ -68,7 +73,9 @@ end
 ---@param blocker Unit?
 ---@return CombatEvent? event
 function Behaviour:_breakThrough(unit, blocker)
-	if not blocker or not self._navigator:inReach(unit, blocker) then
+	-- One it has not noticed it can only wait for
+	local unnoticed = blocker and blocker:getAttributes():isSneaking() and not unit:getChase():sees(blocker)
+	if not blocker or unnoticed or not self._navigator:inReach(unit, blocker) then
 		return
 	end
 
@@ -150,12 +157,11 @@ end
 function Behaviour:_take(unit, id, target, friends, enemies, dt)
 	local action = self._actions[id] --[[@as Action]]
 	unit:setDoing(id)
-	-- Support takes only a moment, so it does not interrupt anything
-	if id ~= "revive" and id ~= "heal" and id ~= "support" then
+	if id ~= "revive" and id ~= "heal" and not MOMENTARY[id] then
 		unit:setPatient(nil)
 	end
 	-- Leaving a civilian it chose for itself to do something else loses the save
-	if id ~= "save" and id ~= "support" and not unit:hasSaveOrder() then
+	if id ~= "save" and not MOMENTARY[id] and not unit:hasSaveOrder() then
 		unit:setRescue(nil)
 	end
 

@@ -31,15 +31,15 @@ describe("people Generator", function()
 		local counts, others = {}, {}
 		for seed = 1, 200 do
 			local abilities = generate(seed, 1)[1].abilities
-			assert.are.same({ "basic_strike", "guard", "first_aid", "taunt" }, { unpack(abilities, 1, 4) })
-			counts[#abilities - 4] = true
+			assert.are.same({ "basic_strike", "guard", "first_aid", "taunt", "basic_sneak" }, { unpack(abilities, 1, 5) })
+			counts[#abilities - 5] = true
 
 			local seen = {}
 			for _, id in ipairs(abilities) do
 				assert.is_nil(seen[id])
 				seen[id] = true
 			end
-			for index = 5, #abilities do
+			for index = 6, #abilities do
 				others[abilities[index]] = true
 			end
 		end

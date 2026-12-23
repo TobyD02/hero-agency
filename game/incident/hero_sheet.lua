@@ -10,6 +10,7 @@ local HeroSheet = {}
 local GROUPS = {
 	{ heading = "Fighting", kinds = { offensive = true, defensive = true } },
 	{ heading = "Support", kinds = { healing = true, support = true, buff = true } },
+	{ heading = "Sneaking", kinds = { sneak = true } },
 }
 --- How many stats go on a line
 local STATS_PER_LINE = 3
@@ -37,6 +38,8 @@ function HeroSheet.describe(hero, member)
 		table.insert(lines, string.format("%s %d / %d", AbilityText.resources[resource], pool:get(), pool:getMost()))
 	end
 	table.insert(lines, string.format("Avoids %d%% of hits", hero:getAvoidChance() * 100))
+	local attributes = hero:getAttributes()
+	table.insert(lines, string.format("Stealth %d   Perception %d", attributes:getStealth(), attributes:getPerception()))
 	table.insert(lines, "")
 
 	local stats = {}

@@ -1,12 +1,12 @@
 local Attributes = require("game.incident.attributes")
 local Chase = require("game.incident.chase")
 local class = require("core.class")
+local Cover = require("game.incident.cover")
 local Energy = require("game.incident.energy")
 local Loadout = require("game.incident.loadout")
 local Log = require("core.log")
 local SaveTask = require("game.incident.save_task")
 local Tactics = require("game.incident.tactics")
-local config = require("game.config.incident")
 local Vec2 = require("core.math.vec2")
 local Vitals = require("game.incident.vitals")
 local Walk = require("game.incident.walk")
@@ -27,6 +27,7 @@ local Walk = require("game.incident.walk")
 ---@field _energy Energy Its Stamina, Focus and cooldowns
 ---@field _saveTask SaveTask The civilian this unit is saving or on its way to
 ---@field _chase Chase The enemy it is after, and what its team remembers
+---@field _cover Cover What enemy teams know of it
 ---@field _patrol PatrolTeam? Those it patrols with. Without any it does not patrol.
 ---@field _strolling boolean Whether the path is a step of its patrol, taken at a slower pace
 local Unit = class()
@@ -42,13 +43,14 @@ function Unit.new(tile, character, health, name)
 		_name = name or "unit",
 		_position = Vec2.new(x, y),
 		_attributes = Attributes.new(character),
-		_vitals = Vitals.new(character.health, health or character.health),
+		_vitals = Vitals.new(character.health, health or character.health, name or "unit"),
 		_path = {},
 		_moveOrdered = false,
 		_loadout = Loadout.new(character.abilities, character.attack, character.support),
 		_strolling = false,
 		_chase = Chase.new(),
 	}, Unit)
+	self._cover = Cover.new(self._attributes)
 	self._energy = Energy.new(character, self._loadout, self._attributes)
 	self._tactics = Tactics.new(self._loadout, character.priorities)
 	self._saveTask = SaveTask.new(self --[[@as Unit]])
@@ -83,6 +85,12 @@ end
 ---@return Chase
 function Unit:getChase()
 	return self._chase
+end
+
+---@param self Unit
+---@return Cover
+function Unit:getCover()
+	return self._cover
 end
 
 --- Its abilities and which are in use
@@ -164,6 +172,15 @@ function Unit:stroll(tile)
 	self._strolling = true
 end
 
+--- Forgets what it was doing on its own or had been told to
+---@param self Unit
+function Unit:_abandon()
+	self._patient = nil
+	self._target = nil
+	self._saveTask:drop()
+	self._chase:drop()
+end
+
 --- Follows the path without stopping to fight, dropping any attack order
 ---@param self Unit
 ---@param path Vec2[]
@@ -182,10 +199,8 @@ end
 function Unit:orderAttack(target)
 	self:follow({})
 	self._moveOrdered = false
-	self._patient = nil
+	self:_abandon()
 	self._target = target
-	self._saveTask:drop()
-	self._chase:drop()
 end
 
 --- Gives up an attack order
@@ -215,10 +230,7 @@ function Unit:setActionPriority(action, priority)
 	end
 	self._tactics:set(action, priority)
 	self._doing = nil
-	self._patient = nil
-	self._target = nil
-	self._saveTask:drop()
-	self._chase:drop()
+	self:_abandon()
 end
 
 --- The action it took last, which is nil when it had nothing to do
@@ -246,10 +258,8 @@ function Unit:orderSave(civilian)
 
 	self:follow({})
 	self._moveOrdered = false
-	self._patient = nil
-	self._target = nil
+	self:_abandon()
 	self._saveTask:take(civilian, true)
-	self._chase:drop()
 end
 
 --- Takes on saving a civilian without being ordered to, keeping what else it was doing
@@ -333,7 +343,6 @@ end
 ---@param self Unit
 ---@param amount number
 function Unit:takeDamage(amount)
-	local wasAlive = self:isAlive()
 	self._vitals:damage(amount)
 	if not self:isAlive() then
 		self._saveTask:drop()
@@ -343,9 +352,6 @@ function Unit:takeDamage(amount)
 		self._target = nil
 		self._doing = nil
 		self._chase:drop()
-		if wasAlive then
-			Log.info("Unit down", { unit = self._name })
-		end
 	end
 end
 
@@ -361,11 +367,7 @@ end
 ---@param self Unit
 ---@return boolean revived
 function Unit:tendDowned()
-	local revived = self._vitals:tend()
-	if revived then
-		Log.info("Unit revived", { unit = self._name })
-	end
-	return revived
+	return self._vitals:tend()
 end
 
 --- How far first aid has got with a unit that is down, from 0 to 1
@@ -387,11 +389,7 @@ end
 function Unit:update(dt)
 	self._energy:recover(dt * self._attributes:getRecoveryScale())
 	self._energy:cool(dt)
-	local speed = self._attributes:getSpeed()
-	if self._strolling then
-		speed = speed * config.patrolSpeedShare
-	end
-	self._position = Walk.along(self._position, self._path, speed * dt)
+	self._position = Walk.along(self._position, self._path, self._attributes:getSpeed(self._strolling) * dt)
 end
 
 return Unit

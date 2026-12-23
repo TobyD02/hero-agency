@@ -7,6 +7,10 @@ local class = require("core.class")
 ---@field _teams Sightings[] The heroes' first
 local Turns = class()
 
+--- What it is to attack, which gives a sneaking unit away
+---@type table<string, boolean>
+local ATTACKS = { hit = true, miss = true, blocked = true }
+
 ---@param behaviour Behaviour
 ---@param visibility Visibility
 ---@param teams Sightings[]
@@ -30,6 +34,29 @@ function Turns:_isShown(event)
 	return self._visibility:isShown(event.by)
 end
 
+---@param unit Unit
+---@return CombatEvent
+local function noticed(unit)
+	return { kind = "noticed", by = unit, target = unit, ability = "", amount = 0 }
+end
+
+--- An attack is seen by every other team with a line of sight to whoever made it
+---@param self Turns
+---@param own Sightings The attacker's
+---@param attacker Unit
+---@param events CombatEvent[] Added to if it gives them away
+function Turns:_giveAway(own, attacker, events)
+	local found = false
+	for _, team in ipairs(self._teams) do
+		if team ~= own then
+			found = team:giveAway(attacker) or found
+		end
+	end
+	if found then
+		table.insert(events, noticed(attacker))
+	end
+end
+
 --- Each sees to those of its own team only
 ---@param self Turns
 ---@param team Sightings
@@ -39,8 +66,18 @@ function Turns:_act(team, dt, events)
 	local units = team:getMembers()
 	for _, unit in ipairs(units) do
 		local event = self._behaviour:act(unit, units, team:getSeen(), dt)
-		if event and self:_isShown(event) then
-			table.insert(events, event)
+		if event then
+			-- First, so that the attack is told of even when it is what shows who made it
+			local given = {}
+			if ATTACKS[event.kind] then
+				self:_giveAway(team, event.by, given)
+			end
+			if self:_isShown(event) then
+				table.insert(events, event)
+			end
+			for _, more in ipairs(given) do
+				table.insert(events, more)
+			end
 		end
 	end
 end
@@ -64,9 +101,13 @@ end
 
 --- Has every team look again, once everyone has moved
 ---@param self Turns
-function Turns:look()
+---@param dt number
+---@param events CombatEvent[] Who has been noticed is added to this
+function Turns:look(dt, events)
 	for _, team in ipairs(self._teams) do
-		team:update()
+		for _, unit in ipairs(team:update(dt)) do
+			table.insert(events, noticed(unit))
+		end
 	end
 end
 

@@ -134,6 +134,6 @@ describe("Growth.learnBasics", function()
 		Growth.learnBasics(person --[[@as Person]])
 		Growth.learnBasics(person --[[@as Person]])
 
-		assert.are.same({ "basic_strike", "guard", "first_aid", "punch", "taunt" }, person.abilities)
+		assert.are.same({ "basic_strike", "guard", "first_aid", "punch", "taunt", "basic_sneak" }, person.abilities)
 	end)
 end)
