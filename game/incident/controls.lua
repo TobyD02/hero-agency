@@ -57,9 +57,9 @@ end
 function Controls:toggleGrid()
 	self._gridOpen = not self._gridOpen
 	if self._gridOpen then
-		self._incident:holdTime()
+		self._incident:getClock():hold()
 	else
-		self._incident:releaseTime()
+		self._incident:getClock():release()
 	end
 end
 
@@ -74,7 +74,7 @@ function Controls:covers(x, y)
 		or self._heroPanel:covers(#self._incident:getHeroes(), x, y)
 end
 
---- Does what the control at the point is for. Anywhere on a hero's panel but its abilities selects
+--- Does what the control at the point is for. Anywhere on a hero's panel but its buttons selects
 --- the hero, or with `add` adds them to those selected, or takes them out if they were. On the grid,
 --- `add` changes a priority or reaction the other way.
 ---@param self Controls
@@ -108,7 +108,9 @@ function Controls:click(x, y, add)
 	if not hit then
 		return false
 	end
-	if hit.ability then
+	if hit.auto then
+		self._incident:toggleAuto(hit.hero)
+	elseif hit.ability then
 		self._incident:chooseAbility(hit.hero, hit.ability.id)
 	elseif not hit.hero:isAlive() then
 		return false

@@ -87,8 +87,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   has to be attacked to get by, whatever the priority. The downed are in nobody's way, and step aside
   if they get up where someone is standing.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
-  "guard this civilian" or "attack this villain". An order comes before a character's own choices
-  until it is done, and then they act on their own again. Several heroes can be ordered at once.
+  "guard this civilian" or "attack this villain", and never has to. Several heroes can be ordered at
+  once (Orders and Auto, below).
 - A hero who goes down stays down until someone gives them first aid or they are revived at a
   resupply.
 - A supply stop revives the downed, gives every hero back half of their health and refills their Focus. It has
@@ -213,6 +213,36 @@ stats, and milestones, or chance on levelling up, can teach a new ability or cha
 - Later they have several parts (see Consequences), and meeting an old team mate as an enemy can
   give both sides new traits and objections.
 
+## Orders and Auto
+
+The player can take over any hero, mostly to keep one alive who is low on health. Nobody retreats by
+themselves for that.
+
+- Each hero has **Auto**, on by default. On, an order comes first and then they go back to acting by
+  themselves. Off, they do only what they are told: no priorities, reaction, following, exploring,
+  sneaking or acting in passing on a move, and an enemy's taunt does not move them. They stand and
+  wait, so one sent out of a fight stays out. They can still avoid hits, but block only while
+  attacking on an order.
+- `t` turns it off for the selected heroes if any has it on, or else on for all of them, and a button
+  on each hero's panel does it for that hero. Turning it off stops at once what they were doing by
+  themselves, finishing a step under way. Turning it either way leaves their orders as they are.
+- Friends treat one with Auto off as anyone else, so a healer comes to a hurt hero who is waiting.
+- Everyone starts each incident on Auto, and it is not saved.
+- The orders are to move, attack, save a civilian and **treat** a friend. A click on the floor, a
+  villain or a civilian gives the first three, and a right click on a friend, up or down, gives the
+  last: first aid if they are down, then healing until they are at full health. It works on oneself,
+  and is over early once there is nothing more the healer can do, for want of the means or the Focus,
+  though not for a cooldown or Stamina, which come back.
+- With shift, an order goes at the end of the hero's queue. Without it, it replaces the order under
+  way and the queue. Shift click on a hero changes the selection.
+- One order finished starts the next with no moment of Auto between. One that can no longer be done
+  (the target down or lost, the civilian saved, no way there) is dropped.
+- A move queued for several heroes gives each their own tile, chosen again as it starts if taken by
+  then.
+- Going down clears a hero's orders. Changing a priority drops every order but the moves.
+- Orders can be given while paused. Those of the selected heroes show on the map: a line through the
+  places in turn, with a mark on each.
+
 ## Tactics
 
 Combat mostly runs itself, and follows how the player has set each character up. The player is not
@@ -249,8 +279,8 @@ action.
   in their settings and in which actions are open to them, not in how they work.
 - Saving civilians is an action like any other, placed wherever the player puts it.
 - Any action can be turned off, so that a character never does it.
-- Move, attack and save orders override the list. Changing a hero's priorities drops their attack or
-  save order, and a move order carries on.
+- Orders override the list. Changing a hero's priorities drops their attack, save and treat orders,
+  and move orders carry on.
 
 ### When attacked
 
@@ -258,7 +288,7 @@ Each character has a reaction to being attacked: **fight back**, **ignore** or *
 
 - Someone is under attack once an enemy their team can see attacks them, whether it hits, misses or
   is blocked, and until 3 seconds after the last attack.
-- Orders and taunts come before any reaction.
+- Orders and taunts come before any reaction, and one with Auto off has none.
 - Ignoring, they carry on by their list.
 - Fighting back, they go for whoever attacked them last, ahead of their list, even with attack off.
   One already attacking or blocking by their list keeps their target. A civilian they were saving by
@@ -280,8 +310,7 @@ from off to 1 and on to 4, and a shift click goes back. The last column, "If hit
 being attacked, and a click goes through Fight, Ignore and Flee.
 
 Clicking a hero selects only them. Shift click adds or removes one, dragging selects several, and `a`
-selects every hero, or none if all are already selected. Selection is for move, attack and save
-orders.
+selects every hero, or none if all are already selected. Selection is for orders and Auto.
 
 ### How actions play
 
@@ -349,9 +378,11 @@ from the attackers.
 
 ## Hero panel
 
-Each hero has a panel: a portrait, bars for health, Stamina and Focus, what they are doing now, and
-their abilities as icons.
+Each hero has a panel: a portrait, bars for health, Stamina and Focus, what they are doing now, a
+button for Auto, and their abilities as icons.
 
+- The button says whether Auto is on. A hero with it off and nothing to do is "Waiting", in the
+  panel and under their name on the map.
 - The icons are every ability: attacks, then defensive ones, healing, support and sneaking. The one in use of each
   kind is bright and the others dimmed. Clicking one puts it in use.
 - An ability that is cooling down is greyed out, and its icon is uncovered in a circular sweep.
@@ -451,7 +482,7 @@ stats and abilities, never their alignment.
   it takes Focus.
 - It is not something the player ranks. A character with one starts sneaking by themselves when
   exploring, on their way to save, under a move order or patrolling, if they are not sneaking, in no
-  enemy's line of sight and can pay. They do not start one to attack, treat a friend or stand still,
+  enemy's line of sight, are on Auto and can pay. They do not start one to attack, treat a friend or stand still,
   and starting interrupts nothing.
 - Sneaking is itself the avoiding of enemies: exploring does not steer round them.
 - Someone who is not sneaking is noticed at once by anyone with a line of sight to them. Against

@@ -18,7 +18,7 @@ function Heading.draw(incident, stopType, width)
 	love.graphics.printf("Incident: " .. stopType, 0, TITLE_TOP, width, "center")
 
 	local outcome = incident:getOutcome()
-	local time = incident:isPaused() and "Paused" or incident:isSlowed() and "Slow" or ""
+	local time = incident:getClock():isPaused() and "Paused" or incident:getClock():isSlowed() and "Slow" or ""
 	local status = outcome and OUTCOME_TEXT[outcome] or time
 	local saved, total = incident:getRescueResult()
 	if saved and total then

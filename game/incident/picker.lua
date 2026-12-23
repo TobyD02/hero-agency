@@ -21,11 +21,12 @@ end
 ---@param units Unit[]
 ---@param x number
 ---@param y number
----@return Unit? unit The living one covering the point
-local function unitAt(units, x, y)
+---@param downed boolean? Whether it is one who is down that is wanted
+---@return Unit? unit The one still up, or down, covering the point
+local function unitAt(units, x, y, downed)
 	for _, unit in ipairs(units) do
 		local unitX, unitY = unit:getPosition():xy()
-		if unit:isAlive() and math.abs(x - unitX) <= 0.5 and math.abs(y - unitY) <= 0.5 then
+		if unit:isAlive() ~= (downed == true) and math.abs(x - unitX) <= 0.5 and math.abs(y - unitY) <= 0.5 then
 			return unit
 		end
 	end
@@ -38,6 +39,15 @@ end
 ---@return Unit?
 function Picker:heroAt(x, y)
 	return unitAt(self._heroes, x, y)
+end
+
+--- The hero covering a point given in tiles, up or down: the one who is up, where both are
+---@param self Picker
+---@param x number
+---@param y number
+---@return Unit?
+function Picker:friendAt(x, y)
+	return unitAt(self._heroes, x, y) or unitAt(self._heroes, x, y, true)
 end
 
 --- The villain still up and in sight covering a point given in tiles

@@ -19,6 +19,7 @@ local Log = require("core.log")
 ---@field _pursuit Pursuit
 ---@field _sneaking Sneaking
 ---@field _reacting Reacting
+---@field _obeying Obeying
 ---@field _random fun(): number Decides whether attacks are avoided
 local Behaviour = class()
 
@@ -38,9 +39,10 @@ local GOING = { explore = true, save = true }
 ---@param pursuit Pursuit
 ---@param sneaking Sneaking
 ---@param reacting Reacting
+---@param obeying Obeying
 ---@param random fun(): number From 0 up to 1, as math.random gives
 ---@return Behaviour
-function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, sneaking, reacting, random)
+function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, sneaking, reacting, obeying, random)
 	local self = {
 		_actions = actions,
 		_navigator = navigator,
@@ -50,6 +52,7 @@ function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, snea
 		_pursuit = pursuit,
 		_sneaking = sneaking,
 		_reacting = reacting,
+		_obeying = obeying,
 		_random = random,
 	}
 	return setmetatable(self, Behaviour) --[[@as Behaviour]]
@@ -64,6 +67,10 @@ end
 ---@param fleeing boolean? Whether it is running away, and so attacks nobody
 ---@return CombatEvent? event
 function Behaviour:_actInPassing(unit, friends, enemies, dt, fleeing)
+	if not unit:isAuto() then
+		return
+	end
+
 	for _, id in ipairs(unit:getTactics():getActions(unit:isReady())) do
 		local action = self._actions[id] --[[@as Action]]
 		-- One who has not been noticed does not give themselves away in passing
@@ -104,6 +111,9 @@ end
 ---@return CombatEvent? event
 function Behaviour:_wait(unit, friends, enemies, dt)
 	unit:setPatient(nil)
+	if not unit:isAuto() then
+		return
+	end
 
 	if unit:getTactics():isHoldingBack() then
 		local friend = self._follow:nearestToFollow(unit, friends)
@@ -118,14 +128,22 @@ function Behaviour:_wait(unit, friends, enemies, dt)
 	end
 end
 
---- A unit's list, with any order, or else a taunt it is under, put at the top of it
+--- The action each kind of order puts ahead of everything. A move is not among them: a unit under one
+--- only acts in passing.
+---@type table<OrderKind, ActionId>
+local ORDERED = { attack = "attack", save = "save", treat = "treat" }
+
+--- A unit's list, with any order, or else a taunt it is under, put at the top of it. One not on
+--- auto has no list, only its order.
 ---@param unit Unit
 ---@param taunted boolean
 ---@return ActionId[]
 local function actionsOf(unit, taunted)
 	local tactics = unit:getTactics()
-	local actions = tactics:getActions(unit:isReady())
-	local first = unit:getOrderedTarget() and "attack" or unit:hasSaveOrder() and "save" or taunted and "attack"
+	local auto = unit:isAuto()
+	local actions = auto and tactics:getActions(unit:isReady()) or {}
+	local order = unit:getInstructions():getCurrent()
+	local first = order and ORDERED[order.kind] or auto and taunted and "attack"
 	if not first then
 		return actions
 	end
@@ -170,7 +188,7 @@ end
 function Behaviour:_take(unit, id, target, friends, enemies, dt)
 	local action = self._actions[id] --[[@as Action]]
 	unit:setDoing(id)
-	if id ~= "revive" and id ~= "heal" and not MOMENTARY[id] then
+	if id ~= "revive" and id ~= "heal" and id ~= "treat" and not MOMENTARY[id] then
 		unit:setPatient(nil)
 	end
 	-- Leaving a civilian it chose for itself to do something else loses the save
@@ -192,18 +210,12 @@ function Behaviour:_take(unit, id, target, friends, enemies, dt)
 	return event
 end
 
---- Gives up an attack order, a taunt or a chase once there is nothing left to go on: its object is
---- out of sight, and has been looked for where they were last seen
+--- Gives up a taunt or a chase once there is nothing left to go on: its object is out of sight, and
+--- has been looked for where they were last seen
 ---@param self Behaviour
 ---@param unit Unit
 ---@param enemies Unit[] Those it can see
 function Behaviour:_loseSight(unit, enemies)
-	local target = unit:getOrderedTarget()
-	if target and self._pursuit:isLost(unit, target, enemies) then
-		unit:dropTarget()
-		Log.debug("Target lost", { unit = unit:getName(), target = target:getName() })
-	end
-
 	local taunter = self._taunts:getTaunter(unit)
 	if taunter and self._pursuit:isLost(unit, taunter, enemies) then
 		self._taunts:remove(unit)
@@ -271,7 +283,7 @@ function Behaviour:_react(unit, friends, enemies, dt)
 end
 
 --- What a unit does by itself or under an order. Under a move order it only acts in passing, on what
---- is next to it. Attack and save orders come before its list.
+--- is next to it. Other orders come before its list.
 ---@param self Behaviour
 ---@param unit Unit
 ---@param friends Unit[]
@@ -283,6 +295,7 @@ function Behaviour:act(unit, friends, enemies, dt)
 		return
 	end
 
+	self._obeying:advance(unit, enemies)
 	self:_loseSight(unit, enemies)
 	unit:setDoing(nil)
 	local event

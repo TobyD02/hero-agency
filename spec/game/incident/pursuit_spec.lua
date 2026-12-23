@@ -1,4 +1,4 @@
-local HeroPanel = require("game.incident.hero_panel")
+local HeroStatus = require("game.incident.hero_status")
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 local testHeroes = require("spec.heroes")
@@ -66,12 +66,12 @@ describe("Pursuit", function()
 
 	it("goes to where an enemy was last seen, then gives up", function()
 		slipAway()
-		assert.are.equal("Looking for " .. villain:getName(), HeroPanel.describeMode(hero))
+		assert.are.equal("Looking for " .. villain:getName(), HeroStatus.describeMode(hero))
 
 		run(incident, 5)
 
 		assert.are.equal("4,1", at())
-		assert.are.equal("Waiting", HeroPanel.describeMode(hero))
+		assert.are.equal("Waiting", HeroStatus.describeMode(hero))
 		assert.is_nil(hero:getChase():getQuarry())
 		assert.is_nil(hero:getChase():lastSeen(villain))
 	end)

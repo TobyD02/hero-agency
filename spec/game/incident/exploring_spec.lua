@@ -1,4 +1,4 @@
-local HeroPanel = require("game.incident.hero_panel")
+local HeroStatus = require("game.incident.hero_status")
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 local testHeroes = require("spec.heroes")
@@ -72,7 +72,7 @@ describe("Exploring", function()
 
 		assert.is_true(discoveredAll(incident, rows))
 		assert.is_nil(hero:getDoing())
-		assert.are.equal("Waiting", HeroPanel.describeMode(hero))
+		assert.are.equal("Waiting", HeroStatus.describeMode(hero))
 	end)
 
 	it("is said on the hero panel", function()
@@ -81,7 +81,7 @@ describe("Exploring", function()
 
 		incident:update(0.05)
 
-		assert.are.equal("Exploring", HeroPanel.describeMode(hero))
+		assert.are.equal("Exploring", HeroStatus.describeMode(hero))
 	end)
 
 	it("is left to the player when off", function()

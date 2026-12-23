@@ -51,7 +51,7 @@ describe("Incident", function()
 	end)
 
 	it("stands still while paused, but takes orders", function()
-		incident:togglePause()
+		incident:getClock():togglePause()
 		assert.is_true(incident:orderMove(Vec2.new(6, 1)))
 
 		incident:update(1)
@@ -60,7 +60,7 @@ describe("Incident", function()
 	end)
 
 	it("moves at a quarter speed while slowed", function()
-		incident:toggleSlow()
+		incident:getClock():toggleSlow()
 		incident:orderMove(Vec2.new(6, 1))
 
 		incident:update(0.4)
@@ -162,7 +162,7 @@ describe("Incident combat", function()
 
 	it("does no harm while paused", function()
 		local incident = newIncident({ "@v" })
-		incident:togglePause()
+		incident:getClock():togglePause()
 
 		run(incident, 2)
 

@@ -34,15 +34,16 @@ function Reacting.new(threats, navigator, occupancy, taunts)
 	return setmetatable(self, Reacting) --[[@as Reacting]]
 end
 
---- How a unit under attack is to react, and to whom. Nothing for one that is not, or that has an
---- order or a taunt to go by.
+--- How a unit under attack is to react, and to whom. Nothing for one that is not, that is not on
+--- auto, or that has an order or a taunt to go by.
 ---@param self Reacting
 ---@param unit Unit
 ---@return Reaction? reaction
 ---@return Unit? attacker
 function Reacting:against(unit)
 	local attacker = self._threats:getAttacker(unit)
-	if not attacker or unit:getOrderedTarget() or unit:hasSaveOrder() or self._taunts:getTaunter(unit) then
+	local told = not unit:isAuto() or unit:getInstructions():getCurrent()
+	if not attacker or told or self._taunts:getTaunter(unit) then
 		return
 	end
 

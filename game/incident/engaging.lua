@@ -37,7 +37,8 @@ end
 ---@param unit Unit
 ---@return Unit?
 function Engaging:_forced(unit)
-	return unit:getOrderedTarget() or self._taunts:getTaunter(unit)
+	-- A taunt does not move one who is not on auto
+	return unit:getOrderedTarget() or (unit:isAuto() and self._taunts:getTaunter(unit) or nil)
 end
 
 --- The enemy to hit without leaving its path: the one it is made to go for if next to the unit, or
@@ -50,6 +51,11 @@ function Engaging:_inReach(unit, enemies)
 	local forced = self:_forced(unit)
 	if forced and Pursuit.isAmong(enemies, forced) and self._navigator:inReach(unit, forced) then
 		return forced
+	end
+
+	-- Not on auto, it hits nobody it was not sent after, though it guards against anyone
+	if self._strikes and not unit:isAuto() then
+		return
 	end
 
 	for _, enemy in ipairs(enemies) do
@@ -74,9 +80,13 @@ end
 ---@return Unit?
 function Engaging:_quarry(unit, enemies)
 	local forced = self:_forced(unit)
-	local attacks = unit:getTactics():lists("attack")
+	-- Whether it may go for anyone but the one it is made to
+	local attacks = unit:isAuto() and unit:getTactics():lists("attack")
 	if forced and (Pursuit.isAmong(enemies, forced) or not attacks and unit:getChase():lastSeen(forced)) then
 		return forced
+	end
+	if not unit:isAuto() then
+		return
 	end
 
 	local picked = self._targeting:choose(unit, enemies)

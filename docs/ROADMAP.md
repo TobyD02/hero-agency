@@ -200,6 +200,8 @@ the plan.
   DPS and tanks keep fighting when a friend goes down. Each character has a reaction to being
   attacked. Incidents have a minimap, and heroes search for villains left once there is nothing to
   uncover.
+- Changes from the second playtest (done): each hero has an Auto toggle, to take them over, and the
+  player can queue orders and order a friend treated.
 
 ### Hero panel details (done)
 

@@ -4,9 +4,11 @@ local Clock = require("game.incident.clock")
 local Effects = require("game.incident.effects")
 local Engaging = require("game.incident.engaging")
 local Exploring = require("game.incident.exploring")
+local FreeTiles = require("game.incident.free_tiles")
 local Healing = require("game.incident.healing")
 local Navigator = require("game.incident.navigator")
 local Noticing = require("game.incident.noticing")
+local Obeying = require("game.incident.obeying")
 local Objective = require("game.incident.objective")
 local Occupancy = require("game.incident.occupancy")
 local Orders = require("game.incident.orders")
@@ -22,6 +24,7 @@ local Sneaking = require("game.incident.sneaking")
 local Supporting = require("game.incident.supporting")
 local Targeting = require("game.incident.targeting")
 local Taunting = require("game.incident.taunting")
+local Treating = require("game.incident.treating")
 local Turns = require("game.incident.turns")
 local Vision = require("game.incident.vision")
 local config = require("game.config.incident")
@@ -105,18 +108,22 @@ function Parts.new(layout, cast, timeLimit, random)
 		attack = Engaging.new(navigator, randomly, taunts, targeting, pursuit, true),
 		save = Rescuing.new(civilians, navigator, visibility),
 		explore = Exploring.new(navigator, visibility, villains),
+		treat = Treating.new(heal),
 	}
 
 	local sneaking = Sneaking.new(effects.sneaks)
 	local reacting = Reacting.new(effects.threats, navigator, occupancy, taunts)
-	local behaviour = Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, sneaking, reacting, randomly)
+	local freeTiles = FreeTiles.new(layout, occupancy, visibility)
+	local obeying = Obeying.new(freeTiles, navigator, pursuit)
+	local behaviour =
+		Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, sneaking, reacting, obeying, randomly)
 	local teams = teamsOf(layout, vision, cast, visibility, randomly)
 
 	return {
 		picker = Picker.new(heroes, villains, civilians, visibility),
 		visibility = visibility,
 		selection = selection,
-		orders = Orders.new(layout, occupancy, selection, visibility),
+		orders = Orders.new(freeTiles, obeying, selection, visibility),
 		turns = Turns.new(behaviour, visibility, teams, effects.threats),
 		patrol = patrol,
 		objective = Objective.new(heroes, villains, civilians, timeLimit),
