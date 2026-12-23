@@ -314,6 +314,13 @@ function Incident:getOutcome()
 	return self._objective:getOutcome()
 end
 
+--- Pausing, slowing and holding time. Everything in an incident goes by it.
+---@param self Incident
+---@return Clock
+function Incident:getClock()
+	return self._clock
+end
+
 --- What units have done to each other since this was last asked, oldest first
 ---@param self Incident
 ---@return CombatEvent[]
@@ -321,47 +328,6 @@ function Incident:takeCombatEvents()
 	local events = self._combatEvents
 	self._combatEvents = {}
 	return events
-end
-
----@param self Incident
-function Incident:togglePause()
-	self._clock:togglePause()
-end
-
---- Stops time while the player looks something over, until releaseTime
----@param self Incident
-function Incident:holdTime()
-	self._clock:hold()
-end
-
---- Lets time go on again, if holdTime was what stopped it
----@param self Incident
-function Incident:releaseTime()
-	self._clock:release()
-end
-
----@param self Incident
-function Incident:toggleSlow()
-	self._clock:toggleSlow()
-end
-
----@param self Incident
----@return boolean
-function Incident:isPaused()
-	return self._clock:isPaused()
-end
-
----@param self Incident
----@return boolean
-function Incident:isSlowed()
-	return self._clock:isSlowed()
-end
-
---- How fast time passes compared with real time. Everything in an incident goes by this.
----@param self Incident
----@return number
-function Incident:getTimeScale()
-	return self._clock:getTimeScale()
 end
 
 ---@param self Incident
@@ -374,7 +340,7 @@ end
 ---@param self Incident
 ---@param dt number Real seconds
 function Incident:_advance(dt)
-	local scaled = dt * self:getTimeScale()
+	local scaled = dt * self._clock:getTimeScale()
 	if scaled == 0 or self:getOutcome() or not self._objective:passTime(scaled) then
 		return
 	end

@@ -57,9 +57,9 @@ end
 function Controls:toggleGrid()
 	self._gridOpen = not self._gridOpen
 	if self._gridOpen then
-		self._incident:holdTime()
+		self._incident:getClock():hold()
 	else
-		self._incident:releaseTime()
+		self._incident:getClock():release()
 	end
 end
 

@@ -1,4 +1,4 @@
-local HeroPanel = require("game.incident.hero_panel")
+local HeroStatus = require("game.incident.hero_status")
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 local Noticing = require("game.incident.noticing")
@@ -92,7 +92,7 @@ describe("Stealth", function()
 		assert.is_true(attributes:isSneaking())
 		assert.are.equal(14, attributes:getStealth())
 		assert.is_true(attributes:getSpeed() < attributes:getCharacter().speed)
-		assert.are.equal("Sneaking: hidden", HeroPanel.describeCover(hero))
+		assert.are.equal("Sneaking: hidden", HeroStatus.describeCover(hero))
 	end)
 
 	it("keeps an unnoticed hero from the enemy team", function()
@@ -124,7 +124,7 @@ describe("Stealth", function()
 		run(incident, 1)
 
 		assert.is_true(villain:getChase():sees(hero))
-		assert.are.equal("Sneaking: noticed", HeroPanel.describeCover(hero))
+		assert.are.equal("Sneaking: noticed", HeroStatus.describeCover(hero))
 		assert.are.equal(1, countNoticed(incident:takeCombatEvents()))
 
 		roll = 1

@@ -116,7 +116,7 @@ function IncidentScene:onEnter(input)
 	self._effects = HitEffects.new()
 	-- A rescue's time limit should not run while the player is still looking around
 	if self._stopType == "rescue" then
-		self._incident:togglePause()
+		self._incident:getClock():togglePause()
 	end
 
 	local bounds = self._view:getBounds()
@@ -332,9 +332,9 @@ function IncidentScene:command(command)
 		local fromX, fromY = self:_toTiles(command.fromX, command.fromY)
 		self._incident:selectWithin(fromX, fromY, self:_toTiles(command.x, command.y))
 	elseif name == "pause" then
-		self._incident:togglePause()
+		self._incident:getClock():togglePause()
 	elseif name == "slow" then
-		self._incident:toggleSlow()
+		self._incident:getClock():toggleSlow()
 	elseif name == "centre" then
 		self:_centreOnSelected()
 	elseif name == "zoom_in" then
@@ -385,7 +385,7 @@ function IncidentScene:update(dt)
 	self._incident:update(dt)
 
 	-- Goes by the incident's time, so that pausing holds what is on screen
-	local scaled = dt * self._incident:getTimeScale()
+	local scaled = dt * self._incident:getClock():getTimeScale()
 	local events = self._incident:takeCombatEvents()
 	self._gameLog:update(scaled, events)
 	self._effects:update(scaled, events)

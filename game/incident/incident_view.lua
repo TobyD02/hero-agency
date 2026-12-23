@@ -1,6 +1,7 @@
 local class = require("core.class")
 local Constants = require("constants")
 local look = require("game.config.look")
+local OrderMarks = require("game.incident.order_marks")
 local Sprite = require("core.nodes.sprite")
 local SpriteSheet = require("core.graphics.sprite_sheet")
 local Vec2 = require("core.math.vec2")
@@ -36,11 +37,7 @@ local SAVE_RING_START = -math.pi / 2
 local SAVE_COLOUR = { 0.3, 0.9, 0.3 }
 local GRID_WIDTH = 1
 local GRID_COLOUR = { 0, 0, 0 }
-local PATH_END_RADIUS = 4
 local VILLAIN_NAME_COLOUR = { 1, 0.55, 0.5 }
---- A line needs two points, each an x and a y
-local MIN_LINE_COORDINATES = 4
-local PATH_ALPHA = 0.5
 --- How far a hero's label reaches up into their tile
 local LABEL_RAISE = 2
 
@@ -183,24 +180,6 @@ function IncidentView:_drawGrid(width, height)
 end
 
 ---@param self IncidentView
----@param hero Unit
-function IncidentView:_drawPath(hero)
-	local points = { self:toWorld(hero:getPosition()) }
-	for _, tile in ipairs(hero:getPath()) do
-		local x, y = self:toWorld(tile)
-		table.insert(points, x)
-		table.insert(points, y)
-	end
-
-	if #points >= MIN_LINE_COORDINATES then
-		local red, green, blue = unpack(look.highlightColour)
-		love.graphics.setColor(red, green, blue, PATH_ALPHA)
-		love.graphics.line(points)
-		love.graphics.circle("fill", points[#points - 1], points[#points], PATH_END_RADIUS)
-	end
-end
-
----@param self IncidentView
 ---@param unit Unit
 ---@param sprite Sprite
 ---@param tint Colour? Colours the sprite while it flashes
@@ -290,11 +269,7 @@ function IncidentView:draw(effects, scale)
 		end
 	end
 
-	for _, hero in ipairs(self._incident:getHeroes()) do
-		if hero:isAlive() then
-			self:_drawPath(hero)
-		end
-	end
+	OrderMarks.drawPaths(self, self._incident)
 
 	for _, hero in ipairs(self._incident:getSelected()) do
 		if hero:isAlive() then

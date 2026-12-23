@@ -4,6 +4,7 @@ local look = require("game.config.look")
 local Loadout = require("game.incident.loadout")
 local AbilityText = require("game.people.ability_text")
 local HeroSheet = require("game.incident.hero_sheet")
+local HeroStatus = require("game.incident.hero_status")
 local Rect = require("core.math.rect")
 local Vec2 = require("core.math.vec2")
 
@@ -56,9 +57,6 @@ local MODE_HEIGHT = 14
 --- Under what they are doing: whether they are sneaking, and have been noticed
 local COVER_TOP = MODE_TOP + MODE_HEIGHT
 local HIDDEN_COLOUR = { 0.55, 0.75, 1 }
---- What an action is called in a hero's panel. One with an ability is followed by its name.
----@type table<ActionId, string>
-local DOING = { revive = "Reviving", heal = "Healing", support = "Taunting", block = "Blocking", attack = "Attacking", save = "Saving", explore = "Exploring" }
 --- The order of the icons, so that those of a kind are together
 ---@type table<AbilityKind, integer>
 local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3, support = 4, buff = 5, sneak = 6 }
@@ -118,55 +116,6 @@ function HeroPanel.iconLabel(name, fits)
 	end
 
 	return word .. ELLIPSIS
-end
-
---- What a hero is doing, written in their panel
----@param hero Unit
----@param response "flee"|"fight"? What they are doing about being attacked
----@return string
-function HeroPanel.describeMode(hero, response)
-	if not hero:isAlive() then
-		return "Down"
-	end
-	if response then
-		return response == "flee" and "Fleeing" or "Fighting back"
-	end
-
-	local doing = hero:getDoing()
-	if not doing then
-		return "Waiting"
-	end
-	local sought = hero:getChase():getSought()
-	if doing == "attack" and sought then
-		return "Looking for " .. sought:getName()
-	end
-
-	local active = hero:getLoadout():getAbility(doing)
-	if not active then
-		return DOING[doing]
-	end
-
-	local verb = active.kind == "buff" and "Buffing" or DOING[doing]
-	local slot = (doing == "revive" or doing == "heal") and "heal" or doing --[[@as AbilitySlot]]
-	local usable = hero:getEnergy():getUsable(slot)
-	-- Out of Focus, another ability is doing the job
-	if usable and usable ~= active then
-		return verb .. ": " .. usable.name .. " (no Focus)"
-	end
-	return verb .. ": " .. active.name
-end
-
---- What is said of a sneaking hero
----@param hero Unit
----@return string? text Nil unless they are sneaking
----@return boolean? noticed Whether an enemy has noticed them
-function HeroPanel.describeCover(hero)
-	if not hero:isAlive() or not hero:getAttributes():isSneaking() then
-		return
-	end
-
-	local noticed = hero:getCover():isNoticed()
-	return noticed and "Sneaking: noticed" or "Sneaking: hidden", noticed
 end
 
 --- Where everything in the panel goes
@@ -339,8 +288,8 @@ function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY, re
 
 		love.graphics.setColor(look.textColour)
 		local modeX, modeY, modeWidth = layout.mode:getValues()
-		love.graphics.printf(HeroPanel.describeMode(hero, responses[hero]), modeX, modeY, modeWidth, "left")
-		local cover, noticed = HeroPanel.describeCover(hero)
+		love.graphics.printf(HeroStatus.describeMode(hero, responses[hero]), modeX, modeY, modeWidth, "left")
+		local cover, noticed = HeroStatus.describeCover(hero)
 		if cover then
 			local coverX, coverY, coverWidth = layout.cover:getValues()
 			love.graphics.setColor(noticed and look.dangerColour or HIDDEN_COLOUR)

@@ -1,78 +1,21 @@
 local class = require("core.class")
 local Log = require("core.log")
 local Pathfinding = require("core.math.pathfinding")
-local Vec2 = require("core.math.vec2")
 
 --- What the player tells the selected heroes to do
 ---@class Orders
----@field _layout Layout
----@field _occupancy Occupancy
+---@field _freeTiles FreeTiles
 ---@field _selection Selection
 ---@field _visibility Visibility
 local Orders = class()
 
----@param layout Layout
----@param occupancy Occupancy
+---@param freeTiles FreeTiles
 ---@param selection Selection
 ---@param visibility Visibility
 ---@return Orders
-function Orders.new(layout, occupancy, selection, visibility)
-	local self = { _layout = layout, _occupancy = occupancy, _selection = selection, _visibility = visibility }
+function Orders.new(freeTiles, selection, visibility)
+	local self = { _freeTiles = freeTiles, _selection = selection, _visibility = visibility }
 	return setmetatable(self, Orders) --[[@as Orders]]
-end
-
---- Whether the player knows a tile to be floor
----@param self Orders
----@param x number Whole
----@param y number
----@return boolean
-function Orders:_isKnownFloor(x, y)
-	return self._visibility:isDiscovered(x, y) and self._layout:isWalkable(x, y)
-end
-
---- Whether the player knows a tile to be taken by someone other than the selected heroes. A villain
---- out of sight is no reason to refuse, which would give them away.
----@param self Orders
----@param tile Vec2
----@return boolean
-function Orders:_isTaken(tile)
-	return self._occupancy:isTaken(tile, self._selection:get(), function(unit)
-		return self._visibility:isShown(unit)
-	end)
-end
-
---- Up to `count` free tiles, the nearest to `tile` by walking first, starting with itself
----@param self Orders
----@param tile Vec2
----@param count integer
----@return Vec2[]
-function Orders:_freeTilesAround(tile, count)
-	local free = {}
-	local queue = { tile }
-	local seen = {}
-	local next = 1
-
-	while queue[next] and #free < count do
-		local current = queue[next] --[[@as Vec2]]
-		local x, y = current:xy()
-		next = next + 1
-
-		if not self:_isTaken(current) then
-			table.insert(free, current)
-		end
-
-		for _, step in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) do
-			local stepX, stepY = x + step[1], y + step[2]
-			local key = stepX .. "," .. stepY
-
-			if not seen[key] and self:_isKnownFloor(stepX, stepY) and Vec2.new(stepX, stepY) ~= tile then
-				seen[key] = true
-				table.insert(queue, Vec2.new(stepX, stepY))
-			end
-		end
-	end
-
-	return free
 end
 
 --- Orders the selected heroes to a tile and, when there are several, the free tiles around it.
@@ -82,7 +25,8 @@ end
 ---@return boolean ordered Whether any hero was sent
 function Orders:move(tile)
 	local x, y = tile:xy()
-	if not self:_isKnownFloor(x, y) or self:_isTaken(tile) then
+	local selected = self._selection:get()
+	if not self._freeTiles:isKnownFloor(x, y) or self._freeTiles:isTaken(tile, selected) then
 		Log.debug("Move refused", { x = x, y = y })
 		return false
 	end
@@ -91,11 +35,11 @@ function Orders:move(tile)
 	---@param walkY number
 	---@return boolean
 	local function isWalkable(walkX, walkY)
-		return self:_isKnownFloor(walkX, walkY)
+		return self._freeTiles:isKnownFloor(walkX, walkY)
 	end
 
 	local waiting = {}
-	for _, hero in ipairs(self._selection:get()) do
+	for _, hero in ipairs(selected) do
 		if hero:isAlive() then
 			table.insert(waiting, hero)
 		end
@@ -104,7 +48,7 @@ function Orders:move(tile)
 	local ordered = false
 
 	-- Each tile goes to whichever hero is closest to it, so they cross each other less
-	for _, destination in ipairs(self:_freeTilesAround(tile, #waiting)) do
+	for _, destination in ipairs(self._freeTiles:around(tile, #waiting, selected)) do
 		local destinationX, destinationY = destination:xy()
 		local best, bestDistance = nil, math.huge
 

@@ -1,5 +1,5 @@
 local Controls = require("game.incident.controls")
-local HeroPanel = require("game.incident.hero_panel")
+local HeroStatus = require("game.incident.hero_status")
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 local PriorityGrid = require("game.incident.priority_grid")
@@ -158,7 +158,7 @@ describe("Fighting back", function()
 		run(incident, 1)
 
 		assert.is_true(villain:getHealth() < villain:getMaxHealth())
-		assert.are.equal("Fighting back", HeroPanel.describeMode(hero, incident:getResponse(hero)))
+		assert.are.equal("Fighting back", HeroStatus.describeMode(hero, incident:getResponse(hero)))
 	end)
 
 	it("leaves a civilian it chose to save, but not one it was told to", function()
@@ -199,7 +199,7 @@ describe("Fleeing", function()
 		local villain = incident:getVillains()[1]
 
 		run(incident, 0.1)
-		assert.are.equal("Fleeing", HeroPanel.describeMode(healer, incident:getResponse(healer)))
+		assert.are.equal("Fleeing", HeroStatus.describeMode(healer, incident:getResponse(healer)))
 		-- It hit out before it was first attacked
 		local health = villain:getHealth()
 		run(incident, 4)

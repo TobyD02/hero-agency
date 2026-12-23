@@ -52,29 +52,29 @@ describe("Controls with the priority grid", function()
 
 	it("stops time while the grid is open", function()
 		controls:toggleGrid()
-		assert.is_true(incident:isPaused())
+		assert.is_true(incident:getClock():isPaused())
 
 		controls:toggleGrid()
-		assert.is_false(incident:isPaused())
+		assert.is_false(incident:getClock():isPaused())
 	end)
 
 	it("leaves a paused incident paused", function()
-		incident:togglePause()
+		incident:getClock():togglePause()
 
 		controls:toggleGrid()
 		controls:toggleGrid()
 
-		assert.is_true(incident:isPaused())
+		assert.is_true(incident:getClock():isPaused())
 	end)
 
 	it("leaves pause as the player set it with the grid open", function()
 		controls:toggleGrid()
-		incident:togglePause()
-		incident:togglePause()
+		incident:getClock():togglePause()
+		incident:getClock():togglePause()
 
 		controls:toggleGrid()
 
-		assert.is_true(incident:isPaused())
+		assert.is_true(incident:getClock():isPaused())
 	end)
 
 	it("changes a hero's priority by a click, only while open", function()

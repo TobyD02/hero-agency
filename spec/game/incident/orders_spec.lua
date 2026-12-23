@@ -1,3 +1,4 @@
+local FreeTiles = require("game.incident.free_tiles")
 local Layout = require("game.incident.layout")
 local Occupancy = require("game.incident.occupancy")
 local Orders = require("game.incident.orders")
@@ -29,7 +30,7 @@ describe("Orders with a villain about", function()
 		}
 		local selection = Selection.new({ hero })
 		selection:select(hero)
-		orders = Orders.new(layout, Occupancy.new({ hero }, { villain }, {}), selection, visibility --[[@as Visibility]])
+		orders = Orders.new(FreeTiles.new(layout, Occupancy.new({ hero }, { villain }, {}), visibility --[[@as Visibility]]), selection, visibility --[[@as Visibility]])
 	end)
 
 	it("refuses a tile taken by one in sight", function()
