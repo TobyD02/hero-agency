@@ -163,6 +163,7 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | DPS | 7 | 5 | 5 | 4 | 4 | 4 | 50 | None |
 | Tank | 6 | 3 | 8 | 4 | 4 | 4 | 80 | None |
 | Healer | 5 | 5 | 4 | 4 | 8 | 7 | 40 | Bandage, Embolden |
+| Scout | 6 | 8 | 4 | 4 | 5 | 4 | 40 | Shadow walk |
 
 - Each level's points go at random to the stats of its role, and of an offered ability it takes one
   of its role's kinds, or else any it has the Stamina or Focus to use, until it can hold no more.
@@ -195,8 +196,23 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 | Clarity | Buff to Intelligence | Wisdom | 4 points, 15 seconds, 7 tiles | 5 s |
 | Insight | Buff to Wisdom | Charisma | 4 points, 15 seconds, 7 tiles | 5 s |
 | Inspire | Buff to Charisma | Wisdom | 4 points, 15 seconds, 7 tiles | 5 s |
+| Sneak | Sneak, everyone has it | None | +4 stealth, 20 seconds | 2 s |
+| Shadow walk | Sneak | None | +10 stealth, 25 seconds | 2 s |
+| Vanish | Sneak | None | +14 stealth, 30 seconds | 2 s |
 
 First aid takes 3 uses to get someone up.
+
+**Stealth**
+
+- Stealth is Dexterity × 0.75 + Intelligence × 0.25, and perception is Wisdom. Sneaking adds its
+  power to stealth and takes walking down to 70%.
+- A roll next to someone (1.5 tiles) notices them with a chance of 115%, plus 4% for each point
+  perception is above stealth, kept from 5% to 95%. Further off it is that times the cube of how far
+  inside sight they are, down to nothing at 10 tiles.
+- Each enemy rolls again after 2 seconds, or on coming 2 tiles closer. A team forgets whom it
+  noticed once they have been out of its sight for 3 seconds.
+- For an average hero with the basic sneak against a DPS villain the chance is 75% next to them, 26%
+  at 4 tiles and 8% at 6. A scout with Dexterity 14 and Shadow walk has 39%, 14% and 4%.
 
 Costs are for each attack, each hit blocked and each use of healing or support. Those marked * take Focus,
 and the rest Stamina:

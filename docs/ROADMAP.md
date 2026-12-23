@@ -127,7 +127,7 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 18 | **Sight** (done) | Everyone sees by line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |
 | 19 | **Pursuit** (done) | A villain team shares what it sees, and a character goes to where an enemy was last seen before giving up. |
 | 20 | **Explore** (done) | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
-| 21 | **Stealth** | Stealth and perception are derived from stats for everyone, sneaking is an ability, and there is a scout role. |
+| 21 | **Stealth** (done) | Stealth and perception are derived from stats for everyone, sneaking is an ability, and there is a scout role. |
 | 22 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
 
 **Mocked in milestone 6**, to fill in later:
@@ -187,7 +187,7 @@ specific names of their own in place of those three, the same for heroes and vil
 
 ### Exploration and stealth
 
-Scouting ahead becomes part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 17 to 21 of
+Scouting ahead is part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 17 to 21 of
 the plan, before Tuning, as sight changes how every incident plays.
 
 - Villain teams come first: villains have fixed numbers now, and need stats and abilities for the

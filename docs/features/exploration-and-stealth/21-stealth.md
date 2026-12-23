@@ -31,3 +31,18 @@ two skills, `content/abilities.lua`, `tactics.lua`, `roles.lua`, `config/people.
 **Out of scope:** scouting a mission before it starts, noise, facing, bonus damage from hiding.
 
 **Decisions**
+
+- Stealth is three quarters Dexterity and a quarter Intelligence, so that it is "mostly" Dexterity.
+- The better sneaks are Shadow walk and Vanish. None is made stronger by a stat.
+- A scout needs a better sneak than the basic one, as a healer needs better than first aid.
+- One who is sneaking unnoticed does not attack in passing, which would give them away unasked.
+- One blocked by an enemy they have not noticed waits, rather than attacking someone unseen.
+- Sneak sits left of block in the grid, so it goes first of those on its number.
+- Sneaking is not renewed until it has worn off and no enemy is looking, as the brief says.
+- The villain mix is DPS, DPS, tank, scout, healer: scouts come only in teams of four or more, so
+  that teams of three keep their tank.
+- A Wisdom buff is still only given to those with an ability that goes by it, though it raises
+  perception too.
+- Attacking gives away anyone who attacks, and the log then also says they were noticed.
+- Hero panels are wider, so that eight icons stay readable.
+- Exploring is not changed to keep away from enemies, so a scout can walk close to them.

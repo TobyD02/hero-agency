@@ -3,7 +3,7 @@ local testHeroes = require("spec.heroes")
 local Unit = require("game.incident.unit")
 local Vec2 = require("core.math.vec2")
 
-local BASIC = { "basic_strike", "guard", "first_aid", "taunt" }
+local BASIC = { "basic_strike", "guard", "first_aid", "taunt", "basic_sneak" }
 
 ---@param ... AbilityId The abilities beyond the basic ones
 ---@return AbilityId[]
@@ -32,6 +32,13 @@ describe("Roles", function()
 		assert.are.equal("tank", roleOf(nil, with("iron_guard")))
 		assert.are.equal("healer", roleOf(nil, with("bandage")))
 		assert.are.equal("dps", roleOf({ strength = 14, dexterity = 14 }, with("bandage")))
+	end)
+
+	it("suggests a scout only with a better sneak than the basic one, which starts with sneak on", function()
+		assert.are.equal("dps", roleOf({ dexterity = 16 }, with()))
+		assert.are.equal("scout", roleOf({ dexterity = 16 }, with("shadow_walk")))
+		assert.are.equal(1, testHeroes.profile({ dexterity = 16 }, with("shadow_walk")).priorities.sneak)
+		assert.is_nil(testHeroes.profile(nil, with()).priorities.sneak)
 	end)
 
 	it("never suggests a healer with only first aid", function()
