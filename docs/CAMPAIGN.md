@@ -106,7 +106,7 @@ stops.
 ## Abilities
 
 ```lua
-haymaker = { kind = "offensive", stat = "strength", power = 30, range = 1, seconds = 1.6 }
+haymaker = { kind = "offensive", stat = "strength", power = 36, cost = 64, cooldown = 1.6 }
 ```
 
 `power × stat ÷ 10` gives its strength. A defensive ability instead multiplies the chance of
@@ -154,45 +154,47 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 
 **Abilities**
 
-| Ability | Kind | Stat | Power |
-| --- | --- | --- | --- |
-| Basic strike | Offensive, everyone has it | Strength | 6 |
-| Jab | Offensive | Dexterity | 9 |
-| Punch | Offensive | Strength | 12 |
-| Shock palm | Offensive | Intelligence | 15 |
-| Haymaker | Offensive | Strength | 18 |
-| Guard | Defensive, everyone has it | None | 2 |
-| Parry | Defensive | None | 2.5 |
-| Iron guard | Defensive | None | 3 |
-| Stone skin | Defensive | None | 4 |
-| First aid | Healing, everyone has it | None | 0 (only gets the downed up) |
-| Bandage | Healing | Wisdom | 5 |
-| Field medicine | Healing | Wisdom | 8 |
-| Mending touch | Healing | Charisma | 12 |
-| Taunt | Support, everyone has it | None | 10 seconds, 7 tiles |
-| Goad | Support | None | 14 seconds, 9 tiles |
-| War cry | Support | None | 18 seconds, 11 tiles |
-| Embolden | Buff to Strength | Charisma | 4 points, 15 seconds, 7 tiles |
-| Quicken | Buff to Dexterity | Charisma | 4 points, 15 seconds, 7 tiles |
-| Fortify | Buff to Constitution | Wisdom | 4 points, 15 seconds, 7 tiles |
-| Clarity | Buff to Intelligence | Wisdom | 4 points, 15 seconds, 7 tiles |
-| Insight | Buff to Wisdom | Charisma | 4 points, 15 seconds, 7 tiles |
-| Inspire | Buff to Charisma | Wisdom | 4 points, 15 seconds, 7 tiles |
+| Ability | Kind | Stat | Power | Cooldown |
+| --- | --- | --- | --- | --- |
+| Basic strike | Offensive, everyone has it | Strength | 6 | 0.8 s |
+| Jab | Offensive | Dexterity | 9 | 0.8 s |
+| Punch | Offensive | Strength | 15 | 1 s |
+| Shock palm | Offensive | Intelligence | 22 | 1.2 s |
+| Haymaker | Offensive | Strength | 36 | 1.6 s |
+| Guard | Defensive, everyone has it | None | 2 | 1.5 s |
+| Parry | Defensive | None | 2.5 | 1.5 s |
+| Iron guard | Defensive | None | 3 | 1.5 s |
+| Stone skin | Defensive | None | 4 | 1.5 s |
+| First aid | Healing, everyone has it | None | 0 (only gets the downed up) | 1.5 s |
+| Bandage | Healing | Wisdom | 7.5 | 1.5 s |
+| Field medicine | Healing | Wisdom | 12 | 1.5 s |
+| Mending touch | Healing | Charisma | 18 | 1.5 s |
+| Taunt | Support, everyone has it | None | 10 seconds, 7 tiles | 5 s |
+| Goad | Support | None | 14 seconds, 9 tiles | 6 s |
+| War cry | Support | None | 18 seconds, 11 tiles | 7 s |
+| Embolden | Buff to Strength | Charisma | 4 points, 15 seconds, 7 tiles | 5 s |
+| Quicken | Buff to Dexterity | Charisma | 4 points, 15 seconds, 7 tiles | 5 s |
+| Fortify | Buff to Constitution | Wisdom | 4 points, 15 seconds, 7 tiles | 5 s |
+| Clarity | Buff to Intelligence | Wisdom | 4 points, 15 seconds, 7 tiles | 5 s |
+| Insight | Buff to Wisdom | Charisma | 4 points, 15 seconds, 7 tiles | 5 s |
+| Inspire | Buff to Charisma | Wisdom | 4 points, 15 seconds, 7 tiles | 5 s |
 
-Costs are for each attack, each hit blocked and each second of healing or use of support. Those marked * take Focus,
+A villain's strikes have a cooldown of 1 second, and first aid takes 3 uses to get someone up.
+
+Costs are for each attack, each hit blocked and each use of healing or support. Those marked * take Focus,
 and the rest Stamina:
 
 | Ability | Cost | Ability | Cost |
 | --- | --- | --- | --- |
 | Basic strike | 8 | Guard | 4 |
 | Jab | 10 | Parry | 5 |
-| Punch | 16 | Iron guard | 6 |
-| Shock palm * | 24 | Stone skin * | 8 |
-| Haymaker | 32 | First aid | 5 |
-| Bandage * | 8 | Field medicine * | 12 |
-| Mending touch * | 18 | Taunt * | 8 |
+| Punch | 20 | Iron guard | 6 |
+| Shock palm * | 36 | Stone skin * | 8 |
+| Haymaker | 64 | First aid | 8 |
+| Bandage * | 12 | Field medicine * | 18 |
+| Mending touch * | 27 | Taunt * | 8 |
 | Goad * | 12 | War cry * | 18 |
-| Each buff * | 10 | | |
+| Each buff * | 10 |  |  |
 
 The most Stamina is 10 for each point of the average of Strength, Dexterity and Constitution, and
 0.6 for each point comes back a second. The most Focus is 40 for each point of the average of

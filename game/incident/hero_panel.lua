@@ -1,4 +1,5 @@
 local class = require("core.class")
+local CooldownSweep = require("game.incident.cooldown_sweep")
 local look = require("game.config.look")
 local Loadout = require("game.incident.loadout")
 local AbilityText = require("game.people.ability_text")
@@ -225,6 +226,7 @@ function HeroPanel.describeAbility(hero, ability)
 		ability.name,
 		AbilityText.effect(ability),
 		AbilityText.cost(ability),
+		AbilityText.cooldown(ability),
 	}
 	if ability.kind == "defensive" then
 		local chance = math.min(1, hero:getAvoidChance())
@@ -329,6 +331,10 @@ function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY)
 			local font = love.graphics.getFont()
 			local label = HeroPanel.iconLabel(entry.ability.name, fitsWithin(font, bw - LABEL_MARGIN * 2))
 			love.graphics.printf(label, bx, by + (bh - textHeight) / 2, bw, "center")
+			local cooling = hero:getEnergy():getCooldowns():getShare(entry.ability.id)
+			if cooling > 0 then
+				CooldownSweep.draw(entry.bounds, cooling)
+			end
 			if hovered then
 				tooltip, tooltipPanel, tooltipWidth = HeroPanel.describeAbility(hero, entry.ability), layout.bounds, TOOLTIP_WIDTH
 			end

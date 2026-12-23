@@ -122,7 +122,7 @@ starts with.
 | 13 | **Targeting and taunt** (done) | Villains act by a list too and choose whom to attack by more than distance. Everyone has a basic taunt, and there are stronger ones. A character going to treat a friend picks the side away from the attackers. |
 | 14 | **Roles** (done) | Tank, DPS and healer set a character's default list from their stats and abilities. Villain types use them. |
 | 15 | **Buffs** (done) | Abilities that raise a friend's stat for a time, used by the support action, and healers buff those without one. |
-| 16 | **Cooldowns** | Every ability has a cooldown, in place of the time between attacks, and its icon on the hero panel greys out and is uncovered in a circular sweep. |
+| 16 | **Cooldowns** (done) | Every ability has a cooldown, in place of the time between attacks, and its icon on the hero panel greys out and is uncovered in a circular sweep. |
 | 17 | **Villain teams** | Villains are generated with names, stats and abilities much as heroes are, and arrive in teams of 1 to 5. |
 | 18 | **Sight** | Each team sees by shared line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |
 | 19 | **Explore** | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
