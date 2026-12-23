@@ -42,7 +42,7 @@ describe("Roles", function()
 	it("starts a tank taunting and guarding between attacks", function()
 		local tactics = Unit.new(Vec2.new(1, 1), testHeroes.profile(nil, with("iron_guard"))):getTactics()
 
-		assert.are.same({ "revive", "support", "heal", "save", "attack", "block" }, tactics:getActions(true))
+		assert.are.same({ "revive", "support", "heal", "save", "attack", "block", "explore" }, tactics:getActions(true))
 		assert.is_true(tactics:takesTurns())
 	end)
 

@@ -54,7 +54,7 @@ local MODE_TOP = 29
 local MODE_HEIGHT = 14
 --- What an action is called in a hero's panel. One with an ability is followed by its name.
 ---@type table<ActionId, string>
-local DOING = { revive = "Reviving", heal = "Healing", support = "Taunting", block = "Blocking", attack = "Attacking", save = "Saving" }
+local DOING = { revive = "Reviving", heal = "Healing", support = "Taunting", block = "Blocking", attack = "Attacking", save = "Saving", explore = "Exploring" }
 --- The order of the icons, so that those of a kind are together
 ---@type table<AbilityKind, integer>
 local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3, support = 4, buff = 5 }

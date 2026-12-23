@@ -5,6 +5,7 @@
 ---@field attack AbilityId?
 ---@field block AbilityId? Only with a defensive ability
 ---@field heal AbilityId? Only with a healing ability
+---@field explores boolean? Set once there is exploring to turn off. An older save lacks it.
 ---@field support AbilityId? Only with a support ability. In an older save, without `heal`, it is the healing one.
 local UnitSetup = {}
 
@@ -25,6 +26,7 @@ end
 function UnitSetup.of(unit)
 	return {
 		priorities = unit:getTactics():getAll(),
+		explores = true,
 		attack = inUse(unit, "attack"),
 		block = inUse(unit, "block"),
 		heal = inUse(unit, "heal"),
@@ -42,11 +44,15 @@ function UnitSetup.apply(unit, setup)
 		end
 	end
 	if setup.priorities then
-		local usual = unit:getTactics():get("support")
+		local usual, explore = unit:getTactics():get("support"), unit:getTactics():get("explore")
 		unit:getTactics():setAll(setup.priorities)
 		-- An older save, from before there was support to turn off, starts with the usual priority
 		if not setup.heal then
 			unit:getTactics():set("support", usual)
+		end
+		-- Likewise from before there was exploring
+		if not setup.explores then
+			unit:getTactics():set("explore", explore)
 		end
 	end
 end

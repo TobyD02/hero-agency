@@ -109,22 +109,13 @@ local function walkBack(node)
 	return path
 end
 
---- The tiles to step through from start to goal, leaving out the start. Diagonal steps never cut
---- past a blocked tile.
----@param start Vec2 Whole tile coordinates
----@param goal Vec2 Whole tile coordinates
----@param isWalkable fun(x: number, y: number): boolean Must be false outside the grid. Asked once for each tile.
----@return Vec2[]? path Nil if the goal cannot be reached, empty if it is the start
-function Pathfinding.find(start, goal, isWalkable)
-	local startX, startY = start:xy()
-	local goalX, goalY = goal:xy()
-
+--- A test of tiles that asks about each one only once
+---@param isWalkable fun(x: number, y: number): boolean
+---@return fun(x: number, y: number): boolean
+local function remembered(isWalkable)
 	---@type table<number, boolean>
 	local known = {}
-	---@param x number
-	---@param y number
-	---@return boolean
-	local function isOpen(x, y)
+	return function(x, y)
 		local key = y * ROW_KEY + x
 		local answer = known[key]
 		if answer == nil then
@@ -133,11 +124,15 @@ function Pathfinding.find(start, goal, isWalkable)
 		end
 		return answer
 	end
+end
 
-	if not isOpen(goalX, goalY) then
-		return nil
-	end
-
+--- Visits the tiles that can be reached from start, in order of cost plus the least left to go
+---@param start Vec2
+---@param isOpen fun(x: number, y: number): boolean
+---@param left fun(x: number, y: number): number The least possible distance still to go from a tile
+---@param visit fun(node: PathNode): boolean? Says true to stop
+local function search(start, isOpen, left, visit)
+	local startX, startY = start:xy()
 	---@type table<number, PathNode>
 	local nodes = {}
 	local first = { x = startX, y = startY, cost = 0, estimate = 0, closed = false, order = 1, place = 1 }
@@ -146,8 +141,8 @@ function Pathfinding.find(start, goal, isWalkable)
 
 	while #open > 0 do
 		local node = takeBest(open)
-		if node.x == goalX and node.y == goalY then
-			return walkBack(node)
+		if visit(node) then
+			return
 		end
 		node.closed = true
 
@@ -170,15 +165,66 @@ function Pathfinding.find(start, goal, isWalkable)
 
 				if not neighbour.closed and cost < neighbour.cost then
 					neighbour.cost = cost
-					neighbour.estimate = cost + distance(goalX - x, goalY - y)
+					neighbour.estimate = cost + left(x, y)
 					neighbour.previous = node
 					moveUp(open, neighbour)
 				end
 			end
 		end
 	end
+end
 
-	return nil
+--- The tiles to step through from start to goal, leaving out the start. Diagonal steps never cut
+--- past a blocked tile.
+---@param start Vec2 Whole tile coordinates
+---@param goal Vec2 Whole tile coordinates
+---@param isWalkable fun(x: number, y: number): boolean Must be false outside the grid. Asked once for each tile.
+---@return Vec2[]? path Nil if the goal cannot be reached, empty if it is the start
+function Pathfinding.find(start, goal, isWalkable)
+	local goalX, goalY = goal:xy()
+	local isOpen = remembered(isWalkable)
+	if not isOpen(goalX, goalY) then
+		return nil
+	end
+
+	local path
+	search(start, isOpen, function(x, y)
+		return distance(goalX - x, goalY - y)
+	end, function(node)
+		if node.x == goalX and node.y == goalY then
+			path = walkBack(node)
+			return true
+		end
+	end)
+
+	return path
+end
+
+--- The way to whichever tile that will do is the least walk away, counting what is added to some.
+--- It searches outwards once, and no further than could still do better.
+---@param start Vec2 Whole tile coordinates
+---@param isWalkable fun(x: number, y: number): boolean As for find
+---@param extraFor fun(x: number, y: number): number? Nil for a tile that will not do, or else what is added to the walk to it, which is never below 0
+---@return Vec2[]? path As from find. Nil if no tile will do.
+---@return Vec2? goal The tile it leads to
+function Pathfinding.findNearest(start, isWalkable, extraFor)
+	local best, bestScore = nil, math.huge
+
+	search(start, remembered(isWalkable), function()
+		return 0
+	end, function(node)
+		if node.cost >= bestScore then
+			return true
+		end
+		local extra = extraFor(node.x, node.y)
+		if extra and node.cost + extra < bestScore then
+			best, bestScore = node, node.cost + extra
+		end
+	end)
+
+	if best then
+		return walkBack(best), Vec2.new(best.x, best.y)
+	end
 end
 
 return Pathfinding

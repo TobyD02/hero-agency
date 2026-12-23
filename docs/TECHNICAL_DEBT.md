@@ -14,4 +14,5 @@ Known problems in existing code that are not being fixed yet. Features belong in
 - Civilians are not `Person` records like heroes.
 - `game/scenes/hero_scene.lua`: the longest ability lines run under the offer column.
 - `game/incident/hero_panel.lua`: a buffed ability is worded as "(no Focus)" in what a hero is doing.
+- `game/incident/`: downed heroes in a corridor can leave both sides unable to reach each other, with revive repeating forever.
 - `game/incident/navigator.lua`: a unit crowded out from its target searches all it can reach every frame.
