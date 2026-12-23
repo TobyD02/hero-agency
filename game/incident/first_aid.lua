@@ -3,25 +3,24 @@ local config = require("game.config.incident")
 
 --- The first aid a downed unit has had towards getting up
 ---@class FirstAid
----@field _seconds number
+---@field _uses integer
 local FirstAid = class()
 
 ---@return FirstAid
 function FirstAid.new()
-	return setmetatable({ _seconds = 0 }, FirstAid) --[[@as FirstAid]]
+	return setmetatable({ _uses = 0 }, FirstAid) --[[@as FirstAid]]
 end
 
---- Adds to it. Once there has been enough it starts again from nothing.
+--- Adds one use. Once there have been enough it starts again from nothing.
 ---@param self FirstAid
----@param seconds number
 ---@return boolean enough
-function FirstAid:tend(seconds)
-	self._seconds = self._seconds + seconds
-	if self._seconds < config.reviveTime then
+function FirstAid:tend()
+	self._uses = self._uses + 1
+	if self._uses < config.reviveUses then
 		return false
 	end
 
-	self._seconds = 0
+	self._uses = 0
 	return true
 end
 
@@ -29,7 +28,7 @@ end
 ---@param self FirstAid
 ---@return number
 function FirstAid:getProgress()
-	return self._seconds / config.reviveTime
+	return self._uses / config.reviveUses
 end
 
 return FirstAid

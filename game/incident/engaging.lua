@@ -62,7 +62,7 @@ end
 ---@param unit Unit
 ---@return boolean
 local function canBlock(unit)
-	return unit:getEnergy():getUsable("block", 1) ~= nil
+	return unit:getEnergy():getUsable("block") ~= nil
 end
 
 --- To attack, the ordered or taunting enemy, or else whom it picks in sight. To block, an enemy next to the unit.

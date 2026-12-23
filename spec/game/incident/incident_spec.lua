@@ -103,7 +103,7 @@ describe("Incident combat", function()
 
 		local hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
 		local events = incident:takeCombatEvents()
-		assert.are.same({ kind = "hit", by = hero, target = villain, ability = "Punch", amount = 12 }, events[1])
+		assert.are.same({ kind = "hit", by = hero, target = villain, ability = "Punch", amount = 15 }, events[1])
 		assert.are.equal("Basic strike", events[2].ability)
 		assert.are.same({}, incident:takeCombatEvents())
 	end)
@@ -176,7 +176,7 @@ describe("Incident combat", function()
 		run(incident, 1)
 
 		-- Hit once in passing, but not stayed for
-		assert.are.equal(38, near:getHealth())
+		assert.are.equal(35, near:getHealth())
 		assert.is_true(incident:getHeroes()[1]:getPosition():xy() > 5)
 	end)
 
@@ -186,7 +186,7 @@ describe("Incident combat", function()
 
 		incident:update(0.5)
 
-		assert.are.equal(38, incident:getVillains()[1]:getHealth())
+		assert.are.equal(35, incident:getVillains()[1]:getHealth())
 		assert.are.same(Vec2.new(4.5, 1), incident:getHeroes()[1]:getPosition())
 	end)
 
@@ -427,13 +427,18 @@ describe("Incident priorities", function()
 	end
 
 	it("lets a guarding hero avoid hits that would otherwise land", function()
-		assert.are.equal(100, duel({ block = 1 }, 2):getHealth())
-		assert.is_true(duel({ attack = 1 }, 2):getHealth() < 100)
+		assert.are.equal(100, duel({ block = 1 }, 0.9):getHealth())
+		assert.is_true(duel({ attack = 1 }, 0.9):getHealth() < 100)
+	end)
+
+	it("gets no help from a guard that is still cooling down from the last hit", function()
+		assert.are.equal(95, duel({ block = 1 }, 1.4):getHealth())
+		assert.are.equal(95, duel({ block = 1 }, 1.6):getHealth())
 	end)
 
 	it("attacks at full rate and guards in between with block and attack level", function()
-		local hero, villain = duel({ block = 3, attack = 3 }, 2)
-		local _, attacked = duel({ attack = 3 }, 2)
+		local hero, villain = duel({ block = 3, attack = 3 }, 0.9)
+		local _, attacked = duel({ attack = 3 }, 0.9)
 
 		assert.are.equal(100, hero:getHealth())
 		assert.are.equal(attacked:getHealth(), villain:getHealth())
@@ -551,9 +556,10 @@ describe("Incident priorities", function()
 		assert.is_true(friend:getReviveProgress() > 0.5)
 		incident:takeCombatEvents()
 
-		run(incident, 2)
+		run(incident, 1.5)
 
 		assert.are.equal("revive", incident:takeCombatEvents()[1].kind)
+		run(incident, 2)
 		assert.is_true(friend:getHealth() > 1)
 	end)
 
@@ -1013,6 +1019,7 @@ describe("Incident patrols", function()
 
 		-- Draws the villain into the next room, then leaves it nobody to chase
 		hero:getLoadout():choose("guard")
+		hero:getLoadout():choose("basic_strike") -- Too weak to defeat it on the way
 		incident:orderMove(Vec2.new(18, 1))
 		run(incident, 6)
 		assert.are.equal(2, roomOfVillain())

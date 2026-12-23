@@ -16,7 +16,7 @@ describe("Profile", function()
 		local profile = testHeroes.profile()
 
 		assert.are.same({ 100, 5, 0.15 }, { profile.health, profile.speed, profile.avoidChance })
-		assert.are.same({ basic_strike = 6, punch = 12, guard = 2, first_aid = 0, field_medicine = 8 }, strengths(profile))
+		assert.are.same({ basic_strike = 6, punch = 15, guard = 2, first_aid = 0, field_medicine = 12 }, strengths(profile))
 	end)
 
 	it("works each number out from its stat", function()
@@ -25,8 +25,8 @@ describe("Profile", function()
 
 		assert.are.equal(120, profile.health)
 		assert.are.equal(4.8, profile.speed)
-		assert.are.equal(18, strengths(profile).punch)
-		assert.are.equal(4, strengths(profile).field_medicine)
+		assert.are.equal(22.5, strengths(profile).punch)
+		assert.are.equal(6, strengths(profile).field_medicine)
 	end)
 
 	it("takes defence from Dexterity or from toughness, whichever is better", function()

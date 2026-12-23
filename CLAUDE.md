@@ -53,8 +53,8 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 
 ## Now
 
-- Milestone 15, Buffs, is merged and tested; 11 to 14 were unplayed. Next: 16, Cooldowns.
+- Milestone 16, Cooldowns, is in a PR; its numbers are first guesses. 11 to 16 unplayed. Next: 17, Villain teams.
 - Seen: villains split between heroes despite taunt. Since: range, cost, and only tanks start taunting.
 - Offered, unanswered: a taunted villain stops hitting heroes it passes (`game/incident/engaging.lua`).
-- Watch in play: buffs (Focus spent, fewer healers rolled), roles, taunt, healer spots, villain numbers.
+- Watch in play: cooldown lengths, healing in chunks, blocks, buffs, roles, taunt, healer spots, villain numbers.
 - Saved heroes keep their setup, so a new buff is picked by hand. Levelling, team screens, zoom unconfirmed.

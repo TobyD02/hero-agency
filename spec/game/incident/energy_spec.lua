@@ -37,7 +37,7 @@ local function drain(spender, resource)
 end
 
 --- Revives or else heals, as a supporting unit's list does, with everyone next to each other
----@return fun(healer: Unit, friends: Unit[], dt: number): CombatEvent?
+---@return fun(healer: Unit, friends: Unit[]): CombatEvent?
 local function healingAcrossAnyDistance()
 	local navigator = { walkingDistance = function() return 0 end, inReach = function() return true end }
 	local safeSide = { approach = function() return true end }
@@ -46,11 +46,13 @@ local function healingAcrossAnyDistance()
 		Healing.new(navigator --[[@as Navigator]], safeSide --[[@as SafeSide]], false),
 	}
 
-	return function(healer, friends, dt)
+	--- One use, cooled down again by the next
+	return function(healer, friends)
+		healer:getEnergy():cool(10)
 		for _, action in ipairs(actions) do
 			local patient = action:choose(healer, friends, {})
 			if patient then
-				local event = action:perform(healer, patient, friends, {}, dt)
+				local event = action:perform(healer, patient, friends, {})
 				return event
 			end
 		end
@@ -70,10 +72,10 @@ describe("Stamina and Focus", function()
 		local attacker = unit()
 
 		Attack.make(attacker, unit(), hits)
-		assert.are.equal(84, left(attacker, "stamina"))
+		assert.are.equal(80, left(attacker, "stamina"))
 
 		attacker:update(1)
-		assert.are.equal(90, left(attacker, "stamina"))
+		assert.are.equal(86, left(attacker, "stamina"))
 		attacker:update(10)
 		assert.are.equal(100, left(attacker, "stamina"))
 	end)
@@ -84,7 +86,7 @@ describe("Stamina and Focus", function()
 		Attack.make(attacker, unit(), hits)
 		attacker:update(10)
 
-		assert.are.equal(376, left(attacker, "focus"))
+		assert.are.equal(364, left(attacker, "focus"))
 		assert.are.equal(100, left(attacker, "stamina"))
 	end)
 
@@ -94,7 +96,7 @@ describe("Stamina and Focus", function()
 
 		assert.is_nil(Attack.make(attacker, target, hits))
 
-		attacker:update(3)
+		attacker:update(4)
 		assert.are.equal("hit", Attack.make(attacker, target, hits).kind)
 	end)
 
@@ -105,7 +107,7 @@ describe("Stamina and Focus", function()
 		local event = assert(Attack.make(attacker, unit(), hits))
 
 		assert.are.equal("Punch", event.ability)
-		assert.are.equal(84, left(attacker, "stamina"))
+		assert.are.equal(80, left(attacker, "stamina"))
 	end)
 
 	it("is spent by a block, and without it there is no block", function()
@@ -134,16 +136,16 @@ describe("Stamina and Focus", function()
 		local heal, healer, friend = healingAcrossAnyDistance(), unit(), unit()
 		friend:takeDamage(50)
 
-		heal(healer, { friend }, 1)
-		assert.are.same({ 58, 388 }, { friend:getHealth(), left(healer, "focus") })
+		heal(healer, { friend })
+		assert.are.same({ 62, 382 }, { friend:getHealth(), left(healer, "focus") })
 
 		drain(healer, "focus")
-		heal(healer, { friend }, 1)
-		assert.are.equal(58, friend:getHealth())
+		heal(healer, { friend })
+		assert.are.equal(62, friend:getHealth())
 
 		friend:takeDamage(100)
 		for _ = 1, 10 do
-			heal(healer, { friend }, 1)
+			heal(healer, { friend })
 		end
 		assert.is_true(friend:isAlive())
 	end)

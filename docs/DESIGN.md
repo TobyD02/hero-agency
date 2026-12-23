@@ -166,12 +166,13 @@ principles and psychopathy. Which values there are is not settled.
   speciality, though not always, and everyone can still do the basics of every job.
 - A new hero on their own is very limited, and early incidents are small to match, such as a few
   thugs.
-- Later, every ability has a cooldown, the basic ones included, and it takes the place of the fixed
-  time between attacks. A block's starts once it has stopped a hit. Healing changes from a steady
-  amount a second to separate chunks, each followed by the cooldown.
+- Every ability has a cooldown, the basic ones included. Each runs on its own, so changing the one in
+  use does not wait for the last. A block's starts once it has stopped a hit, and until it is over the
+  unit is still on guard but gets no help from it. Healing and first aid come in separate uses, each
+  followed by the cooldown.
 - Abilities cost **Stamina** or **Focus**, so a powerful one can't be used all the time. Nothing is
-  free, the basic abilities included. Attacks and support cost by the use, healing by the second,
-  and a block only when it stops a hit, for less than an attack. Everyone follows the same rules.
+  free, the basic abilities included. Attacks, healing and support cost by the use, and a
+  block only when it stops a hit, for less than an attack. Everyone follows the same rules.
   - **Stamina** is for the physical. It comes back during an incident, and each one starts full. It
     grows with Strength, Dexterity and Constitution.
   - **Focus** is for healing and specialist abilities. None comes back during a mission. It grows
@@ -256,7 +257,8 @@ orders.
 - Revive and heal pick their own target: a downed friend first, or else the most damaged, themselves
   included, in any room entered. A healer only leaves them for someone much worse off, and treats
   them from the side away from enemies.
-- First aid takes 3 seconds to get someone up, and then heals them if the ability does.
+- First aid takes 3 uses to get someone up, which is 3 seconds, and then heals them if the ability
+  does.
 - With nothing to do, a hero with attack off stays near the closest one who has it on.
 - A hero saving civilians by themselves takes the nearest in a room already entered that nobody
   else is saving. Leaving off to do something else loses the save, unless they were ordered to it.
@@ -310,9 +312,10 @@ their abilities as icons.
 
 - The icons are every ability: attacks, then defensive ones, healing and support. The one in use of each
   kind is bright and the others dimmed. Clicking one puts it in use.
+- An ability that is cooling down is greyed out, and its icon is uncovered in a circular sweep.
 - Hovering the portrait shows the name, and health, Stamina and Focus as numbers. The panel itself
   need not show the name.
-- Hovering an ability shows its name, power, what it does, what it costs, and the damage, healing or
+- Hovering an ability shows its name, power, what it does, what it costs, its cooldown, and the damage, healing or
   chance of avoiding a hit it is expected to give that hero.
 
 Built: every hero in the squad has a panel, in a column down the right, selected or not, and

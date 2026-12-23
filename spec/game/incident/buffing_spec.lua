@@ -61,7 +61,7 @@ describe("buffs", function()
 		boosts:apply(friend, ability(unit, "embolden"))
 
 		assert.are.equal(4, friend:getAttributes():getBonus("strength"))
-		assert.are.near(12 * 1.4, friend:getEnergy():getUsable("attack", 1).strength, 1e-9)
+		assert.are.near(15 * 1.4, friend:getEnergy():getUsable("attack").strength, 1e-9)
 	end)
 
 	it("adds up different buffs but not the same one", function()
@@ -97,6 +97,8 @@ describe("buffs", function()
 
 		assert.are.equal(unit, buffing:choose(unit, friends, enemies))
 		buffing:perform(unit, unit)
+		assert.is_nil(buffing:choose(unit, friends, enemies)) -- Cooling down
+		unit:getEnergy():cool(ability(unit, "embolden").cooldown)
 
 		assert.are.equal(friend, buffing:choose(unit, friends, enemies))
 		assert.are.equal(before - ability(unit, "embolden").cost, focus:get())

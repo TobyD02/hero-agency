@@ -214,7 +214,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   avoiding a hit, speed, Stamina recovery and ability strength, but not the most health, Stamina or
   Focus. A unit also has `Vitals` (health, and first aid once down), an
   `Energy` (a `ResourcePool` each for Stamina and Focus: Stamina comes back during an incident and
-  Focus does not), and a `SaveTask` for the civilian it has taken on, ordered or chosen. `UnitSetup`
+  Focus does not; and `Cooldowns`, for the abilities just used), and a `SaveTask` for the civilian it has taken on, ordered or chosen. `UnitSetup`
   reads and applies how the player has set a unit up. Other code and tests go through `Incident`,
   not the parts.
 
@@ -238,7 +238,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   reach, itself first, who lacks it and would gain, while an enemy is near. With nothing to do, a unit with attack off stays near
   a friend, and others patrol if they have a home. Each attack may be avoided, by the same random
   function as patrols use. An ability is paid for in Stamina or Focus: each attack, each hit
-  blocked, each use of support or a buff, and each second of healing that does something. With too little
+  blocked, each use of support or a buff, and each use of healing or first aid. Each of those starts the
+  ability's cooldown, a block's when it stops a hit. With too little
   Focus, the strongest ability of its kind that takes Stamina is used instead. With too little of
   that, an attack, healing or support waits, and a defensive ability gives no bonus. A downed hero
   takes no part until given first aid for long enough. A villain other than the boss has the room it
@@ -247,7 +248,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Controls` holds `PriorityGrid`, a row for each hero, with their role, and a column for each action, opened by a
   button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
   select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing, and their abilities, which a click
-  puts in use. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
+  puts in use and `CooldownSweep` shades while they cool down. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
   and knows which room each tile is in. `Generator` makes those rows at random for each incident: a
   start room, then more rooms from `room_set.lua` (written by hand in `rooms/`, in the format of
   `room.lua`), each added at a free doorway of one already placed, on a grid of cells. The number of

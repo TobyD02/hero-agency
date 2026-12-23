@@ -13,7 +13,7 @@ local GameLog = class()
 --- The most lines kept
 local LINES = 8
 --- A heal that pauses for longer than this starts a new line
-local HEAL_GAP = 1
+local HEAL_GAP = 1.8
 
 ---@return GameLog
 function GameLog.new()

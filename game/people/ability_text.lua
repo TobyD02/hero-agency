@@ -5,7 +5,7 @@ local AbilityText = {}
 AbilityText.resources = { stamina = "Stamina", focus = "Focus" }
 
 ---@type table<string, string> By AbilityKind, but for support and buffs, which are worded apart
-local EFFECTS = { offensive = "Damage", defensive = "Avoid chance x", healing = "Health a second" }
+local EFFECTS = { offensive = "Damage", defensive = "Avoid chance x", healing = "Health restored" }
 
 ---@param ability CharacterAbility
 ---@return string
@@ -24,6 +24,13 @@ end
 ---@return string
 function AbilityText.cost(ability)
 	return string.format("Costs %d %s", ability.cost, AbilityText.resources[ability.resource])
+end
+
+---@param ability CharacterAbility
+---@return string
+function AbilityText.cooldown(ability)
+	local after = ability.kind == "defensive" and " after stopping a hit" or ""
+	return string.format("Cooldown %gs%s", ability.cooldown, after)
 end
 
 return AbilityText
