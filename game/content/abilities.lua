@@ -1,7 +1,7 @@
 --- What people can do beyond walking and saving civilians. An ability is saved by its ID, so an ID
 --- is never reused or renamed.
 
----@alias AbilityId "basic_strike"|"jab"|"punch"|"shock_palm"|"haymaker"|"guard"|"parry"|"iron_guard"|"stone_skin"|"first_aid"|"bandage"|"field_medicine"|"mending_touch"|"taunt"|"goad"|"war_cry"|"embolden"|"quicken"|"fortify"|"clarity"|"insight"|"inspire"|"basic_sneak"|"shadow_walk"|"vanish"
+---@alias AbilityId "basic_strike"|"jab"|"punch"|"shock_palm"|"haymaker"|"guard"|"parry"|"iron_guard"|"stone_skin"|"first_aid"|"bandage"|"field_medicine"|"mending_touch"|"taunt"|"goad"|"war_cry"|"embolden"|"quicken"|"fortify"|"clarity"|"insight"|"inspire"|"shadow_walk"|"vanish"
 --- An offensive ability attacks, a defensive one guards and a healing one gets downed friends up and
 --- may restore health with each use. A support one is used on others for a time: so far a taunt, which makes
 --- enemies go for the user. A buff raises one of a friend's stats for a time, and is used by the
@@ -53,7 +53,6 @@ return {
 	insight = { resource = "focus", name = "Insight", kind = "buff", stat = "charisma", boost = "wisdom", power = 4, duration = 15, range = 7, cost = 10, cooldown = 5 },
 	inspire = { resource = "focus", name = "Inspire", kind = "buff", stat = "wisdom", boost = "charisma", power = 4, duration = 15, range = 7, cost = 10, cooldown = 5 },
 
-	basic_sneak = { resource = "stamina", name = "Sneak", kind = "sneak", power = 4, duration = 20, cost = 10, cooldown = 2 },
 	shadow_walk = { resource = "focus", name = "Shadow walk", kind = "sneak", power = 10, duration = 25, cost = 12, cooldown = 2 },
 	vanish = { resource = "focus", name = "Vanish", kind = "sneak", power = 14, duration = 30, cost = 18, cooldown = 2 },
 }

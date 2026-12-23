@@ -10,7 +10,9 @@
 ---@field kinds AbilityKind[] Each ability of these kinds beyond the basic ones suggests it
 ---@field needs AbilityKind? Not suggested without an ability of this kind beyond the basic ones
 ---@field priorities ActionPriorities What a character in it starts with
+---@field former ActionPriorities? What it started with before, which a saved hero left so gives up
 ---@field buffs integer? With a buff, starts using it, with support on this priority
+---@field formerBuffs integer? What `buffs` was, given up along with `former`
 ---@field cheapAttack boolean? Starts with its cheapest attack in use, not its strongest
 
 ---@type Role[] Where two are suggested as strongly, the first is
@@ -20,8 +22,10 @@ return {
 		label = "DPS",
 		stats = { "strength", "dexterity" },
 		kinds = { "offensive" },
-		priorities = { revive = 1, heal = 2, attack = 3, save = 2, explore = 4 },
-		buffs = 3,
+		priorities = { save = 1, attack = 2, revive = 3, heal = 3, explore = 4 },
+		former = { revive = 1, heal = 2, attack = 3, save = 2 },
+		buffs = 2,
+		formerBuffs = 3,
 	},
 	{
 		id = "tank",
@@ -29,7 +33,8 @@ return {
 		stats = { "constitution" },
 		kinds = { "defensive", "support" },
 		-- Block and attack level, so it guards between attacks
-		priorities = { revive = 1, heal = 2, support = 1, block = 3, attack = 3, save = 2, explore = 4 },
+		priorities = { support = 1, save = 1, block = 2, attack = 2, revive = 3, heal = 3, explore = 4 },
+		former = { revive = 1, heal = 2, block = 3, attack = 3, save = 2 },
 	},
 	{
 		id = "healer",
@@ -48,7 +53,7 @@ return {
 		kinds = { "sneak" },
 		needs = "sneak",
 		-- Fighting comes last, so it carries on exploring past enemies
-		priorities = { revive = 1, heal = 2, sneak = 1, attack = 4, save = 3, explore = 2 },
+		priorities = { revive = 1, heal = 2, attack = 4, save = 3, explore = 2 },
 		buffs = 3,
 	},
 }
