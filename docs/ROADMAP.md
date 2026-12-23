@@ -325,6 +325,15 @@ up rather than down. A rescue keeps its time limit. To look into once generation
 
 Replaced by call difficulty (`CAMPAIGN.md`), in milestone 7.
 
+### A director for incidents
+
+Something that keeps the player involved now that heroes explore and fight by themselves, much of it
+off screen. The camera stays where the player leaves it until this is worked out.
+
+- Ideas: time freezes or slows at critical moments, and the camera zooms in on points of tension.
+- To decide: what counts as a critical moment, how often it may interrupt, and how much of it the
+  player can turn off.
+
 ### Telling sides apart
 
 Heroes, villains and civilians can be told apart at a glance in an incident: green for heroes,
