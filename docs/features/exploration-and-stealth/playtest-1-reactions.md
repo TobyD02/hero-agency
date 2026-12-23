@@ -36,3 +36,14 @@ it, `behaviour.lua`, `turns.lua` (it sees every attack), `content/roles.lua`, `c
 worker has. New balance numbers beyond the 3 seconds.
 
 **Decisions**
+
+- A taunted unit does not flee: a taunt is a compulsion, as it is for one fighting back.
+- There is no separate timer for being out of enemy sight: an attacker is next to them, so 3 seconds
+  unseen can't come before 3 seconds without an attack.
+- "Furthest from the enemies" counts no further than sight range, so nobody crosses the map.
+- "Nowhere better" means no fighting friend to get to and no tile a tile further from the enemies.
+  Once so, they don't flee again until attacked again, which is what stops the turning back and forth.
+- A fighting friend is one attacking, blocking or using support.
+- Fighting back still uses a taunt or buff that is ready, which takes only a moment.
+- The panel says "Fighting back" only when the reaction changes what they do.
+- The reaction is kept in `Tactics`, and who attacked whom in `Effects`, to leave `unit.lua` alone.
