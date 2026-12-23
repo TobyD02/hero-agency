@@ -89,9 +89,9 @@ worth making a product.
 
 ### The plan
 
-In order, with no dates. Each milestone is one PR, with a commit for each step, and leaves the game
-playable. `DESIGN.md` says what is wanted, and `CAMPAIGN.md` how it is built and what numbers it
-starts with.
+In order, with no dates. Each milestone is one PR and leaves the game playable. Several make a
+feature, which is one PR into `main`, planned in `docs/features/`. `DESIGN.md` says what is wanted,
+and `CAMPAIGN.md` how it is built and what numbers it starts with.
 
 **Phase 1, Strategy** (done): the written design.
 
