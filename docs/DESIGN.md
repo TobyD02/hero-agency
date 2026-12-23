@@ -80,6 +80,9 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   button, pan it, and a button or `c` returns to the selected heroes.
 - The wheel, or `-` and `=`, zooms an incident out and back in, in steps that keep the pixel art
   sharp. Zoomed out, the names over the heroes are hidden.
+- A minimap at the top left shows the whole of what has been discovered, what is in sight now
+  brighter, with whoever the map would show and an outline of what the camera shows. A click or a
+  drag on it moves the camera there.
 - People can walk past their own side but not stop on the same tile. An enemy in the only way through
   has to be attacked to get by, whatever the priority.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
@@ -427,8 +430,10 @@ stats and abilities, never their alignment.
 ### Exploring
 
 - Explore is an action in the priority list. A character taking it walks to the nearest floor beside
-  something undiscovered, going only by what has been discovered, and it has nothing to do once there
-  is none they can reach.
+  something undiscovered, going only by what has been discovered.
+- With none left that they can reach, no enemy in sight and a villain still up, they search: to the
+  floor out of sight that was seen longest ago, one place after another. They know that someone is
+  left, not where. With no villain left they have nothing to do.
 - Several exploring make for places apart where there is a choice. Each keeps to the place chosen for
   as long as there is something to uncover there.
 - One with attack off does not explore while an enemy is in sight.

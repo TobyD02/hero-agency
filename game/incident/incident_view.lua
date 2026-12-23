@@ -145,8 +145,8 @@ function IncidentView:_drawLayout()
 		for x = 1, width do
 			local left, top = self._left + (x - 1) * TILE, self._top + (y - 1) * TILE
 
-			if self._incident:isDiscovered(x, y) then
-				local lit = self._incident:isInSight(x, y)
+			if self._incident:getVisibility():isDiscovered(x, y) then
+				local lit = self._incident:getVisibility():isInSight(x, y)
 				local floor = lit and FLOOR_COLOUR or DIM_FLOOR_COLOUR
 				local wall = lit and WALL_COLOUR or DIM_WALL_COLOUR
 				love.graphics.setColor(layout:isWalkable(x, y) and floor or wall)

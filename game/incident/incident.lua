@@ -142,22 +142,11 @@ function Incident:getSelectedCentre()
 	return self._selection:getCentre()
 end
 
---- Whether any hero sees a tile now
+--- What the heroes see and have discovered
 ---@param self Incident
----@param x number Whole, as is y
----@param y number
----@return boolean
-function Incident:isInSight(x, y)
-	return self._visibility:isInSight(x, y)
-end
-
---- Whether any hero has ever seen a tile, so that it stays shown
----@param self Incident
----@param x number Whole, as is y
----@param y number
----@return boolean
-function Incident:isDiscovered(x, y)
-	return self._visibility:isDiscovered(x, y)
+---@return Visibility
+function Incident:getVisibility()
+	return self._visibility
 end
 
 --- Whether the player is shown a unit: a hero, or one a hero sees

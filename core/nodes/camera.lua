@@ -1,5 +1,6 @@
 local class = require("core.class")
 local Node = require("core.nodes.node")
+local Rect = require("core.math.rect")
 local Vec2 = require("core.math.vec2")
 
 --- Shows the world in a window of any size. Its position is the point of the world at the middle of
@@ -103,6 +104,15 @@ function Camera:zoom(steps)
 	-- A smaller window since the last zoom may have left it further out than it can now go
 	local from = math.min(self._stepsOut, furthest)
 	self._stepsOut = math.max(0, math.min(from - steps, furthest))
+end
+
+--- The part of the world the window shows
+---@param self Camera
+---@return Rect
+function Camera:getView()
+	local left, top = self:toWorld(0, 0)
+	local scale = self:getScale()
+	return Rect.new(left, top, self._width / scale, self._height / scale)
 end
 
 --- Where the world's (0, 0) is in the window
