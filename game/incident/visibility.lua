@@ -153,21 +153,6 @@ function Visibility:isShown(unit)
 	return self._isMember[unit] or self:sees(unit)
 end
 
---- Whether one unit can see another. A member of the team sees what any of them does, and anyone
---- else only what is in their own sight.
----@param self Visibility
----@param observer Unit
----@param target Unit
----@return boolean
-function Visibility:canSee(observer, target)
-	if self._isMember[observer] then
-		return self:sees(target)
-	end
-
-	local x, y = tileOf(observer)
-	return self._vision:canSee(x, y, tileOf(target))
-end
-
 --- Whether a unit may plan a way over a tile: the team only over what they have discovered
 ---@param self Visibility
 ---@param unit Unit

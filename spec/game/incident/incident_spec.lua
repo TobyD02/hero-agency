@@ -949,7 +949,7 @@ describe("Incident sight", function()
 		assert.is_nil(unseen:getVillains()[1]:getDoing())
 	end)
 
-	it("gives up an attack order once its target is out of sight", function()
+	it("drops at once an attack order on one the team has never seen", function()
 		local incident = started(ROWS)
 		local hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
 		incident:orderAttack(villain)

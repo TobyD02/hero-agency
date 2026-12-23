@@ -128,6 +128,10 @@ function HeroPanel.describeMode(hero)
 	if not doing then
 		return "Waiting"
 	end
+	local sought = hero:getChase():getSought()
+	if doing == "attack" and sought then
+		return "Looking for " .. sought:getName()
+	end
 
 	local active = hero:getLoadout():getAbility(doing)
 	if not active then

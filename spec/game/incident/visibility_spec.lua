@@ -38,8 +38,6 @@ describe("Visibility", function()
 		local shared = Visibility.new(layout, vision, { member, unitAt(8, 1) })
 
 		assert.is_true(shared:sees(other))
-		assert.is_true(shared:canSee(member, other))
-		assert.is_false(shared:canSee(other, member))
 	end)
 
 	it("keeps what it has seen as its members move on", function()

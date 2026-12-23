@@ -203,24 +203,27 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `incident/`: what is played at a stop. `Incident` holds the rules and draws nothing, so it is
   tested. `Cast` sets up the units, generating the villains, and `Parts` wires up the parts below. `Incident` passes orders
   and questions on to them, and each has one job: `Selection` (the heroes orders go to), `Orders`,
-  `Turns` (gives each unit its moment with the enemies it can see, moves them, and drops any event
+  `Turns` (gives each unit its moment with the enemies its team can see, moves them, has every team look again, and drops any event
   that would give away someone out of sight),
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
   use, with `Effects` holding the `Taunts` and `Boosts` and wearing them off) and `Rescuing` (saving
   civilians), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
-  `Attack` (one hit), `Patrol` (with each team's `PatrolTeam`), `Navigator` (walking distance,
+  `Attack` (one hit), `Pursuit` (walking to where an
+  enemy out of sight was last seen, and saying when to give up), `Sightings` (one for each team: what
+  its members see between them, and where they last saw each enemy), `Patrol` (with each team's `PatrolTeam`), `Navigator` (walking distance,
   steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk`
   (moving along a path), `Occupancy` (who is on or bound for a tile), `Vision` (what can be seen
-  from a tile, worked out once for each), `Visibility` (what the heroes see between them and have
+  from a tile, worked out once for each), `Visibility` (what a team sees between them and has
   discovered), `Picker` (what is under a point), `Objective` (time limit, outcome and events) and `Clock`
   (pause and slow, and a hold that stops time while the grid is open). Each unit has a `Loadout`:
   its abilities, and the one in use for attacking, blocking, healing and support. Its `Tactics`
   holds a priority from 1 to 4, or off, for each action, starting with its `Character`'s, and orders
   the actions it has the means for. Its `Attributes` are its `Character` with any buffs counted: the chance of
   avoiding a hit, speed, Stamina recovery and ability strength, but not the most health, Stamina or
-  Focus. A unit also has `Vitals` (health, and first aid once down), an
+  Focus. A unit also has a `Chase` (whom it is after, its team's `Sightings` and the way it is
+  taking there), `Vitals` (health, and first aid once down), an
   `Energy` (a `ResourcePool` each for Stamina and Focus: Stamina comes back during an incident and
   Focus does not; and `Cooldowns`, for the abilities just used), and a `SaveTask` for the civilian it has taken on, ordered or chosen. `UnitSetup`
   reads and applies how the player has set a unit up. Other code and tests go through `Incident`,
@@ -252,7 +255,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   Focus, the strongest ability of its kind that takes Stamina is used instead. With too little of
   that, an attack, healing or support waits, and a defensive ability gives no bonus. A downed hero
   takes no part until given first aid for long enough. Villains in one room
-  are a team, and the boss is in none. A team patrols its room a leg at a time: with no enemy in
+  are a team, and the boss, on its own, only goes back to its post. A team patrols its room a leg at a time: with no enemy in
   sight each strolls a tile at a time towards its own floor tile near a random spot, and once all
   have arrived or been shut out they rest and pick another. `Incident.new` can be given the random
   function this uses, and the one the villains are generated with.
@@ -268,10 +271,14 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   together in one room, where none can be seen from a hero's starting tile, and never in the start or boss room. Only one room is added to the start room. It keeps the boss place in one of the rooms
   furthest from the start, only in the boss incident, and that room has no villains. `Arrangement`
   joins the placed rooms, opening the doorways that make up the tree and walling up the rest.
-  `Visibility` is worked out again as a hero changes tile: the tiles in sight, and those ever
-  discovered, walls beside seen floor included. A hero sees what any of them does, and a villain only
-  what is in its own sight, within `sightRange` (`config/incident.lua`). A unit goes after any enemy
-  it sees, and to treat a friend within `treatWithin` of walking. Only discovered tiles are drawn, dimmed out of sight, and a villain
+  Each team has a `Visibility`, worked out again as one of them changes tile: the tiles in sight, and
+  those ever discovered, walls beside seen floor included. A team sees what any of its members does,
+  within `sightRange` (`config/incident.lua`), and no other team learns of it. The heroes are one
+  team, and the boss is one by itself. A villain's friends, whom they heal, buff and follow, are their
+  own team. A unit goes after any enemy its team sees, and to treat a friend within `treatWithin` of
+  walking. An attack order, taunt or chase whose object goes out of sight leads to where the team last
+  saw them; arriving there, or finding no way, has the whole team forget, which ends it. The way is
+  searched for once, as the place does not move. Only discovered tiles are drawn, dimmed out of sight, and a villain
   only while seen. Heroes plan paths over discovered tiles alone, and a move order elsewhere is
   refused. An order to where an unseen villain stands is taken, and stops short once they are seen.
   A rescue also has `Civilian`s and a time

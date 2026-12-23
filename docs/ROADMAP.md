@@ -125,7 +125,7 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 16 | **Cooldowns** (done) | Every ability has a cooldown, in place of the time between attacks, and its icon on the hero panel greys out and is uncovered in a circular sweep. |
 | 17 | **Villain teams** (done) | Villains are generated with names, stats and abilities much as heroes are, and arrive in teams of 1 to 5, at about the squad's level. |
 | 18 | **Sight** (done) | Everyone sees by line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |
-| 19 | **Pursuit** | A villain team shares what it sees, and a character goes to where an enemy was last seen before giving up. |
+| 19 | **Pursuit** (done) | A villain team shares what it sees, and a character goes to where an enemy was last seen before giving up. |
 | 20 | **Explore** | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
 | 21 | **Stealth** | Stealth and perception are derived from stats for everyone, sneaking is an ability, and there is a scout role. |
 | 22 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |

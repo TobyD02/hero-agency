@@ -5,16 +5,14 @@ local Log = require("core.log")
 --- Those already taunted are left alone, so it is used again only as taunts wear off.
 ---@class Taunting : Action
 ---@field _navigator Navigator
----@field _visibility Visibility
 ---@field _taunts Taunts
 local Taunting = class()
 
 ---@param navigator Navigator
----@param visibility Visibility
 ---@param taunts Taunts
 ---@return Taunting
-function Taunting.new(navigator, visibility, taunts)
-	local self = { _navigator = navigator, _visibility = visibility, _taunts = taunts }
+function Taunting.new(navigator, taunts)
+	local self = { _navigator = navigator, _taunts = taunts }
 	return setmetatable(self, Taunting) --[[@as Taunting]]
 end
 
@@ -35,7 +33,7 @@ function Taunting:choose(unit, _friends, enemies)
 	for _, enemy in ipairs(enemies) do
 		local open = enemy:isAlive()
 			and not self._taunts:getTaunter(enemy)
-			and self._visibility:canSee(enemy, unit)
+			and enemy:getChase():sees(unit)
 		if open and self._navigator:walkingDistance(unit, enemy, ability.range) then
 			table.insert(found, enemy)
 		end

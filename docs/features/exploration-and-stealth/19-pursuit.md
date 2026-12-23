@@ -23,3 +23,13 @@
 **Out of scope:** warning other teams, noise, searching around the last place, explore, stealth.
 
 **Decisions**
+
+- With attack on, another enemy in sight comes before an ordered or taunting one's last seen place.
+  The order is kept. With attack off, only the ordered one is followed.
+- A chaser has arrived on the tile itself, or beside it with someone else on it.
+- What is forgotten is forgotten by the whole team, so one arriving ends everyone's chase of them.
+- A move, attack or save order, a priority change or being downed ends a unit's own chase. An enemy
+  hit in passing under a move order is not followed afterwards.
+- The boss does not patrol, but goes back to where it started once it gives up.
+- Villains heal, buff and follow only their own team.
+- A hero's panel reads "Looking for <name>" in place of "Attacking: <ability>".

@@ -62,16 +62,19 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Real time, with the ability to pause and slow time.
 - Each incident's layout is random: 3 to 6 rooms in a branching tree, with the heroes at one end
   and any boss in the room furthest from them.
-- Villains patrol their own room until they see a hero, and go back to it once they lose sight.
-  A boss stays put.
+- Villains patrol their own room until their team sees a hero, and go back to it once they give up
+  the chase. A boss stays put until it sees one, and then goes back to where it was.
 - Everyone sees about 10 tiles all round, and walls block it. The heroes share what they see. Tiles
   any of them has seen stay shown, dimmed while out of sight, and the rest are not drawn. A villain
   is shown only while a hero sees them, and a civilian from when first seen.
-- Villains act from the start, seen or not, and each goes only after heroes it sees itself. No
-  villain can see where the heroes start.
+- Villains act from the start, seen or not, and go only after heroes their team sees. No villain can
+  see where the heroes start.
 - Heroes act by themselves only on what they have discovered, and go after enemies in sight however
   far the walk. Friends can always be found. Exploring is up to the player.
-- An enemy who goes out of sight is given up on at once, ordered and taunting ones included.
+- A character after an enemy who goes out of their team's sight goes to where the team last saw
+  them, and gives up on finding nobody there, or no way there. An attack order or taunt is then over.
+  An enemy in sight comes first (with attack on), seeing the lost one again resumes the chase, and a
+  move or another order ends it.
 - A move order is only to a discovered tile, and the way there only over discovered tiles.
 - A layout may be bigger than the window. The arrow keys, or dragging with the middle or right
   button, pan it, and a button or `c` returns to the selected heroes.
@@ -260,7 +263,7 @@ orders.
 - Units can attack, heal and block on the move, but not while saving a civilian. A move order does
   not stop them: they act on whoever they pass.
 - Revive and heal pick their own target: a downed friend first, or else the most damaged, themselves
-  included, in sight or not. A healer only leaves them for someone much worse off, and treats
+  included, in sight or not. A villain sees only to their own team. A healer only leaves them for someone much worse off, and treats
   them from the side away from enemies.
 - First aid takes 3 uses to get someone up, which is 3 seconds, and then heals them if the ability
   does.
@@ -366,8 +369,7 @@ heroes are near, which would reward a stealthy approach.
 Sending someone ahead to look, ideally without being seen, becomes a job of its own. Everyone follows
 the same rules here, whichever side they are on: how someone sees, hides and notices comes from their
 stats and abilities, never their alignment. Milestones 17 to 21 of `ROADMAP.md`; until one is done, the
-sections above say how the game is. Villains and teams (17) and Sight (18) are built: what a team
-shares, and going to where someone was last seen, are Pursuit (19).
+sections above say how the game is. Villains and teams (17), Sight (18) and Pursuit (19) are built.
 
 ### Villains and teams
 
