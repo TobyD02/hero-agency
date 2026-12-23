@@ -27,3 +27,12 @@
 once rather than finding a path to each candidate, and not every frame.
 
 **Decisions**
+
+- A place to uncover is discovered floor with an undiscovered tile on one of its four sides.
+- Spreading out: each tile closer than 10 (`exploreSpacing`) to a friend's goal counts as one more to walk.
+- A place is kept until nothing is left to uncover beside it, even if a nearer one turns up.
+- A hero with attack off does not explore with an enemy in sight, so follows a friend instead. This
+  also covers one waiting for Stamina or a cooldown, as one with attack on goes for the enemy anyway.
+- A hero with attack off and no enemy in sight explores alone, ahead of following a friend.
+- A move order done, a hero with explore on goes on exploring from there.
+- A save from before has explore turned on as each hero is next set up, marked by `explores`.

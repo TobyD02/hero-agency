@@ -22,5 +22,5 @@ sight, and characters can explore and sneak. The rules are in `DESIGN.md`, Explo
 | 17 | [Villain teams](17-villain-teams.md) | Done |
 | 18 | [Sight](18-sight.md) | Done |
 | 19 | [Pursuit](19-pursuit.md) | Done |
-| 20 | [Explore](20-explore.md) | |
+| 20 | [Explore](20-explore.md) | Done |
 | 21 | [Stealth](21-stealth.md) | |

@@ -75,7 +75,8 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
 - `math/`: `Vec2`, `Rect`, `Polygon` (whether a point is inside, and a bounding box),
   `LineOfSight` (whether the straight line between two tiles of a grid is clear, the same both ways),
   and
-  `Pathfinding` (A* on a square grid, eight directions, no cutting past a blocked tile).
+  `Pathfinding` (A* on a square grid, eight directions, no cutting past a blocked tile, to a tile or
+  to the nearest of those that will do).
 - `time/`: `SimClock` counts game minutes at a speed of 0 (paused) or a multiple of a base rate,
   and starts paused. `Schedule` is a queue of events, each with a time, a kind (a name) and plain
   data, earliest first and in the order added for the same time. It works on a data table it is
@@ -208,8 +209,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
-  use, with `Effects` holding the `Taunts` and `Boosts` and wearing them off) and `Rescuing` (saving
-  civilians), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
+  use, with `Effects` holding the `Taunts` and `Boosts` and wearing them off), `Rescuing` (saving
+  civilians) and `Exploring` (walking to where something is left to discover, apart from where friends
+  are going), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Pursuit` (walking to where an
   enemy out of sight was last seen, and saying when to give up), `Sightings` (one for each team: what
   its members see between them, and where they last saw each enemy), `Patrol` (with each team's `PatrolTeam`), `Navigator` (walking distance,
@@ -281,6 +283,11 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   searched for once, as the place does not move. Only discovered tiles are drawn, dimmed out of sight, and a villain
   only while seen. Heroes plan paths over discovered tiles alone, and a move order elsewhere is
   refused. An order to where an unseen villain stands is taken, and stops short once they are seen.
+  Explore goes to the nearest discovered floor with an undiscovered tile on one of its four sides
+  (`Visibility:bordersUnknown`), found by one search outwards (`Pathfinding.findNearest`), with each
+  tile closer than `exploreSpacing` to where a friend is exploring counted as more walking. The place
+  and route are kept while it still borders something unknown and the unit is where the route left it;
+  finding nothing is kept until something new is seen.
   A rescue also has `Civilian`s and a time
   limit, the rooms' times added together: a save order sends a hero to stand next to one until the
   save is done, and it ends when everyone is saved or time runs out, won if enough were. The boss

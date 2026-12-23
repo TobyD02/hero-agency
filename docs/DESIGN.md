@@ -70,7 +70,7 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Villains act from the start, seen or not, and go only after heroes their team sees. No villain can
   see where the heroes start.
 - Heroes act by themselves only on what they have discovered, and go after enemies in sight however
-  far the walk. Friends can always be found. Exploring is up to the player.
+  far the walk. Friends can always be found. Heroes explore by themselves unless that is turned off.
 - A character after an enemy who goes out of their team's sight goes to where the team last saw
   them, and gives up on finding nobody there, or no way there. An attack order or taunt is then over.
   An enemy in sight comes first (with attack on), seeing the lost one again resumes the chase, and a
@@ -221,7 +221,7 @@ action.
 
 - Each action is off, or has a priority from 1 (highest) to 4 (lowest). A character does the highest
   priority action that has something to do, so "heal" is passed over while nobody is hurt.
-- The actions are revive, heal, support, block, attack and save civilians.
+- The actions are revive, heal, support, block, attack, save civilians and explore.
 - Of two actions with the same number, the one further left goes first, as in RimWorld. Block and
   attack are the exception: with the same number, the character attacks whenever ready to and guards
   while waiting to.
@@ -267,7 +267,8 @@ orders.
   them from the side away from enemies.
 - First aid takes 3 uses to get someone up, which is 3 seconds, and then heals them if the ability
   does.
-- With nothing to do, a hero with attack off stays near the closest one who has it on.
+- With nothing to do, a hero with attack off stays near the closest one who has it on. Exploring is
+  something to do, but they don't while an enemy is in sight.
 - A hero saving civilians by themselves takes the nearest already seen that nobody
   else is saving. Leaving off to do something else loses the save, unless they were ordered to it.
 
@@ -369,7 +370,8 @@ heroes are near, which would reward a stealthy approach.
 Sending someone ahead to look, ideally without being seen, becomes a job of its own. Everyone follows
 the same rules here, whichever side they are on: how someone sees, hides and notices comes from their
 stats and abilities, never their alignment. Milestones 17 to 21 of `ROADMAP.md`; until one is done, the
-sections above say how the game is. Villains and teams (17), Sight (18) and Pursuit (19) are built.
+sections above say how the game is. Villains and teams (17), Sight (18), Pursuit (19)
+and Explore (20) are built.
 
 ### Villains and teams
 
@@ -397,8 +399,12 @@ sections above say how the game is. Villains and teams (17), Sight (18) and Purs
 
 ### Exploring
 
-- Explore is an action in the priority list. A character taking it goes to uncover undiscovered
-  tiles, and it has nothing to do once there are none they can reach.
+- Explore is an action in the priority list. A character taking it walks to the nearest floor beside
+  something undiscovered, going only by what has been discovered, and it has nothing to do once there
+  is none they can reach.
+- Several exploring make for places apart where there is a choice. Each keeps to the place chosen for
+  as long as there is something to uncover there.
+- One with attack off does not explore while an enemy is in sight.
 - Every hero starts with it on, at the lowest priority, so they explore with nothing else to do. With
   it off, exploring is up to the player. Villains keep to their rooms, so it is not open to them.
 
