@@ -334,6 +334,14 @@ yellow for civilians and red for villains.
 
 - To decide: how it is shown, such as an outline or tint by a shader.
 
+### UI and approachability
+
+The game is easier to get around and to pick up, while the gameplay keeps its depth: the aim is to
+present the choices more clearly, not to remove any.
+
+- To decide: which screens and controls get in the way, from playtesting, and how this relates to
+  the tutorial in Phase 7.
+
 ### Visual upgrades
 
 The game looks more exciting.
