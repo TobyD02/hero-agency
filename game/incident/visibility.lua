@@ -10,7 +10,11 @@ local class = require("core.class")
 ---@field _inSight table<integer, boolean> Tiles seen now, by index, walls beside seen floor included
 ---@field _discovered table<integer, boolean> Those that have ever been
 ---@field _from integer[] The tiles it was last worked out from, by index
+---@field _revision integer Goes up each time it is worked out again
 local Visibility = class()
+
+--- To the tiles that share a side with one, which are always seen from it
+local BESIDE = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }
 
 ---@param layout Layout
 ---@param vision Vision
@@ -30,6 +34,7 @@ function Visibility.new(layout, vision, members)
 		_inSight = {},
 		_discovered = {},
 		_from = {},
+		_revision = 0,
 	}, Visibility)
 	self:update()
 	return self --[[@as Visibility]]
@@ -88,6 +93,7 @@ function Visibility:update()
 		return
 	end
 	self._inSight = {}
+	self._revision = self._revision + 1
 
 	for _, from in ipairs(self._from) do
 		local view = self._vision:from(self._vision:tileAt(from))
@@ -127,6 +133,37 @@ end
 ---@return boolean
 function Visibility:isDiscovered(x, y)
 	return self:_has(self._discovered, x, y)
+end
+
+--- Whether there is anything undiscovered right beside a tile, so that standing on it would uncover
+--- it. Every wall beside discovered floor is discovered, so this tells nothing that is not shown.
+---@param self Visibility
+---@param x number Whole, as is y, of a discovered floor tile
+---@param y number
+---@return boolean
+function Visibility:bordersUnknown(x, y)
+	for _, step in ipairs(BESIDE) do
+		local otherX, otherY = x + step[1], y + step[2]
+		if not self._layout:isOutside(otherX, otherY) and not self:isDiscovered(otherX, otherY) then
+			return true
+		end
+	end
+
+	return false
+end
+
+--- Changes whenever what is seen or discovered may have
+---@param self Visibility
+---@return integer
+function Visibility:getRevision()
+	return self._revision
+end
+
+---@param self Visibility
+---@param unit Unit
+---@return boolean
+function Visibility:isMember(unit)
+	return self._isMember[unit] == true
 end
 
 --- Whether the team sees someone now

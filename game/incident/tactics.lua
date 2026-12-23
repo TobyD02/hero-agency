@@ -51,12 +51,16 @@ function Tactics:setAll(priorities)
 	end
 end
 
---- Whether it has the means. Anyone can save civilians.
+--- What takes no ability
+---@type table<ActionId, boolean>
+local UNAIDED = { save = true, explore = true }
+
+--- Whether it has the means. Anyone can save civilians and explore.
 ---@param self Tactics
 ---@param action ActionId
 ---@return boolean
 function Tactics:isOpen(action)
-	return action == "save" or self._loadout:getAbility(action) ~= nil
+	return UNAIDED[action] or self._loadout:getAbility(action) ~= nil
 end
 
 --- Whether an action is on and open to it

@@ -20,7 +20,7 @@ return {
 		label = "DPS",
 		stats = { "strength", "dexterity" },
 		kinds = { "offensive" },
-		priorities = { revive = 1, heal = 2, attack = 3, save = 2 },
+		priorities = { revive = 1, heal = 2, attack = 3, save = 2, explore = 4 },
 		buffs = 3,
 	},
 	{
@@ -29,7 +29,7 @@ return {
 		stats = { "constitution" },
 		kinds = { "defensive", "support" },
 		-- Block and attack level, so it guards between attacks
-		priorities = { revive = 1, heal = 2, support = 1, block = 3, attack = 3, save = 2 },
+		priorities = { revive = 1, heal = 2, support = 1, block = 3, attack = 3, save = 2, explore = 4 },
 	},
 	{
 		id = "healer",
@@ -37,7 +37,7 @@ return {
 		stats = { "wisdom", "charisma" },
 		kinds = { "healing", "buff" },
 		needs = "healing",
-		priorities = { revive = 1, heal = 2, attack = 4, save = 3 },
+		priorities = { revive = 1, heal = 2, attack = 4, save = 3, explore = 4 },
 		buffs = 3,
 		cheapAttack = true,
 	},

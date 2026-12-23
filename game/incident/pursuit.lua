@@ -90,20 +90,14 @@ function Pursuit:go(unit, target)
 	local from = unit:getNextTile()
 	local route = chase:getRoute(from, spot) or self._navigator:routeTo(unit, spot) or {}
 
-	local passed = {}
-	for index, tile in ipairs(route) do
-		local enemy = self._occupancy:enemyOn(tile, unit)
-		if enemy then
-			chase:keepRoute(route, from, spot)
-			return enemy
-		end
-
-		passed[index] = tile
-		if self._occupancy:isFree(tile, unit) then
-			unit:follow(passed)
-			chase:keepRoute({ unpack(route, index + 1) }, tile, spot)
-			return
-		end
+	local stop, rest, blocker = self._navigator:followRoute(unit, route)
+	if blocker then
+		chase:keepRoute(route, from, spot)
+		return blocker
+	end
+	if stop then
+		chase:keepRoute(rest --[[@as Vec2[] ]], stop, spot)
+		return
 	end
 
 	chase:forget(target)

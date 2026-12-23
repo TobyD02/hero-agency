@@ -343,10 +343,16 @@ describe("Incident set up", function()
 
 		local after = Incident.new(layout, squad, "combat", nil, testHeroes.noLuck):getHeroes()
 
-		local changed = { revive = 1, heal = 2, block = 4, save = 2 }
-		assert.are.same({ priorities = changed, attack = "basic_strike", block = "guard", heal = "first_aid" }, UnitSetup.of(after[1]))
-		local usual = { revive = 1, heal = 2, attack = 3, save = 2 }
-		assert.are.same({ priorities = usual, attack = "punch", block = "guard", heal = "field_medicine" }, UnitSetup.of(after[2]))
+		local changed = { revive = 1, heal = 2, block = 4, save = 2, explore = 4 }
+		assert.are.same(
+			{ priorities = changed, explores = true, attack = "basic_strike", block = "guard", heal = "first_aid" },
+			UnitSetup.of(after[1])
+		)
+		local usual = { revive = 1, heal = 2, attack = 3, save = 2, explore = 4 }
+		assert.are.same(
+			{ priorities = usual, explores = true, attack = "punch", block = "guard", heal = "field_medicine" },
+			UnitSetup.of(after[2])
+		)
 	end)
 
 	it("keeps the chosen attack of a hero saved before there were priorities for each action", function()
@@ -355,7 +361,7 @@ describe("Incident set up", function()
 		UnitSetup.apply(hero, { priority = "support", fight = "guard", attack = "basic_strike" })
 
 		assert.are.equal("basic_strike", UnitSetup.of(hero).attack)
-		assert.are.same({ attack = 3 }, UnitSetup.of(hero).priorities)
+		assert.are.same({ attack = 3, explore = 4 }, UnitSetup.of(hero).priorities)
 	end)
 end)
 

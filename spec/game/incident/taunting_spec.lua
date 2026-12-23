@@ -98,7 +98,7 @@ describe("Taunting", function()
 
 		UnitSetup.apply(hero, { priorities = { attack = 1 }, attack = "basic_strike", support = "first_aid" })
 
-		assert.are.same({ attack = 1, support = 1 }, hero:getTactics():getAll())
+		assert.are.same({ attack = 1, support = 1, explore = 4 }, hero:getTactics():getAll())
 	end)
 
 	it("stays off for a hero who turned it off", function()

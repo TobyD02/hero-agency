@@ -1,5 +1,5 @@
 --- Something a character can be doing, if it has the means and there is something to do it to
----@alias ActionId "revive"|"heal"|"support"|"block"|"attack"|"save"
+---@alias ActionId "revive"|"heal"|"support"|"block"|"attack"|"save"|"explore"
 
 --- How a character has been set to act: each action's priority, from 1 (highest) to 4. One left
 --- out is off.
@@ -19,6 +19,7 @@ return {
 		{ id = "block", label = "Block" },
 		{ id = "attack", label = "Attack" },
 		{ id = "save", label = "Save" },
+		{ id = "explore", label = "Explore" },
 	},
 	highest = 1,
 	lowest = 4,

@@ -3,6 +3,7 @@ local Buffing = require("game.incident.buffing")
 local Clock = require("game.incident.clock")
 local Effects = require("game.incident.effects")
 local Engaging = require("game.incident.engaging")
+local Exploring = require("game.incident.exploring")
 local Healing = require("game.incident.healing")
 local Navigator = require("game.incident.navigator")
 local Objective = require("game.incident.objective")
@@ -91,6 +92,7 @@ function Parts.new(layout, cast, timeLimit, random)
 		block = Engaging.new(navigator, randomly, taunts, targeting, pursuit, false),
 		attack = Engaging.new(navigator, randomly, taunts, targeting, pursuit, true),
 		save = Rescuing.new(civilians, navigator, visibility),
+		explore = Exploring.new(navigator, visibility),
 	}
 
 	local behaviour = Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, randomly)

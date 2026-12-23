@@ -96,9 +96,50 @@ end
 ---@param tile Vec2
 ---@return Vec2[]? path
 function Navigator:routeTo(unit, tile)
-	return Pathfinding.find(unit:getNextTile(), tile, function(x, y)
+	return Pathfinding.find(unit:getNextTile(), tile, self:_routeFloor(unit))
+end
+
+--- The way, as routeTo gives, to whichever tile that will do is the least walk away
+---@param self Navigator
+---@param unit Unit
+---@param extraFor fun(x: number, y: number): number? Nil for a tile that will not do, or else what is added to the walk to it
+---@return Vec2[]? route
+---@return Vec2? goal
+function Navigator:routeToNearest(unit, extraFor)
+	return Pathfinding.findNearest(unit:getNextTile(), self:_routeFloor(unit), extraFor)
+end
+
+--- The floor a route may cross, units on it or not
+---@param self Navigator
+---@param unit Unit
+---@return fun(x: number, y: number): boolean
+function Navigator:_routeFloor(unit)
+	return function(x, y)
 		return self:_isKnownFloor(unit, x, y) and not self._occupancy:hasCivilianOn(Vec2.new(x, y))
-	end)
+	end
+end
+
+--- Sets off along a route, past any on the unit's own side, to the first tile it can stop on
+---@param self Navigator
+---@param unit Unit With no step under way
+---@param route Vec2[]
+---@return Vec2? stop The tile it set off for, if it did
+---@return Vec2[]? rest The route on from there
+---@return Unit? blocker An enemy that is in the way
+function Navigator:followRoute(unit, route)
+	local passed = {}
+	for index, tile in ipairs(route) do
+		local enemy = self._occupancy:enemyOn(tile, unit)
+		if enemy then
+			return nil, nil, enemy
+		end
+
+		passed[index] = tile
+		if self._occupancy:isFree(tile, unit) then
+			unit:follow(passed)
+			return tile, { unpack(route, index + 1) }
+		end
+	end
 end
 
 --- The ways to each free tile a unit could stand on to get at the target, going round other units
