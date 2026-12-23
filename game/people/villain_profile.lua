@@ -3,7 +3,7 @@ local peopleConfig = require("game.config.people")
 local Profile = require("game.people.profile")
 
 --- What an incident needs to play a villain: a profile as anyone's, with a villain's ways. They are
---- slower, see less far, pick easy prey, and neither save civilians nor get each other up, which
+--- slower, go less far to treat a friend, pick easy prey, and neither save civilians nor get each other up, which
 --- would have one defeated twice.
 local VillainProfile = {}
 
@@ -30,7 +30,7 @@ function VillainProfile.derive(person, role, isBoss)
 	profile.speed = baseSpeed + person.stats.dexterity * peopleConfig.speedPerDexterity
 	profile.stamina = profile.stamina * config.staminaScale
 	profile.staminaRecovery = profile.staminaRecovery * config.staminaScale
-	profile.seek = config.seek
+	profile.treatWithin = config.treatWithin
 	profile.prey = config.prey
 	profile.priorities.revive, profile.priorities.save = nil, nil
 	if isBoss then

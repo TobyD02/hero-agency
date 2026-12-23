@@ -20,7 +20,7 @@
 ---@field staminaRecovery number Stamina that comes back each second
 ---@field focus number The most Focus it can hold
 ---@field speed number Tiles per second
----@field seek number How far it goes after someone to fight or support, in tiles of walking
+---@field treatWithin number How far it goes to treat a friend, in tiles of walking
 ---@field avoidChance number Chance, from 0 to 1, that a hit on it misses
 ---@field abilities CharacterAbility[]
 ---@field priorities ActionPriorities What it does, until the player says otherwise
@@ -39,13 +39,13 @@
 --- The rest of what a hero can do comes from their stats (`game/people/profile.lua`), and villains
 --- are set apart in `villains.lua`
 ---@class HeroBasics
----@field seek number
+---@field treatWithin number
 
 ---@class Characters
 ---@field hero HeroBasics
 
 ---@type Characters
 return {
-	-- Heroes go to anyone they know of, however far
-	hero = { seek = math.huge },
+	-- Heroes go to a friend however far
+	hero = { treatWithin = math.huge },
 }

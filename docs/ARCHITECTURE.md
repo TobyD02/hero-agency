@@ -270,8 +270,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   joins the placed rooms, opening the doorways that make up the tree and walling up the rest.
   `Visibility` is worked out again as a hero changes tile: the tiles in sight, and those ever
   discovered, walls beside seen floor included. A hero sees what any of them does, and a villain only
-  what is in its own sight, within `sightRange` (`config/incident.lua`). How far a unit walks to
-  someone (`seek`) is separate. Only discovered tiles are drawn, dimmed out of sight, and a villain
+  what is in its own sight, within `sightRange` (`config/incident.lua`). A unit goes after any enemy
+  it sees, and to treat a friend within `treatWithin` of walking. Only discovered tiles are drawn, dimmed out of sight, and a villain
   only while seen. Heroes plan paths over discovered tiles alone, and a move order elsewhere is
   refused. An order to where an unseen villain stands is taken, and stops short once they are seen.
   A rescue also has `Civilian`s and a time

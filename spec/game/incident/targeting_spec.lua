@@ -51,10 +51,10 @@ describe("Targeting", function()
 		assert.are.equal(near, targeting:choose(hero, { far, near }))
 	end)
 
-	it("leaves one who is too long a walk away", function()
+	it("goes after anyone it is told it sees, however far the walk", function()
 		villain = Unit.new(Vec2.new(1, 1), testHeroes.villain("dps"))
-		far:takeDamage(far:getMaxHealth() * 0.9)
+		far = Unit.new(Vec2.new(11, 1), testHeroes.profile())
 
-		assert.is_nil(targeting:choose(villain, { far }))
+		assert.are.equal(far, targeting:choose(villain, { far }))
 	end)
 end)

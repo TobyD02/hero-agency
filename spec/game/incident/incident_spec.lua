@@ -1031,10 +1031,11 @@ describe("Incident patrols", function()
 		-- Draws the villain into the next room, then leaves it nobody to chase
 		hero:getLoadout():choose("guard")
 		hero:getLoadout():choose("basic_strike") -- Too weak to defeat it on the way
-		incident:orderMove(Vec2.new(11, 1))
-		run(incident, 3)
-		incident:orderMove(Vec2.new(18, 1))
-		run(incident, 3)
+		-- Well below it, as it comes for the hero on sight and would be met head on
+		for _, tile in ipairs({ Vec2.new(7, 8), Vec2.new(14, 10), Vec2.new(20, 10) }) do
+			assert.is_true(incident:orderMove(tile))
+			run(incident, 2)
+		end
 		assert.are.equal(2, roomOfVillain())
 
 		hero:takeDamage(hero:getMaxHealth())

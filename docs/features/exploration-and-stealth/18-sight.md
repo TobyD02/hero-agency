@@ -34,8 +34,8 @@ have its own sight (19) and a seen person can go unnoticed (21), without buildin
 
 **Decisions**
 
-- How far a villain walks to a target stays at 7 tiles (`seek`, renamed from `sight`), less than the
-  10 it sees, so one may watch a hero further off than that without coming.
+- A villain goes after any hero it sees, however far the walk. It still goes only 7 tiles to treat a
+  friend (`treatWithin`).
 - A sight line through the point where four tiles meet passes one wall corner, but not two.
 - Tiles a sight line crosses are discovered too, so that there is a way to all that has been seen.
 - A move order to where an unseen villain stands is taken, and stops a tile short once they are seen.

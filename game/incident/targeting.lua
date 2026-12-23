@@ -39,7 +39,7 @@ function Targeting:_appeal(unit, enemy)
 	return appeal
 end
 
---- The most appealing enemy for the walk, of those given, if any is near enough
+--- The most appealing enemy for the walk, of those given, however far that is
 ---@param self Targeting
 ---@param unit Unit
 ---@param enemies Unit[] Those it can see
@@ -50,8 +50,8 @@ function Targeting:choose(unit, enemies)
 	for _, enemy in ipairs(enemies) do
 		if enemy:isAlive() then
 			local appeal = self:_appeal(unit, enemy)
-			-- No further than it will go, or than would still beat the best so far
-			local limit = math.min(unit:getAttributes():getCharacter().seek, bestScore + appeal)
+			-- No further than would still beat the best so far
+			local limit = bestScore + appeal
 			local length = limit > 0 and self._navigator:walkingDistance(unit, enemy, limit)
 			if length and length - appeal < bestScore then
 				best, bestScore = enemy, length - appeal
