@@ -37,6 +37,17 @@ describe("Pathfinding", function()
 		assert.is_nil(Pathfinding.find(Vec2.new(1, 1), Vec2.new(2, 1), isWalkable))
 	end)
 
+	it("asks about each tile no more than once", function()
+		local isWalkable = walkable({ ".....", ".###.", "....." })
+		local asked = {}
+		Pathfinding.find(Vec2.new(1, 1), Vec2.new(5, 3), function(x, y)
+			local key = x .. "," .. y
+			assert.is_nil(asked[key])
+			asked[key] = true
+			return isWalkable(x, y)
+		end)
+	end)
+
 	it("returns an empty path when already there", function()
 		assert.are.same({}, Pathfinding.find(Vec2.new(1, 1), Vec2.new(1, 1), walkable({ "." })))
 	end)
