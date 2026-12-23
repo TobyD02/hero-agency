@@ -221,6 +221,13 @@ local function addDebugOverlay()
 		performance:draw(gui)
 	end)
 
+	local campaignWindow = require("game.debug.campaign_window").new(function()
+		return campaign
+	end, saveCampaign)
+	overlay:addWindow("Campaign", function(gui)
+		campaignWindow:draw(gui)
+	end)
+
 	-- Events only the GUI uses
 	---@param key string
 	---@param scancode string

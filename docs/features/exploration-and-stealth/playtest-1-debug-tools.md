@@ -25,3 +25,9 @@
 which another worker has.
 
 **Decisions**
+
+- "Recover everyone" includes those for hire, so a hero dismissed while hurt is rehired fit.
+- "Add a free hero" makes a new level 1 person, rather than taking one from those for hire. Their wage is paid as usual.
+- Money can only be added.
+- The team and team-picking screens show a change when next opened; the agency screen shows it at once.
+- Raising Hope on the game over screen is saved, but "new campaign" there still replaces it: restart the game to carry on.

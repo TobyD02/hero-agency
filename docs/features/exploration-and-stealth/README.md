@@ -25,4 +25,4 @@ sight, and characters can explore and sneak. The rules are in `DESIGN.md`, Explo
 | 20 | [Explore](20-explore.md) | Done |
 | 21 | [Stealth](21-stealth.md) | Done |
 | Playtest 1 | [Sneaking and defaults](playtest-1-sneaking-and-defaults.md) | Done |
-| Playtest 1 | [Debug tools](playtest-1-debug-tools.md) | |
+| Playtest 1 | [Debug tools](playtest-1-debug-tools.md) | Done |

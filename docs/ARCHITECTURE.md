@@ -143,6 +143,10 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   agency's clock and calls (see `agency/`), so quitting mid-clock carries on from the same time. An
   older save version is not played: a new campaign starts. With no Hope left the campaign is over,
   and `GameOverScene` offers a new one.
+- `debug/`: `CampaignWindow` is the game's own debug window, Campaign: it shows money, Hope, Chaos and
+  the injured, and has buttons that add money, recover everyone, move Hope and Chaos and add a free
+  hero, each saved at once. It changes the campaign only, so a mission in play is left as it is, and
+  the team screens show the change when next opened. `main.lua` loads it with the overlay, in debug mode only.
 - `agency/`: the agency's time and calls (`DESIGN.md`, Agency). `Agency` holds a `SimClock`, a
   `Schedule` and the open calls, all in a data table that is part of the campaign's save. `update`
   lets time pass: an event falls due at its own moment, is handled by its kind in
