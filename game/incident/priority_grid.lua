@@ -16,9 +16,9 @@ local PriorityGrid = class()
 ---@field row integer
 ---@field action ActionId
 
-local NAME_WIDTH = 110
+local NAME_WIDTH = 88
 local ROLE_WIDTH = 60
-local CELL_WIDTH = 56
+local CELL_WIDTH = 53
 local ROW_HEIGHT = 28
 local HEADER_HEIGHT = 24
 local HINT_HEIGHT = 22

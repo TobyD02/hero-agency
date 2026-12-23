@@ -185,13 +185,10 @@ specific names of their own in place of those three, the same for heroes and vil
 
 - To decide: the names, and what stats, abilities and priorities set each apart.
 
-### Exploration and stealth
+### Exploration and stealth (done)
 
 Scouting ahead is part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 17 to 21 of
-the plan, before Tuning, as sight changes how every incident plays.
-
-- Villain teams come first: villains have fixed numbers now, and need stats and abilities for the
-  same rules to apply to both sides (`TECHNICAL_DEBT.md`).
+the plan.
 
 - Scouting a mission before it starts comes with the agency's scouting, in Phase 6.
 
