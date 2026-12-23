@@ -214,9 +214,13 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
-  use, with `Effects` holding the `Taunts`, `Boosts` and `Sneaks` and wearing them off), `Sneaking` (not an action: `Behaviour` has it start a unit going about sneaking), `Rescuing` (saving
+  use, with `Effects` holding the `Taunts`, `Boosts`, `Sneaks` and `Threats` and wearing them off; `Threats`
+  is who is under attack, by whom and since when, noted by `Turns`, and what they are doing about it),
+  `Reacting` (what is done about being attacked: which reaction applies, and where one fleeing runs),
+  `Sneaking` (not an action: `Behaviour` has it start a unit going about sneaking), `Rescuing` (saving
   civilians) and `Exploring` (walking to where something is left to discover, or failing that
-  searching for the villains left, apart from where friends are going), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
+  searching for the villains left, apart from where friends are going), `Targeting` (whom to go after:
+  the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Pursuit` (walking to where an
   enemy out of sight was last seen, and saying when to give up), `Sightings` (one for each team: what
   its members see between them, and where they last saw each enemy), `Noticing` (part of each
@@ -228,8 +232,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   discovered), `Picker` (what is under a point), `Objective` (time limit, outcome and events) and `Clock`
   (pause and slow, and a hold that stops time while the grid is open). Each unit has a `Loadout`:
   its abilities, and the one in use for attacking, blocking, healing, support and sneaking. Its `Tactics`
-  holds a priority from 1 to 4, or off, for each action, starting with its `Character`'s, and orders
-  the actions it has the means for. Its `Attributes` are its `Character` with any buffs counted: the chance of
+  holds a priority from 1 to 4, or off, for each action, and its reaction to being attacked, both
+  starting with its `Character`'s, and orders the actions it has the means for. Its `Attributes` are its `Character` with any buffs counted: the chance of
   avoiding a hit, speed, Stamina recovery and ability strength, but not the most health, Stamina or
   Focus. Attributes also hold
   whether it is sneaking, and give its stealth and perception. Its `Cover` holds which enemy teams
@@ -249,7 +253,10 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   With block and attack on the same number, the list puts attack first when the unit is ready to and
   block first while it waits. A move order comes before the list: a unit under one keeps walking,
   and only does what its list can in passing, to what is next to it. Any walking unit does the same,
-  so chasing or following does not stop it. Attack and save orders are put at the top of the list; a
+  so chasing or following does not stop it. A unit under attack, with no attack or save order or
+  taunt, reacts before going by its list: fighting back puts the attacker in place of the list unless
+  it would attack or block anyway, and fleeing moves it a tile at a time, acting in passing but not
+  attacking. Attack and save orders are put at the top of the list; a
   saving unit attacks, treats and blocks nothing. Attack goes after the ordered target, or else
   whoever has taunted the unit, or else its own pick of the enemies within sight (the nearest, or
   with `prey` in `config/villains.lua` the one most worth the walk, measured as walking distance;
@@ -270,7 +277,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   sight each strolls a tile at a time towards its own floor tile near a random spot, and once all
   have arrived or been shut out they rest and pick another. `Incident.new` can be given the random
   function this uses, and the one the villains are generated with.
-  `Controls` holds `PriorityGrid`, a row for each hero, with their role, and a column for each action, opened by a
+  `Controls` holds `PriorityGrid`, a row for each hero, with their role, a column for each action and one for their reaction, opened by a
   button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
   select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing, and their abilities, which a click
   puts in use and `CooldownSweep` shades while they cool down. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
@@ -316,7 +323,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   UI. `Heading` draws the title, status and time left. `Minimap` fits what the heroes have discovered
   into a box in UI coordinates, turns points of it into tiles and back, and lists whom to mark; it is
   tested, and `MinimapView` draws it. It works the tiles out again only when
-  `Incident:getSightRevision` changes. The scene moves the camera for a click or drag on it.
+  `Visibility:getRevision` changes. The scene moves the camera for a click or drag on it.
   `Incident:update` is the only place time is scaled, by `Clock`'s
   scale. A rescue's scene starts it paused. The scene shows Continue once the incident is won or
   lost, and stores the heroes' health in the squad on the way out. The arrow keys and dragging with

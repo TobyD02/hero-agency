@@ -5,6 +5,7 @@
 ---@field stats Stats At level 1, before the spare points
 ---@field growth table<StatName, integer> How often a level's stat point goes to each, one against the other
 ---@field abilities AbilityId[] Beyond the basic ones, at level 1
+---@field reaction Reaction What it does when attacked. No villain flees.
 
 ---@class VillainBoss Who the boss is, and how much more it has than its stats give
 ---@field role RoleId
@@ -38,24 +39,28 @@ return {
 			look = 11,
 			stats = { strength = 7, dexterity = 5, constitution = 5, intelligence = 4, wisdom = 4, charisma = 4 },
 			growth = { strength = 4, dexterity = 3, constitution = 3 },
+			reaction = "fight",
 			abilities = {},
 		},
 		tank = {
 			look = 12,
 			stats = { strength = 6, dexterity = 3, constitution = 8, intelligence = 4, wisdom = 4, charisma = 4 },
 			growth = { strength = 3, dexterity = 1, constitution = 5 },
+			reaction = "fight",
 			abilities = {},
 		},
 		healer = {
 			look = 10,
 			stats = { strength = 5, dexterity = 5, constitution = 4, intelligence = 4, wisdom = 8, charisma = 7 },
 			growth = { wisdom = 4, charisma = 3, constitution = 3 },
+			reaction = "ignore",
 			abilities = { "bandage", "embolden" },
 		},
 		scout = {
 			look = 9,
 			stats = { strength = 6, dexterity = 8, constitution = 4, intelligence = 4, wisdom = 5, charisma = 4 },
 			growth = { dexterity = 4, strength = 3, constitution = 2, wisdom = 1 },
+			reaction = "fight",
 			abilities = { "shadow_walk" },
 		},
 	},

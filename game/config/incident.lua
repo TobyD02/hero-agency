@@ -25,6 +25,8 @@ return {
 	--- How close, in tiles, to where a friend is exploring makes a place less worth exploring. Each
 	--- tile closer counts as one more to walk.
 	exploreSpacing = 10,
+	--- Seconds after the last attack on someone for which they are still under attack
+	underAttackTime = 3,
 	--- Uses of first aid it takes to get a downed hero up
 	reviveUses = 3,
 	--- A friend with less than this share of their health is healed

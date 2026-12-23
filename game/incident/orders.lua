@@ -159,6 +159,15 @@ function Orders:setActionPriority(hero, action, priority)
 	Log.debug("Priority set", { unit = hero:getName(), action = action, priority = priority or "off" })
 end
 
+--- Sets what a hero does when attacked, leaving their orders as they are
+---@param self Orders
+---@param hero Unit
+---@param reaction Reaction
+function Orders:setReaction(hero, reaction)
+	hero:getTactics():setReaction(reaction)
+	Log.debug("Reaction set", { unit = hero:getName(), reaction = reaction })
+end
+
 --- Changes which ability a hero uses for its job
 ---@param self Orders
 ---@param hero Unit

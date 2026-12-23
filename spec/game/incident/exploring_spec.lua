@@ -44,7 +44,7 @@ local function discoveredAll(incident, rows)
 	for y, row in ipairs(rows) do
 		for x = 1, #row do
 			local tile = row:sub(x, x)
-			if tile ~= "#" and tile ~= " " and not incident:isDiscovered(x, y) then
+			if tile ~= "#" and tile ~= " " and not incident:getVisibility():isDiscovered(x, y) then
 				return false
 			end
 		end
@@ -202,7 +202,7 @@ describe("Searching", function()
 	---@return boolean reached Whether it came to that within a minute
 	local function runUntil(incident, x, y, inSight)
 		for _ = 1, 1200 do
-			if incident:isInSight(x, y) == inSight then
+			if incident:getVisibility():isInSight(x, y) == inSight then
 				return true
 			end
 			incident:update(0.05)
@@ -230,7 +230,7 @@ describe("Searching", function()
 		local villain = incident:getVillains()[1]
 		still(villain)
 		assert.is_true(runUntil(incident, 30, 1, true))
-		assert.is_true(incident:isDiscovered(7, 4))
+		assert.is_true(incident:getVisibility():isDiscovered(7, 4))
 		assert.is_true(runUntil(incident, 7, 4, false))
 
 		villain:follow({ Vec2.new(7, 4) })
@@ -266,8 +266,8 @@ describe("Searching", function()
 			incident:clearSelection()
 			run(incident, 20)
 		end
-		assert.is_false(incident:isInSight(1, 1))
-		assert.is_false(incident:isInSight(51, 1))
+		assert.is_false(incident:getVisibility():isInSight(1, 1))
+		assert.is_false(incident:getVisibility():isInSight(51, 1))
 
 		incident:setActionPriority(first, "explore", 4)
 		incident:setActionPriority(second, "explore", 4)

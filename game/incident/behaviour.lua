@@ -18,6 +18,7 @@ local Log = require("core.log")
 ---@field _taunts Taunts
 ---@field _pursuit Pursuit
 ---@field _sneaking Sneaking
+---@field _reacting Reacting
 ---@field _random fun(): number Decides whether attacks are avoided
 local Behaviour = class()
 
@@ -36,9 +37,10 @@ local GOING = { explore = true, save = true }
 ---@param taunts Taunts
 ---@param pursuit Pursuit
 ---@param sneaking Sneaking
+---@param reacting Reacting
 ---@param random fun(): number From 0 up to 1, as math.random gives
 ---@return Behaviour
-function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, sneaking, random)
+function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, sneaking, reacting, random)
 	local self = {
 		_actions = actions,
 		_navigator = navigator,
@@ -47,6 +49,7 @@ function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, snea
 		_taunts = taunts,
 		_pursuit = pursuit,
 		_sneaking = sneaking,
+		_reacting = reacting,
 		_random = random,
 	}
 	return setmetatable(self, Behaviour) --[[@as Behaviour]]
@@ -58,12 +61,14 @@ end
 ---@param friends Unit[]
 ---@param enemies Unit[]
 ---@param dt number
+---@param fleeing boolean? Whether it is running away, and so attacks nobody
 ---@return CombatEvent? event
-function Behaviour:_actInPassing(unit, friends, enemies, dt)
+function Behaviour:_actInPassing(unit, friends, enemies, dt, fleeing)
 	for _, id in ipairs(unit:getTactics():getActions(unit:isReady())) do
 		local action = self._actions[id] --[[@as Action]]
 		-- One who has not been noticed does not give themselves away in passing
-		local target = not (id == "attack" and unit:getCover():isHidden()) and action:choose(unit, friends, enemies, true)
+		local passes = not (id == "attack" and (fleeing or unit:getCover():isHidden()))
+		local target = passes and action:choose(unit, friends, enemies, true)
 		if target then
 			unit:setDoing(id)
 			local event = action:perform(unit, target, friends, enemies, dt)
@@ -211,6 +216,60 @@ function Behaviour:_loseSight(unit, enemies)
 	end
 end
 
+--- Goes for whoever attacked it last, ahead of its priorities, unless they already have it
+--- attacking or blocking
+---@param self Behaviour
+---@param unit Unit
+---@param attacker Unit
+---@param friends Unit[]
+---@param enemies Unit[]
+---@param dt number
+---@return CombatEvent? event
+function Behaviour:_fightBack(unit, attacker, friends, enemies, dt)
+	for _, id in ipairs(actionsOf(unit, false)) do
+		local action = self._actions[id] --[[@as Action]]
+		local target = action:choose(unit, friends, enemies)
+		if target then
+			-- A taunt or buff takes only a moment, so there is no need to pass over it
+			if MOMENTARY[id] then
+				return self:_take(unit, id, target, friends, enemies, dt)
+			elseif id == "attack" or id == "block" then
+				self._reacting:note(unit, nil)
+				return self:_take(unit, id, target, friends, enemies, dt)
+			end
+			break
+		end
+	end
+
+	self._reacting:note(unit, "fight")
+	return self:_take(unit, "attack", attacker, friends, enemies, dt)
+end
+
+--- What a unit does with no order to move: it reacts to being attacked, or else goes by its list
+---@param self Behaviour
+---@param unit Unit
+---@param friends Unit[]
+---@param enemies Unit[]
+---@param dt number
+---@return CombatEvent? event
+function Behaviour:_react(unit, friends, enemies, dt)
+	local reaction, attacker = self._reacting:against(unit)
+	if reaction == "flee" and self._reacting:flee(unit, friends, enemies) then
+		self._reacting:note(unit, "flee")
+		local event = self:_actInPassing(unit, friends, enemies, dt, true)
+		self._sneaking:start(unit)
+		return event
+	end
+
+	local foe = reaction == "fight" and attacker or nil
+	if foe and foe:isAlive() and (self._pursuit.isAmong(enemies, foe) or unit:getChase():lastSeen(foe)) then
+		return self:_fightBack(unit, foe, friends, enemies, dt)
+	end
+
+	self._reacting:note(unit, nil)
+	return self:_choose(unit, friends, enemies, dt)
+end
+
 --- What a unit does by itself or under an order. Under a move order it only acts in passing, on what
 --- is next to it. Attack and save orders come before its list.
 ---@param self Behaviour
@@ -228,10 +287,11 @@ function Behaviour:act(unit, friends, enemies, dt)
 	unit:setDoing(nil)
 	local event
 	if unit:isUnderMoveOrder() then
+		self._reacting:note(unit, nil)
 		event = self:_actInPassing(unit, friends, enemies, dt)
 		self._sneaking:start(unit)
 	else
-		event = self:_choose(unit, friends, enemies, dt)
+		event = self:_react(unit, friends, enemies, dt)
 	end
 	self:_guardAfterAttack(unit, friends, enemies)
 

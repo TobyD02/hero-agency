@@ -251,11 +251,32 @@ action.
 - Move, attack and save orders override the list. Changing a hero's priorities drops their attack or
   save order, and a move order carries on.
 
+### When attacked
+
+Each character has a reaction to being attacked: **fight back**, **ignore** or **flee**.
+
+- Someone is under attack once an enemy their team can see attacks them, whether it hits, misses or
+  is blocked, and until 3 seconds after the last attack.
+- Orders and taunts come before any reaction.
+- Ignoring, they carry on by their list.
+- Fighting back, they go for whoever attacked them last, ahead of their list, even with attack off.
+  One already attacking or blocking by their list keeps their target. A civilian they were saving by
+  themselves is left.
+- Fleeing, they run to the nearest friend who is up and fighting, or with none to where they are
+  furthest from the enemies they see (as far as sight reaches is far enough), by a way that does not
+  pass next to an enemy if there is one. They do in passing what they can, but do not attack.
+- Fleeing ends with the attack, or at once if there is nowhere better to go, and they don't flee
+  again until attacked again. They then follow their list, so a healer beside the tank goes back to
+  healing.
+- Tanks and DPS start by fighting back, healers and scouts by fleeing. Villains fight back, but for
+  their healers, who ignore it. No villain flees.
+
 ### The grid
 
 A button at the bottom of an incident, or `g`, opens the grid over the middle of the screen and
 pauses; closing it lets time run again, unless it was paused already. Each row shows the hero's role. A click raises a number by one,
-from off to 1 and on to 4, and a shift click goes back.
+from off to 1 and on to 4, and a shift click goes back. The last column, "If hit", is the reaction to
+being attacked, and a click goes through Fight, Ignore and Flee.
 
 Clicking a hero selects only them. Shift click adds or removes one, dragging selects several, and `a`
 selects every hero, or none if all are already selected. Selection is for move, attack and save

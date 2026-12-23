@@ -32,6 +32,7 @@ function VillainProfile.derive(person, role, isBoss)
 	profile.staminaRecovery = profile.staminaRecovery * config.staminaScale
 	profile.treatWithin = config.treatWithin
 	profile.prey = config.prey
+	profile.reaction = config.roles[role].reaction
 	profile.priorities.revive, profile.priorities.save, profile.priorities.explore = nil, nil, nil
 	if isBoss then
 		strengthen(profile)

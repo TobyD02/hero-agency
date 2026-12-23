@@ -1,3 +1,4 @@
+local Threats = require("game.incident.threats")
 local Turns = require("game.incident.turns")
 local testHeroes = require("spec.heroes")
 local Unit = require("game.incident.unit")
@@ -31,6 +32,9 @@ describe("Turns", function()
 				giveAway = function()
 					return false
 				end,
+				sees = function()
+					return true
+				end,
 			}
 		end
 		-- Each villain heals the other, and the hero hits the one it sees
@@ -46,7 +50,7 @@ describe("Turns", function()
 		local turns = Turns.new(behaviour --[[@as Behaviour]], visibility --[[@as Visibility]], {
 			team({ hero }, { seen }) --[[@as Sightings]],
 			team({ seen, hidden }, { hero }) --[[@as Sightings]],
-		})
+		}, Threats.new())
 
 		turns:take(0.1, events)
 	end)

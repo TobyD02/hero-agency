@@ -142,29 +142,11 @@ function Incident:getSelectedCentre()
 	return self._selection:getCentre()
 end
 
---- Whether any hero sees a tile now
+--- What the heroes see and have discovered
 ---@param self Incident
----@param x number Whole, as is y
----@param y number
----@return boolean
-function Incident:isInSight(x, y)
-	return self._visibility:isInSight(x, y)
-end
-
---- Whether any hero has ever seen a tile, so that it stays shown
----@param self Incident
----@param x number Whole, as is y
----@param y number
----@return boolean
-function Incident:isDiscovered(x, y)
-	return self._visibility:isDiscovered(x, y)
-end
-
---- Changes whenever what the heroes see or have discovered may have
----@param self Incident
----@return integer
-function Incident:getSightRevision()
-	return self._visibility:getRevision()
+---@return Visibility
+function Incident:getVisibility()
+	return self._visibility
 end
 
 --- Whether the player is shown a unit: a hero, or one a hero sees
@@ -268,6 +250,21 @@ end
 ---@param priority integer? Nil to turn it off
 function Incident:setActionPriority(hero, action, priority)
 	self._orders:setActionPriority(hero, action, priority)
+end
+
+---@param self Incident
+---@param hero Unit
+---@param reaction Reaction What they are to do when attacked
+function Incident:setReaction(hero, reaction)
+	self._orders:setReaction(hero, reaction)
+end
+
+--- What a unit under attack is doing about it, if anything
+---@param self Incident
+---@param unit Unit
+---@return "flee"|"fight"?
+function Incident:getResponse(unit)
+	return self._effects.threats:getResponse(unit)
 end
 
 --- Changes which ability a hero uses for its job

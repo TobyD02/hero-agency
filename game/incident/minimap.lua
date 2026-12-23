@@ -75,7 +75,7 @@ end
 --- Works the tiles out again, if what is seen may have changed since they last were
 ---@param self Minimap
 function Minimap:_refresh()
-	local revision = self._incident:getSightRevision()
+	local revision = self._incident:getVisibility():getRevision()
 	if revision == self._revision then
 		return
 	end
@@ -89,9 +89,9 @@ function Minimap:_refresh()
 	for y = 1, height do
 		local run
 		for x = 1, width do
-			if self._incident:isDiscovered(x, y) then
+			if self._incident:getVisibility():isDiscovered(x, y) then
 				minX, minY, maxX, maxY = math.min(minX, x), math.min(minY, y), math.max(maxX, x), math.max(maxY, y)
-				local wall, lit = not layout:isWalkable(x, y), self._incident:isInSight(x, y)
+				local wall, lit = not layout:isWalkable(x, y), self._incident:getVisibility():isInSight(x, y)
 				if run and run.x + run.length == x and run.wall == wall and run.lit == lit then
 					run.length = run.length + 1
 				else

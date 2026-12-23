@@ -13,6 +13,7 @@ local Orders = require("game.incident.orders")
 local Patrol = require("game.incident.patrol")
 local Picker = require("game.incident.picker")
 local Pursuit = require("game.incident.pursuit")
+local Reacting = require("game.incident.reacting")
 local Rescuing = require("game.incident.rescuing")
 local SafeSide = require("game.incident.safe_side")
 local Selection = require("game.incident.selection")
@@ -107,14 +108,16 @@ function Parts.new(layout, cast, timeLimit, random)
 	}
 
 	local sneaking = Sneaking.new(effects.sneaks)
-	local behaviour = Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, sneaking, randomly)
+	local reacting = Reacting.new(effects.threats, navigator, occupancy, taunts)
+	local behaviour = Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, sneaking, reacting, randomly)
+	local teams = teamsOf(layout, vision, cast, visibility, randomly)
 
 	return {
 		picker = Picker.new(heroes, villains, civilians, visibility),
 		visibility = visibility,
 		selection = selection,
 		orders = Orders.new(layout, occupancy, selection, visibility),
-		turns = Turns.new(behaviour, visibility, teamsOf(layout, vision, cast, visibility, randomly)),
+		turns = Turns.new(behaviour, visibility, teams, effects.threats),
 		patrol = patrol,
 		objective = Objective.new(heroes, villains, civilians, timeLimit),
 		clock = Clock.new(),

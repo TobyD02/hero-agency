@@ -52,7 +52,7 @@ function Unit.new(tile, character, health, name)
 	}, Unit)
 	self._cover = Cover.new(self._attributes)
 	self._energy = Energy.new(character, self._loadout, self._attributes)
-	self._tactics = Tactics.new(self._loadout, character.priorities)
+	self._tactics = Tactics.new(self._loadout, character.priorities, character.reaction)
 	self._saveTask = SaveTask.new(self --[[@as Unit]])
 	return self --[[@as Unit]]
 end
