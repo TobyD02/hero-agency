@@ -75,6 +75,18 @@ function Exploring:_holds(unit, plan)
 	return self._visibility:bordersUnknown(plan.goal:xy())
 end
 
+---@param enemies Unit[] Those in sight, down ones included
+---@return boolean
+local function hasStanding(enemies)
+	for _, enemy in ipairs(enemies) do
+		if enemy:isAlive() then
+			return true
+		end
+	end
+
+	return false
+end
+
 --- Where it is to go next. There is nowhere once nothing it can reach is left to uncover, and one
 --- leaving enemies alone does not go on with one in sight.
 ---@param self Exploring
@@ -87,7 +99,7 @@ function Exploring:choose(unit, friends, enemies, inPassing)
 	if inPassing or not self._visibility:isMember(unit) then
 		return
 	end
-	if enemies[1] and unit:getTactics():isHoldingBack() then
+	if unit:getTactics():isHoldingBack() and hasStanding(enemies) then
 		return
 	end
 

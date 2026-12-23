@@ -153,6 +153,20 @@ describe("Exploring", function()
 		assert.are.same({ 1, 1 }, { hero:getPosition():xy() })
 	end)
 
+	it("goes on for them once the enemy in sight is down", function()
+		local incident = newIncident({ "@..v....................v" })
+		local hero = incident:getHeroes()[1]
+		for _, villain in ipairs(incident:getVillains()) do
+			still(villain)
+		end
+		incident:setActionPriority(hero, "attack", nil)
+		incident:getVillains()[1]:takeDamage(1000)
+
+		run(incident, 0.5)
+
+		assert.are.equal("explore", hero:getDoing())
+	end)
+
 	it("is not open to villains", function()
 		local incident = newIncident({ "@...#....v", HIDDEN[2], HIDDEN[3], HIDDEN[4] })
 
