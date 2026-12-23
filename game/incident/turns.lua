@@ -40,7 +40,7 @@ local function noticed(unit)
 	return { kind = "noticed", by = unit, target = unit, ability = "", amount = 0 }
 end
 
---- An attack is seen by every other team with a line of sight to whoever made it
+--- An attack is seen by every enemy team with a line of sight to whoever made it
 ---@param self Turns
 ---@param own Sightings The attacker's
 ---@param attacker Unit

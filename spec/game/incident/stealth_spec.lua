@@ -193,6 +193,26 @@ describe("Stealth", function()
 		assert.is_true(hero:getChase():sees(villain))
 	end)
 
+	it("is given away only to enemies, not to another team on the same side", function()
+		-- Rooms are 12 tiles wide, so the two villains are in teams of their own
+		local rows = { "#@v.........v...........", ".#......................" }
+		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2 })
+		local incident = Incident.new(layout, testHeroes.squad(1), "combat", nil, random)
+		local hero, attacker = incident:getHeroes()[1], incident:getVillains()[1]
+		hero:getTactics():setAll({})
+		still(incident:getVillains()[2])
+		run(incident, 0.5)
+		assert.is_true(hero:getHealth() < hero:getMaxHealth())
+
+		-- The hero is walled in, out of sight of both
+		place(hero, 1, 2)
+		still(attacker)
+		run(incident, 4)
+
+		assert.is_false(attacker:getCover():isNoticed())
+		assert.is_false(attacker:getCover():isWatched())
+	end)
+
 	it("is not given away by one who has not been noticed, passing by", function()
 		local incident, hero, villain = newIncident()
 		hero:getTactics():setAll({ attack = 4 })

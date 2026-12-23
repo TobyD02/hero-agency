@@ -55,12 +55,18 @@ function Sightings:getSeen()
 	return seen
 end
 
---- Has an enemy noticed, if in line of sight, for having done something to draw the eye
+--- Has a unit noticed, if it is an enemy in line of sight, for having done something to draw the eye
 ---@param self Sightings
----@param enemy Unit
+---@param unit Unit
 ---@return boolean found Whether this gave away one who was hidden
-function Sightings:giveAway(enemy)
-	return self._noticing:giveAway(enemy)
+function Sightings:giveAway(unit)
+	for _, enemy in ipairs(self._enemies) do
+		if enemy == unit then
+			return self._noticing:giveAway(unit)
+		end
+	end
+
+	return false
 end
 
 --- Looks again, noting where each enemy in sight is and forgetting any who are down
