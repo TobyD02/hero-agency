@@ -361,7 +361,7 @@ describe("Incident set up", function()
 		UnitSetup.apply(hero, { priority = "support", fight = "guard", attack = "basic_strike" })
 
 		assert.are.equal("basic_strike", UnitSetup.of(hero).attack)
-		assert.are.same({ attack = 3, explore = 4 }, UnitSetup.of(hero).priorities)
+		assert.are.same({ attack = 3 }, UnitSetup.of(hero).priorities)
 	end)
 end)
 
