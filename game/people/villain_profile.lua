@@ -12,8 +12,6 @@ local VillainProfile = {}
 local function strengthen(profile)
 	local boss = config.boss
 	profile.health = profile.health * boss.healthScale
-	profile.stamina = profile.stamina * boss.staminaScale
-	profile.staminaRecovery = profile.staminaRecovery * boss.staminaScale
 	profile.avoidChance = math.min(peopleConfig.mostAvoid, profile.avoidChance + boss.extraAvoid)
 	for _, ability in ipairs(profile.abilities) do
 		if ability.kind == "offensive" then
@@ -30,6 +28,8 @@ function VillainProfile.derive(person, role, isBoss)
 	local profile = Profile.derive(person, role)
 	local baseSpeed = isBoss and config.boss.baseSpeed or config.baseSpeed
 	profile.speed = baseSpeed + person.stats.dexterity * peopleConfig.speedPerDexterity
+	profile.stamina = profile.stamina * config.staminaScale
+	profile.staminaRecovery = profile.staminaRecovery * config.staminaScale
 	profile.sight = config.sight
 	profile.prey = config.prey
 	profile.priorities.revive, profile.priorities.save = nil, nil

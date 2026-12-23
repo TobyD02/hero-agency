@@ -155,7 +155,8 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 **Villains** (`game/config/villains.lua`)
 
 - A villain's level is the squad's average, rounded, or one either side of it, from 1 to 20.
-- At level 1 it has its role's stats and 2 more points spread at random. Speed is 3 + Dexterity ÷ 10.
+- At level 1 it has its role's stats and 2 more points spread at random. Speed is 3 + Dexterity ÷ 10,
+  and Stamina 1.75 times what their stats give.
 
 | Role | STR | DEX | CON | INT | WIS | CHA | Usual health | Beyond the basic abilities |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -165,7 +166,7 @@ First guesses, so that building needn't wait on them. All go in `game/config/`.
 
 - Each level's points go at random to the stats of its role, and of an offered ability it takes one
   of its role's kinds, or else any it has the Stamina or Focus to use, until it can hold no more.
-- The boss is a DPS with 6 times the health, 6 more damage a strike, 1.75 times the Stamina, 3 more
+- The boss is a DPS with 6 times the health, 6 more damage a strike, 3 more
   points of avoidance and a base speed of 2.5.
 
 **Abilities**

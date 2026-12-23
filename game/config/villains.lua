@@ -12,7 +12,6 @@
 ---@field baseSpeed number
 ---@field healthScale number
 ---@field extraDamage number Added to each of its attacks
----@field staminaScale number Of the most Stamina and of what comes back
 ---@field extraAvoid number Added to the chance of avoiding a hit
 
 return {
@@ -22,6 +21,8 @@ return {
 	sparePoints = 2,
 	--- Tiles a second are this, plus the share of Dexterity that heroes get
 	baseSpeed = 3,
+	--- How much more Stamina they hold and get back than their low stats give, so they can keep fighting
+	staminaScale = 1.75,
 	--- How far one looks for someone to fight or support, in tiles of walking
 	sight = 7,
 	---@type Prey
@@ -59,7 +60,6 @@ return {
 		baseSpeed = 2.5,
 		healthScale = 6,
 		extraDamage = 6,
-		staminaScale = 1.75,
 		extraAvoid = 0.03,
 	},
 }
