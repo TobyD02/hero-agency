@@ -255,7 +255,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   Focus, the strongest ability of its kind that takes Stamina is used instead. With too little of
   that, an attack, healing or support waits, and a defensive ability gives no bonus. A downed hero
   takes no part until given first aid for long enough. Villains in one room
-  are a team, and the boss is in none. A team patrols its room a leg at a time: with no enemy in
+  are a team, and the boss, on its own, only goes back to its post. A team patrols its room a leg at a time: with no enemy in
   sight each strolls a tile at a time towards its own floor tile near a random spot, and once all
   have arrived or been shut out they rest and pick another. `Incident.new` can be given the random
   function this uses, and the one the villains are generated with.

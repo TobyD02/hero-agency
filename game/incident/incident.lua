@@ -26,7 +26,7 @@ local Incident = class()
 
 --- The squad's members take the starting tiles in order. Those that are down stay down.
 --- A rescue has the layout's civilians and a time limit. The boss incident has the boss as well as
---- the layout's villains, and it is the only villain that does not patrol with a team.
+--- the layout's villains, and it is the only villain that stays at its post.
 ---@param layout Layout Must have a hero starting tile for each member of the squad
 ---@param squad Squad Must have a member who is still up
 ---@param stopType MissionStopType
@@ -60,6 +60,9 @@ function Incident.new(layout, squad, stopType, rescueTime, random, villainRandom
 	}, Incident)
 	for _, team in ipairs(cast.teams) do
 		parts.patrol:settle(team)
+	end
+	if boss then
+		parts.patrol:settle({ boss }, true)
 	end
 	Log.info("Incident started", { type = stopType, villains = #villains, civilians = #civilians })
 	parts.selection:selectFirstStanding()

@@ -30,6 +30,6 @@
 - What is forgotten is forgotten by the whole team, so one arriving ends everyone's chase of them.
 - A move, attack or save order, a priority change or being downed ends a unit's own chase. An enemy
   hit in passing under a move order is not followed afterwards.
-- The boss does not patrol, so it stays where it gives up rather than going back.
+- The boss does not patrol, but goes back to where it started once it gives up.
 - Villains heal, buff and follow only their own team.
 - A hero's panel reads "Looking for <name>" in place of "Attacking: <ability>".

@@ -23,9 +23,11 @@ end
 --- Makes units who are in one room a team that patrols it
 ---@param self Patrol
 ---@param units Unit[]
-function Patrol:settle(units)
+---@param stays boolean? Whether they stay where the first of them is, only going back to it
+function Patrol:settle(units, stays)
 	local x, y = units[1]:getPosition():xy()
-	local team = PatrolTeam.new(assert(self._layout:getRoom(x, y)), units)
+	local post = stays and Vec2.new(x, y) or nil
+	local team = PatrolTeam.new(assert(self._layout:getRoom(x, y)), units, post)
 	for _, unit in ipairs(units) do
 		unit:setPatrol(team)
 	end
@@ -43,8 +45,11 @@ end
 ---@param self Patrol
 ---@param team PatrolTeam
 function Patrol:_setOff(team)
-	local floor = self._layout:getFloor(team:getHome())
-	local spot = floor[self._random(#floor)] --[[@as Vec2]]
+	local spot = team:getPost()
+	if not spot then
+		local floor = self._layout:getFloor(team:getHome())
+		spot = floor[self._random(#floor)] --[[@as Vec2]]
+	end
 	local tiles = self._layout:getNearest(spot, #team:getStanding())
 	team:setLeg(spot, tiles, self:_restTime())
 end

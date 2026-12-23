@@ -5,6 +5,7 @@ local class = require("core.class")
 ---@class PatrolTeam
 ---@field _home integer The room they patrol
 ---@field _members Unit[]
+---@field _post Vec2? Where they always go back to, in place of moving about the room
 ---@field _spot Vec2? Where this leg is to
 ---@field _tiles table<Unit, Vec2> Where each is still walking to
 ---@field _rests table<Unit, number> Seconds before each sets off
@@ -12,9 +13,10 @@ local PatrolTeam = class()
 
 ---@param home integer
 ---@param members Unit[]
+---@param post Vec2?
 ---@return PatrolTeam
-function PatrolTeam.new(home, members)
-	local self = { _home = home, _members = members, _tiles = {}, _rests = {} }
+function PatrolTeam.new(home, members, post)
+	local self = { _home = home, _members = members, _post = post, _tiles = {}, _rests = {} }
 	return setmetatable(self, PatrolTeam) --[[@as PatrolTeam]]
 end
 
@@ -22,6 +24,12 @@ end
 ---@return integer
 function PatrolTeam:getHome()
 	return self._home
+end
+
+---@param self PatrolTeam
+---@return Vec2?
+function PatrolTeam:getPost()
+	return self._post
 end
 
 --- Those still up

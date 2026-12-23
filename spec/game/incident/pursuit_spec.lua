@@ -140,3 +140,17 @@ describe("Team sight", function()
 		assert.is_false(byPlace[15]:getChase():sees(hero))
 	end)
 end)
+
+describe("A boss with nobody to chase", function()
+	it("goes back to where it started", function()
+		-- The wall keeps the hero and the boss out of each other's sight
+		local layout = Layout.new({ "@#....B", ".#.....", ".#....." })
+		local incident = Incident.new(layout, testHeroes.squad(1), "boss", nil, noLuck)
+		local boss = assert(incident:getBoss())
+		place(boss, 3, 3)
+
+		run(incident, 20)
+
+		assert.are.same(Vec2.new(7, 1), boss:getPosition())
+	end)
+end)

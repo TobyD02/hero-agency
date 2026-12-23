@@ -63,7 +63,7 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - Each incident's layout is random: 3 to 6 rooms in a branching tree, with the heroes at one end
   and any boss in the room furthest from them.
 - Villains patrol their own room until their team sees a hero, and go back to it once they give up
-  the chase. A boss stays put until it sees one, and stays where it gives up.
+  the chase. A boss stays put until it sees one, and then goes back to where it was.
 - Everyone sees about 10 tiles all round, and walls block it. The heroes share what they see. Tiles
   any of them has seen stay shown, dimmed while out of sight, and the rest are not drawn. A villain
   is shown only while a hero sees them, and a civilian from when first seen.
