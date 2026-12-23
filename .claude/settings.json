@@ -4,6 +4,10 @@
   "permissions": {
     "allow": ["Bash(scripts/check.sh)"]
   },
+  "worktree": {
+    "baseRef": "head",
+    "symlinkDirectories": ["lua_modules"]
+  },
   "hooks": {
     "PreToolUse": [
       {

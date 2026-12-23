@@ -30,13 +30,23 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 - For anything visible, run the game, or say that you haven't.
 - Update `docs/ARCHITECTURE.md` in the same change when structure or behaviour it describes changes.
 
+## Features
+
+- A major feature is several milestones, run with `/feature` (`.claude/commands/feature.md`): the main
+  session plans and reviews, and `worker` subagents build. This is a standing request to use them.
+- Its plan is in `docs/features/<feature>/`, with a file for each milestone. Finished ones are only a
+  record: don't read them for how the game is now.
+- Ask the user the major questions before building, and decide small ones, listing them in the PR.
+- A small change on its own needs no worker: make it on a branch and open a PR.
+
 ## Sessions
 
+- `docs/NOW.md` says where work stands and hands over to the next session. `/next` reads it.
 - Suggest `/clear` when a task is finished (merged or handed over) or the next one is unrelated.
-  First make sure anything worth keeping is in the docs or committed.
-- Before suggesting `/clear`, or when the user says they are about to, rewrite the Now section for `/next`.
-  Replace it, keeping only what still matters: at most 5 lines, pointing to docs rather than
-  repeating them. Commit it with the branch's work if there is any.
+  Never during a feature: the orchestrator's context is what holds it together.
+- Before a PR into `main`, or when the user says they are about to clear, rewrite `docs/NOW.md` as it
+  should read once merged. Keep only what still matters, pointing to docs rather than repeating
+  them, and commit it with the branch's work.
 
 ## Technical debt
 
@@ -48,13 +58,7 @@ Read `docs/ARCHITECTURE.md` before adding a module or changing how scenes and no
 ## Git
 
 - Work on a branch named `feat/`, `fix/` or `chore/` plus a short name.
-- Branch only from an up-to-date `main`, never from another branch, unless the user allows it.
-- Usually push and open a PR with `gh`. Merge or commit to `main` locally only when the user says to.
-
-## Now
-
-- Milestone 16, Cooldowns, is in a PR; its numbers are first guesses. 11 to 16 unplayed. Next: 17, Villain teams.
-- Seen: villains split between heroes despite taunt. Since: range, cost, and only tanks start taunting.
-- Offered, unanswered: a taunted villain stops hitting heroes it passes (`game/incident/engaging.lua`).
-- Watch in play: cooldown lengths, healing in chunks, blocks, buffs, roles, taunt, healer spots, villain numbers.
-- Saved heroes keep their setup, so a new buff is picked by hand. Levelling, team screens, zoom unconfirmed.
+- Branch only from an up-to-date `main`. The exception is a worker, which branches from its feature branch.
+- Push and open a PR with `gh`. Only the user merges into `main`, unless they say to.
+- A worker's PR is squashed into the feature branch by the orchestrator, without asking. A feature's
+  PR goes into `main` with a merge commit, to keep a commit for each milestone. Other PRs are squashed.

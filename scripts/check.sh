@@ -1,5 +1,6 @@
 #!/bin/sh
 # Runs LuaLS and the project's own checks. Prints one line unless there are problems.
+# Worktrees in .claude/ are left out: each checks itself.
 # Problems in lib/ (third-party code) are ignored.
 cd "$(dirname "$0")/.." || exit 1
 tmp=$(mktemp -d) || exit 1
@@ -24,13 +25,13 @@ problems=$(jq -r --arg root "$PWD/" '
 	| "\($file):\(.range.start.line + 1): [\(.code)] \(.message | split("\n")[0])"
 ' "$tmp/out.json") || exit 1
 
-missing=$(find . -name '*.lua' -not -path './lib/*' -not -path './lua_modules/*' -exec awk -f scripts/annotations.awk {} + | sed 's|^\./||') || exit 1
+missing=$(find . -name '*.lua' -not -path './lib/*' -not -path './lua_modules/*' -not -path './.claude/*' -exec awk -f scripts/annotations.awk {} + | sed 's|^\./||') || exit 1
 # Scripted edits to CLAUDE.md have cut whole sections out of it before.
-lost=$(for section in Commands Layout Rules Sessions 'Technical debt' Git Now; do
+lost=$(for section in Commands Layout Rules Features Sessions 'Technical debt' Git; do
 	grep -qx "## $section" CLAUDE.md || echo "CLAUDE.md: section '$section' is missing"
 done)
 # Size and layer rules from .claude/rules/architecture.md.
-long=$(find . -name '*.lua' -not -path './lib/*' -not -path './lua_modules/*' -not -path './spec/*' | sed 's|^\./||' | while read -r file; do
+long=$(find . -name '*.lua' -not -path './lib/*' -not -path './lua_modules/*' -not -path './.claude/*' -not -path './spec/*' | sed 's|^\./||' | while read -r file; do
 	lines=$(wc -l <"$file")
 	[ "$lines" -le 400 ] || echo "$file: $((lines)) lines, over the limit of 400"
 done)

@@ -6,7 +6,7 @@
     "~/.local/share/luacats-busted/library",
     "~/.local/share/luacats-luassert/library"
   ],
-  "workspace.ignoreDir": ["lua_modules"],
+  "workspace.ignoreDir": ["lua_modules", ".claude"],
   "workspace.checkThirdParty": false,
   "type.checkTableShape": true,
   "type.weakNilCheck": false,
