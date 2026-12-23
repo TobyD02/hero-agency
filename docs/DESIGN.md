@@ -355,43 +355,57 @@ The score starts as a single number. It is intended to grow to cover:
 A villain's profile may affect what they do. A psychopath might attack civilians once they know
 heroes are near, which would reward a stealthy approach.
 
-## Exploration and stealth (later)
+## Exploration and stealth (being built)
 
 Sending someone ahead to look, ideally without being seen, becomes a job of its own. Everyone follows
 the same rules here, whichever side they are on: how someone sees, hides and notices comes from their
-stats and abilities, never their alignment.
+stats and abilities, never their alignment. Milestones 17 to 21 of `ROADMAP.md`; until one is done, the
+sections above say how the game is.
 
 ### Villains and teams
 
-- Villains are people, generated much as heroes are, with stats and abilities.
-- They arrive in teams of 1 to 5, placed together.
+- Villains are people, generated much as heroes are, with names, stats and abilities.
+- Each villain's level is the average level of the heroes on the mission, or one either side of it.
+  A harder call has more of them, not stronger ones for its difficulty.
+- At level 1 a villain is about as tough as before they were generated, so weaker than a new hero.
+- They arrive in teams of 1 to 5, placed together in a room. A boss is on their own.
+- A team patrols its own room together, and does not warn other teams.
 - A team shares what its members can see. The heroes in an incident are one team. One villain team
   does not share with another.
 
 ### Sight
 
-- Everyone sees by line of sight, villains included, and walls block it.
+- Everyone sees all round them for about 10 tiles, villains included, and walls block it. The way
+  someone faces does not matter.
 - People out of line of sight cannot be seen. The walls and floor of tiles already discovered stay
-  shown.
+  shown, and so does a civilian once seen, as they do not move.
 - Characters act by their priorities only on discovered tiles, and on enemies only while they can be
   seen. This replaces going after anyone in a room already entered.
+- When the enemy a character is after goes out of their team's sight, they go to where the team last
+  saw them. With nobody in sight there they give up: a villain goes back to their room and a hero to
+  their priorities.
 
 ### Exploring
 
 - Explore is an action in the priority list. A character taking it goes to uncover undiscovered
-  tiles, and it has nothing to do once there are none it can reach.
-- It is how heroes come to explore by themselves. With it off, exploring is up to the player, as now.
+  tiles, and it has nothing to do once there are none they can reach.
+- Every hero starts with it on, at the lowest priority, so they explore with nothing else to do. With
+  it off, exploring is up to the player. Villains keep to their rooms, so it is not open to them.
 
 ### Stealth and perception
 
 - **Stealth** and **perception** are skills derived from the six stats, as defence is: stealth mostly
   from Dexterity, and perception from Wisdom. Abilities can raise either.
-- With a line of sight to someone who is hiding, a character rolls their perception against that
-  stealth to notice them.
-- *Proposed:* the roll is made when the line of sight starts, and again only after a while or a change
-  such as coming much closer, not every moment.
-- A scout explores without being seen. **Scout** is a role: it starts with explore high and fighting
-  low or off.
+- Sneaking is an ability. Everyone has a basic one, and there are better ones. It is used by a sneak
+  action in the priority list, lasts for a time, and is used again as it wears off.
+- Someone who is not sneaking is noticed at once by anyone with a line of sight to them. Against
+  someone who is, a character rolls their perception against that stealth to notice them.
+- The roll is made when the line of sight starts, and again only after a while or on coming much
+  closer, not every moment.
+- Being noticed gives a sneaking character away to that whole team, and attacking to every team that
+  has a line of sight to them. They are hidden again after a few seconds out of its sight.
+- A scout explores without being seen. **Scout** is a role: it starts with sneak and explore high and
+  fighting low.
 
 ### Scouting a mission
 
@@ -400,10 +414,6 @@ success grows with the scout's level and falls with the mission's difficulty.
 
 ### To decide
 
-- Whether a team patrols together, and whether it can warn another, such as by being heard.
-- What a character does about an enemy who has gone out of sight, such as going to where they were.
-- How far sight reaches, and whether anyone only sees the way they face.
-- What gives stealth away, such as attacking, and what villains do once they have noticed.
 - What scouting a mission reveals, how long it takes, and what failing it costs.
 
 ## Agency (next)
