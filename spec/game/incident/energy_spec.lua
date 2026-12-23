@@ -39,7 +39,7 @@ end
 --- Revives or else heals, as a supporting unit's list does, with everyone next to each other
 ---@return fun(healer: Unit, friends: Unit[]): CombatEvent?
 local function healingAcrossAnyDistance()
-	local navigator = { walkingDistance = function() return 0 end, inReach = function() return true end }
+	local navigator = { walkingDistance = function() return 0 end, inReach = function() return true end, stepAside = function() end }
 	local safeSide = { approach = function() return true end }
 	local actions = {
 		Healing.new(navigator --[[@as Navigator]], safeSide --[[@as SafeSide]], true),

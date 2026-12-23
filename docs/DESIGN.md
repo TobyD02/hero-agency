@@ -84,7 +84,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   brighter, with whoever the map would show and an outline of what the camera shows. A click or a
   drag on it moves the camera there.
 - People can walk past their own side but not stop on the same tile. An enemy in the only way through
-  has to be attacked to get by, whatever the priority.
+  has to be attacked to get by, whatever the priority. The downed are in nobody's way, and step aside
+  if they get up where someone is standing.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
   "guard this civilian" or "attack this villain". An order comes before a character's own choices
   until it is done, and then they act on their own again. Several heroes can be ordered at once.

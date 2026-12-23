@@ -146,6 +146,27 @@ function Navigator:followRoute(unit, route)
 	end
 end
 
+--- Has a unit that has got up where someone else now is step aside to the nearest free tile
+---@param self Navigator
+---@param unit Unit
+function Navigator:stepAside(unit)
+	if self._occupancy:isFree(unit:getNextTile(), unit) then
+		return
+	end
+
+	---@param x number
+	---@param y number
+	---@return number?
+	local function extraFor(x, y)
+		return self._occupancy:isFree(Vec2.new(x, y), unit) and 0 or nil
+	end
+
+	local route = self:routeToNearest(unit, extraFor)
+	if route then
+		self:followRoute(unit, route)
+	end
+end
+
 --- The ways to each free tile a unit could stand on to get at the target, going round other units
 ---@param self Navigator
 ---@param unit Unit

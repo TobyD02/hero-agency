@@ -572,11 +572,33 @@ describe("Incident priorities", function()
 		assert.is_true(friend:getHealth() > 1)
 	end)
 
-	it("keeps a downed hero's tile for them", function()
+	it("lets others walk over and stand on a downed hero, who steps aside on getting up", function()
 		local incident = newIncident({ "@@..." })
-		incident:getHeroes()[2]:takeDamage(200)
+		local hero, friend = incident:getHeroes()[1], incident:getHeroes()[2]
+		friend:takeDamage(200)
+		testHeroes.set({ hero }, "healer")
+		testHeroes.set({ friend }, "fight")
 
-		assert.is_false(incident:orderMove(Vec2.new(2, 1)))
+		assert.is_true(incident:orderMove(Vec2.new(2, 1)))
+		run(incident, 6)
+
+		assert.is_true(friend:isAlive())
+		assert.are_not.equal(hero:getDestination(), friend:getDestination())
+	end)
+
+	it("gets at an enemy past downed heroes filling the only way through", function()
+		local layout = Layout.new({ "@@@v" })
+		local incident = Incident.new(layout, testHeroes.squad(3), "combat", nil, testHeroes.noLuck)
+		local hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
+		incident:getHeroes()[2]:takeDamage(200)
+		incident:getHeroes()[3]:takeDamage(200)
+		testHeroes.set({ hero }, "fight")
+		villain:getTactics():setAll({})
+		villain:getPatrol():finish(villain)
+
+		run(incident, 5)
+
+		assert.is_true(villain:getHealth() < villain:getMaxHealth())
 	end)
 
 	it("only gets a downed hero up with basic first aid", function()
