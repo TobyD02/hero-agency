@@ -28,4 +28,11 @@ function Condition.record(person, health, now)
 	person.condition = { health = health, at = now }
 end
 
+--- Makes a person fit and at full health at once
+---@param person Person
+function Condition.recover(person)
+	person.condition = nil
+	person.injuredUntil = nil
+end
+
 return Condition
