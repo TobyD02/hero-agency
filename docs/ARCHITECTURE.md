@@ -60,7 +60,7 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
   cannot keep held keys from the game. Scenes are given it in `onEnter`. Changing scene forgets the held buttons.
 - `nodes/`: `Node` (has a position) is the base of `Scene`, `Sprite` and `Camera`. A `Camera` shows
   the world around its position, zoomed so that a given area fits the window, and converts between
-  window and world positions, and can be panned within limits. Given a scale step, its scale is the
+  window and world positions, says what part of the world it shows, and can be panned within limits. Given a scale step, its scale is the
   nearest multiple of it to what fits, and it can be zoomed out a step at a time. The incident's
   step is 0.5, which puts a whole number of screen pixels on each pixel of its sprites (apart from
   the boss, drawn at three times its size). The mission map has no step.
@@ -215,8 +215,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
   use, with `Effects` holding the `Taunts`, `Boosts` and `Sneaks` and wearing them off), `Sneaking` (not an action: `Behaviour` has it start a unit going about sneaking), `Rescuing` (saving
-  civilians) and `Exploring` (walking to where something is left to discover, apart from where friends
-  are going), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
+  civilians) and `Exploring` (walking to where something is left to discover, or failing that
+  searching for the villains left, apart from where friends are going), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Pursuit` (walking to where an
   enemy out of sight was last seen, and saying when to give up), `Sightings` (one for each team: what
   its members see between them, and where they last saw each enemy), `Noticing` (part of each
@@ -300,7 +300,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   (`Visibility:bordersUnknown`), found by one search outwards (`Pathfinding.findNearest`), with each
   tile closer than `exploreSpacing` to where a friend is exploring counted as more walking. The place
   and route are kept while it still borders something unknown and the unit is where the route left it;
-  finding nothing is kept until something new is seen.
+  finding nothing is kept until something new is seen. With nothing found, a villain up and no enemy in
+  sight, the same search goes to floor out of sight with the lowest `Visibility:getLastSeen`, the
+  nearest of those, and away from friends' places first. That place is kept until it is in sight.
   A rescue also has `Civilian`s and a time
   limit, the rooms' times added together: a save order sends a hero to stand next to one until the
   save is done, and it ends when everyone is saved or time runs out, won if enough were. The boss
@@ -310,7 +312,12 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   the ability. The scene gives them to `GameLog`, which words them as lines that `GameLogPanel`
   draws, and to `HitEffects`, which holds the flashes and floating words. Both go by the incident's
   time, so they hold while paused. Positions are in tiles. `IncidentView` draws it all in the world,
-  with names under heroes and villains. `Incident:update` is the only place time is scaled, by `Clock`'s
+  and `WorldWords` puts the names under heroes and villains, and the floating words, over it in the
+  UI. `Heading` draws the title, status and time left. `Minimap` fits what the heroes have discovered
+  into a box in UI coordinates, turns points of it into tiles and back, and lists whom to mark; it is
+  tested, and `MinimapView` draws it. It works the tiles out again only when
+  `Incident:getSightRevision` changes. The scene moves the camera for a click or drag on it.
+  `Incident:update` is the only place time is scaled, by `Clock`'s
   scale. A rescue's scene starts it paused. The scene shows Continue once the incident is won or
   lost, and stores the heroes' health in the squad on the way out. The arrow keys and dragging with
   the middle or right button pan the scene's camera, whose position stays inside the layout. A

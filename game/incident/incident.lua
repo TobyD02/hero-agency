@@ -160,6 +160,13 @@ function Incident:isDiscovered(x, y)
 	return self._visibility:isDiscovered(x, y)
 end
 
+--- Changes whenever what the heroes see or have discovered may have
+---@param self Incident
+---@return integer
+function Incident:getSightRevision()
+	return self._visibility:getRevision()
+end
+
 --- Whether the player is shown a unit: a hero, or one a hero sees
 ---@param self Incident
 ---@param unit Unit

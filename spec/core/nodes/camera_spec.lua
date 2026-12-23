@@ -76,4 +76,12 @@ describe("Camera", function()
 		camera:centreOn(-10, 30)
 		assert.are.same({ 0, 30 }, { camera:getPosition():xy() })
 	end)
+
+	it("says what part of the world it shows", function()
+		local camera = Camera.new(100, 50)
+		camera:resize(200, 100)
+		camera:centreOn(10, 20)
+
+		assert.are.same({ -40, -5, 100, 50 }, { camera:getView():getValues() })
+	end)
 end)

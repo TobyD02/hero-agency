@@ -9,6 +9,7 @@ local class = require("core.class")
 ---@field _isMember table<Unit, boolean>
 ---@field _inSight table<integer, boolean> Tiles seen now, by index, walls beside seen floor included
 ---@field _discovered table<integer, boolean> Those that have ever been
+---@field _lastSeen table<integer, integer> The revision each floor tile was last in sight at
 ---@field _from integer[] The tiles it was last worked out from, by index
 ---@field _revision integer Goes up each time it is worked out again
 ---@field _hidden table<Unit, boolean> Enemies sneaking unnoticed, whom the team cannot make out
@@ -34,6 +35,7 @@ function Visibility.new(layout, vision, members)
 		_isMember = isMember,
 		_inSight = {},
 		_discovered = {},
+		_lastSeen = {},
 		_from = {},
 		_revision = 0,
 		_hidden = {},
@@ -102,6 +104,7 @@ function Visibility:update()
 		for _, index in ipairs(view.seen) do
 			self:_mark(self._inSight, index)
 			self:_mark(self._discovered, index)
+			self._lastSeen[index] = self._revision
 		end
 		-- So that there is always a way, over discovered floor, to any that has been seen
 		for _, index in ipairs(view.passed) do
@@ -135,6 +138,15 @@ end
 ---@return boolean
 function Visibility:isDiscovered(x, y)
 	return self:_has(self._discovered, x, y)
+end
+
+--- How long ago a floor tile was last in sight: the lower, the longer ago. It counts in revisions.
+---@param self Visibility
+---@param x number Whole, as is y
+---@param y number
+---@return integer revision 0 if it never has been
+function Visibility:getLastSeen(x, y)
+	return not self._layout:isOutside(x, y) and self._lastSeen[self._vision:indexOf(x, y)] or 0
 end
 
 --- Whether there is anything undiscovered right beside a tile, so that standing on it would uncover
