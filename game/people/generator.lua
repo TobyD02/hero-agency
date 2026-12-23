@@ -27,7 +27,7 @@ local Generator = {}
 ---@param list T[]
 ---@param random RandomInteger
 ---@return T
-local function draw(pool, list, random)
+function Generator.draw(pool, list, random)
 	if #pool == 0 then
 		for index, entry in ipairs(list) do
 			pool[index] = entry
@@ -63,7 +63,7 @@ local function rollAbilities(random)
 
 	local pool = {}
 	for _ = 1, random(config.fewestExtraAbilities, config.mostExtraAbilities) do
-		table.insert(abilities, draw(pool, config.abilityChoices, random))
+		table.insert(abilities, Generator.draw(pool, config.abilityChoices, random))
 	end
 
 	return abilities
@@ -81,20 +81,20 @@ function Generator.generate(count, random, taken)
 	local firstNames, lastNames, looks = {}, {}, {}
 	local people = {}
 	for id = 1, count do
-		local firstName = draw(firstNames, names.first, random)
-		local lastName = draw(lastNames, names.last, random)
+		local firstName = Generator.draw(firstNames, names.first, random)
+		local lastName = Generator.draw(lastNames, names.last, random)
 		for _ = 1, NAME_TRIES do
 			if not (taken and taken[firstName .. " " .. lastName]) then
 				break
 			end
-			lastName = draw(lastNames, names.last, random)
+			lastName = Generator.draw(lastNames, names.last, random)
 		end
 
 		people[id] = {
 			id = id,
 			firstName = firstName,
 			lastName = lastName,
-			look = draw(looks, config.looks, random),
+			look = Generator.draw(looks, config.looks, random),
 			stats = rollStats(random),
 			abilities = rollAbilities(random),
 			level = 1,
