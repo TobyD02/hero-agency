@@ -122,10 +122,14 @@ end
 
 --- What a hero is doing, written in their panel
 ---@param hero Unit
+---@param response "flee"|"fight"? What they are doing about being attacked
 ---@return string
-function HeroPanel.describeMode(hero)
+function HeroPanel.describeMode(hero, response)
 	if not hero:isAlive() then
 		return "Down"
+	end
+	if response then
+		return response == "flee" and "Fleeing" or "Fighting back"
 	end
 
 	local doing = hero:getDoing()
@@ -311,7 +315,8 @@ end
 ---@param portraits table<Unit, Sprite> Drawn centred on the portrait
 ---@param mouseX number
 ---@param mouseY number
-function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY)
+---@param responses table<Unit, "flee"|"fight">
+function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY, responses)
 	local tooltip, tooltipPanel, tooltipWidth
 	for index, hero in ipairs(heroes) do
 		local layout = self:_layoutOf(hero, index)
@@ -334,7 +339,7 @@ function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY)
 
 		love.graphics.setColor(look.textColour)
 		local modeX, modeY, modeWidth = layout.mode:getValues()
-		love.graphics.printf(HeroPanel.describeMode(hero), modeX, modeY, modeWidth, "left")
+		love.graphics.printf(HeroPanel.describeMode(hero, responses[hero]), modeX, modeY, modeWidth, "left")
 		local cover, noticed = HeroPanel.describeCover(hero)
 		if cover then
 			local coverX, coverY, coverWidth = layout.cover:getValues()

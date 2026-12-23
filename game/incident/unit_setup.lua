@@ -9,6 +9,7 @@ local Roles = require("game.people.roles")
 ---@field heal AbilityId? Only with a healing ability
 ---@field explores boolean? Set once there is exploring to turn off. An older save lacks it.
 ---@field revised boolean? Set once saved with the present usual priorities. An older save lacks it.
+---@field reaction Reaction? Not in an older save, which starts with the role's
 ---@field sneak AbilityId? Only with a sneak ability
 ---@field support AbilityId? Only with a support ability. In an older save, without `heal`, it is the healing one.
 local UnitSetup = {}
@@ -60,6 +61,7 @@ function UnitSetup.of(unit)
 		priorities = unit:getTactics():getAll(),
 		explores = true,
 		revised = true,
+		reaction = unit:getTactics():getReaction(),
 		attack = inUse(unit, "attack"),
 		block = inUse(unit, "block"),
 		heal = inUse(unit, "heal"),
@@ -76,6 +78,9 @@ function UnitSetup.apply(unit, setup)
 		if setup[slot] then
 			unit:getLoadout():choose(setup[slot])
 		end
+	end
+	if setup.reaction then
+		unit:getTactics():setReaction(setup.reaction)
 	end
 	if setup.priorities then
 		local usual, explore = unit:getTactics():get("support"), unit:getTactics():get("explore")

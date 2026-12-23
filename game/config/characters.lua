@@ -24,6 +24,7 @@
 ---@field avoidChance number Chance, from 0 to 1, that a hit on it misses
 ---@field abilities CharacterAbility[]
 ---@field priorities ActionPriorities What it does, until the player says otherwise
+---@field reaction Reaction? What it does when attacked, until the player says otherwise. Without it, nothing.
 ---@field attack AbilityId? The attack it starts with in use, if not its strongest
 ---@field support AbilityId? The support ability or buff it starts with in use, if not its strongest taunt
 ---@field role RoleId? Civilians aside, everyone has one

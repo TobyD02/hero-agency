@@ -70,6 +70,7 @@ describe("Taunting", function()
 		incident = newIncident({ "@..v" })
 		hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
 		hero:getTactics():setAll({ support = 1 })
+		hero:getTactics():setReaction("ignore")
 
 		incident:update(0.05)
 		local events = taunts(incident)

@@ -83,6 +83,7 @@ function Profile.derive(person, roleId)
 		treatWithin = characters.hero.treatWithin,
 		abilities = known,
 		priorities = priorities,
+		reaction = role.reaction,
 		support = buff,
 		role = role.id,
 		attack = role.cheapAttack and cheapestAttack(known) or nil,

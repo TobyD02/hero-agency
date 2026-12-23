@@ -15,12 +15,13 @@ heroes.priorities = {
 	objective = { save = 2, attack = 3 },
 }
 
---- Sets each unit to one of those
+--- Sets each unit to one of those, ignoring attacks
 ---@param units Unit[]
 ---@param kind "fight"|"healer"|"objective"
 function heroes.set(units, kind)
 	for _, unit in ipairs(units) do
 		unit:getTactics():setAll(heroes.priorities[kind])
+		unit:getTactics():setReaction("ignore")
 	end
 end
 

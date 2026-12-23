@@ -103,10 +103,14 @@ end
 ---@param self Navigator
 ---@param unit Unit
 ---@param extraFor fun(x: number, y: number): number? Nil for a tile that will not do, or else what is added to the walk to it
+---@param crosses (fun(x: number, y: number): boolean)? Floor it says no to is gone round
 ---@return Vec2[]? route
 ---@return Vec2? goal
-function Navigator:routeToNearest(unit, extraFor)
-	return Pathfinding.findNearest(unit:getNextTile(), self:_routeFloor(unit), extraFor)
+function Navigator:routeToNearest(unit, extraFor, crosses)
+	local isFloor = self:_routeFloor(unit)
+	return Pathfinding.findNearest(unit:getNextTile(), function(x, y)
+		return isFloor(x, y) and (not crosses or crosses(x, y))
+	end, extraFor)
 end
 
 --- The floor a route may cross, units on it or not

@@ -5,13 +5,15 @@ local content = require("game.content.tactics")
 ---@class Tactics
 ---@field _loadout Loadout Decides which actions are open
 ---@field _priorities ActionPriorities
+---@field _reaction Reaction What it does when attacked
 local Tactics = class()
 
 ---@param loadout Loadout
 ---@param priorities ActionPriorities What it starts with, which is copied
+---@param reaction Reaction? To ignore attacks if left out
 ---@return Tactics
-function Tactics.new(loadout, priorities)
-	local self = setmetatable({ _loadout = loadout, _priorities = {} }, Tactics) --[[@as Tactics]]
+function Tactics.new(loadout, priorities, reaction)
+	local self = setmetatable({ _loadout = loadout, _priorities = {}, _reaction = reaction or "ignore" }, Tactics) --[[@as Tactics]]
 	self:setAll(priorities)
 	return self
 end
@@ -50,6 +52,18 @@ function Tactics:setAll(priorities)
 	for _, action in ipairs(content.actions) do
 		self._priorities[action.id] = priorities[action.id]
 	end
+end
+
+---@param self Tactics
+---@return Reaction
+function Tactics:getReaction()
+	return self._reaction
+end
+
+---@param self Tactics
+---@param reaction Reaction
+function Tactics:setReaction(reaction)
+	self._reaction = reaction
 end
 
 --- What takes no ability

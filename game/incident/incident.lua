@@ -263,6 +263,21 @@ function Incident:setActionPriority(hero, action, priority)
 	self._orders:setActionPriority(hero, action, priority)
 end
 
+---@param self Incident
+---@param hero Unit
+---@param reaction Reaction What they are to do when attacked
+function Incident:setReaction(hero, reaction)
+	self._orders:setReaction(hero, reaction)
+end
+
+--- What a unit under attack is doing about it, if anything
+---@param self Incident
+---@param unit Unit
+---@return "flee"|"fight"?
+function Incident:getResponse(unit)
+	return self._effects.threats:getResponse(unit)
+end
+
 --- Changes which ability a hero uses for its job
 ---@param self Incident
 ---@param hero Unit

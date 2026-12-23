@@ -5,7 +5,11 @@
 --- out is off.
 ---@alias ActionPriorities table<ActionId, integer>
 
+--- What a character does when attacked
+---@alias Reaction "fight"|"ignore"|"flee"
+
 ---@class TacticsContent
+---@field reactions { id: Reaction, label: string }[] In the order a click goes through them
 ---@field actions { id: ActionId, label: string }[] Of two on the same priority, the first goes first
 ---@field highest integer
 ---@field lowest integer
@@ -20,6 +24,11 @@ return {
 		{ id = "attack", label = "Attack" },
 		{ id = "save", label = "Save" },
 		{ id = "explore", label = "Explore" },
+	},
+	reactions = {
+		{ id = "fight", label = "Fight" },
+		{ id = "ignore", label = "Ignore" },
+		{ id = "flee", label = "Flee" },
 	},
 	highest = 1,
 	lowest = 4,

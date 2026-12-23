@@ -345,12 +345,12 @@ describe("Incident set up", function()
 
 		local changed = { revive = 3, heal = 3, block = 4, save = 1, explore = 4 }
 		assert.are.same(
-			{ priorities = changed, explores = true, revised = true, attack = "basic_strike", block = "guard", heal = "first_aid" },
+			{ priorities = changed, explores = true, revised = true, reaction = "fight", attack = "basic_strike", block = "guard", heal = "first_aid" },
 			UnitSetup.of(after[1])
 		)
 		local usual = { revive = 3, heal = 3, attack = 2, save = 1, explore = 4 }
 		assert.are.same(
-			{ priorities = usual, explores = true, revised = true, attack = "punch", block = "guard", heal = "field_medicine" },
+			{ priorities = usual, explores = true, revised = true, reaction = "fight", attack = "punch", block = "guard", heal = "field_medicine" },
 			UnitSetup.of(after[2])
 		)
 	end)

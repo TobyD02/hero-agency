@@ -76,7 +76,7 @@ end
 
 --- Does what the control at the point is for. Anywhere on a hero's panel but its abilities selects
 --- the hero, or with `add` adds them to those selected, or takes them out if they were. On the grid,
---- `add` changes a priority the other way.
+--- `add` changes a priority or reaction the other way.
 ---@param self Controls
 ---@param x number
 ---@param y number
@@ -90,8 +90,12 @@ function Controls:click(x, y, add)
 			return false
 		end
 		local hero = self._incident:getHeroes()[cell.row] --[[@as Unit]]
-		local priority = PriorityGrid.next(hero:getTactics():get(cell.action), add)
-		self._incident:setActionPriority(hero, cell.action, priority)
+		if cell.action then
+			local priority = PriorityGrid.next(hero:getTactics():get(cell.action), add)
+			self._incident:setActionPriority(hero, cell.action, priority)
+		else
+			self._incident:setReaction(hero, PriorityGrid.nextReaction(hero:getTactics():getReaction(), add))
+		end
 		return true
 	end
 
@@ -121,11 +125,14 @@ end
 ---@param mouseX number
 ---@param mouseY number
 function Controls:draw(gridKey, mouseX, mouseY)
-	local selected = {}
+	local selected, responses = {}, {}
 	for _, hero in ipairs(self._incident:getSelected()) do
 		selected[hero] = true
 	end
-	self._heroPanel:draw(self._incident:getHeroes(), self._members, selected, self._portraits, mouseX, mouseY)
+	for _, hero in ipairs(self._incident:getHeroes()) do
+		responses[hero] = self._incident:getResponse(hero)
+	end
+	self._heroPanel:draw(self._incident:getHeroes(), self._members, selected, self._portraits, mouseX, mouseY, responses)
 
 	self._gridButton:setLabel(gridKey and gridKey .. ": Priorities" or "Priorities")
 	self._gridButton:draw(self._gridOpen or self._gridButton:contains(mouseX, mouseY))
