@@ -2,6 +2,8 @@ local HeroPanel = require("game.incident.hero_panel")
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 local testHeroes = require("spec.heroes")
+local Unit = require("game.incident.unit")
+local Vec2 = require("core.math.vec2")
 local UnitSetup = require("game.incident.unit_setup")
 
 testHeroes.plainVillains()
@@ -185,5 +187,94 @@ describe("Exploring", function()
 		UnitSetup.apply(hero, setup)
 
 		assert.is_nil(hero:getTactics():get("explore"))
+	end)
+end)
+
+describe("Searching", function()
+	-- A villain walled in at the far end, whom nobody can reach, so there is always one left
+	local END = string.rep(".", 30) .. "#v"
+
+	--- Runs until a tile is in sight, or out of it
+	---@param incident Incident
+	---@param x number
+	---@param y number
+	---@param inSight boolean
+	---@return boolean reached Whether it came to that within a minute
+	local function runUntil(incident, x, y, inSight)
+		for _ = 1, 1200 do
+			if incident:isInSight(x, y) == inSight then
+				return true
+			end
+			incident:update(0.05)
+		end
+
+		return false
+	end
+
+	it("goes back over what was seen longest ago, one place after another", function()
+		local incident = newIncident({ "@" .. END })
+		local hero = incident:getHeroes()[1]
+		still(incident:getVillains()[1])
+
+		assert.is_true(runUntil(incident, 30, 1, true))
+		assert.is_true(runUntil(incident, 1, 1, false))
+		assert.is_true(runUntil(incident, 1, 1, true))
+		assert.is_true(runUntil(incident, 30, 1, false))
+		assert.is_true(runUntil(incident, 30, 1, true))
+		assert.are.equal("explore", hero:getDoing())
+	end)
+
+	it("finds a villain standing where it has already been", function()
+		local alcove = "######." .. string.rep("#", 26)
+		local incident = newIncident({ "@" .. END, alcove, alcove, alcove })
+		local villain = incident:getVillains()[1]
+		still(villain)
+		assert.is_true(runUntil(incident, 30, 1, true))
+		assert.is_true(incident:isDiscovered(7, 4))
+		assert.is_true(runUntil(incident, 7, 4, false))
+
+		villain:follow({ Vec2.new(7, 4) })
+		Unit.update(villain, 1000)
+		assert.is_false(incident:isShown(villain))
+
+		assert.is_true(runUntil(incident, 7, 4, true))
+		assert.is_true(incident:isShown(villain))
+	end)
+
+	it("stops once no villain is left", function()
+		local incident = newIncident({ "@" .. END })
+		local hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
+		still(villain)
+		incident:getVillains()[1]:takeDamage(1000)
+
+		run(incident, 30)
+
+		assert.is_nil(hero:getDoing())
+	end)
+
+	it("spreads heroes out", function()
+		local side = string.rep(".", 25)
+		local incident = newIncident({ side .. "@" .. side .. "#v", side .. "@" .. side .. "##" })
+		still(incident:getVillains()[1])
+		local first, second = incident:getHeroes()[1], incident:getHeroes()[2]
+		-- Both walk to the same end, leaving the other seen longest ago
+		for _, x in ipairs({ 1, 51, 26 }) do
+			incident:setActionPriority(first, "explore", nil)
+			incident:setActionPriority(second, "explore", nil)
+			incident:toggleSelectAll()
+			incident:orderMove(Vec2.new(x, 1))
+			incident:clearSelection()
+			run(incident, 20)
+		end
+		assert.is_false(incident:isInSight(1, 1))
+		assert.is_false(incident:isInSight(51, 1))
+
+		incident:setActionPriority(first, "explore", 4)
+		incident:setActionPriority(second, "explore", 4)
+		run(incident, 2)
+
+		local firstX = first:getPosition():xy()
+		local secondX = second:getPosition():xy()
+		assert.is_true((firstX - 26) * (secondX - 26) < 0)
 	end)
 end)

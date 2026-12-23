@@ -215,8 +215,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
   use, with `Effects` holding the `Taunts`, `Boosts` and `Sneaks` and wearing them off), `Sneaking` (not an action: `Behaviour` has it start a unit going about sneaking), `Rescuing` (saving
-  civilians) and `Exploring` (walking to where something is left to discover, apart from where friends
-  are going), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
+  civilians) and `Exploring` (walking to where something is left to discover, or failing that
+  searching for the villains left, apart from where friends are going), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Pursuit` (walking to where an
   enemy out of sight was last seen, and saying when to give up), `Sightings` (one for each team: what
   its members see between them, and where they last saw each enemy), `Noticing` (part of each
@@ -300,7 +300,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   (`Visibility:bordersUnknown`), found by one search outwards (`Pathfinding.findNearest`), with each
   tile closer than `exploreSpacing` to where a friend is exploring counted as more walking. The place
   and route are kept while it still borders something unknown and the unit is where the route left it;
-  finding nothing is kept until something new is seen.
+  finding nothing is kept until something new is seen. With nothing found, a villain up and no enemy in
+  sight, the same search goes to floor out of sight with the lowest `Visibility:getLastSeen`, the
+  nearest of those, and away from friends' places first. That place is kept until it is in sight.
   A rescue also has `Civilian`s and a time
   limit, the rooms' times added together: a save order sends a hero to stand next to one until the
   save is done, and it ends when everyone is saved or time runs out, won if enough were. The boss

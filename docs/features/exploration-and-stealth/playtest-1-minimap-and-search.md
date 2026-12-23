@@ -37,3 +37,11 @@ Searching
 `priority_grid.lua`, `controls.lua` and `hero_panel.lua`, which another worker has.
 
 **Decisions**
+
+- The minimap is 220 by 160 at the top left, with no limit on how big its tiles get early on.
+- An outline reaching past what is discovered is cut off at the box's edges, so zoomed out it may lie along the border.
+- A click on it plays no sound.
+- "Seen longest ago" comes before how near it is, so a hero may cross the map to the oldest place.
+- A place being searched is kept to even if the walk there uncovers something new.
+- Searching shows as "Exploring" on the hero panel.
+- `incident_scene.lua` was at its line limit, so the top words moved to `heading.lua` and those in the world to `world_words.lua`.

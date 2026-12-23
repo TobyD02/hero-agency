@@ -197,7 +197,8 @@ the plan.
 
 - Scouting a mission before it starts comes with the agency's scouting, in Phase 6.
 - Changes from the first playtest (done): sneaking is done by those who can, without a priority, and
-  DPS and tanks keep fighting when a friend goes down.
+  DPS and tanks keep fighting when a friend goes down. Incidents have a minimap, and heroes search
+  for villains left once there is nothing to uncover.
 
 ### Hero panel details (done)
 

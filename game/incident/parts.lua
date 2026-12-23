@@ -103,7 +103,7 @@ function Parts.new(layout, cast, timeLimit, random)
 		block = Engaging.new(navigator, randomly, taunts, targeting, pursuit, false),
 		attack = Engaging.new(navigator, randomly, taunts, targeting, pursuit, true),
 		save = Rescuing.new(civilians, navigator, visibility),
-		explore = Exploring.new(navigator, visibility),
+		explore = Exploring.new(navigator, visibility, villains),
 	}
 
 	local sneaking = Sneaking.new(effects.sneaks)

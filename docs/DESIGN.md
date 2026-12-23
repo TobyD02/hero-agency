@@ -409,8 +409,10 @@ stats and abilities, never their alignment.
 ### Exploring
 
 - Explore is an action in the priority list. A character taking it walks to the nearest floor beside
-  something undiscovered, going only by what has been discovered, and it has nothing to do once there
-  is none they can reach.
+  something undiscovered, going only by what has been discovered.
+- With none left that they can reach, no enemy in sight and a villain still up, they search: to the
+  floor out of sight that was seen longest ago, one place after another. They know that someone is
+  left, not where. With no villain left they have nothing to do.
 - Several exploring make for places apart where there is a choice. Each keeps to the place chosen for
   as long as there is something to uncover there.
 - One with attack off does not explore while an enemy is in sight.
