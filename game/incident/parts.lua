@@ -10,9 +10,11 @@ local Occupancy = require("game.incident.occupancy")
 local Orders = require("game.incident.orders")
 local Patrol = require("game.incident.patrol")
 local Picker = require("game.incident.picker")
+local Pursuit = require("game.incident.pursuit")
 local Rescuing = require("game.incident.rescuing")
 local SafeSide = require("game.incident.safe_side")
 local Selection = require("game.incident.selection")
+local Sightings = require("game.incident.sightings")
 local Supporting = require("game.incident.supporting")
 local Targeting = require("game.incident.targeting")
 local Taunting = require("game.incident.taunting")
@@ -35,6 +37,29 @@ local Visibility = require("game.incident.visibility")
 
 local Parts = {}
 
+--- What each team sees and remembers: the heroes first, then each villain team and the boss on its own
+---@param layout Layout
+---@param vision Vision Shared by all of them
+---@param cast Cast
+---@param visibility Visibility The heroes'
+---@return Sightings[]
+local function teamsOf(layout, vision, cast, visibility)
+	local teams = { Sightings.new(visibility, cast.heroes, cast.villains) }
+	local others = { unpack(cast.teams) }
+	table.insert(others, cast.boss and { cast.boss } or nil)
+	for _, members in ipairs(others) do
+		table.insert(teams, Sightings.new(Visibility.new(layout, vision, members), members, cast.heroes))
+	end
+
+	for _, team in ipairs(teams) do
+		for _, unit in ipairs(team:getMembers()) do
+			unit:getChase():join(team)
+		end
+	end
+
+	return teams
+end
+
 ---@param layout Layout
 ---@param cast Cast
 ---@param timeLimit number? Seconds, for a rescue
@@ -44,7 +69,8 @@ function Parts.new(layout, cast, timeLimit, random)
 	local heroes, villains, civilians = cast.heroes, cast.villains, cast.civilians
 	local randomly = random or math.random
 
-	local visibility = Visibility.new(layout, Vision.new(layout, config.sightRange), heroes)
+	local vision = Vision.new(layout, config.sightRange)
+	local visibility = Visibility.new(layout, vision, heroes)
 	local selection = Selection.new(heroes)
 	local occupancy = Occupancy.new(heroes, villains, civilians)
 	local navigator = Navigator.new(layout, occupancy, visibility)
@@ -54,26 +80,27 @@ function Parts.new(layout, cast, timeLimit, random)
 	local effects = Effects.new()
 	local taunts, boosts = effects.taunts, effects.boosts
 	local targeting = Targeting.new(navigator)
+	local pursuit = Pursuit.new(navigator, occupancy)
 	local actions = {
 		revive = Healing.new(navigator, safeSide, true),
 		heal = heal,
 		support = Supporting.new({
-			support = Taunting.new(navigator, visibility, taunts),
+			support = Taunting.new(navigator, taunts),
 			buff = Buffing.new(navigator, boosts),
 		}),
-		block = Engaging.new(navigator, randomly, taunts, targeting, false),
-		attack = Engaging.new(navigator, randomly, taunts, targeting, true),
+		block = Engaging.new(navigator, randomly, taunts, targeting, pursuit, false),
+		attack = Engaging.new(navigator, randomly, taunts, targeting, pursuit, true),
 		save = Rescuing.new(civilians, navigator, visibility),
 	}
 
-	local behaviour = Behaviour.new(actions, navigator, heal, patrol, taunts, randomly)
+	local behaviour = Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, randomly)
 
 	return {
 		picker = Picker.new(heroes, villains, civilians, visibility),
 		visibility = visibility,
 		selection = selection,
 		orders = Orders.new(layout, occupancy, selection, visibility),
-		turns = Turns.new(behaviour, visibility, heroes, villains),
+		turns = Turns.new(behaviour, visibility, teamsOf(layout, vision, cast, visibility)),
 		patrol = patrol,
 		objective = Objective.new(heroes, villains, civilians, timeLimit),
 		clock = Clock.new(),

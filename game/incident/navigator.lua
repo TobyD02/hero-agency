@@ -90,6 +90,17 @@ function Navigator:walkingDistance(unit, other, limit)
 	end
 end
 
+--- The way to a tile over floor the unit knows, ignoring units
+---@param self Navigator
+---@param unit Unit
+---@param tile Vec2
+---@return Vec2[]? path
+function Navigator:routeTo(unit, tile)
+	return Pathfinding.find(unit:getNextTile(), tile, function(x, y)
+		return self:_isKnownFloor(unit, x, y) and not self._occupancy:hasCivilianOn(Vec2.new(x, y))
+	end)
+end
+
 --- The ways to each free tile a unit could stand on to get at the target, going round other units
 ---@param self Navigator
 ---@param unit Unit

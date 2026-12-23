@@ -16,6 +16,7 @@ local Log = require("core.log")
 ---@field _follow Healing Finds whom a supporting unit with nothing to do stays near
 ---@field _patrol Patrol
 ---@field _taunts Taunts
+---@field _pursuit Pursuit
 ---@field _random fun(): number Decides whether attacks are avoided
 local Behaviour = class()
 
@@ -24,15 +25,17 @@ local Behaviour = class()
 ---@param follow Healing
 ---@param patrol Patrol
 ---@param taunts Taunts
+---@param pursuit Pursuit
 ---@param random fun(): number From 0 up to 1, as math.random gives
 ---@return Behaviour
-function Behaviour.new(actions, navigator, follow, patrol, taunts, random)
+function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, random)
 	local self = {
 		_actions = actions,
 		_navigator = navigator,
 		_follow = follow,
 		_patrol = patrol,
 		_taunts = taunts,
+		_pursuit = pursuit,
 		_random = random,
 	}
 	return setmetatable(self, Behaviour) --[[@as Behaviour]]
@@ -164,33 +167,27 @@ function Behaviour:_take(unit, id, target, friends, enemies, dt)
 	return event or self:_breakThrough(unit, blocker)
 end
 
----@param units Unit[]
----@param unit Unit
----@return boolean
-local function has(units, unit)
-	for _, other in ipairs(units) do
-		if other == unit then
-			return true
-		end
-	end
-
-	return false
-end
-
---- Gives up an attack order, or a taunt, whose object it can no longer see
+--- Gives up an attack order, a taunt or a chase once there is nothing left to go on: its object is
+--- out of sight, and has been looked for where they were last seen
 ---@param self Behaviour
 ---@param unit Unit
 ---@param enemies Unit[] Those it can see
 function Behaviour:_loseSight(unit, enemies)
 	local target = unit:getOrderedTarget()
-	if target and not has(enemies, target) then
+	if target and self._pursuit:isLost(unit, target, enemies) then
 		unit:dropTarget()
 		Log.debug("Target lost", { unit = unit:getName(), target = target:getName() })
 	end
 
 	local taunter = self._taunts:getTaunter(unit)
-	if taunter and not has(enemies, taunter) then
+	if taunter and self._pursuit:isLost(unit, taunter, enemies) then
 		self._taunts:remove(unit)
+	end
+
+	local quarry = unit:getChase():getQuarry()
+	if quarry and self._pursuit:isLost(unit, quarry, enemies) then
+		unit:getChase():drop()
+		Log.debug("Chase given up", { unit = unit:getName(), target = quarry:getName() })
 	end
 end
 

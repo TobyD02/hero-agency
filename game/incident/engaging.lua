@@ -1,12 +1,15 @@
 local Attack = require("game.incident.attack")
 local class = require("core.class")
+local Pursuit = require("game.incident.pursuit")
 
---- The attack and block actions: going after an enemy, to hit them or to stand guard against them
+--- The attack and block actions: going after an enemy, to hit them or to stand guard against them.
+--- One gone after who is out of sight is followed to where they were last seen.
 ---@class Engaging : Action
 ---@field _navigator Navigator
 ---@field _random fun(): number Decides whether attacks are avoided
 ---@field _taunts Taunts
 ---@field _targeting Targeting
+---@field _pursuit Pursuit
 ---@field _strikes boolean Whether it hits them. Blocking itself happens as the unit is hit.
 local Engaging = class()
 
@@ -14,14 +17,16 @@ local Engaging = class()
 ---@param random fun(): number From 0 up to 1, as math.random gives
 ---@param taunts Taunts
 ---@param targeting Targeting
+---@param pursuit Pursuit
 ---@param strikes boolean
 ---@return Engaging
-function Engaging.new(navigator, random, taunts, targeting, strikes)
+function Engaging.new(navigator, random, taunts, targeting, pursuit, strikes)
 	local self = {
 		_navigator = navigator,
 		_random = random,
 		_taunts = taunts,
 		_targeting = targeting,
+		_pursuit = pursuit,
 		_strikes = strikes,
 	}
 	return setmetatable(self, Engaging) --[[@as Engaging]]
@@ -43,7 +48,7 @@ end
 ---@return Unit?
 function Engaging:_inReach(unit, enemies)
 	local forced = self:_forced(unit)
-	if forced and self._navigator:inReach(unit, forced) then
+	if forced and Pursuit.isAmong(enemies, forced) and self._navigator:inReach(unit, forced) then
 		return forced
 	end
 
@@ -61,7 +66,32 @@ local function canBlock(unit)
 	return unit:getEnergy():getUsable("block") ~= nil
 end
 
---- To attack, the ordered or taunting enemy, or else whom it picks in sight. To block, an enemy next to the unit.
+--- The one to attack: the ordered or taunting enemy if in sight, or else whom it picks in sight, or
+--- else the one it was after, while there is somewhere to look. With attack off, only the first.
+---@param self Engaging
+---@param unit Unit
+---@param enemies Unit[]
+---@return Unit?
+function Engaging:_quarry(unit, enemies)
+	local forced = self:_forced(unit)
+	local attacks = unit:getTactics():lists("attack")
+	if forced and (Pursuit.isAmong(enemies, forced) or not attacks and unit:getChase():lastSeen(forced)) then
+		return forced
+	end
+
+	local picked = self._targeting:choose(unit, enemies)
+	if picked then
+		return picked
+	end
+
+	local chase = unit:getChase()
+	local remembered = forced or (attacks and chase:getQuarry()) or nil
+	if remembered and chase:lastSeen(remembered) then
+		return remembered
+	end
+end
+
+--- To attack, see _quarry. To block, an enemy next to the unit.
 ---@param self Engaging
 ---@param unit Unit
 ---@param _friends Unit[]
@@ -76,11 +106,11 @@ function Engaging:choose(unit, _friends, enemies, inPassing)
 	if inPassing then
 		return self:_inReach(unit, enemies)
 	end
-	return self:_forced(unit) or self._targeting:choose(unit, enemies)
+	return self:_quarry(unit, enemies)
 end
 
---- To attack, goes to the enemy and hits them once next to them. A block is taken next to them
---- already, and does its work as the unit is hit.
+--- To attack, goes to the enemy and hits them once next to them, or to where they were last seen. A
+--- block is taken next to them already, and does its work as the unit is hit.
 ---@param self Engaging
 ---@param unit Unit
 ---@param target Unit
@@ -99,12 +129,22 @@ function Engaging:perform(unit, target, _friends, enemies)
 		return
 	end
 
+	local chase = unit:getChase()
+	local inSight = Pursuit.isAmong(enemies, target)
+	chase:seek(not inSight and target or nil)
+	-- What it hits while passing under a move order is not followed afterwards
+	if not unit:isUnderMoveOrder() then
+		chase:after(target)
+	end
+
 	-- A step under way is finished before anything else
 	if unit:getPath()[1] then
 		local passed = self:choose(unit, _friends, enemies, true)
 		if passed then
 			return Attack.make(unit, passed, self._random)
 		end
+	elseif not inSight then
+		return nil, self._pursuit:go(unit, target)
 	elseif not self._navigator:inReach(unit, target) then
 		return nil, self._navigator:stepTowards(unit, target)
 	else

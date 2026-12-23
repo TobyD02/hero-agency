@@ -13,13 +13,23 @@ describe("Turns", function()
 		given, events = {}, {}
 
 		local visibility = {
-			canSee = function(_, _, target)
-				return target ~= hidden
-			end,
 			isShown = function(_, unit)
 				return unit ~= hidden
 			end,
 		}
+		---@param members Unit[]
+		---@param sight Unit[]
+		---@return table
+		local function team(members, sight)
+			return {
+				getMembers = function()
+					return members
+				end,
+				getSeen = function()
+					return sight
+				end,
+			}
+		end
 		-- Each villain heals the other, and the hero hits the one it sees
 		local behaviour = {
 			act = function(_, unit, _, enemies)
@@ -30,12 +40,15 @@ describe("Turns", function()
 				return { kind = "heal", by = unit, target = unit == seen and hidden or seen }
 			end,
 		}
-		local turns = Turns.new(behaviour --[[@as Behaviour]], visibility --[[@as Visibility]], { hero }, { seen, hidden })
+		local turns = Turns.new(behaviour --[[@as Behaviour]], visibility --[[@as Visibility]], {
+			team({ hero }, { seen }) --[[@as Sightings]],
+			team({ seen, hidden }, { hero }) --[[@as Sightings]],
+		})
 
 		turns:take(0.1, events)
 	end)
 
-	it("gives each unit only the enemies it can see", function()
+	it("gives each unit only the enemies its team can see", function()
 		assert.are.same({ seen }, given[hero])
 		assert.are.same({ hero }, given[seen])
 	end)

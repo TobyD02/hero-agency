@@ -1,4 +1,5 @@
 local Attributes = require("game.incident.attributes")
+local Chase = require("game.incident.chase")
 local class = require("core.class")
 local Energy = require("game.incident.energy")
 local Loadout = require("game.incident.loadout")
@@ -25,6 +26,7 @@ local Walk = require("game.incident.walk")
 ---@field _patient Unit? The friend this unit is supporting or on its way to
 ---@field _energy Energy Its Stamina, Focus and cooldowns
 ---@field _saveTask SaveTask The civilian this unit is saving or on its way to
+---@field _chase Chase The enemy it is after, and what its team remembers
 ---@field _patrol PatrolTeam? Those it patrols with. Without any it does not patrol.
 ---@field _strolling boolean Whether the path is a step of its patrol, taken at a slower pace
 local Unit = class()
@@ -45,6 +47,7 @@ function Unit.new(tile, character, health, name)
 		_moveOrdered = false,
 		_loadout = Loadout.new(character.abilities, character.attack, character.support),
 		_strolling = false,
+		_chase = Chase.new(),
 	}, Unit)
 	self._energy = Energy.new(character, self._loadout, self._attributes)
 	self._tactics = Tactics.new(self._loadout, character.priorities)
@@ -74,6 +77,12 @@ end
 ---@return Attributes
 function Unit:getAttributes()
 	return self._attributes
+end
+
+---@param self Unit
+---@return Chase
+function Unit:getChase()
+	return self._chase
 end
 
 --- Its abilities and which are in use
@@ -163,6 +172,7 @@ function Unit:orderMove(path)
 	self._moveOrdered = true
 	self._target = nil
 	self._saveTask:drop()
+	self._chase:drop()
 end
 
 --- Makes the unit attack and go after the target until it is down, finishing any step under way
@@ -175,6 +185,7 @@ function Unit:orderAttack(target)
 	self._patient = nil
 	self._target = target
 	self._saveTask:drop()
+	self._chase:drop()
 end
 
 --- Gives up an attack order
@@ -207,6 +218,7 @@ function Unit:setActionPriority(action, priority)
 	self._patient = nil
 	self._target = nil
 	self._saveTask:drop()
+	self._chase:drop()
 end
 
 --- The action it took last, which is nil when it had nothing to do
@@ -237,6 +249,7 @@ function Unit:orderSave(civilian)
 	self._patient = nil
 	self._target = nil
 	self._saveTask:take(civilian, true)
+	self._chase:drop()
 end
 
 --- Takes on saving a civilian without being ordered to, keeping what else it was doing
@@ -329,6 +342,7 @@ function Unit:takeDamage(amount)
 		self._moveOrdered = false
 		self._target = nil
 		self._doing = nil
+		self._chase:drop()
 		if wasAlive then
 			Log.info("Unit down", { unit = self._name })
 		end
