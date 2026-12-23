@@ -40,19 +40,19 @@ function Picker:heroAt(x, y)
 	return unitAt(self._heroes, x, y)
 end
 
---- The villain still up and in a revealed room covering a point given in tiles
+--- The villain still up and in sight covering a point given in tiles
 ---@param self Picker
 ---@param x number
 ---@param y number
 ---@return Unit?
 function Picker:villainAt(x, y)
 	local villain = unitAt(self._villains, x, y)
-	if villain and self._visibility:isRevealed(villain:getPosition():xy()) then
+	if villain and self._visibility:sees(villain) then
 		return villain
 	end
 end
 
---- The civilian still waiting, in a revealed room, who covers a point given in tiles
+--- The civilian still waiting, once seen, who covers a point given in tiles
 ---@param self Picker
 ---@param x number
 ---@param y number
@@ -61,7 +61,7 @@ function Picker:civilianAt(x, y)
 	for _, civilian in ipairs(self._civilians) do
 		local civilianX, civilianY = civilian:getPosition():xy()
 		local covers = math.abs(x - civilianX) <= 0.5 and math.abs(y - civilianY) <= 0.5
-		if covers and not civilian:isSaved() and self._visibility:isRevealed(civilianX, civilianY) then
+		if covers and not civilian:isSaved() and self._visibility:hasFound(civilian) then
 			return civilian
 		end
 	end

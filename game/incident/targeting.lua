@@ -1,18 +1,16 @@
 local class = require("core.class")
 
---- Whom a unit goes after by itself: the enemy within sight who is the shortest walk away, with one
+--- Whom a unit goes after by itself: the enemy in sight who is the shortest walk away, with one
 --- that has a taste for easy prey walking further for those who look it
 ---@class Targeting
 ---@field _navigator Navigator
----@field _visibility Visibility
 ---@field _quarry table<Unit, Unit> Whom each unit with a taste for prey is after
 local Targeting = class()
 
 ---@param navigator Navigator
----@param visibility Visibility
 ---@return Targeting
-function Targeting.new(navigator, visibility)
-	local self = { _navigator = navigator, _visibility = visibility, _quarry = {} }
+function Targeting.new(navigator)
+	local self = { _navigator = navigator, _quarry = {} }
 	return setmetatable(self, Targeting) --[[@as Targeting]]
 end
 
@@ -41,19 +39,19 @@ function Targeting:_appeal(unit, enemy)
 	return appeal
 end
 
---- The most appealing enemy for the walk, if any is within sight and in a revealed room
+--- The most appealing enemy for the walk, of those given, if any is near enough
 ---@param self Targeting
 ---@param unit Unit
----@param enemies Unit[]
+---@param enemies Unit[] Those it can see
 ---@return Unit?
 function Targeting:choose(unit, enemies)
 	local best, bestScore = nil, math.huge
 
 	for _, enemy in ipairs(enemies) do
-		if enemy:isAlive() and self._visibility:isRevealed(enemy:getPosition():xy()) then
+		if enemy:isAlive() then
 			local appeal = self:_appeal(unit, enemy)
-			-- No further than it can see, or than would still beat the best so far
-			local limit = math.min(unit:getAttributes():getCharacter().sight, bestScore + appeal)
+			-- No further than it will go, or than would still beat the best so far
+			local limit = math.min(unit:getAttributes():getCharacter().seek, bestScore + appeal)
 			local length = limit > 0 and self._navigator:walkingDistance(unit, enemy, limit)
 			if length and length - appeal < bestScore then
 				best, bestScore = enemy, length - appeal

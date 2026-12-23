@@ -4,7 +4,6 @@ local class = require("core.class")
 --- The attack and block actions: going after an enemy, to hit them or to stand guard against them
 ---@class Engaging : Action
 ---@field _navigator Navigator
----@field _visibility Visibility
 ---@field _random fun(): number Decides whether attacks are avoided
 ---@field _taunts Taunts
 ---@field _targeting Targeting
@@ -12,16 +11,14 @@ local class = require("core.class")
 local Engaging = class()
 
 ---@param navigator Navigator
----@param visibility Visibility
 ---@param random fun(): number From 0 up to 1, as math.random gives
 ---@param taunts Taunts
 ---@param targeting Targeting
 ---@param strikes boolean
 ---@return Engaging
-function Engaging.new(navigator, visibility, random, taunts, targeting, strikes)
+function Engaging.new(navigator, random, taunts, targeting, strikes)
 	local self = {
 		_navigator = navigator,
-		_visibility = visibility,
 		_random = random,
 		_taunts = taunts,
 		_targeting = targeting,
@@ -51,8 +48,7 @@ function Engaging:_inReach(unit, enemies)
 	end
 
 	for _, enemy in ipairs(enemies) do
-		local seen = enemy:isAlive() and self._visibility:isRevealed(enemy:getPosition():xy())
-		if seen and self._navigator:inReach(unit, enemy) then
+		if enemy:isAlive() and self._navigator:inReach(unit, enemy) then
 			return enemy
 		end
 	end

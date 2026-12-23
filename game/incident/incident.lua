@@ -17,7 +17,7 @@ local UnitSetup = require("game.incident.unit_setup")
 ---@field _visibility Visibility
 ---@field _selection Selection
 ---@field _orders Orders
----@field _behaviour Behaviour
+---@field _turns Turns
 ---@field _objective Objective
 ---@field _clock Clock
 ---@field _effects Effects
@@ -52,7 +52,7 @@ function Incident.new(layout, squad, stopType, rescueTime, random, villainRandom
 		_visibility = parts.visibility,
 		_selection = parts.selection,
 		_orders = parts.orders,
-		_behaviour = parts.behaviour,
+		_turns = parts.turns,
 		_objective = parts.objective,
 		_clock = parts.clock,
 		_effects = parts.effects,
@@ -62,7 +62,6 @@ function Incident.new(layout, squad, stopType, rescueTime, random, villainRandom
 		parts.patrol:settle(team)
 	end
 	Log.info("Incident started", { type = stopType, villains = #villains, civilians = #civilians })
-	parts.visibility:reveal(heroes)
 	parts.selection:selectFirstStanding()
 
 	return self --[[@as Incident]]
@@ -140,24 +139,38 @@ function Incident:getSelectedCentre()
 	return self._selection:getCentre()
 end
 
---- Whether a hero has entered the room that a point given in tiles is in. Whoever is in any other
---- room is not shown, does nothing and cannot be picked out.
+--- Whether any hero sees a tile now
 ---@param self Incident
----@param x number
+---@param x number Whole, as is y
 ---@param y number
 ---@return boolean
-function Incident:isRevealed(x, y)
-	return self._visibility:isRevealed(x, y)
+function Incident:isInSight(x, y)
+	return self._visibility:isInSight(x, y)
 end
 
---- Whether the room at a point given in tiles can be walked into from a revealed one but has not
---- been entered, so only its walls and floor are shown
+--- Whether any hero has ever seen a tile, so that it stays shown
 ---@param self Incident
----@param x number
+---@param x number Whole, as is y
 ---@param y number
 ---@return boolean
-function Incident:isGlimpsed(x, y)
-	return self._visibility:isGlimpsed(x, y)
+function Incident:isDiscovered(x, y)
+	return self._visibility:isDiscovered(x, y)
+end
+
+--- Whether the player is shown a unit: a hero, or one a hero sees
+---@param self Incident
+---@param unit Unit
+---@return boolean
+function Incident:isShown(unit)
+	return self._visibility:isShown(unit)
+end
+
+--- Whether a civilian has been seen, and so stays shown
+---@param self Incident
+---@param civilian Civilian
+---@return boolean
+function Incident:hasFound(civilian)
+	return self._visibility:hasFound(civilian)
 end
 
 --- The hero still up covering a point given in tiles
@@ -169,7 +182,7 @@ function Incident:heroAt(x, y)
 	return self._picker:heroAt(x, y)
 end
 
---- The villain still up and in a revealed room covering a point given in tiles
+--- The villain still up and in sight covering a point given in tiles
 ---@param self Incident
 ---@param x number
 ---@param y number
@@ -178,7 +191,7 @@ function Incident:villainAt(x, y)
 	return self._picker:villainAt(x, y)
 end
 
---- The civilian still waiting, in a revealed room, who covers a point given in tiles
+--- The civilian still waiting, once seen, who covers a point given in tiles
 ---@param self Incident
 ---@param x number
 ---@param y number
@@ -223,7 +236,7 @@ function Incident:selectWithin(x, y, otherX, otherY)
 end
 
 --- Orders the selected heroes to a tile and, when there are several, the free tiles around it.
---- Refused if the tile is a wall or another unit is bound for it.
+--- Refused if the tile is undiscovered, a wall or one another unit in sight is bound for.
 ---@param self Incident
 ---@param tile Vec2
 ---@return boolean ordered Whether any hero was sent
@@ -351,19 +364,6 @@ function Incident:update(dt)
 	self._objective:logOutcome()
 end
 
---- Lets a unit act, keeping what it did to report
----@param self Incident
----@param unit Unit
----@param friends Unit[]
----@param enemies Unit[]
----@param dt number
-function Incident:_act(unit, friends, enemies, dt)
-	local event = self._behaviour:act(unit, friends, enemies, dt)
-	if event then
-		table.insert(self._combatEvents, event)
-	end
-end
-
 ---@param self Incident
 ---@param dt number Real seconds
 function Incident:_advance(dt)
@@ -372,25 +372,10 @@ function Incident:_advance(dt)
 		return
 	end
 
-	for _, hero in ipairs(self._heroes) do
-		self:_act(hero, self._heroes, self._villains, scaled)
-	end
-	for _, villain in ipairs(self._villains) do
-		if self:isRevealed(villain:getPosition():xy()) then
-			self:_act(villain, self._villains, self._heroes, scaled)
-		end
-	end
-
-	for _, units in ipairs({ self._heroes, self._villains }) do
-		for _, unit in ipairs(units) do
-			if unit:isAlive() then
-				unit:update(scaled)
-			end
-		end
-	end
-
+	self._turns:take(scaled, self._combatEvents)
 	self._effects:update(scaled)
-	self._visibility:reveal(self._heroes)
+	self._visibility:update()
+	self._orders:giveWay(self._heroes, self._villains)
 	self._selection:dropDowned()
 end
 

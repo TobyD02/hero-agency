@@ -46,7 +46,7 @@ local LABEL_RAISE = 2
 
 local FLOOR_COLOUR = { 0.16, 0.16, 0.18 }
 local WALL_COLOUR = { 0.45, 0.42, 0.4 }
---- For rooms seen from next door but not entered
+--- For tiles discovered but out of sight now
 local DIM_FLOOR_COLOUR = { 0.09, 0.09, 0.1 }
 local DIM_WALL_COLOUR = { 0.22, 0.2, 0.2 }
 local TARGET_COLOUR = { 0.9, 0.25, 0.2 }
@@ -143,11 +143,10 @@ function IncidentView:_drawLayout()
 		for x = 1, width do
 			local left, top = self._left + (x - 1) * TILE, self._top + (y - 1) * TILE
 
-			local revealed = self._incident:isRevealed(x, y)
-
-			if revealed or self._incident:isGlimpsed(x, y) then
-				local floor = revealed and FLOOR_COLOUR or DIM_FLOOR_COLOUR
-				local wall = revealed and WALL_COLOUR or DIM_WALL_COLOUR
+			if self._incident:isDiscovered(x, y) then
+				local lit = self._incident:isInSight(x, y)
+				local floor = lit and FLOOR_COLOUR or DIM_FLOOR_COLOUR
+				local wall = lit and WALL_COLOUR or DIM_WALL_COLOUR
 				love.graphics.setColor(layout:isWalkable(x, y) and floor or wall)
 				love.graphics.rectangle("fill", left, top, TILE, TILE)
 			end
@@ -273,8 +272,7 @@ function IncidentView:_drawDowned(hero)
 	drawProgress(x, y, hero:getReviveProgress())
 end
 
---- Villains that are down, civilians who are saved and anything in a room not yet revealed are not
---- drawn
+--- Villains who are down or out of sight and civilians who are saved or not yet found are not drawn
 ---@param self IncidentView
 ---@param effects HitEffects
 ---@param scale number Window pixels to a unit of the world
@@ -285,7 +283,7 @@ function IncidentView:draw(effects, scale)
 	self:_drawLayout()
 
 	for _, civilian in ipairs(self._incident:getCivilians()) do
-		if not civilian:isSaved() and self._incident:isRevealed(civilian:getPosition():xy()) then
+		if not civilian:isSaved() and self._incident:hasFound(civilian) then
 			self:_drawCivilian(civilian)
 		end
 	end
@@ -303,7 +301,7 @@ function IncidentView:draw(effects, scale)
 			love.graphics.circle("line", x, y, TILE / 2)
 
 			local target = hero:getOrderedTarget()
-			if target then
+			if target and self._incident:isShown(target) then
 				love.graphics.setColor(TARGET_COLOUR)
 				x, y = self:toWorld(target:getPosition())
 				love.graphics.circle("line", x, y, TILE / 2)
@@ -318,7 +316,7 @@ function IncidentView:draw(effects, scale)
 	end
 
 	for _, villain in ipairs(self._incident:getVillains()) do
-		if villain:isAlive() and self._incident:isRevealed(villain:getPosition():xy()) then
+		if villain:isAlive() and self._incident:isShown(villain) then
 			self:_drawUnit(villain, self._villainSprites[villain], effects:getTint(villain))
 		end
 	end
@@ -361,7 +359,7 @@ function IncidentView:getLabels()
 	end
 
 	for _, villain in ipairs(self._incident:getVillains()) do
-		if villain:isAlive() and self._incident:isRevealed(villain:getPosition():xy()) then
+		if villain:isAlive() and self._incident:isShown(villain) then
 			add(villain, VILLAIN_NAME_COLOUR)
 		end
 	end

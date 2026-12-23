@@ -1,5 +1,6 @@
 local Attack = require("game.incident.attack")
 local class = require("core.class")
+local Log = require("core.log")
 
 --- One thing a unit can be doing. Another is another of these, listed in content/tactics.lua.
 ---@class Action
@@ -163,12 +164,42 @@ function Behaviour:_take(unit, id, target, friends, enemies, dt)
 	return event or self:_breakThrough(unit, blocker)
 end
 
+---@param units Unit[]
+---@param unit Unit
+---@return boolean
+local function has(units, unit)
+	for _, other in ipairs(units) do
+		if other == unit then
+			return true
+		end
+	end
+
+	return false
+end
+
+--- Gives up an attack order, or a taunt, whose object it can no longer see
+---@param self Behaviour
+---@param unit Unit
+---@param enemies Unit[] Those it can see
+function Behaviour:_loseSight(unit, enemies)
+	local target = unit:getOrderedTarget()
+	if target and not has(enemies, target) then
+		unit:dropTarget()
+		Log.debug("Target lost", { unit = unit:getName(), target = target:getName() })
+	end
+
+	local taunter = self._taunts:getTaunter(unit)
+	if taunter and not has(enemies, taunter) then
+		self._taunts:remove(unit)
+	end
+end
+
 --- What a unit does by itself or under an order. Under a move order it only acts in passing, on what
 --- is next to it. Attack and save orders come before its list.
 ---@param self Behaviour
 ---@param unit Unit
 ---@param friends Unit[]
----@param enemies Unit[]
+---@param enemies Unit[] Those it can see
 ---@param dt number
 ---@return CombatEvent? event What it did to another unit or itself, if anything
 function Behaviour:act(unit, friends, enemies, dt)
@@ -176,6 +207,7 @@ function Behaviour:act(unit, friends, enemies, dt)
 		return
 	end
 
+	self:_loseSight(unit, enemies)
 	unit:setDoing(nil)
 	local event
 	if unit:isUnderMoveOrder() then

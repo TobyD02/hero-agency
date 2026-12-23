@@ -144,12 +144,12 @@ describe("Incident combat", function()
 		assert.is_nil(incident:heroAt(2, 2))
 	end)
 
-	it("sends a hero after an enemy however far the walk, in a room already entered", function()
-		local incident = newIncident({ "@#v", ".#.", ".#.", ".#.", ".#.", "..." })
+	it("leaves alone an enemy it cannot see, however short the walk", function()
+		local incident = newIncident({ "@#v", ".#.", "..." })
 
 		run(incident, 1)
 
-		assert.are.same(Vec2.new(1, 6), incident:getHeroes()[1]:getPosition())
+		assert.are.same(Vec2.new(1, 1), incident:getHeroes()[1]:getPosition())
 	end)
 
 	it("does not let an attack cut past a wall corner", function()
@@ -171,7 +171,7 @@ describe("Incident combat", function()
 	end)
 
 	it("sends a hero after the ordered villain rather than the nearest", function()
-		local incident = newIncident({ "v@..........v" })
+		local incident = newIncident({ "v@.........v" })
 		local near, far = incident:getVillains()[1], incident:getVillains()[2]
 		incident:orderAttack(far)
 
@@ -872,83 +872,91 @@ describe("Incident logging", function()
 	end)
 end)
 
-describe("Incident hidden rooms", function()
-	local grid = require("game.incident.room")
+describe("Incident sight", function()
+	--- A wall with a way round it at the bottom, a villain and a civilian behind it
+	local ROWS = { "@..#.v", "...#.c", "...#..", "......" }
 
-	--- Two rooms side by side with a way between them: a hero near it in the first, and a villain
-	--- and a civilian just beyond it in the second
+	---@param rows string[]
+	---@param stopType MissionStopType?
 	---@return Incident
-	local function twoRooms()
-		local width = grid.cellWidth
-		local rows = {
-			string.rep(".", width - 2) .. "@." .. ".v" .. string.rep(".", width - 2),
-			string.rep(".", width) .. ".c" .. string.rep(".", width - 2),
-		}
-		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2 })
-		return Incident.new(layout, testHeroes.squad(1), "rescue", 60, testHeroes.noLuck)
+	local function started(rows, stopType)
+		local layout = Layout.new(rows)
+		local incident = Incident.new(layout, testHeroes.squad(#layout:getStarts()), stopType or "combat", 60, testHeroes.noLuck)
+		testHeroes.set(incident:getHeroes(), "fight")
+		return incident
 	end
 
-	local incident, hero, villain, villainX
-
-	before_each(function()
-		incident = twoRooms()
-		hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
-		villainX = villain:getPosition():xy()
-	end)
-
-	it("shows only the rooms a hero is in at first", function()
-		assert.is_true(incident:isRevealed(1, 1))
-		assert.is_false(incident:isRevealed(villainX, 1))
-	end)
-
-	it("glimpses only the rooms next to a revealed one", function()
-		local width = grid.cellWidth
-		local rows = { "@" .. string.rep(".", width * 3 - 1) }
-		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2, ["3,1"] = 3 })
-		local three = Incident.new(layout, testHeroes.squad(1), "combat", nil, testHeroes.noLuck)
-
-		assert.is_false(three:isGlimpsed(1, 1))
-		assert.is_true(three:isGlimpsed(width + 1, 1))
-		assert.is_false(three:isGlimpsed(width * 2 + 1, 1))
-
-		three:orderMove(Vec2.new(width + 1, 1))
-		three:update(10)
-
-		assert.is_false(three:isGlimpsed(width + 1, 1))
-		assert.is_true(three:isGlimpsed(width * 2 + 1, 1))
-	end)
-
-	it("keeps those in a hidden room still, unnoticed and not to be picked out", function()
-		incident:update(5)
-
-		assert.are.equal(hero:getMaxHealth(), hero:getHealth())
-		assert.are.same(Vec2.new(villainX, 1), villain:getPosition())
-		assert.are.same({}, hero:getPath())
-		assert.is_nil(incident:villainAt(villainX, 1))
-		assert.is_nil(incident:civilianAt(villainX, 2))
-	end)
-
-	it("reveals a room once a hero enters it, and keeps it shown after they leave", function()
-		incident:orderMove(Vec2.new(grid.cellWidth + 1, 1))
-		incident:update(1)
-
-		assert.is_true(incident:isRevealed(villainX, 1))
-		assert.are.equal(villain, incident:villainAt(villain:getPosition():xy()))
-		assert.is_not_nil(incident:civilianAt(villainX, 2))
-
-		incident:orderMove(Vec2.new(1, 1))
-		incident:update(10)
-
-		assert.is_true(incident:isRevealed(villainX, 1))
-	end)
-
-	it("lets villains act once their room is revealed", function()
-		incident:orderMove(Vec2.new(grid.cellWidth + 1, 1))
-		for _ = 1, 40 do
-			incident:update(0.1)
+	---@param incident Incident
+	---@param seconds number
+	local function run(incident, seconds)
+		for _ = 1, seconds * 20 do
+			incident:update(0.05)
 		end
+	end
 
-		assert.is_true(hero:getHealth() < hero:getMaxHealth())
+	it("neither shows nor lets be picked out what is behind a wall", function()
+		local incident = started(ROWS, "rescue")
+		local villain = incident:getVillains()[1]
+
+		assert.is_false(incident:isShown(villain))
+		assert.is_nil(incident:villainAt(6, 1))
+		assert.is_nil(incident:civilianAt(6, 2))
+		assert.is_false(incident:isDiscovered(6, 1))
+	end)
+
+	it("shows the walls beside the floor it has seen", function()
+		local incident = started(ROWS)
+
+		assert.is_true(incident:isDiscovered(4, 1))
+		assert.is_true(incident:isInSight(4, 1))
+	end)
+
+	it("keeps tiles and civilians shown once out of sight", function()
+		local rows = { "@....#c..v", ".....#....", ".....#....", ".........." }
+		local incident = started(rows, "rescue")
+		testHeroes.set(incident:getHeroes(), "healer")
+
+		assert.is_false(incident:isDiscovered(7, 1))
+		assert.is_true(incident:orderMove(Vec2.new(5, 4)))
+		run(incident, 2)
+		assert.is_true(incident:orderMove(Vec2.new(7, 4)))
+		run(incident, 1)
+		assert.is_true(incident:isInSight(7, 1))
+
+		assert.is_true(incident:orderMove(Vec2.new(1, 1)))
+		run(incident, 4)
+
+		assert.is_true(incident:isDiscovered(7, 1))
+		assert.is_false(incident:isInSight(7, 1))
+		assert.is_not_nil(incident:civilianAt(7, 1))
+	end)
+
+	it("refuses a move to a tile that has not been discovered, floor or not", function()
+		local incident = started(ROWS)
+
+		assert.is_false(incident:orderMove(Vec2.new(6, 1)))
+		assert.are.same({}, incident:getHeroes()[1]:getPath())
+	end)
+
+	it("lets a villain act on a hero it sees from the start, and not on one it does not", function()
+		local seen = started({ "@...v" })
+		local unseen = started(ROWS)
+
+		run(seen, 0.5)
+		run(unseen, 0.5)
+
+		assert.is_true(seen:getVillains()[1]:getDoing() ~= nil)
+		assert.is_nil(unseen:getVillains()[1]:getDoing())
+	end)
+
+	it("gives up an attack order once its target is out of sight", function()
+		local incident = started(ROWS)
+		local hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
+		incident:orderAttack(villain)
+
+		incident:update(0.05)
+
+		assert.is_nil(hero:getOrderedTarget())
 	end)
 end)
 
@@ -1023,8 +1031,10 @@ describe("Incident patrols", function()
 		-- Draws the villain into the next room, then leaves it nobody to chase
 		hero:getLoadout():choose("guard")
 		hero:getLoadout():choose("basic_strike") -- Too weak to defeat it on the way
+		incident:orderMove(Vec2.new(11, 1))
+		run(incident, 3)
 		incident:orderMove(Vec2.new(18, 1))
-		run(incident, 6)
+		run(incident, 3)
 		assert.are.equal(2, roomOfVillain())
 
 		hero:takeDamage(hero:getMaxHealth())

@@ -30,7 +30,7 @@ function VillainProfile.derive(person, role, isBoss)
 	profile.speed = baseSpeed + person.stats.dexterity * peopleConfig.speedPerDexterity
 	profile.stamina = profile.stamina * config.staminaScale
 	profile.staminaRecovery = profile.staminaRecovery * config.staminaScale
-	profile.sight = config.sight
+	profile.seek = config.seek
 	profile.prey = config.prey
 	profile.priorities.revive, profile.priorities.save = nil, nil
 	if isBoss then

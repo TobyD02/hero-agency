@@ -192,31 +192,6 @@ function Layout:getNearest(tile, count, isAllowed)
 	return found
 end
 
---- The rooms that can be walked into straight from this one
----@param self Layout
----@param room integer
----@return table<integer, boolean>
-function Layout:getNeighbours(room)
-	local neighbours = {}
-
-	for y = 1, self._height do
-		for x = 1, self._width do
-			if self:isWalkable(x, y) and self:getRoom(x, y) == room then
-				for _, step in ipairs(STEPS) do
-					local otherX, otherY = x + step[1], y + step[2]
-					local other = self:isWalkable(otherX, otherY) and self:getRoom(otherX, otherY)
-
-					if other and other ~= room then
-						neighbours[other] = true
-					end
-				end
-			end
-		end
-	end
-
-	return neighbours
-end
-
 ---@param self Layout
 ---@param x number Whole, inside the layout, as is y
 ---@param y number

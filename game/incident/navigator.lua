@@ -6,6 +6,7 @@ local Vec2 = require("core.math.vec2")
 ---@class Navigator
 ---@field _layout Layout
 ---@field _occupancy Occupancy
+---@field _visibility Visibility Heroes plan only over what has been discovered
 local Navigator = class()
 
 --- Far enough to hit any of the eight neighbouring tiles
@@ -13,9 +14,21 @@ local REACH = 1.5
 
 ---@param layout Layout
 ---@param occupancy Occupancy
+---@param visibility Visibility
 ---@return Navigator
-function Navigator.new(layout, occupancy)
-	return setmetatable({ _layout = layout, _occupancy = occupancy }, Navigator) --[[@as Navigator]]
+function Navigator.new(layout, occupancy, visibility)
+	local self = { _layout = layout, _occupancy = occupancy, _visibility = visibility }
+	return setmetatable(self, Navigator) --[[@as Navigator]]
+end
+
+--- Whether a unit may plan to walk over a tile: floor it knows of
+---@param self Navigator
+---@param unit Unit
+---@param x number Whole
+---@param y number
+---@return boolean
+function Navigator:_isKnownFloor(unit, x, y)
+	return self._layout:isWalkable(x, y) and self._visibility:knows(unit, x, y)
 end
 
 --- Whether the two are close enough to hit each other, with no wall corner in the way
@@ -59,7 +72,7 @@ function Navigator:walkingDistance(unit, other, limit)
 	end
 
 	local path = Pathfinding.find(unit:getNextTile(), other:getNextTile(), function(tileX, tileY)
-		return self._layout:isWalkable(tileX, tileY)
+		return self:_isKnownFloor(unit, tileX, tileY)
 	end)
 	if not path then
 		return
@@ -89,7 +102,7 @@ function Navigator:waysBeside(unit, target)
 	---@param y number
 	---@return boolean
 	local function isOpen(x, y)
-		return self._layout:isWalkable(x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
+		return self:_isKnownFloor(unit, x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
 	end
 
 	local ways = {}
@@ -124,7 +137,7 @@ function Navigator:_pushThrough(unit, target)
 	---@return boolean
 	local function isPassable(x, y)
 		local tile = Vec2.new(x, y)
-		return self._layout:isWalkable(x, y) and (tile == goal or not self._occupancy:hasCivilianOn(tile))
+		return self:_isKnownFloor(unit, x, y) and (tile == goal or not self._occupancy:hasCivilianOn(tile))
 	end
 
 	local passed = {}
@@ -158,7 +171,7 @@ function Navigator:stepTowards(unit, target)
 	---@param y number
 	---@return boolean
 	local function isOpen(x, y)
-		return self._layout:isWalkable(x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
+		return self:_isKnownFloor(unit, x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
 	end
 
 	local path = Pathfinding.find(unit:getNextTile(), goal, isOpen)

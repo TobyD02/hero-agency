@@ -23,8 +23,9 @@ return {
 	baseSpeed = 3,
 	--- How much more Stamina they hold and get back than their low stats give, so they can keep fighting
 	staminaScale = 1.75,
-	--- How far one looks for someone to fight or support, in tiles of walking
-	sight = 7,
+	--- How far one goes after someone to fight or support, in tiles of walking. How far it sees is
+	--- `sightRange` in incident.lua.
+	seek = 7,
 	---@type Prey
 	prey = { hurt = 4, exposed = 8, healer = 3, switch = 1.5 },
 	maxTeamSize = 5,
