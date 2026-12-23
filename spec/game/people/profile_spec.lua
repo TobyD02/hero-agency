@@ -16,7 +16,7 @@ describe("Profile", function()
 		local profile = testHeroes.profile()
 
 		assert.are.same({ 100, 5, 0.15 }, { profile.health, profile.speed, profile.avoidChance })
-		assert.are.same({ basic_sneak = 4, basic_strike = 6, punch = 15, guard = 2, first_aid = 0, field_medicine = 12 }, strengths(profile))
+		assert.are.same({ basic_strike = 6, punch = 15, guard = 2, first_aid = 0, field_medicine = 12 }, strengths(profile))
 	end)
 
 	it("works each number out from its stat", function()

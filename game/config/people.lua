@@ -27,7 +27,10 @@ return {
 	speedPerDexterity = 0.1,
 	--- Every hero has the basic abilities, and some of the others at random: from the fewest to the
 	--- most, never the same one twice
-	basicAbilities = { "basic_strike", "guard", "first_aid", "taunt", "basic_sneak" },
+	basicAbilities = { "basic_strike", "guard", "first_aid", "taunt" },
+	--- Abilities there once were, which someone saved with one forgets
+	---@type table<string, boolean>
+	retiredAbilities = { basic_sneak = true },
 	abilityChoices = {
 		"jab", "punch", "shock_palm", "haymaker",
 		"parry", "iron_guard", "stone_skin",

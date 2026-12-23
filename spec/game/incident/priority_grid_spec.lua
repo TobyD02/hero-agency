@@ -5,7 +5,7 @@ local PriorityGrid = require("game.incident.priority_grid")
 local testHeroes = require("spec.heroes")
 
 local WIDTH, HEIGHT = 1280, 720
-local ATTACK_COLUMN = 6
+local ATTACK_COLUMN = 5
 
 ---@param bounds Rect
 ---@return number
@@ -83,11 +83,11 @@ describe("Controls with the priority grid", function()
 
 		controls:toggleGrid()
 		assert.is_true(controls:click(cell()))
-		assert.are.equal(4, tactics:get("attack"))
+		assert.are.equal(3, tactics:get("attack"))
 
 		local x, y = cell()
 		controls:click(x, y, true)
-		assert.are.equal(3, tactics:get("attack"))
+		assert.are.equal(2, tactics:get("attack"))
 	end)
 
 	it("stays open through a resize", function()

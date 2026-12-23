@@ -214,7 +214,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
-  use, with `Effects` holding the `Taunts`, `Boosts` and `Sneaks` and wearing them off), `Sneaking` (starting to sneak with no enemy looking), `Rescuing` (saving
+  use, with `Effects` holding the `Taunts`, `Boosts` and `Sneaks` and wearing them off), `Sneaking` (not an action: `Behaviour` has it start a unit going about sneaking), `Rescuing` (saving
   civilians) and `Exploring` (walking to where something is left to discover, apart from where friends
   are going), `Targeting` (whom to go after: the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Pursuit` (walking to where an

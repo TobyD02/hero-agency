@@ -36,3 +36,10 @@ Defaults (`content/roles.lua`)
 which another worker has.
 
 **Decisions**
+
+- DPS with a buff has support at 2, not 3, to stay level with attack. At 3 it would never buff with an enemy in sight.
+- A saved DPS given the new priorities has support at 3 moved to 2 with them.
+- The role that decides which former defaults a saved hero is compared with is the one suggested on loading.
+- "Once" is marked by `revised` in the saved setup, replacing the `sneaks` flag.
+- A villain with a sneak ability does the same, so it sneaks while patrolling and no longer while standing still.
+- A supporting hero with attack off who is following a friend does not start sneaking.

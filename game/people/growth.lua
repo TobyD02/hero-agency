@@ -156,9 +156,24 @@ function Growth.take(person, id, replaced)
 	return true
 end
 
---- Gives a person any basic ability they lack, as one saved before there was one does
+--- Has a saved person forget any ability there no longer is
+---@param person Person
+local function forgetRetired(person)
+	for index = #person.abilities, 1, -1 do
+		if peopleConfig.retiredAbilities[person.abilities[index]] then
+			table.remove(person.abilities, index)
+		end
+	end
+	if person.setup and peopleConfig.retiredAbilities[person.setup.sneak] then
+		person.setup.sneak = nil
+	end
+end
+
+--- Brings a saved person's abilities up to date: they lose any there no longer is and gain any basic
+--- one they lack, as one saved before there was one does
 ---@param person Person
 function Growth.learnBasics(person)
+	forgetRetired(person)
 	for _, id in ipairs(peopleConfig.basicAbilities) do
 		if not indexOf(person.abilities, id) then
 			table.insert(person.abilities, id)
