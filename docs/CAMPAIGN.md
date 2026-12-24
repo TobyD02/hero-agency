@@ -46,7 +46,8 @@ organisation = {
   money = 500,
   building = 1,           -- the player's only, as are the two below
   upgrades = { quarters = 1, infirmary = 0, training = 0, radio = 0 },  -- levels, by ID
-  job = { kind = "upgrade", upgrade = "radio", level = 1, doneAt = 2790 },  -- or nil
+  jobs = { { kind = "upgrade", upgrade = "radio", level = 1, doneAt = 2790 } },  -- under way, in the
+                          -- order started; older saves have one `job`, moved into the list
   priorities = { money = 0.3, hope = 0.6, chaos = 0.1 },  -- how much it cares about each
   statWeights = { strength = 1, charisma = 2 },           -- what it looks for in people
 }
@@ -64,6 +65,7 @@ call = { id = 12, difficulty = 2, kind = "break_in", seed = 5519,
          arrivedAt = 2200, expiresAt = 2440 }           -- later: escalation
 
 event = { at = 2440, kind = "call_expires", data = { callId = 12 }, seq = 2 }
+                          -- a `job_done` says which job: data = { kind = "upgrade", upgrade = "radio" }
 ```
 
 - Hero agencies, villain groups and bodies such as a government are all organisations. They differ

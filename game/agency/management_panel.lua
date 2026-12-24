@@ -8,7 +8,7 @@ local Headquarters = require("game.campaign.headquarters")
 
 ---@alias ManagementScreen "team"|"headquarters"
 
---- Running the agency: the team in short and the job under way, with the buttons that open the team
+--- Running the agency: the team in short and the jobs under way, with the buttons that open the team
 --- and headquarters screens, and what is to come
 ---@class ManagementPanel
 ---@field _bounds Rect
@@ -22,8 +22,7 @@ local BUTTON_HEIGHT = 32
 local MARGIN = 8
 --- Where the buttons go, below the title and the two lines, then what is under them
 local BUTTON_TOP = 76
-local JOB_TOP = 160
-local LATER_TOP = 214
+local JOBS_TOP = 160
 local LATER_COLOUR = { 0.6, 0.6, 0.65 }
 
 ---@param bounds Rect
@@ -78,17 +77,33 @@ function ManagementPanel:draw(mouseX, mouseY)
 		button:draw(button:contains(mouseX, mouseY))
 	end
 
-	local left, top = self._bounds:getValues()
-	local job = self._headquarters:getJob()
-	if job then
-		love.graphics.setColor(look.highlightColour)
-		love.graphics.print("Under way: " .. Headquarters.jobName(job), left + MARGIN, top + JOB_TOP)
-		local remaining = GameTime.length(self._headquarters:getTimeLeft() --[[@as number]])
-		love.graphics.print(remaining .. " left", left + MARGIN, top + JOB_TOP + LINE_HEIGHT)
+	local later = self:_drawJobs()
+	love.graphics.setColor(LATER_COLOUR)
+	local left = self._bounds:getValues()
+	love.graphics.print("Not built yet: training, scouting", left + MARGIN, later)
+end
+
+--- A line for each job under way, soonest first, with the time it has left
+---@param self ManagementPanel
+---@return number bottom Where what comes after them goes
+function ManagementPanel:_drawJobs()
+	local left, top, width = self._bounds:getValues()
+	local y = top + JOBS_TOP
+	local jobs = self._headquarters:getJobs()
+	if #jobs == 0 then
+		return y
 	end
 
-	love.graphics.setColor(LATER_COLOUR)
-	love.graphics.print("Not built yet: training, scouting", left + MARGIN, top + LATER_TOP)
+	love.graphics.setColor(look.highlightColour)
+	love.graphics.print("Under way:", left + MARGIN, y)
+	for _, job in ipairs(jobs) do
+		y = y + LINE_HEIGHT
+		love.graphics.print(Headquarters.jobName(job), left + MARGIN, y)
+		local remaining = GameTime.length(self._headquarters:getTimeLeft(job))
+		love.graphics.printf(remaining .. " left", left, y, width - MARGIN, "right")
+	end
+
+	return y + LINE_HEIGHT * 2
 end
 
 return ManagementPanel

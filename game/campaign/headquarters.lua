@@ -4,18 +4,21 @@ local config = require("game.config.headquarters")
 local upgrades = require("game.content.upgrades")
 local buildings = require("game.content.buildings")
 
---- Work on the headquarters that takes money and time, one at a time. Plain data, so that it is saved.
----@class Job
+--- Work on the headquarters that takes money and time. Each upgrade has one at a most, and there is
+--- one move at a time. Plain data, so that it is saved.
+---@class JobKey What tells the jobs under way apart, as a `Job` does
 ---@field kind "upgrade"|"move" What is done when it is finished
 ---@field upgrade UpgradeId? Of an upgrade
+
+---@class Job : JobKey
 ---@field level integer What it takes the upgrade to, or the building
 ---@field doneAt number In the agency's minutes
 
 ---@class HeadquartersHooks
 ---@field now fun(): number The agency's time, in minutes
----@field finishAt fun(at: number) Has `finishJob` called at that time
+---@field finishAt fun(job: Job) Has `finishJob` called for the job when it is due
 
---- The player's building, its upgrades and the job under way. It works on the player's organisation,
+--- The player's building, its upgrades and the jobs under way. It works on the player's organisation,
 --- which is what is saved.
 ---@class Headquarters
 ---@field _organisation Organisation
@@ -49,7 +52,8 @@ end
 
 --- Gives an organisation the building and upgrade levels it has none of, as a new one has, or one
 --- saved before there were any. It gets the smallest building whose quarters can hold its team, the
---- quarters at the level that takes and the other upgrades one level below the building's size.
+--- quarters at the level that takes and the other upgrades one level below the building's size. A job
+--- saved when there was one at a time goes into the list.
 ---@param organisation Organisation
 ---@param heroes integer How many are on its team
 function Headquarters.fillIn(organisation, heroes)
@@ -57,6 +61,8 @@ function Headquarters.fillIn(organisation, heroes)
 	organisation.building = organisation.building
 		or math.min(#buildings, math.max(config.startBuilding, quarters))
 	organisation.upgrades = organisation.upgrades or {}
+	organisation.jobs = organisation.jobs or { organisation.job }
+	organisation.job = nil
 	for _, upgrade in ipairs(upgrades) do
 		local level = upgrade.id == "quarters" and quarters or organisation.building - 1
 		organisation.upgrades[upgrade.id] = organisation.upgrades[upgrade.id] or level
@@ -147,19 +153,42 @@ function Headquarters:getNextMove()
 	end
 end
 
---- The job under way, if there is one
+--- The jobs under way, soonest first, and in the order started for the same time
 ---@param self Headquarters
----@return Job?
-function Headquarters:getJob()
-	return self._organisation.job
+---@return Job[] jobs A list of its own, which stays as it is when jobs start and finish
+function Headquarters:getJobs()
+	local jobs = {}
+	for _, job in ipairs(self._organisation.jobs) do
+		local place = #jobs + 1
+		while place > 1 and jobs[place - 1].doneAt > job.doneAt do
+			place = place - 1
+		end
+		table.insert(jobs, place, job)
+	end
+
+	return jobs
 end
 
---- Minutes until the job under way is done, or nil with none
+--- The move under way, or the job under way for an upgrade, if there is one
 ---@param self Headquarters
----@return number?
-function Headquarters:getTimeLeft()
-	local job = self:getJob()
-	return job and math.max(0, job.doneAt - self._hooks.now())
+---@param kind "upgrade"|"move"
+---@param upgrade UpgradeId? Of an upgrade
+---@return Job? job
+---@return integer? place In the organisation's list
+function Headquarters:findJob(kind, upgrade)
+	for place, job in ipairs(self._organisation.jobs) do
+		if job.kind == kind and job.upgrade == upgrade then
+			return job, place
+		end
+	end
+end
+
+--- Minutes until a job is done
+---@param self Headquarters
+---@param job Job
+---@return number
+function Headquarters:getTimeLeft(job)
+	return math.max(0, job.doneAt - self._hooks.now())
 end
 
 --- Why an upgrade can't be started now, or nil if it can
@@ -167,6 +196,9 @@ end
 ---@param id UpgradeId
 ---@return string?
 function Headquarters:problemWith(id)
+	if self:findJob("upgrade", id) then
+		return "Under way"
+	end
 	local next = self:getNext(id)
 	if not next then
 		return "At the most level"
@@ -181,6 +213,9 @@ end
 ---@param self Headquarters
 ---@return string?
 function Headquarters:problemWithMove()
+	if self:findJob("move") then
+		return "Under way"
+	end
 	local move = self:getNextMove()
 	if not move then
 		return "In the biggest building"
@@ -192,14 +227,11 @@ function Headquarters:problemWithMove()
 	return self:_problemStarting(move.cost)
 end
 
---- Why no job of a cost can be started now, or nil if one can
+--- Why a cost can't be paid, or nil if it can
 ---@param self Headquarters
 ---@param cost integer
 ---@return string?
 function Headquarters:_problemStarting(cost)
-	if self:getJob() then
-		return "Another job is under way"
-	end
 	if self._organisation.money < cost then
 		return "Not enough money"
 	end
@@ -215,8 +247,9 @@ end
 function Headquarters:_start(kind, level, cost, hours, upgrade)
 	local doneAt = self._hooks.now() + hours * MINUTES_PER_HOUR
 	self._organisation.money = self._organisation.money - cost
-	self._organisation.job = { kind = kind, upgrade = upgrade, level = level, doneAt = doneAt }
-	self._hooks.finishAt(doneAt)
+	local job = { kind = kind, upgrade = upgrade, level = level, doneAt = doneAt }
+	table.insert(self._organisation.jobs, job)
+	self._hooks.finishAt(job)
 	Log.info("Job started", { kind = kind, upgrade = upgrade, level = level, doneAt = doneAt,
 		money = self._organisation.money })
 end
@@ -262,17 +295,18 @@ function Headquarters:moveUpNow()
 	end
 end
 
---- Does what the job under way was for
+--- Does what a job under way was for
 ---@param self Headquarters
----@return Job? finished Nil with no job
-function Headquarters:finishJob()
-	local job = self:getJob()
+---@param which JobKey
+---@return Job? finished Nil with no such job
+function Headquarters:finishJob(which)
+	local job, place = self:findJob(which.kind, which.upgrade)
 	if not job then
 		return nil
 	end
 
 	finishers[job.kind](self._organisation, job)
-	self._organisation.job = nil
+	table.remove(self._organisation.jobs, place)
 	Log.info("Job done", { kind = job.kind, upgrade = job.upgrade, level = job.level })
 	return job
 end

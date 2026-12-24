@@ -26,8 +26,8 @@ return {
 	},
 	job_done = {
 		pauses = true,
-		handle = function(agency)
-			local job = agency:finishJob()
+		handle = function(agency, data)
+			local job = agency:finishJob(data --[[@as JobKey]])
 			if job then
 				return { kind = "job_done", job = job }
 			end

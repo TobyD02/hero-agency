@@ -34,6 +34,23 @@ describe("Schedule", function()
 		assert.is_false(schedule:has("y"))
 	end)
 
+	it("removes the events of a kind, or only those whose data is asked for", function()
+		local data = Schedule.emptyData()
+		local schedule = Schedule.new(data)
+		schedule:add(1, "x", { id = 1 })
+		schedule:add(2, "x", { id = 2 })
+		schedule:add(3, "y", { id = 1 })
+
+		schedule:remove("x", function(of)
+			return of.id == 1
+		end)
+
+		assert.are.same({ 2, 3 }, { data.entries[1].at, data.entries[2].at })
+		schedule:remove("x")
+		assert.is_false(schedule:has("x"))
+		assert.is_true(schedule:has("y"))
+	end)
+
 	it("keeps its order in data that is read back", function()
 		local data = Schedule.emptyData()
 		local schedule = Schedule.new(data)
