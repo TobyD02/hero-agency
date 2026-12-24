@@ -7,8 +7,8 @@
 
 return {
 	--- In tiles
-	cellWidth = 12,
-	cellHeight = 10,
+	cellWidth = 18,
+	cellHeight = 14,
 	--- Tiles across, in the middle of a cell's edge
-	doorwayWidth = 2,
+	doorwayWidth = 4,
 }
