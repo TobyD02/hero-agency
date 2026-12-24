@@ -7,6 +7,7 @@ local teamConfig = require("game.config.team")
 local Roster = require("game.campaign.roster")
 local Headquarters = require("game.campaign.headquarters")
 local Standings = require("game.campaign.standings")
+local SaveCheck = require("game.campaign.save_check")
 local Condition = require("game.people.condition")
 local Growth = require("game.people.growth")
 local Roles = require("game.people.roles")
@@ -20,7 +21,8 @@ local maps = require("game.content.maps")
 ---@field money integer
 ---@field building integer? The player's: its size, which is the most level of an upgrade
 ---@field upgrades table<UpgradeId, integer>? The player's: the level of each
----@field job Job? The player's: the work under way
+---@field jobs Job[]? The player's: the work under way, in the order started
+---@field job Job? Older saves only, from when there was one at a time
 
 --- What is saved: plain data with no functions or object references, which refer to each other by ID
 ---@class CampaignData
@@ -80,8 +82,8 @@ local function make(data, random)
 		callLastsPercent = function()
 			return self._headquarters:getEffects("radio").lastsPercent
 		end,
-		finishJob = function()
-			return self:_finishJob()
+		finishJob = function(which)
+			return self:_finishJob(which)
 		end,
 		size = function()
 			return self._headquarters:getBuilding()
@@ -103,17 +105,18 @@ function Campaign:_makeHeadquarters()
 		now = function()
 			return self._agency:getTime()
 		end,
-		finishAt = function(at)
-			self._agency:scheduleJobDone(at)
+		finishAt = function(job)
+			self._agency:scheduleJobDone(job)
 		end,
 	})
 end
 
---- Finishes the headquarters' job. Health is noted first, so that what has come back so far came
+--- Finishes one of the headquarters' jobs. Health is noted first, so that what has come back so far came
 --- back at the rate there was, and a faster one makes nobody's jump.
 ---@param self Campaign
+---@param which JobKey
 ---@return Job?
-function Campaign:_finishJob()
+function Campaign:_finishJob(which)
 	local now = self._agency:getTime()
 	for _, person in pairs(self._data.people) do
 		if person.condition then
@@ -121,7 +124,7 @@ function Campaign:_finishJob()
 		end
 	end
 
-	local job = self._headquarters:finishJob()
+	local job = self._headquarters:finishJob(which)
 	self:_fitCallsToMap()
 	return job
 end
@@ -132,19 +135,21 @@ function Campaign:_fitCallsToMap()
 	self._agency:fitToMap(maps, self._headquarters:getBuilding())
 end
 
---- Finishes the headquarters' job without waiting for it, for testing
+--- Finishes the headquarters' jobs without waiting for them, for testing
 ---@param self Campaign
-function Campaign:finishJobNow()
-	self._agency:finishJobNow()
+function Campaign:finishJobsNow()
+	for _, job in ipairs(self._headquarters:getJobs()) do
+		self._agency:finishJobNow(job)
+	end
 end
 
 --- Moves up a building without waiting, for testing: a move under way is finished, and with none the
---- next building is had at once
+--- next building is had at once. Upgrades under way carry on.
 ---@param self Campaign
 function Campaign:moveUpNow()
-	local job = self._headquarters:getJob()
-	if job and job.kind == "move" then
-		self:finishJobNow()
+	local move = self._headquarters:findJob("move")
+	if move then
+		self._agency:finishJobNow(move)
 	else
 		self._headquarters:moveUpNow()
 		self:_fitCallsToMap()
@@ -213,23 +218,7 @@ end
 ---@return Campaign? campaign
 ---@return string? problem
 function Campaign.restore(data)
-	if data.version ~= config.saveVersion then
-		return nil, "the save is version " .. tostring(data.version)
-	end
-	for _, field in ipairs({ "nextId", "randomState", "playerId", "hope", "chaos" }) do
-		if type(data[field]) ~= "number" then
-			return nil, "the save has no " .. field
-		end
-	end
-	for _, field in ipairs({ "organisations", "people" }) do
-		if type(data[field]) ~= "table" then
-			return nil, "the save has no " .. field
-		end
-	end
-	if not data.organisations[data.playerId] then
-		return nil, "the save has no player's organisation"
-	end
-	local problem = Agency.problemWith(data.agency)
+	local problem = SaveCheck.problemWith(data)
 	if problem then
 		return nil, problem
 	end
@@ -240,6 +229,10 @@ function Campaign.restore(data)
 
 	local self = make(data --[[@as CampaignData]], Random.new(data.randomState))
 	self._headquarters = self:_makeHeadquarters()
+	local first = self._headquarters:getJobs()[1]
+	if first then
+		self._agency:nameJobDone(first)
+	end
 	self:_fitCallsToMap()
 	return self
 end
@@ -374,7 +367,7 @@ function Campaign:getArea()
 	return maps[self._headquarters:getBuilding()]
 end
 
---- The building, its upgrades and the job under way
+--- The building, its upgrades and the jobs under way
 ---@param self Campaign
 ---@return Headquarters
 function Campaign:getHeadquarters()

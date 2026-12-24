@@ -7,7 +7,7 @@ coming too early. The rules are in `DESIGN.md`, Headquarters and size.
 
 - Size is the building, as in Clash of Clans: a minimum of upgrades, then a bigger one to move.
 - Four upgrades to begin with: quarters (a new limit on the team), infirmary, training room, dispatch radio.
-- Upgrades and moves cost money and time, one job at a time.
+- Upgrades and moves cost money and time. Several can run at once: money and time are limit enough.
 - A campaign starts with one hero, and difficulty 1 shrinks to one or two villains.
 - Calls beyond the agency's size are very rare, with no blame for ignoring them. Later, other agencies
   take those on and the player's heroes are paired with theirs.

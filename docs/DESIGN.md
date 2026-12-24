@@ -573,7 +573,10 @@ area watched and how hard the calls are.
 - **Moving** to the next building needs a minimum number of upgrade levels in all, three for each size
   so far, so one of the four can be left behind. It costs much more than an upgrade.
 - An upgrade or a move is a job. It is paid for at the start, takes in-game hours or days, and can't be
-  called off. There is one at a time, and the clock pauses when it is done.
+  called off. Any number can run at once, as far as the money goes: one for each upgrade, for its next
+  level, and one move. Each takes its own time, and the clock pauses as each is done.
+- A move counts only finished upgrade levels, and until it is done the most an upgrade can reach is
+  still the size of the building the agency is in.
 - The player chooses when to move, and is told that harder calls come with it. The agency never shrinks.
 - A campaign starts in the bedroom with one hero and no upgrades. That hero is a DPS or a tank, as one
   alone who runs when attacked would be hopeless.
@@ -659,6 +662,8 @@ and low enough they leave.
 ### Later
 
 - A base that grows from a bedroom to a skyscraper with satellites.
+- Staff or resources that speed jobs up, as XCOM's scientists speed up research and its engineers
+  building.
 - Monitoring crime with equipment you buy or take, which is how missions start.
 - Sending side kicks and scouts on easy jobs, training, or infiltration.
 - Buying facilities, surveillance and hero gear.

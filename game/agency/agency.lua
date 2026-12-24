@@ -22,7 +22,7 @@ local eventKinds = require("game.agency.event_kinds")
 ---@field addNewcomer fun(): Person? Someone new is for hire, unless there are enough
 ---@field payWages fun(): integer Pays the team, and says how much it came to
 ---@field mostCalls fun(): integer How many calls can be open at once
----@field finishJob fun(): Job? Finishes the headquarters' job, if there is one
+---@field finishJob fun(which: JobKey): Job? Finishes one of the headquarters' jobs, if it is under way
 
 --- The agency's time, and what happens in it: the clock, what is scheduled and the open calls.
 --- It draws nothing. It works on the data it is given, which is always what to save.
@@ -191,25 +191,40 @@ function Agency:payDay()
 	return paid
 end
 
---- Schedules the headquarters' job to be finished
+--- Schedules one of the headquarters' jobs to be finished
 ---@param self Agency
----@param at number Minutes
-function Agency:scheduleJobDone(at)
-	self._schedule:add(at, "job_done")
+---@param job Job
+function Agency:scheduleJobDone(job)
+	self._schedule:add(job.doneAt, "job_done", { kind = job.kind, upgrade = job.upgrade })
 end
 
---- Finishes the headquarters' job without waiting for its time
+--- A save from when there was one job at a time has an event that does not say which it is for
 ---@param self Agency
+---@param job Job The one job of that save
+function Agency:nameJobDone(job)
+	for _, event in ipairs(self._data.schedule.entries) do
+		if event.kind == "job_done" and not event.data.kind then
+			event.data.kind, event.data.upgrade = job.kind, job.upgrade
+		end
+	end
+end
+
+--- Finishes one of the headquarters' jobs without waiting for its time
+---@param self Agency
+---@param job Job
 ---@return Job? finished
-function Agency:finishJobNow()
-	self._schedule:remove("job_done")
-	return self:finishJob()
+function Agency:finishJobNow(job)
+	self._schedule:remove("job_done", function(data)
+		return data.kind == job.kind and data.upgrade == job.upgrade
+	end)
+	return self:finishJob(job)
 end
 
 ---@param self Agency
+---@param which JobKey
 ---@return Job? finished
-function Agency:finishJob()
-	return self._hooks.finishJob()
+function Agency:finishJob(which)
+	return self._hooks.finishJob(which)
 end
 
 --- Brings in the calls that arrive together, as many of them as there is room for
