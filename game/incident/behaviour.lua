@@ -279,7 +279,7 @@ function Behaviour:_react(unit, friends, enemies, dt)
 	end
 
 	self._reacting:note(unit, nil)
-	return self:_choose(unit, friends, enemies, dt)
+	return self:_choose(unit, friends, enemies, dt, reaction == "flee")
 end
 
 --- What a unit does by itself or under an order. Under a move order it only acts in passing, on what
@@ -311,16 +311,18 @@ function Behaviour:act(unit, friends, enemies, dt)
 	return event
 end
 
+--- Goes by a unit's list
 ---@param self Behaviour
 ---@param unit Unit
 ---@param friends Unit[]
 ---@param enemies Unit[]
 ---@param dt number
+---@param wary boolean Whether it would flee what is attacking it, and so goes after nobody, though it hits one next to it
 ---@return CombatEvent? event
-function Behaviour:_choose(unit, friends, enemies, dt)
+function Behaviour:_choose(unit, friends, enemies, dt, wary)
 	for _, id in ipairs(actionsOf(unit, self._taunts:getTaunter(unit) ~= nil)) do
 		local action = self._actions[id] --[[@as Action]]
-		local target = action:choose(unit, friends, enemies)
+		local target = action:choose(unit, friends, enemies, wary and id == "attack")
 		if target then
 			return self:_take(unit, id, target, friends, enemies, dt)
 		end

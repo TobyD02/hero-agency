@@ -61,4 +61,20 @@ function HeroStatus.describeCover(hero)
 	return noticed and "Sneaking: noticed" or "Sneaking: hidden", noticed
 end
 
+--- Said of a hero set to heal who no longer can, as Focus does not come back during a mission
+---@param hero Unit
+---@return string? text Nil if they can, never could or are not to
+function HeroStatus.describeLack(hero)
+	local ability = hero:getLoadout():getActive("heal")
+	if not hero:isAlive() or not hero:getTactics():lists("heal") or not ability or ability.strength <= 0 then
+		return
+	end
+
+	local usable = hero:getEnergy():getUsable("heal")
+	local short = ability.resource == "focus" and not hero:getEnergy():getPool("focus"):has(ability.cost)
+	if short and (not usable or usable.strength <= 0) then
+		return "No Focus to heal"
+	end
+end
+
 return HeroStatus

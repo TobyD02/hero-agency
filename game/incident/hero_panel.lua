@@ -56,7 +56,8 @@ local ELLIPSIS = "..."
 local LABEL_MARGIN = 3
 local MODE_TOP = 29
 local MODE_HEIGHT = 14
---- Under what they are doing: whether they are sneaking, and have been noticed
+--- Under what they are doing: that they have no Focus to heal, or else whether they are sneaking, and
+--- have been noticed
 local COVER_TOP = MODE_TOP + MODE_HEIGHT
 --- The Auto button, to the right of those words
 local AUTO_WIDTH = 58
@@ -316,6 +317,10 @@ function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY, re
 		local modeX, modeY, modeWidth = layout.mode:getValues()
 		love.graphics.printf(HeroStatus.describeMode(hero, responses[hero]), modeX, modeY, modeWidth, "left")
 		local cover, noticed = HeroStatus.describeCover(hero)
+		local lack = HeroStatus.describeLack(hero)
+		if lack then
+			cover, noticed = lack, true
+		end
 		if cover then
 			local coverX, coverY, coverWidth = layout.cover:getValues()
 			love.graphics.setColor(noticed and look.dangerColour or HIDDEN_COLOUR)

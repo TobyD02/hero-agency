@@ -121,8 +121,8 @@ function Reacting:_wayTo(unit, enemies, extraFor)
 	return clear or self._navigator:routeToNearest(unit, extraFor, isOpen)
 end
 
---- Where to run: beside the nearest friend who is fighting, or with none to be got to, to where the
---- enemies seen are furthest off
+--- Where to run: beside the nearest friend who is fighting, but not next to an enemy, or with no such
+--- place to be got to, to where the enemies seen are furthest off
 ---@param self Reacting
 ---@param unit Unit
 ---@param friends Unit[]
@@ -130,14 +130,19 @@ end
 ---@return Vec2[]? route Nil or empty if there is nowhere better than here
 function Reacting:_refuge(unit, friends, enemies)
 	local found = fighters(unit, friends)
+	local startX, startY = unit:getNextTile():xy()
+	local here = clearance(startX, startY, enemies)
 	for _, friend in ipairs(found) do
-		if self._navigator:inReach(unit, friend) then
+		if here > BESIDE and self._navigator:inReach(unit, friend) then
 			return
 		end
 	end
 
 	local route = found[1]
 		and self:_wayTo(unit, enemies, function(x, y)
+			if clearance(x, y, enemies) <= BESIDE then
+				return
+			end
 			for _, friend in ipairs(found) do
 				if isBeside(x, y, friend:getNextTile()) and self._occupancy:isFree(Vec2.new(x, y), unit) then
 					return 0
@@ -148,8 +153,6 @@ function Reacting:_refuge(unit, friends, enemies)
 		return route
 	end
 
-	local startX, startY = unit:getNextTile():xy()
-	local here = clearance(startX, startY, enemies)
 	return self:_wayTo(unit, enemies, function(x, y)
 		local there = clearance(x, y, enemies)
 		if there >= here + GAIN and self._occupancy:isFree(Vec2.new(x, y), unit) then
