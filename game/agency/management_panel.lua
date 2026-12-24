@@ -82,7 +82,7 @@ function ManagementPanel:draw(mouseX, mouseY)
 	local job = self._headquarters:getJob()
 	if job then
 		love.graphics.setColor(look.highlightColour)
-		love.graphics.print("Building: " .. Headquarters.jobName(job), left + MARGIN, top + JOB_TOP)
+		love.graphics.print("Under way: " .. Headquarters.jobName(job), left + MARGIN, top + JOB_TOP)
 		local remaining = GameTime.length(self._headquarters:getTimeLeft() --[[@as number]])
 		love.graphics.print(remaining .. " left", left + MARGIN, top + JOB_TOP + LINE_HEIGHT)
 	end

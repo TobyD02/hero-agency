@@ -65,6 +65,18 @@ function Schedule:pop()
 	return table.remove(self._data.entries, 1)
 end
 
+--- Takes out every event of a kind, so that none of them happens
+---@param self Schedule
+---@param kind string
+function Schedule:remove(kind)
+	local entries = self._data.entries
+	for index = #entries, 1, -1 do
+		if entries[index].kind == kind then
+			table.remove(entries, index)
+		end
+	end
+end
+
 --- Whether any event of a kind is waiting
 ---@param self Schedule
 ---@param kind string

@@ -10,9 +10,23 @@
 ---@field lastsPercent integer? Dispatch radio: how long a new call stays open, of the usual
 ---@field calls integer? Dispatch radio: how many calls can be open at once
 
+---@class Move What it takes to move to a building, from the one below
+---@field cost integer
+---@field hours integer
+---@field levels integer The upgrade levels needed, of all the upgrades together
+
 return {
 	--- The building a campaign starts in, which is the most level its upgrades can have
 	startBuilding = 1,
+
+	--- By the size moved to
+	---@type table<integer, Move>
+	moves = {
+		[2] = { cost = 1000, hours = 24, levels = 3 },
+		[3] = { cost = 4000, hours = 48, levels = 6 },
+		[4] = { cost = 10000, hours = 72, levels = 9 },
+		[5] = { cost = 25000, hours = 120, levels = 12 },
+	},
 
 	--- By upgrade, then by level from 0
 	---@type table<UpgradeId, table<integer, UpgradeLevel>>

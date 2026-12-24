@@ -1,4 +1,5 @@
 local Campaign = require("game.campaign.campaign")
+local Headquarters = require("game.campaign.headquarters")
 local Save = require("core.save")
 local config = require("game.config.headquarters")
 local people = require("game.config.people")
@@ -45,6 +46,109 @@ describe("Headquarters", function()
 			assert.are.equal(0, headquarters:getLevel(id))
 		end
 		assert.is_nil(headquarters:getJob())
+	end)
+
+	it("gives a save from before there were buildings one that holds its team", function()
+		local campaign = Campaign.new(7)
+		local roster = campaign:getRoster()
+		while #roster:getTeam() < 7 do
+			roster:addFreeHero()
+		end
+		local organisation = campaign:getPlayerOrganisation()
+		organisation.building, organisation.upgrades = nil, nil
+
+		local headquarters = throughFile(campaign):getHeadquarters()
+
+		assert.are.equal(3, headquarters:getBuilding())
+		assert.are.equal(3, headquarters:getLevel("quarters"))
+		for _, id in ipairs({ "infirmary", "training", "radio" }) do
+			assert.are.equal(2, headquarters:getLevel(id))
+		end
+	end)
+
+	it("moves up for money and time, once there are upgrade levels enough", function()
+		local campaign = Campaign.new(7)
+		local headquarters = campaign:getHeadquarters()
+		local organisation = campaign:getPlayerOrganisation()
+		organisation.money = 100000
+		build(campaign, "quarters")
+		build(campaign, "radio")
+		assert.is_false(headquarters:move())
+		assert.are.equal("Not enough upgrade levels", headquarters:problemWithMove())
+		build(campaign, "training")
+		local money = organisation.money
+
+		assert.is_true(headquarters:move())
+		assert.are.equal(money - config.moves[2].cost, organisation.money)
+		assert.are.equal(1, headquarters:getBuilding())
+		assert.are.equal(config.moves[2].hours * 60, headquarters:getTimeLeft())
+		assert.are.equal("Move to the office", Headquarters.jobName(headquarters:getJob() --[[@as Job]]))
+		assert.is_false(headquarters:upgrade("infirmary"))
+
+		finishTheJob(campaign)
+
+		assert.are.equal(2, headquarters:getBuilding())
+		assert.is_true(headquarters:upgrade("radio"))
+	end)
+
+	it("finishes a job at once, leaving nothing to happen at its old time", function()
+		local campaign = Campaign.new(7)
+		local headquarters = campaign:getHeadquarters()
+		campaign:getPlayerOrganisation().money = 100000
+		assert.is_true(headquarters:upgrade("quarters"))
+
+		campaign:finishJobNow()
+
+		assert.are.equal(1, headquarters:getLevel("quarters"))
+		assert.is_nil(headquarters:getJob())
+		for _, entry in ipairs(campaign:toData().agency.schedule.entries) do
+			assert.are_not.equal("job_done", entry.kind)
+		end
+	end)
+
+	it("moves up at once, finishing a move under way rather than moving twice", function()
+		local campaign = Campaign.new(7)
+		local headquarters = campaign:getHeadquarters()
+		local organisation = campaign:getPlayerOrganisation()
+		campaign:moveUpNow()
+		assert.are.equal(2, headquarters:getBuilding())
+
+		organisation.money = 100000
+		organisation.upgrades.radio, organisation.upgrades.quarters = 3, 3
+		assert.is_true(headquarters:move())
+		campaign:moveUpNow()
+
+		assert.are.equal(3, headquarters:getBuilding())
+		assert.is_nil(headquarters:getJob())
+		for _ = 1, 5 do
+			campaign:moveUpNow()
+		end
+		assert.are.equal(5, headquarters:getBuilding())
+		assert.are.equal("In the biggest building", headquarters:problemWithMove())
+	end)
+
+	it("takes no blame for ignoring a call beyond the agency, but does for failing it", function()
+		local campaign = Campaign.new(7)
+		local agency, standings = campaign:getAgency(), campaign:getStandings()
+		local beyond = assert(agency:openCall({ difficulty = 3, x = 1, y = 1 }))
+		assert.is_true(beyond.beyond)
+		local hope, chaos = standings:getHope(), standings:getChaos()
+
+		agency:expireCall(beyond.id)
+
+		assert.are.same({ hope, chaos }, { standings:getHope(), standings:getChaos() })
+		for _, entry in ipairs(campaign:toData().agency.schedule.entries) do
+			assert.are_not.equal("call_returns", entry.kind)
+		end
+
+		local failed = assert(agency:openCall({ difficulty = 3, x = 1, y = 1 }))
+		campaign:moveUpNow()
+		campaign:moveUpNow()
+		campaign:finishMission(failed, false, {}, 0)
+
+		assert.is_true(standings:getHope() < hope)
+		assert.is_true(throughFile(campaign):getAgency():getCall(failed.id) == nil)
+		assert.is_true(failed.beyond)
 	end)
 
 	it("takes the money at the start, and raises the level when the time has passed", function()
