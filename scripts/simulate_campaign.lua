@@ -186,6 +186,16 @@ local function choose(campaign)
 	return best, squad, bestChances
 end
 
+--- How finely chances are told apart
+local CHANCE_STEPS = 10000
+
+---@param random Random
+---@param chance number From 0 to 1
+---@return boolean
+local function happens(random, chance)
+	return random:integer(1, CHANCE_STEPS) <= chance * CHANCE_STEPS
+end
+
 --- Settles a mission by its chances, and applies it as one played would be
 ---@param campaign Campaign
 ---@param call Call
@@ -194,11 +204,11 @@ end
 ---@param random Random
 ---@return boolean won
 local function answer(campaign, call, squad, chances, random)
-	local won = random:float() < chances.win
+	local won = happens(random, chances.win)
 	local side = won and chances.won or chances.lost
 	local states = {}
 	for index, person in ipairs(squad) do
-		local down = random:float() < side.down
+		local down = happens(random, side.down)
 		states[index] = { id = person.id, health = down and 0 or side.health }
 	end
 	campaign:setLastSquad(squad)
@@ -257,11 +267,9 @@ local function play(seed)
 
 		-- Time with a call on the map if none were answered: each counts from when it came in until
 		-- it would have run out
+		tally.open = tally.open + math.max(0, math.min(now, shownUntil) - before)
 		for _, call in ipairs(agency:getCalls()) do
-			if not open[call.id] then
-				tally.open = tally.open + math.max(0, call.expiresAt - math.max(call.arrivedAt, shownUntil))
-				shownUntil = math.max(shownUntil, call.expiresAt)
-			end
+			shownUntil = math.max(shownUntil, call.expiresAt)
 		end
 
 		if campaign:getStandings():isHopeLost() then
@@ -345,7 +353,7 @@ local function report(results)
 			end
 		end
 		-- The time and missions a building takes are of those who got out of it
-		local through = size < SIZES and moved or tallies
+		local through = #moved > 0 and moved or tallies
 		print(string.format("%4d %6.0f%% %5.1f %8.1f %4.0f%% %6.0f %4.1f %5.1f %4.0f %5.0f %6.1f %4.0f%%", size,
 			100 * #tallies / #results,
 			mean(through, function(tally) return tally.days end),

@@ -3,6 +3,7 @@ local Log = require("core.log")
 local Random = require("core.random")
 local config = require("game.config.campaign")
 local stakes = require("game.config.stakes")
+local headquartersConfig = require("game.config.headquarters")
 local teamConfig = require("game.config.team")
 local Roster = require("game.campaign.roster")
 local Headquarters = require("game.campaign.headquarters")
@@ -86,7 +87,8 @@ local function make(data, random)
 			return self:_finishJob(which)
 		end,
 		size = function()
-			return self._headquarters:getBuilding()
+			-- The first call is timed as a new campaign is made, before it has its headquarters
+			return self._headquarters and self._headquarters:getBuilding() or headquartersConfig.startBuilding
 		end,
 		area = function()
 			return self:getArea()

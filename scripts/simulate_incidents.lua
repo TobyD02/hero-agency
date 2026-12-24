@@ -6,7 +6,7 @@
 --- The size is the agency's, the type is combat (the default), rescue, boss or mission, and those
 --- played are of `count` seeds from `seed`, stopping early once `seconds` have gone by. Heroes are
 --- those a new campaign starts with and then those first for hire, at full health, and each level
---- above 1 spends its points and takes offers at random. It prints the share won, then that share by
+--- above 1 spends its points and takes offers as the game advises for their role. It prints the share won, then that share by
 --- each hero's role and ability, which with more than one hero counts an incident once for each.
 ---
 --- A mission is that of a call of the difficulty, with health and Focus carried between its
@@ -22,6 +22,7 @@
 
 package.path = "./?.lua;" .. package.path
 
+local Advice = require("game.people.advice")
 local Campaign = require("game.campaign.campaign")
 local calls = require("game.content.calls")
 local Generator = require("game.incident.generator")
@@ -41,15 +42,31 @@ local STEP = 0.05
 --- An incident still undecided after this many seconds counts as not won
 local LONGEST = 600
 
+--- Takes someone up to a level, spending their points and taking offers as a simple player would:
+--- on the stats and kinds of ability the game advises for their role
 ---@param person Person
 ---@param level integer
 ---@param random RandomInteger
 local function raise(person, level, random)
 	Growth.raise(person, level, random)
-	while Growth.spend(person, statList[random(1, #statList)].name) do
+	while person.unspentPoints > 0 do
+		local wanted, names = Advice.stats(person), {}
+		for _, stat in ipairs(statList) do
+			if wanted[stat.name] then
+				table.insert(names, stat.name)
+			end
+		end
+		Growth.spend(person, names[random(1, #names)])
 	end
 	while person.offers[1] do
-		if not Growth.take(person, person.offers[1][1]) then
+		local choice = person.offers[1][1]
+		for _, id in ipairs(person.offers[1]) do
+			if Advice.suits(person, id) then
+				choice = id
+				break
+			end
+		end
+		if not Growth.take(person, choice) then
 			Growth.decline(person)
 		end
 	end

@@ -14,8 +14,7 @@ local area = {
 local config = {
 	minutesPerSecond = 1,
 	speeds = { 1, 2, 5 },
-	callIntervalMin = 60,
-	callIntervalMax = 60,
+	callIntervals = { { min = 60, max = 60 }, { min = 60, max = 60 } },
 	newcomerIntervalMin = 100000,
 	newcomerIntervalMax = 100000,
 	wageIntervalMinutes = 100000,

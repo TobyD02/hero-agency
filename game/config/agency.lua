@@ -7,9 +7,15 @@ return {
 	--- The hour of the day the clock starts at
 	startHour = 8,
 
-	--- The wait for the next call, in minutes, when there is no Chaos
-	callIntervalMin = 4 * 60,
-	callIntervalMax = 10 * 60,
+	--- The wait for the next call, in minutes, when there is no Chaos, by the agency's size
+	---@type { min: integer, max: integer }[]
+	callIntervals = {
+		{ min = 4 * 60, max = 10 * 60 },
+		{ min = 4 * 60, max = 10 * 60 },
+		{ min = 4 * 60, max = 10 * 60 },
+		{ min = 4 * 60, max = 10 * 60 },
+		{ min = 4 * 60, max = 10 * 60 },
+	},
 	--- How much of that wait is left with the most Chaos
 	chaoticIntervalShare = 0.5,
 	--- How often one, two or three calls come in together, one against the other

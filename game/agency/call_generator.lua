@@ -59,11 +59,12 @@ function CallGenerator.new(config, random, world)
 	return self --[[@as CallGenerator]]
 end
 
---- Minutes until the next call, which is sooner the more Chaos there is
+--- Minutes until the next call, which goes by the agency's size and is sooner the more Chaos there is
 ---@param self CallGenerator
 ---@return integer
 function CallGenerator:nextInterval()
-	local wait = self._random(self._config.callIntervalMin, self._config.callIntervalMax)
+	local interval = self._config.callIntervals[self._world.size()]
+	local wait = self._random(interval.min, interval.max)
 	local share = 1 - (1 - self._config.chaoticIntervalShare) * self._world.chaos()
 	return math.floor(wait * share)
 end
