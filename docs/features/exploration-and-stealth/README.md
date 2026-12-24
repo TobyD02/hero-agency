@@ -29,3 +29,5 @@ sight, and characters can explore and sneak. The rules are in `DESIGN.md`, Explo
 | Playtest 1 | [Reactions](playtest-1-reactions.md) | Done |
 | Playtest 1 | [Minimap and searching](playtest-1-minimap-and-search.md) | Done |
 | Playtest 2 | [Manual control](playtest-2-manual-control.md) | Done |
+| Playtest 3 | Fleeing gets clear of the enemy, and the panel says when there is no Focus to heal (#92) | Done |
+| Playtest 3 | The last squad is chosen again, and exploring is within reach of a leader (#93, #94) | Done |

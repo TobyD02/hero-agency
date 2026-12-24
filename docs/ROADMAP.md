@@ -180,6 +180,8 @@ teams grow, and before Tuning, as it changes how every incident plays.
 
 - Bigger maps: larger rooms, and wider doorways and passages between them.
 - Perhaps changes to movement, such as friends swapping places or giving way.
+- Suggested to go with it, not yet agreed: Telling sides apart (below), and the cost of finding paths
+  in a crowd (`TECHNICAL_DEBT.md`, `navigator.lua`).
 - To decide: how much bigger, what it does to rescue time limits, and which changes to movement.
 
 ### Groups
