@@ -235,7 +235,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Sightings`: which enemies in line of sight the team has made out, rolling against those
   sneaking), `Patrol` (with each team's `PatrolTeam`), `Navigator` (walking distance,
   steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk`
-  (moving along a path), `Occupancy` (who is on or bound for a tile), `Vision` (what can be seen
+  (moving along a path), `MakingRoom` (once all have acted, has a friend step aside or swap for one that
+  `Navigator` found nowhere to stop on the way), `Occupancy` (who is on or bound for a tile), `Vision` (what can be seen
   from a tile, worked out once for each), `Visibility` (what a team sees between them and has
   discovered), `Picker` (what is under a point), `Objective` (time limit, outcome and events) and `Clock`
   (pause and slow, and a hold that stops time while the grid is open). Each unit has a `Loadout`:
