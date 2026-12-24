@@ -468,8 +468,11 @@ stats and abilities, never their alignment.
 - With none left that they can reach, no enemy in sight and a villain still up, they search: to the
   floor out of sight that was seen longest ago, one place after another. They know that someone is
   left, not where. With no villain left they have nothing to do.
-- Several exploring make for places apart where there is a choice. Each keeps to the place chosen for
-  as long as there is something to uncover there.
+- Those exploring stay together. One leads: a scout if there is one, or else a tank, then DPS, then a
+  healer. The others keep within a few tiles of them, healers furthest back, and the leader waits for
+  any who fall behind. One with Auto off, under an order or with explore off is not part of this, and
+  one with no way to the leader explores by themselves.
+- A place chosen is kept to for as long as there is something to uncover there.
 - One with attack off does not explore while an enemy is in sight.
 - Every hero starts with it on, at the lowest priority unless their role puts it higher, so they
   explore with nothing else to do. With it off, exploring is up to the player. Villains keep to their
@@ -554,7 +557,9 @@ Standings and Management are mocked until the milestones that fill them in (`ROA
   there is scouting.
 - A team member is paid daily. One dismissed goes back into the database. The last cannot be
   dismissed.
-- Who goes is chosen for each mission, up to a squad.
+- Who goes is chosen for each mission, up to a squad. Those who went last time are chosen to start
+  with, if they are fit. Any place left goes to a role the squad has nobody in, then to the highest
+  level, with less chance for someone who is hurt.
 
 ### Money, Hope and Chaos
 

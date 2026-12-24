@@ -2,6 +2,7 @@ local HeroStatus = require("game.incident.hero_status")
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 local testHeroes = require("spec.heroes")
+local Squad = require("game.squad")
 local Unit = require("game.incident.unit")
 local Vec2 = require("core.math.vec2")
 local UnitSetup = require("game.incident.unit_setup")
@@ -92,19 +93,6 @@ describe("Exploring", function()
 		run(incident, 2)
 
 		assert.are.same({ 1, 1 }, { hero:getPosition():xy() })
-	end)
-
-	it("spreads heroes out", function()
-		-- Far longer each way than the range of sight, with both starting in the middle
-		local side = string.rep(".", 20)
-		local incident = newIncident({ side .. "@" .. side, side .. "@" .. side })
-		local first, second = incident:getHeroes()[1], incident:getHeroes()[2]
-
-		run(incident, 2)
-
-		local firstX = first:getPosition():xy()
-		local secondX = second:getPosition():xy()
-		assert.is_true((firstX - 21.5) * (secondX - 21.5) < 0)
 	end)
 
 	it("does not turn back once it has chosen between two places alike", function()
@@ -251,30 +239,77 @@ describe("Searching", function()
 
 		assert.is_nil(hero:getDoing())
 	end)
+end)
 
-	it("spreads heroes out", function()
-		local side = string.rep(".", 25)
-		local incident = newIncident({ side .. "@" .. side .. "#v", side .. "@" .. side .. "##" })
-		still(incident:getVillains()[1])
-		local first, second = incident:getHeroes()[1], incident:getHeroes()[2]
-		-- Both walk to the same end, leaving the other seen longest ago
-		for _, x in ipairs({ 1, 51, 26 }) do
-			incident:setActionPriority(first, "explore", nil)
-			incident:setActionPriority(second, "explore", nil)
-			incident:toggleSelectAll()
-			incident:orderMove(Vec2.new(x, 1))
-			incident:clearSelection()
-			run(incident, 20)
+describe("Exploring together", function()
+	local FIGHTER = { "basic_strike", "punch", "jab", "first_aid" }
+	local HEALER = { "basic_strike", "first_aid", "field_medicine", "inspire" }
+	local CORRIDOR = string.rep(".", 50)
+
+	--- A healer in front, with a fighter behind
+	---@param rows string[]
+	---@return Incident
+	---@return Unit healer
+	---@return Unit fighter
+	local function pair(rows)
+		local squad = Squad.new({ testHeroes.profile(nil, FIGHTER), testHeroes.profile(nil, HEALER) })
+		local incident = Incident.new(Layout.new(rows), squad, "combat", nil, noLuck)
+		local fighter, healer = incident:getHeroes()[1], incident:getHeroes()[2]
+		assert.are.equal("healer", healer:getAttributes():getCharacter().role)
+		return incident, healer, fighter
+	end
+
+	---@param unit Unit
+	---@return number
+	local function column(unit)
+		local x = unit:getPosition():xy()
+		return x
+	end
+
+	it("has the healer go behind, near the one who leads", function()
+		local incident, healer, fighter = pair({ "@@" .. CORRIDOR, ".." .. CORRIDOR })
+
+		run(incident, 4)
+		for _ = 1, 40 do
+			run(incident, 0.1)
+			assert.is_true(column(healer) < column(fighter))
+			assert.is_true(column(fighter) - column(healer) <= 7)
 		end
-		assert.is_false(incident:getVisibility():isInSight(1, 1))
-		assert.is_false(incident:getVisibility():isInSight(51, 1))
 
-		incident:setActionPriority(first, "explore", 4)
-		incident:setActionPriority(second, "explore", 4)
-		run(incident, 2)
+		assert.is_true(column(fighter) > 10)
+		assert.are.equal("Exploring", HeroStatus.describeMode(healer))
+	end)
 
-		local firstX = first:getPosition():xy()
-		local secondX = second:getPosition():xy()
-		assert.is_true((firstX - 26) * (secondX - 26) < 0)
+	it("has the leader wait for one who has fallen behind", function()
+		local incident, healer, fighter = pair({ "@@" .. CORRIDOR, ".." .. CORRIDOR })
+		local update = healer.update
+		healer.update = function() end
+
+		run(incident, 10)
+		local waitedAt = column(fighter)
+		assert.is_true(waitedAt < 12)
+
+		healer.update = update
+		run(incident, 4)
+		assert.is_true(column(fighter) > waitedAt + 3)
+	end)
+
+	it("leaves out one with Auto off, who is not waited for", function()
+		local incident, healer, fighter = pair({ "@@" .. CORRIDOR, ".." .. CORRIDOR })
+		incident:toggleAuto(healer)
+
+		run(incident, 8)
+
+		assert.are.equal(2, column(healer))
+		assert.is_true(column(fighter) > 15)
+	end)
+
+	it("has each find their own way where there is none between them", function()
+		local incident, healer, fighter = pair({ "@" .. CORRIDOR, string.rep("#", 51), "@" .. CORRIDOR })
+
+		run(incident, 5)
+
+		assert.is_true(column(healer) > 5)
+		assert.is_true(column(fighter) > 5)
 	end)
 end)
