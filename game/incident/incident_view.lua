@@ -1,9 +1,8 @@
+local CharacterSprites = require("game.incident.character_sprites")
 local class = require("core.class")
 local Constants = require("constants")
 local look = require("game.config.look")
 local OrderMarks = require("game.incident.order_marks")
-local Sprite = require("core.nodes.sprite")
-local SpriteSheet = require("core.graphics.sprite_sheet")
 local Vec2 = require("core.math.vec2")
 local Rect = require("core.math.rect")
 
@@ -26,10 +25,6 @@ local STAMINA_SPENT_COLOUR = { 0.32, 0.24, 0.08 }
 local STAMINA_COLOUR = { 0.92, 0.7, 0.25 }
 local FOCUS_SPENT_COLOUR = { 0.12, 0.18, 0.32 }
 local FOCUS_COLOUR = { 0.3, 0.6, 0.95 }
-local UNIT_SCALE = 2
-local PORTRAIT_SCALE = 3
-local BOSS_SCALE = 3
-local CIVILIAN_SPRITE = 2
 local SAVE_RING_RADIUS = TILE * 0.7
 local SAVE_RING_WIDTH = 4
 --- Where the ring starts filling: the top of the circle
@@ -50,6 +45,8 @@ local TARGET_COLOUR = { 0.9, 0.25, 0.2 }
 local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
 local HEALTH_COLOUR = { 0.3, 0.75, 0.3 }
 local DOWNED_TINT = { 0.35, 0.35, 0.35 }
+--- The outline of the downed is darkened too, though less, so that their side still shows
+local DOWNED_OUTLINE_SHADE = 0.6
 --- A hero nobody has noticed is faded
 local HIDDEN_TINT = { 0.6, 0.7, 1, 0.55 }
 --- Added to the name of a hero doing something other than attacking. Kept short, as neighbours are
@@ -61,36 +58,15 @@ local ACTION_MARKS = { revive = "Aid", heal = "Aid", treat = "Aid", block = "Gua
 ---@param squad Squad The one the incident was made with
 ---@return IncidentView
 function IncidentView.new(incident, squad)
-	local sheet = look.characterSheet
-	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. sheet.file, sheet.tileWidth, sheet.tileHeight, sheet.margin, sheet.spacing)
-	local heroSprites, portraits = {}, {}
-	for index, member in ipairs(squad:getMembers()) do
-		local hero = incident:getHeroes()[index]
-		heroSprites[hero] = Sprite.new(spriteSheet:getRegion(member.profile.person.look))
-		heroSprites[hero]:setScale(Vec2.ONE * UNIT_SCALE)
-		portraits[hero] = Sprite.new(spriteSheet:getRegion(member.profile.person.look))
-		portraits[hero]:setScale(Vec2.ONE * PORTRAIT_SCALE)
-	end
-	local villainSprites, byLook = {}, {}
-	for _, villain in ipairs(incident:getVillains()) do
-		local number = (villain:getAttributes():getCharacter() --[[@as Profile]]).person.look
-		if not byLook[number] then
-			byLook[number] = Sprite.new(spriteSheet:getRegion(number))
-			byLook[number]:setScale(Vec2.ONE * (villain == incident:getBoss() and BOSS_SCALE or UNIT_SCALE))
-		end
-		villainSprites[villain] = byLook[number]
-	end
-
-	local civilianSprite = Sprite.new(spriteSheet:getRegion(CIVILIAN_SPRITE))
-	civilianSprite:setScale(Vec2.ONE * UNIT_SCALE)
+	local sprites = CharacterSprites.new(incident, squad)
 
 	local width, height = incident:getLayout():getSize()
 	local self = setmetatable({
 		_incident = incident,
-		_heroSprites = heroSprites,
-		_portraits = portraits,
-		_villainSprites = villainSprites,
-		_civilianSprite = civilianSprite,
+		_heroSprites = sprites.heroes,
+		_portraits = sprites.portraits,
+		_villainSprites = sprites.villains,
+		_civilianSprite = sprites.civilian,
 		_left = math.floor((Constants.GAME_WIDTH - width * TILE) / 2),
 		_top = math.floor((Constants.GAME_HEIGHT - height * TILE) / 2),
 		_lineScale = 1,
@@ -249,7 +225,7 @@ function IncidentView:_drawDowned(hero)
 	local sprite = self._heroSprites[hero]
 
 	sprite:setPosition(Vec2.new(x, y))
-	sprite:draw(DOWNED_TINT)
+	sprite:draw(DOWNED_TINT, DOWNED_OUTLINE_SHADE)
 	drawProgress(x, y, hero:getReviveProgress())
 end
 
@@ -349,7 +325,8 @@ function IncidentView:getLabels()
 		local x, y = self:toWorld(unit:getPosition())
 		local text = mark and name .. "\n" .. mark or name
 		-- A bigger sprite reaches further down
-		local reach = unit == self._incident:getBoss() and TILE / 2 * BOSS_SCALE / UNIT_SCALE or TILE / 2
+		local boss = unit == self._incident:getBoss()
+		local reach = boss and TILE / 2 * CharacterSprites.BOSS_SCALE / CharacterSprites.UNIT_SCALE or TILE / 2
 		table.insert(labels, { text = text, x = x, y = y + reach - LABEL_RAISE, colour = colour })
 	end
 
