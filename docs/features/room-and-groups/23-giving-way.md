@@ -28,3 +28,10 @@
 past friends (`Navigator:followRoute`, `_pushThrough`) but cannot stop on the same tile.
 
 **Decisions**
+
+- One with nothing to do moves nobody, or two idle units (a healer following, say) could shuffle each other.
+- One that has made room or swapped is held for 2 s: not moved again, and it neither patrols nor follows.
+  A patroller also gives up the tile it was walking to.
+- A step aside is to the nearest free tile within 4 tiles each way, off the friend's route.
+- A swap is only over a walk of at most 8 tiles, with no enemy on it.
+- A search that finds no way round others is kept until a tile it was refused opens, or either end moves.

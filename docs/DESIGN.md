@@ -90,6 +90,8 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
   needs their tile or the way past. One waiting to fight, with no free place beside the enemy, swaps
   with a friend who has one and is not fighting. Nobody attacking, blocking, treating or saving is
   moved, nor anyone with Auto off or under an order.
+- One with nothing to do moves nobody. Whoever makes room, or swaps, stays put for a couple of seconds
+  before patrolling or following again, and is not moved again in that time.
 - Rooms have space for a fight and for people to get round each other, with doorways and passages 4
   tiles wide.
 - A thin outline round each character tells the sides apart: green for heroes, yellow for civilians

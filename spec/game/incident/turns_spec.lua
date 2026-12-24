@@ -47,10 +47,12 @@ describe("Turns", function()
 				return { kind = "heal", by = unit, target = unit == seen and hidden or seen }
 			end,
 		}
+		---@type any
+		local makingRoom = { make = function() end }
 		local turns = Turns.new(behaviour --[[@as Behaviour]], visibility --[[@as Visibility]], {
 			team({ hero }, { seen }) --[[@as Sightings]],
 			team({ seen, hidden }, { hero }) --[[@as Sightings]],
-		}, Threats.new())
+		}, Threats.new(), makingRoom)
 
 		turns:take(0.1, events)
 	end)
