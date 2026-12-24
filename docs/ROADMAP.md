@@ -128,7 +128,7 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 19 | **Pursuit** (done) | A villain team shares what it sees, and a character goes to where an enemy was last seen before giving up. |
 | 20 | **Explore** (done) | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
 | 21 | **Stealth** (done) | Stealth and perception are derived from stats for everyone, sneaking is an ability, and there is a scout role. |
-| 22 | **Bigger rooms** | Rooms are about 1.5 times the size, with doorways and passages 4 tiles wide, and rescue times to match. |
+| 22 | **Bigger rooms** (done) | Rooms are about 1.5 times the size, with doorways and passages 4 tiles wide, and rescue times to match. |
 | 23 | **Giving way** | Friends step aside and swap places so nobody is stuck behind one with nothing to do, and a crowded fight costs little to find paths in. |
 | 24 | **Telling sides apart** | Heroes, civilians and villains have outlines of their own colour. |
 | 25 | **Groups** | The player splits the squad into groups by dragging portraits, chooses who leads each and selects one with a number key, and they are remembered. |
@@ -322,7 +322,7 @@ Each milestone is one PR, with a commit for each step in it.
 
 **Rooms**
 
-- A room covers one or more cells of a grid, all the same size (about 12 by 10 tiles), and can be
+- A room covers one or more cells of a grid, all the same size (18 by 14 tiles), and can be
   any shape inside them: small, square, long or L-shaped.
 - A doorway can only be in the middle of a cell's outer edge, so any two rooms line up. A small room
   has a passage out to the edge of its cell.

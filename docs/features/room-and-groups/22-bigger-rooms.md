@@ -28,3 +28,8 @@
 old size. Simulations are throwaway scripts: don't commit them.
 
 **Decisions**
+
+- Free-standing cover is 4 tiles from any wall it faces, so a single cell fits one row of pillars: the Pillars hall has two, with four more built into its corners, and the lobby's pillars are its corners.
+- Rescue times are about 1.3 times what they were, rounded to 5 seconds, as saves in simulation came 1.2 to 1.35 times later.
+- Exploring: reach 10 (healers 6), come back to within 4, spacing 5, and the leader waits from 6 plus 1.5 each.
+- `buffEnemyWithin` stays 10, as it follows sight rather than room size.
