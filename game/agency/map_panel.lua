@@ -83,7 +83,8 @@ function MapPanel:_getPicture(pixels)
 
 	self:_forgetPicture()
 	local scale = self._scale * pixels
-	local width, height = math.ceil(self._area.width * scale), math.ceil(self._area.height * scale)
+	-- Rounded down, or what is drawn past the edges of the map shows as a sliver
+	local width, height = math.floor(self._area.width * scale), math.floor(self._area.height * scale)
 	local picture = love.graphics.newCanvas(width, height, { msaa = PICTURE_SAMPLES })
 	love.graphics.push("all")
 	love.graphics.setCanvas(picture)
