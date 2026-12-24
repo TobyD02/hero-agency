@@ -4,12 +4,14 @@ local config = require("game.config.incident")
 --- Keeps those who are exploring together: one leads, and the others stay within reach of them
 ---@class ExploringParty
 ---@field _navigator Navigator
+---@field _groups Groups
 local ExploringParty = class()
 
 ---@param navigator Navigator
+---@param groups Groups
 ---@return ExploringParty
-function ExploringParty.new(navigator)
-	return setmetatable({ _navigator = navigator }, ExploringParty) --[[@as ExploringParty]]
+function ExploringParty.new(navigator, groups)
+	return setmetatable({ _navigator = navigator, _groups = groups }, ExploringParty) --[[@as ExploringParty]]
 end
 
 ---@param unit Unit
@@ -28,20 +30,31 @@ local function isMember(unit)
 		and unit:getTactics():lists("explore")
 end
 
---- Who leads: the first by role, and of those the first in the team, whatever they are doing now
----@param self ExploringParty
----@param friends Unit[] The whole team
+--- Who of some leads: the chosen one, or else the first by role, and of those the first in the team,
+--- whatever they are doing now. Only one who goes about with the party can.
+---@param friends Unit[]
+---@param chosen Unit? Whom the player has chosen, if anyone
 ---@return Unit?
-function ExploringParty:getLeader(friends)
+function ExploringParty.leaderAmong(friends, chosen)
 	local best, bestPlace = nil, math.huge
 	for _, friend in ipairs(friends) do
-		local place = config.exploreOrder[roleOf(friend)]
-		if isMember(friend) and place < bestPlace then
-			best, bestPlace = friend, place
+		if isMember(friend) then
+			local place = friend == chosen and 0 or config.exploreOrder[roleOf(friend)]
+			if place < bestPlace then
+				best, bestPlace = friend, place
+			end
 		end
 	end
 
 	return best
+end
+
+--- Who leads the team. The player's choice counts only while the heroes are in one group.
+---@param self ExploringParty
+---@param friends Unit[] The whole team
+---@return Unit?
+function ExploringParty:getLeader(friends)
+	return ExploringParty.leaderAmong(friends, self._groups:getSoleChosen())
 end
 
 --- How near to a leader someone keeps while they go their own way

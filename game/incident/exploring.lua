@@ -40,14 +40,15 @@ Exploring.actsOnTheWay = true
 ---@param navigator Navigator
 ---@param visibility Visibility
 ---@param villains Unit[]
+---@param groups Groups The heroes'
 ---@return Exploring
-function Exploring.new(navigator, visibility, villains)
+function Exploring.new(navigator, visibility, villains, groups)
 	local self = {
 		_navigator = navigator,
 		_visibility = visibility,
 		_villains = villains,
 		_plans = {},
-		_party = ExploringParty.new(navigator),
+		_party = ExploringParty.new(navigator, groups),
 	}
 	return setmetatable(self, Exploring) --[[@as Exploring]]
 end

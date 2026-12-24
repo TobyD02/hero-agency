@@ -16,6 +16,7 @@ local UnitSetup = require("game.incident.unit_setup")
 ---@field _picker Picker
 ---@field _visibility Visibility
 ---@field _selection Selection
+---@field _groups Groups
 ---@field _orders Orders
 ---@field _turns Turns
 ---@field _objective Objective
@@ -51,6 +52,7 @@ function Incident.new(layout, squad, stopType, rescueTime, random, villainRandom
 		_picker = parts.picker,
 		_visibility = parts.visibility,
 		_selection = parts.selection,
+		_groups = parts.groups,
 		_orders = parts.orders,
 		_turns = parts.turns,
 		_objective = parts.objective,
@@ -64,20 +66,21 @@ function Incident.new(layout, squad, stopType, rescueTime, random, villainRandom
 	if boss then
 		parts.patrol:settle({ boss }, true)
 	end
+	parts.groups:restore(squad:getMembers())
 	Log.info("Incident started", { type = stopType, villains = #villains, civilians = #civilians })
 	parts.selection:selectFirstStanding()
 
 	return self --[[@as Incident]]
 end
 
---- Writes back what carries into later incidents: each hero's health and Focus to the squad, and how they
---- are set up to the person, which lasts beyond the mission
+--- Writes back what carries into later incidents: each hero's health and Focus to the squad, and how
+--- they are set up, their group included, to the person, which lasts beyond the mission
 ---@param self Incident
 function Incident:storeHeroes()
 	for index, member in ipairs(self._squad:getMembers()) do
 		member.health = self._heroes[index]:getHealth()
 		member.focus = self._heroes[index]:getEnergy():getPool("focus"):get()
-		member.profile.person.setup = UnitSetup.of(self._heroes[index])
+		member.profile.person.setup = self._groups:store(self._heroes[index], UnitSetup.of(self._heroes[index]))
 	end
 end
 
@@ -87,9 +90,8 @@ function Incident:getLayout()
 	return self._layout
 end
 
---- Including those that are down
 ---@param self Incident
----@return Unit[]
+---@return Unit[] heroes Including those that are down
 function Incident:getHeroes()
 	return self._heroes
 end
@@ -234,6 +236,20 @@ end
 ---@param otherY number
 function Incident:selectWithin(x, y, otherX, otherY)
 	self._selection:selectWithin(x, y, otherX, otherY)
+end
+
+--- Who is in which group and whom each is led by, which can be changed at any time
+---@param self Incident
+---@return Groups
+function Incident:getGroups()
+	return self._groups
+end
+
+--- Selects everyone still up in a group, if there is anyone
+---@param self Incident
+---@param number integer
+function Incident:selectGroup(number)
+	self._selection:selectStanding(self._groups:membersIn(number))
 end
 
 --- Orders the selected heroes to a tile and, when there are several, the free tiles around it.

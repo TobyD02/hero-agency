@@ -116,6 +116,24 @@ function Selection:toggle(hero)
 	end
 end
 
+--- Selects those of some heroes who are still up. With none of them up, the selection is left as
+--- it was.
+---@param self Selection
+---@param heroes Unit[]
+function Selection:selectStanding(heroes)
+	local standing = {}
+	for _, hero in ipairs(heroes) do
+		if hero:isAlive() then
+			table.insert(standing, hero)
+		end
+	end
+
+	if #standing > 0 then
+		self._selected = standing
+		self:_log()
+	end
+end
+
 --- Selects the heroes still up inside a box, given in tiles by two opposite corners. A box with
 --- none in it leaves the selection as it was.
 ---@param self Selection
