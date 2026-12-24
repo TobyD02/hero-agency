@@ -20,6 +20,9 @@ local eventKinds = require("game.agency.event_kinds")
 ---@field chaos fun(): number How much Chaos there is, from 0 to 1
 ---@field addNewcomer fun(): Person? Someone new is for hire, unless there are enough
 ---@field payWages fun(): integer Pays the team, and says how much it came to
+---@field mostCalls fun(): integer How many calls can be open at once
+---@field callLastsPercent fun(): integer How long a new call stays open, of the usual
+---@field finishJob fun(): Job? Finishes the headquarters' job, if there is one
 
 --- The agency's time, and what happens in it: the clock, what is scheduled and the open calls.
 --- It draws nothing. It works on the data it is given, which is always what to save.
@@ -76,7 +79,7 @@ function Agency.new(data, config, area, hooks)
 		_clock = SimClock.new(data.time, config.minutesPerSecond),
 		_schedule = Schedule.new(data.schedule),
 		_random = random,
-		_generator = CallGenerator.new(config, area, random:asFunction(), hooks.chaos),
+		_generator = CallGenerator.new(config, area, random:asFunction(), hooks.chaos, hooks.callLastsPercent),
 		_hooks = hooks,
 	}, Agency) --[[@as Agency]]
 
@@ -188,6 +191,19 @@ function Agency:payDay()
 	return paid
 end
 
+--- Schedules the headquarters' job to be finished
+---@param self Agency
+---@param at number Minutes
+function Agency:scheduleJobDone(at)
+	self._schedule:add(at, "job_done")
+end
+
+---@param self Agency
+---@return Job? finished
+function Agency:finishJob()
+	return self._hooks.finishJob()
+end
+
 --- Brings in the calls that arrive together, as many of them as there is room for
 ---@param self Agency
 ---@return Call[] calls
@@ -208,7 +224,7 @@ end
 ---@param comeback Comeback? For a call that has come back, rather than a new one
 ---@return Call? call
 function Agency:openCall(comeback)
-	if #self:getCalls() >= self._config.maxOpenCalls then
+	if #self:getCalls() >= self._hooks.mostCalls() then
 		Log.debug("Call missed, too many open")
 		return nil
 	end

@@ -10,14 +10,17 @@ local Condition = require("game.people.condition")
 ---@field _data CampaignData
 ---@field _random Random
 ---@field _takeId fun(): integer
+---@field _mostHeroes fun(): integer How many the team can hold
 local Roster = class()
 
 ---@param data CampaignData
 ---@param random Random
 ---@param takeId fun(): integer
+---@param mostHeroes fun(): integer How many the team can hold
 ---@return Roster
-function Roster.new(data, random, takeId)
-	local self = setmetatable({ _data = data, _random = random, _takeId = takeId }, Roster)
+function Roster.new(data, random, takeId, mostHeroes)
+	local fields = { _data = data, _random = random, _takeId = takeId, _mostHeroes = mostHeroes }
+	local self = setmetatable(fields, Roster)
 	return self --[[@as Roster]]
 end
 
@@ -114,13 +117,27 @@ function Roster:canAffordToHire()
 	return self:_organisation().money >= config.hiringCost
 end
 
---- Takes someone who is for hire onto the team, for the hiring cost
+--- How many the team can hold. A team over it, from before there was a limit, keeps everyone.
+---@param self Roster
+---@return integer
+function Roster:getMostHeroes()
+	return self._mostHeroes()
+end
+
+--- Whether there is a place on the team for someone more
+---@param self Roster
+---@return boolean
+function Roster:hasRoom()
+	return #self:getTeam() < self:getMostHeroes()
+end
+
+--- Takes someone who is for hire onto the team, for the hiring cost, if there is room
 ---@param self Roster
 ---@param id integer
 ---@return boolean hired
 function Roster:hire(id)
 	local person = self._data.people[id]
-	if not person or person.organisationId or not self:canAffordToHire() then
+	if not person or person.organisationId or not self:hasRoom() or not self:canAffordToHire() then
 		Log.debug("Hire refused", { id = id })
 		return false
 	end
@@ -132,7 +149,7 @@ function Roster:hire(id)
 	return true
 end
 
---- Someone new joins the team at no cost
+--- Someone new joins the team at no cost, room or not
 ---@param self Roster
 ---@return Person
 function Roster:addFreeHero()

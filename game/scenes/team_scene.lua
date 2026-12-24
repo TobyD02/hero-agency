@@ -31,8 +31,9 @@ local TeamScene = class(Scene)
 local MARGIN = 10
 local BUTTON_WIDTH = 120
 local BUTTON_HEIGHT = 32
---- The buttons, then the line about money
-local TABLE_TOP = MARGIN * 3 + BUTTON_HEIGHT + 20
+local LINE_HEIGHT = 20
+--- The buttons, then the line about money and the one about places on the team
+local TABLE_TOP = MARGIN * 3 + BUTTON_HEIGHT + LINE_HEIGHT * 2
 
 ---@param campaign Campaign
 ---@param audio Audio
@@ -93,13 +94,38 @@ function TeamScene:_list()
 			}
 		end
 	else
-		local broke = not self._roster:canAffordToHire()
+		local barred = self:_hiringProblem() ~= nil
 		for index, person in ipairs(self._roster:getCandidates()) do
-			rows[index] = { person = person, status = "for hire", action = "Hire", disabled = broke }
+			rows[index] = { person = person, status = "for hire", action = "Hire", disabled = barred }
 		end
 	end
 
 	self._table:setRows(rows)
+end
+
+--- Why nobody can be hired now, or nil if someone can
+---@param self TeamScene
+---@return string?
+function TeamScene:_hiringProblem()
+	if not self._roster:hasRoom() then
+		return "no room until the Quarters are upgraded"
+	end
+	if not self._roster:canAffordToHire() then
+		return "not enough money to hire"
+	end
+end
+
+--- How full the team is, and why hiring is off if it is
+---@param self TeamScene
+---@param top number
+function TeamScene:_drawPlaces(top)
+	local places = string.format("Places taken %d of %d", #self._roster:getTeam(), self._roster:getMostHeroes())
+	local problem = self:_hiringProblem()
+	if problem then
+		love.graphics.setColor(look.dangerColour)
+		places = places .. ": " .. problem
+	end
+	love.graphics.print(places, MARGIN, top)
 end
 
 ---@param self TeamScene
@@ -119,6 +145,9 @@ function TeamScene:draw()
 			teamConfig.dailyWage
 		)
 		love.graphics.print(money, MARGIN, MARGIN * 2 + BUTTON_HEIGHT)
+		if self._tab == "hire" then
+			self:_drawPlaces(MARGIN * 2 + BUTTON_HEIGHT + LINE_HEIGHT)
+		end
 		self._table:draw(self._mouseX, self._mouseY)
 	end)
 end

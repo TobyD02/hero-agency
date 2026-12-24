@@ -6,6 +6,7 @@
 ---@field callId integer?
 ---@field count integer? How many calls came in together
 ---@field amount integer? The money that went
+---@field job Job? The headquarters work that was finished
 
 ---@class EventKind
 ---@field pauses boolean Whether the clock stops for it, when it gives a notice
@@ -20,6 +21,15 @@ return {
 			agency:scheduleNextCall()
 			if calls[1] then
 				return { kind = "call_arrives", callId = calls[1].id, count = #calls }
+			end
+		end,
+	},
+	job_done = {
+		pauses = true,
+		handle = function(agency)
+			local job = agency:finishJob()
+			if job then
+				return { kind = "job_done", job = job }
 			end
 		end,
 	},

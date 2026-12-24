@@ -22,6 +22,7 @@ local AgencyScene = require("game.scenes.agency_scene")
 local GameOverScene = require("game.scenes.game_over_scene")
 local TeamScene = require("game.scenes.team_scene")
 local HeroScene = require("game.scenes.hero_scene")
+local HeadquartersScene = require("game.scenes.headquarters_scene")
 local PickTeamScene = require("game.scenes.pick_team_scene")
 
 ---@type SceneManager
@@ -163,6 +164,18 @@ local function showTeam()
 	end, showHero))
 end
 
+local function showHeadquarters()
+	Log.info("Showing the headquarters")
+	sceneManager:load(HeadquartersScene.new(campaign, audio, function()
+		saveCampaign()
+		showAgency()
+	end))
+end
+
+--- The screens reached from the management panel
+---@type table<ManagementScreen, fun()>
+local managementScreens = { team = showTeam, headquarters = showHeadquarters }
+
 --- The agency is where the game starts and where a mission returns to, unless the campaign is over
 function showAgency()
 	if campaign:getStandings():isHopeLost() then
@@ -170,7 +183,9 @@ function showAgency()
 		return
 	end
 	Log.info("Showing the agency")
-	sceneManager:load(AgencyScene.new(campaign, audio, answerCall, showAgency, showTeam))
+	sceneManager:load(AgencyScene.new(campaign, audio, answerCall, showAgency, function(screen)
+		managementScreens[screen]()
+	end))
 end
 
 ---@return number kilobytes

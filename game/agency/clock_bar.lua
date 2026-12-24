@@ -3,6 +3,7 @@ local look = require("game.config.look")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 local GameTime = require("game.agency.game_time")
+local Headquarters = require("game.campaign.headquarters")
 
 --- The strip along the top of the agency screen: the time, the speed buttons and what has just happened
 ---@class ClockBar
@@ -101,6 +102,9 @@ local function wordsFor(notice)
 	end
 	if notice.kind == "wages_due" then
 		return "Wages paid: " .. notice.amount
+	end
+	if notice.kind == "job_done" then
+		return "Work done: " .. Headquarters.jobName(notice.job)
 	end
 	if notice.kind == "newcomer_arrives" then
 		return "Someone new is for hire"

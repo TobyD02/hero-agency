@@ -14,8 +14,6 @@ return {
 	chaoticIntervalShare = 0.5,
 	--- How often one, two or three calls come in together, one against the other
 	callsAtOnceWeights = { 50, 35, 15 },
-	--- A call that would arrive beyond this is missed
-	maxOpenCalls = 6,
 
 	--- The wait before someone new is for hire, in minutes
 	newcomerIntervalMin = 24 * 60,

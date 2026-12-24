@@ -30,6 +30,7 @@ describe("Roster", function()
 		local roster = campaign:getRoster()
 		local team = #roster:getTeam()
 		local money = campaign:getStandings():getMoney()
+		campaign:getPlayerOrganisation().upgrades.quarters = 1
 
 		assert.is_true(roster:hire(roster:getCandidates()[1].id))
 
@@ -46,6 +47,22 @@ describe("Roster", function()
 
 		assert.is_false(roster:hire(roster:getCandidates()[1].id))
 		assert.are.equal(config.hiringCost - 1, campaign:getStandings():getMoney())
+	end)
+
+	it("hires no more than the quarters hold, though a free hero joins anyway", function()
+		local campaign = Campaign.new(7)
+		local roster = campaign:getRoster()
+		assert.is_false(roster:hasRoom())
+		assert.is_false(roster:hire(roster:getCandidates()[1].id))
+		assert.are.equal(#roster:getTeam(), roster:getMostHeroes())
+
+		roster:addFreeHero()
+
+		assert.is_true(#roster:getTeam() > roster:getMostHeroes())
+		assert.is_true(roster:dismiss(roster:getTeam()[1].id))
+		assert.is_false(roster:hire(roster:getCandidates()[1].id)) -- Still full
+		assert.is_true(roster:dismiss(roster:getTeam()[1].id))
+		assert.is_true(roster:hire(roster:getCandidates()[1].id))
 	end)
 
 	it("puts someone dismissed back up for hire, but never the last of the team", function()

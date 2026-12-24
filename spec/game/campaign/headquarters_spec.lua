@@ -1,0 +1,158 @@
+local Campaign = require("game.campaign.campaign")
+local Save = require("core.save")
+local config = require("game.config.headquarters")
+local people = require("game.config.people")
+local stakes = require("game.config.stakes")
+
+---@param campaign Campaign
+---@return Campaign
+local function throughFile(campaign)
+	local data = assert(Save.parse(Save.serialise(campaign:toData())))
+	return assert(Campaign.restore(data))
+end
+
+--- Runs the agency's clock until the job under way is done, past whatever pauses it on the way
+---@param campaign Campaign
+local function finishTheJob(campaign)
+	local headquarters, agency = campaign:getHeadquarters(), campaign:getAgency()
+	while headquarters:getJob() do
+		agency:setSpeed(1)
+		-- The extra minute is for a job left due now by another event pausing the clock first
+		agency:update((headquarters:getTimeLeft() --[[@as number]]) + 1)
+	end
+end
+
+---@param campaign Campaign
+---@param id UpgradeId
+local function build(campaign, id)
+	assert.is_true(campaign:getHeadquarters():upgrade(id))
+	finishTheJob(campaign)
+end
+
+---@type Call
+local call = { id = 9999, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
+
+describe("Headquarters", function()
+	it("starts at building 1 with no upgrades, as does a save from before there were any", function()
+		local campaign = Campaign.new(7)
+		local organisation = campaign:getPlayerOrganisation()
+		organisation.building, organisation.upgrades = nil, nil
+
+		local headquarters = throughFile(campaign):getHeadquarters()
+
+		assert.are.equal(1, headquarters:getBuilding())
+		for id in pairs(config.levels) do
+			assert.are.equal(0, headquarters:getLevel(id))
+		end
+		assert.is_nil(headquarters:getJob())
+	end)
+
+	it("takes the money at the start, and raises the level when the time has passed", function()
+		local campaign = Campaign.new(7)
+		local headquarters, agency = campaign:getHeadquarters(), campaign:getAgency()
+		local money = campaign:getStandings():getMoney()
+		local next = headquarters:getNext("quarters") --[[@as UpgradeLevel]]
+
+		assert.is_true(headquarters:upgrade("quarters"))
+		assert.are.equal(money - next.cost, campaign:getStandings():getMoney())
+		assert.are.equal(0, headquarters:getLevel("quarters"))
+		assert.are.equal(next.hours * 60, headquarters:getTimeLeft())
+
+		local loaded = throughFile(campaign)
+		agency = loaded:getAgency()
+		while loaded:getHeadquarters():getJob() do
+			agency:setSpeed(1)
+			agency:update(100000)
+		end
+
+		assert.are.equal(1, loaded:getHeadquarters():getLevel("quarters"))
+		assert.are.equal(next.hours * 60, agency:getTime())
+		assert.are.equal(0, agency:getSpeed())
+		assert.are.equal("job_done", (agency:getNotice() --[[@as AgencyNotice]]).kind)
+	end)
+
+	it("refuses without the money, with a job under way, or past the building's size", function()
+		local campaign = Campaign.new(7)
+		local headquarters = campaign:getHeadquarters()
+		local organisation = campaign:getPlayerOrganisation()
+
+		organisation.money = 0
+		assert.is_false(headquarters:upgrade("radio"))
+		assert.is_nil(headquarters:getJob())
+
+		organisation.money = 100000
+		assert.is_true(headquarters:upgrade("radio"))
+		assert.is_false(headquarters:upgrade("training"))
+
+		finishTheJob(campaign)
+		assert.is_false(headquarters:upgrade("radio"))
+		assert.are.equal(1, headquarters:getLevel("radio"))
+
+		organisation.building = #config.levels.radio + 1
+		organisation.upgrades.radio = #config.levels.radio
+		assert.is_false(headquarters:upgrade("radio"))
+		assert.are.equal("At the most level", headquarters:problemWith("radio"))
+	end)
+
+	it("shortens injuries with the infirmary, from then on", function()
+		local campaign = Campaign.new(7)
+		local person = campaign:getPlayerPeople()[1]
+		build(campaign, "infirmary")
+
+		campaign:finishMission(call, true, { { id = person.id, health = 0 } }, 0)
+
+		local percent = config.levels.infirmary[1].timePercent
+		assert.are.equal(math.floor(stakes.injuryMinutes * percent / 100), campaign:getInjuryLeft(person))
+	end)
+
+	it("heals faster with the infirmary, without anyone's health jumping as it is finished", function()
+		local campaign = Campaign.new(7)
+		local person = campaign:getPlayerPeople()[1]
+		local headquarters, agency = campaign:getHeadquarters(), campaign:getAgency()
+		campaign:finishMission(call, true, { { id = person.id, health = 0 } }, 0)
+		assert.is_true(headquarters:upgrade("infirmary"))
+		local doneAt = (headquarters:getJob() --[[@as Job]]).doneAt
+
+		finishTheJob(campaign)
+
+		local atTheOldRate = math.min(1, doneAt / people.healthRecoveryMinutes)
+		assert.are.equal(atTheOldRate, campaign:getHealthShare(person))
+
+		person.condition = { health = 0, at = agency:getTime() }
+		agency:setSpeed(1)
+		agency:update(60)
+		local faster = people.healthRecoveryMinutes * config.levels.infirmary[1].timePercent / 100
+		assert.is_near((agency:getTime() - person.condition.at) / faster, campaign:getHealthShare(person), 1e-9)
+	end)
+
+	it("gives more experience with the training room", function()
+		local campaign = Campaign.new(7)
+		local person = campaign:getPlayerPeople()[1]
+		build(campaign, "training")
+
+		local gains = campaign:finishMission(call, true, { { id = person.id, health = 1 } }, 200)
+
+		assert.are.equal(200 * config.levels.training[1].experiencePercent / 100, gains[1].experience)
+	end)
+
+	it("keeps new calls open longer with the radio, and more of them, leaving the open ones", function()
+		local campaign = Campaign.new(7)
+		local agency = campaign:getAgency()
+		local before = assert(agency:openCall())
+		local expiresAt = before.expiresAt
+		build(campaign, "radio")
+
+		local after = assert(agency:openCall())
+
+		assert.are.equal(expiresAt, before.expiresAt)
+		local hours = require("game.config.agency").difficulties[after.difficulty].hours
+		local lasts = math.floor(hours * 60 * config.levels.radio[1].lastsPercent / 100)
+		assert.are.equal(lasts, after.expiresAt - after.arrivedAt)
+
+		local calls = config.levels.radio[1].calls
+		while #agency:getCalls() < calls do
+			assert(agency:openCall())
+		end
+		assert.is_nil(agency:openCall())
+	end)
+end)

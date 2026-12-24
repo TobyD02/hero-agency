@@ -15,7 +15,6 @@ local config = {
 	speeds = { 1, 2, 5 },
 	callIntervalMin = 60,
 	callIntervalMax = 60,
-	maxOpenCalls = 2,
 	newcomerIntervalMin = 100000,
 	newcomerIntervalMax = 100000,
 	wageIntervalMinutes = 100000,
@@ -49,6 +48,13 @@ local function makeAgency(data, ignored, chaos)
 		payWages = function()
 			return 0
 		end,
+		mostCalls = function()
+			return 2
+		end,
+		callLastsPercent = function()
+			return 100
+		end,
+		finishJob = function() end,
 	})
 	return agency, data
 end
