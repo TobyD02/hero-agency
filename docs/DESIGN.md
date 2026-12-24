@@ -608,7 +608,8 @@ A scene of its own, from which missions are started. It is in panels:
 - **Map** (top left, the largest): a static map of the area the agency watches, one for each size, drawn
   to look its scale: a neighbourhood is a few streets and houses, a city is dense blocks and main roads,
   and a country is coast, towns and the roads between them. Each area lies inside the next, so open calls
-  keep their place when the agency moves. A call is a dot at a random spot on the land. Its size
+  keep their place when the agency moves: the district has the neighbourhood in it, its main street a stretch
+  of the main road, and so on up to the country. A call is a dot at a random spot on the land. Its size
   shows its difficulty, and its colour shows how long it has left, from yellow when new through
   orange to red when about to expire. Selecting it shows its details.
 - **Standings** (bottom left): Hope, Chaos and money, and the other agencies in the area, good and

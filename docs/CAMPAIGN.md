@@ -56,6 +56,7 @@ agency = {
   randomState = 5519,          -- its own random stream, for calls
   calls = { [12] = call },     -- the open ones
   schedule = { nextSeq = 3, entries = { event } },
+  mapSize = 1,                 -- the size whose map the calls are on; older saves have none
 }
 
 call = { id = 12, difficulty = 2, kind = "break_in", seed = 5519,

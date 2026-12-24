@@ -135,7 +135,7 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 26 | **Groups apart** (done) | Each group explores around its own leader and fights its own fights. |
 | 27 | **Upgrades** (done) | The agency has quarters, an infirmary, a training room and a dispatch radio, which take money and time to upgrade and do what they say. |
 | 28 | **Headquarters** (done) | With enough upgrades the agency can move to a bigger building, and its size decides how hard the calls are. |
-| 29 | **Area maps** | Each size has its own map, which looks its scale, from a few streets to a country. |
+| 29 | **Area maps** (done) | Each size has its own map, which looks its scale, from a few streets to a country. |
 | 30 | **Starting small** | A campaign starts with one hero, and the first incidents are small enough for them. |
 | 31 | **Pace** | Costs, pay and calls at each size make a campaign that keeps growing, checked by simulating campaigns. |
 | 32 | **Tuning** | A campaign has been played through and the numbers adjusted. |
@@ -144,7 +144,6 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 
 - The standings panel: it shows Hope, Chaos, money and injuries; other agencies come in Phase 5.
 - The management panel: hiring, upgrades and moving are built; training and scouting come in Phase 6.
-- The map is a placeholder neighbourhood, until milestone 29.
 
 **Later phases**, each broken into milestones like these when the one before it is done.
 

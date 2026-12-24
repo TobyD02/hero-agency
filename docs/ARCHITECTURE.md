@@ -165,7 +165,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   another entry; `newcomer_arrives` and `wages_due` ask the campaign to add someone for hire and to
   pay the team; `job_done` pauses and finishes the headquarters' job), and a notice from a kind that pauses stops the clock there. `CallGenerator`
   makes a call (difficulty by the weights for the agency's size, a kind of that difficulty from `content/calls.lua`, a seed for
-  its mission, a random spot inside the land polygons, a lifetime from its difficulty) and the wait to the next. The agency keeps its own random stream, saved with it, so a
+  its mission, a random spot on the map that is inside the land polygons, a lifetime from its difficulty) and the wait to the next. The agency keeps its own random stream, saved with it, so a
   reload carries on with the same calls. A game loaded mid-clock starts paused. A call stays open
   until its mission ends, so one quit part way is played again from the start, with the same seed.
   No time passes during a mission. A call that expires is ignored, which
@@ -174,12 +174,19 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   once. A call harder than the size when it arrives is marked `beyond`: ignoring it moves no standings,
   and it never comes back. Calls arrive one to three at a time. The more Chaos,
   the likelier a hard call and the shorter the wait for the next. The agency is given the next ID,
-  the Chaos, the size and what to do about an ignored call by the campaign.
+  the Chaos, the size, the map of the size and what to do about an ignored call by the campaign. When the
+  size is no longer that of the map the calls are on (`mapSize` in its data), after a move or on loading an
+  older save, the campaign has `Agency:fitToMap` move the open and returning calls, by `AreaMove`.
   Calls in an older save that have no kind or seed are dropped. `GameTime` words
   times, and `CallColour` gives a call's colour from the share of its time left. The rest draw:
   `MapPanel` (the map and its dots, and which dot is under a point), `ClockBar` (time, speed
   buttons, the last notice), `CallDetails` (with the Answer button's place), `StandingsPanel` (Hope, Chaos, money, and what each hero has left or how long they are injured), `ManagementPanel` (the team's size and wages, the buttons to the team and headquarters screens, the
-  job under way and what is not built yet), and `PanelFrame`. The map is data in `content/maps/`, and the numbers are in `config/agency.lua`.
+  job under way and what is not built yet), and `PanelFrame`. The numbers are in `config/agency.lua`.
+  The maps are data, listed by size in `content/maps.lua`: land, where calls can be, layers of shapes
+  and lines named by kind, and where the map of the size before lies (`previous`). The files in
+  `content/maps/` make what is repeated, such as houses, with `MapShapes`, from fixed seeds, when they
+  are loaded. `MapArt` holds what each kind looks like and draws a map; `MapPanel` has it drawn into a
+  canvas, again only when the map, the panel or the window's scale changes, and draws the dots over it.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A mission of a single
   incident goes straight to it, with no map. A supply stop gives the squad back part of its health and all of its Focus, and has no incident.
