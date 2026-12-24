@@ -25,12 +25,20 @@ return {
 	--- Who leads the others exploring, lowest first
 	---@type table<RoleId, integer>
 	exploreOrder = { scout = 1, tank = 2, dps = 3, healer = 4 },
-	--- How many tiles of walking from the leader each role is content to be, which puts healers at the
-	--- back
+	--- How far from the leader each role goes to uncover things for themselves, in tiles of walking.
+	--- Healers keep closer, so they are not the first to meet anyone.
 	---@type table<RoleId, number>
-	exploreBehind = { scout = 2, tank = 2, dps = 3, healer = 4.5 },
-	--- The leader waits while anyone with them is further behind than this
-	exploreWaitBeyond = 7,
+	exploreReach = { scout = 8, tank = 8, dps = 8, healer = 5 },
+	--- One who has been left out of reach comes back to within this many tiles
+	exploreCloseTo = 3,
+	--- How close, in tiles, to where another is going makes a place less worth going to. Each tile
+	--- closer counts as one more to walk.
+	exploreSpacing = 4,
+	--- The leader waits while anyone with them is further behind than this, and the room below for each
+	--- of the team, who may be queueing in a passage and unable to come closer. It has to come to more
+	--- than anyone's reach.
+	exploreWaitBeyond = 4,
+	exploreQueueRoom = 1.5,
 	--- Seconds after the last attack on someone for which they are still under attack
 	underAttackTime = 3,
 	--- Uses of first aid it takes to get a downed hero up

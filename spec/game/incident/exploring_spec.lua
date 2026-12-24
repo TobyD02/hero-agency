@@ -294,6 +294,56 @@ describe("Exploring together", function()
 		assert.is_true(column(fighter) > waitedAt + 3)
 	end)
 
+	it("does not have the leader wait for the end of a queue that cannot close up", function()
+		-- The way to the leader is over the others, so nobody can step nearer
+		local rows = { "@@@@#", "###@#", "###@#", "###@.", "###.@" }
+		for index, row in ipairs(rows) do
+			rows[index] = row .. string.rep(index == 5 and "." or "#", 40)
+		end
+		local profiles = {}
+		for index = 1, 8 do
+			profiles[index] = testHeroes.profile(nil, index == 8 and FIGHTER or HEALER)
+		end
+		local incident = Incident.new(Layout.new(rows), Squad.new(profiles), "combat", nil, noLuck)
+
+		run(incident, 10)
+
+		assert.is_true(column(incident:getHeroes()[8]) > 15)
+	end)
+
+	it("has others go their own way within reach of the leader", function()
+		-- A side passage near the start, which the leader goes past
+		local rows = { "@@" .. CORRIDOR, "##.#" .. string.rep("#", 48), "##.#" .. string.rep("#", 48) }
+		table.insert(rows, "##......" .. string.rep("#", 44))
+		local squad = Squad.new({ testHeroes.profile(nil, FIGHTER), testHeroes.profile(nil, FIGHTER) })
+		local incident = Incident.new(Layout.new(rows), squad, "combat", nil, noLuck)
+		local first, second = incident:getHeroes()[1], incident:getHeroes()[2]
+
+		local apart, side = 0, false
+		for _ = 1, 100 do
+			run(incident, 0.1)
+			local _, firstY = first:getPosition():xy()
+			local _, secondY = second:getPosition():xy()
+			side = side or (firstY > 1.5) ~= (secondY > 1.5)
+			apart = math.max(apart, math.abs(column(first) - column(second)))
+		end
+
+		assert.is_true(side)
+		assert.is_true(apart <= 10)
+	end)
+
+	it("brings one back round a wall to the leader", function()
+		-- Close in a straight line, and a long walk away
+		local wall = string.rep("#", 20)
+		local rows = { "@" .. string.rep(".", 60), wall .. "." .. string.rep("#", 40), "@" .. string.rep(".", 20) .. string.rep("#", 40) }
+		local incident, healer, fighter = pair(rows)
+
+		run(incident, 25)
+
+		assert.is_true(column(fighter) > 25)
+		assert.is_true(column(healer) > 20)
+	end)
+
 	it("leaves out one with Auto off, who is not waited for", function()
 		local incident, healer, fighter = pair({ "@@" .. CORRIDOR, ".." .. CORRIDOR })
 		incident:toggleAuto(healer)

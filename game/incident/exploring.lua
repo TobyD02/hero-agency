@@ -9,7 +9,9 @@ local ExploringParty = require("game.incident.exploring_party")
 ---@field route Vec2[] The tiles still to step through
 ---@field from Vec2 Where the unit has to be for this to hold
 ---@field revision integer What had been discovered when it was worked out
----@field leader Unit? Whom it is going after, if it is not finding its own way
+---@field leader Unit? Whom it stays in reach of, if it does not lead
+---@field leaderAt Vec2? Where the leader was when it was worked out
+---@field closing boolean? Whether it had gone out of reach and is on its way back
 
 --- The explore action: walking to where something undiscovered is beside the floor. It goes only by
 --- what has been discovered, so that no choice gives away what has not. Only the side whose
@@ -18,7 +20,8 @@ local ExploringParty = require("game.incident.exploring_party")
 --- With nothing left to uncover and a villain still up, it searches: it walks to the floor out of
 --- sight that was seen longest ago. It goes by that there is a villain left, never by where.
 ---
---- Those exploring stay together: only whoever leads finds the way, and the others go after them.
+--- Those exploring stay together: whoever leads goes anywhere, and the others uncover what they can
+--- within reach of them.
 ---@class Exploring : Action
 ---@field actsOnTheWay boolean
 ---@field _navigator Navigator
@@ -141,36 +144,86 @@ function Exploring:_holds(unit, plan, canSearch)
 	return self._visibility:bordersUnknown(plan.goal:xy())
 end
 
---- Staying near the leader, a step at a time as they move
+--- Where friends who are exploring are going
+---@param self Exploring
+---@param unit Unit
+---@param friends Unit[]
+---@return Vec2[]
+function Exploring:_takenBy(unit, friends)
+	local taken = {}
+	for _, friend in ipairs(friends) do
+		local plan = self._plans[friend]
+		if friend ~= unit and friend:isAlive() then
+			local going = friend:getDoing() == "explore" and plan and plan.goal
+			table.insert(taken, going or friend:getNextTile())
+		end
+	end
+
+	return taken
+end
+
+--- Whether what one with a leader was doing before still holds
+---@param self Exploring
+---@param unit Unit
+---@param plan Exploration
+---@param leader Unit
+---@return boolean
+function Exploring:_stillAccompanies(unit, plan, leader)
+	if plan.leader ~= leader then
+		return false
+	end
+
+	local settled = plan.from == unit:getNextTile()
+		and plan.leaderAt == leader:getNextTile()
+		and plan.revision == self._visibility:getRevision()
+	return unit:getPath()[1] ~= nil or settled
+end
+
+--- What one with a leader does: uncovers what it can within reach of them, away from where others are
+--- going, and otherwise stays where it is until they have gone on out of reach
 ---@param self Exploring
 ---@param unit Unit
 ---@param leader Unit
----@return Exploration? plan With no goal if it is near enough. Nil if there is no way to them.
-function Exploring:_follow(unit, leader)
-	local plan = self._plans[unit]
-	if plan and plan.leader == leader and unit:getPath()[1] then
-		return plan
+---@param friends Unit[]
+---@return Exploration? plan With no goal if there is no need to go anywhere. Nil if there is no way to them.
+function Exploring:_accompany(unit, leader, friends)
+	local last = self._plans[unit]
+	if last and self:_stillAccompanies(unit, last, leader) then
+		return last
 	end
 
-	local route = self._party:routeTo(unit, leader)
-	if not route then
-		return
-	end
-
-	plan = {
-		goal = route[1] and leader:getNextTile(),
+	local plan = {
 		canSearch = false,
-		route = route,
+		route = {},
 		from = unit:getNextTile(),
 		revision = self._visibility:getRevision(),
 		leader = leader,
+		leaderAt = leader:getNextTile(),
 	}
+	local party = self._party
+	local wasClosing = last ~= nil and last.leader == leader and last.closing == true
+	if party:isInReach(unit, leader, wasClosing) then
+		local goal = last and last.leader == leader and not last.closing and last.from == plan.from and last.goal
+		if goal and party:isPlaceInReach(unit, leader, goal:xy()) and self._visibility:bordersUnknown(goal:xy()) then
+			plan.goal, plan.route = goal, last.route
+		else
+			local route, place = party:routeWithin(unit, leader, self:_takenBy(unit, friends), self:_worth())
+			plan.goal, plan.route = place, route or {}
+		end
+	else
+		local route = party:routeBack(unit, leader)
+		if not route then
+			return
+		end
+		plan.closing, plan.goal, plan.route = true, plan.leaderAt, route
+	end
+
 	self._plans[unit] = plan
 	return plan
 end
 
---- Where it is to go next: after whoever leads, or for the leader somewhere new. There is nowhere once nothing it can reach is left to uncover and there
---- is nobody to search for, and one leaving enemies alone does not go on with one in sight.
+--- Where it is to go next: anywhere for whoever leads, and in reach of them for the others. There is
+--- nowhere once nothing it can reach is left to uncover and there is nobody to search for, and one leaving enemies alone does not go on with one in sight.
 ---@param self Exploring
 ---@param unit Unit
 ---@param friends Unit[]
@@ -187,7 +240,7 @@ function Exploring:choose(unit, friends, enemies, inPassing)
 
 	local leader = self._party:getLeader(friends)
 	if leader and leader ~= unit then
-		local following = self:_follow(unit, leader)
+		local following = self:_accompany(unit, leader, friends)
 		if following then
 			-- Near enough, it is still with the party while that explores, but free to fight
 			local waits = leader:getDoing() == "explore" and not hasStanding(enemies)

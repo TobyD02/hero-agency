@@ -222,7 +222,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Reacting` (what is done about being attacked: which reaction applies, and where one fleeing runs),
   `Sneaking` (not an action: `Behaviour` has it start a unit going about sneaking), `Rescuing` (saving
   civilians) and `Exploring` (walking to where something is left to discover, or failing that
-  searching for the villains left, with `ExploringParty` choosing who leads and keeping the others near them), `Treating` (the treat order,
+  searching for the villains left, with `ExploringParty` choosing who leads and what is within the others' reach of them), `Treating` (the treat order,
   done by `Healing`), `Targeting` (whom to go after:
   the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Pursuit` (walking to where an
@@ -311,8 +311,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   only while seen. Heroes plan paths over discovered tiles alone, and a move order elsewhere is
   refused. An order to where an unseen villain stands is taken, and stops short once they are seen.
   Explore goes to the nearest discovered floor with an undiscovered tile on one of its four sides
-  (`Visibility:bordersUnknown`), found by one search outwards (`Pathfinding.findNearest`). Only the
-  leader does this, and the others walk after them (`exploreOrder`, `exploreBehind`). The place
+  (`Visibility:bordersUnknown`), found by one search outwards (`Pathfinding.findNearest`). The leader
+  (`exploreOrder`) looks anywhere, and the others only within `exploreReach` of them, with places near
+  a friend's counted as more walking; one out of reach walks back to them. The place
   and route are kept while it still borders something unknown and the unit is where the route left it;
   finding nothing is kept until something new is seen. With nothing found, a villain up and no enemy in
   sight, the same search goes to floor out of sight with the lowest `Visibility:getLastSeen`, the

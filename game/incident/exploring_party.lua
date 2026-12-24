@@ -1,7 +1,7 @@
 local class = require("core.class")
 local config = require("game.config.incident")
 
---- Keeps those who are exploring together: one leads, and the others stay within a few tiles of them
+--- Keeps those who are exploring together: one leads, and the others stay within reach of them
 ---@class ExploringParty
 ---@field _navigator Navigator
 local ExploringParty = class()
@@ -44,16 +44,76 @@ function ExploringParty:getLeader(friends)
 	return best
 end
 
---- The way for someone to close up with the leader
+--- How near to a leader someone keeps while they go their own way
+---@param unit Unit
+---@return number tiles
+local function reachOf(unit)
+	return config.exploreReach[roleOf(unit)]
+end
+
+--- Whether someone is near enough to the leader to go their own way
 ---@param self ExploringParty
 ---@param unit Unit
 ---@param leader Unit
----@return Vec2[]? route Empty if they are near enough, nil if there is no way there
-function ExploringParty:routeTo(unit, leader)
-	if self._navigator:walkingDistance(unit, leader, config.exploreBehind[roleOf(unit)]) then
-		return {}
+---@param closing boolean Whether they are on the way back, which they carry on with until well in reach
+---@return boolean
+function ExploringParty:isInReach(unit, leader, closing)
+	local limit = closing and config.exploreCloseTo or reachOf(unit)
+	return self._navigator:walkingDistance(unit, leader, limit) ~= nil
+end
+
+--- Whether a place is in reach of the leader, in a straight line
+---@param self ExploringParty
+---@param unit Unit
+---@param leader Unit
+---@param x number
+---@param y number
+---@return boolean
+function ExploringParty:isPlaceInReach(unit, leader, x, y)
+	local leaderX, leaderY = leader:getNextTile():xy()
+	return (leaderX - x) ^ 2 + (leaderY - y) ^ 2 <= reachOf(unit) ^ 2
+end
+
+--- How much a place is worth avoiding for being near where others are
+---@param x number
+---@param y number
+---@param taken Vec2[]
+---@return number
+local function crowding(x, y, taken)
+	local total = 0
+	for _, place in ipairs(taken) do
+		local placeX, placeY = place:xy()
+		local apart = math.sqrt((placeX - x) ^ 2 + (placeY - y) ^ 2)
+		total = total + math.max(0, config.exploreSpacing - apart)
 	end
 
+	return total
+end
+
+--- The way to the best place in reach of the leader, never leaving it
+---@param self ExploringParty
+---@param unit Unit
+---@param leader Unit
+---@param taken Vec2[] Where the others are, or are going
+---@param extraFor fun(x: number, y: number): number? As for Navigator:routeToNearest
+---@return Vec2[]? route
+---@return Vec2? goal
+function ExploringParty:routeWithin(unit, leader, taken, extraFor)
+	return self._navigator:routeToNearest(unit, function(x, y)
+		local extra = extraFor(x, y)
+		return extra and extra + crowding(x, y, taken)
+	end, function(x, y)
+		return self:isPlaceInReach(unit, leader, x, y)
+	end)
+end
+
+--- The way back to the leader, to be followed until in reach. It goes to where they stand, as what is
+--- near in a straight line may be behind a wall.
+---@param self ExploringParty
+---@param unit Unit
+---@param leader Unit
+---@return Vec2[]? route Nil if there is no way there
+function ExploringParty:routeBack(unit, leader)
 	return self._navigator:routeTo(unit, leader:getNextTile())
 end
 
@@ -64,11 +124,12 @@ end
 ---@param friends Unit[]
 ---@return boolean
 function ExploringParty:isStrungOut(leader, friends)
+	local furthest = config.exploreWaitBeyond + #friends * config.exploreQueueRoom
 	for _, friend in ipairs(friends) do
 		if
 			friend ~= leader
 			and isMember(friend)
-			and not self._navigator:walkingDistance(friend, leader, config.exploreWaitBeyond)
+			and not self._navigator:walkingDistance(friend, leader, furthest)
 			and self._navigator:routeTo(friend, leader:getNextTile())
 		then
 			return true
