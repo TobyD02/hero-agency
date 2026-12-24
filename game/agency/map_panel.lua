@@ -2,19 +2,23 @@ local class = require("core.class")
 local look = require("game.config.look")
 local PanelFrame = require("game.agency.panel_frame")
 local CallColour = require("game.agency.call_colour")
+local MapArt = require("game.agency.map_art")
 
 --- The map of the area, with the open calls as dots on it
 ---@class MapPanel
 ---@field _area AreaMap
 ---@field _bounds Rect The whole panel
----@field _shapes number[][][] The land as triangles, each a list of flat points
+---@field _picture love.Canvas? The map drawn, until it has to be again
+---@field _picturePixels number? The pixels to a UI unit it was drawn at
 ---@field _left number Where the map is drawn, once fitted into the panel
 ---@field _top number
 ---@field _scale number
 local MapPanel = class()
 
-local WATER = { 0.12, 0.2, 0.32 }
-local LAND = { 0.25, 0.38, 0.22 }
+local HALO = { 0, 0, 0, 0.5 }
+local HALO_WIDTH = 3.5
+--- Smooths the edges of the map's picture
+local PICTURE_SAMPLES = 8
 local MAP_MARGIN = 8
 --- A dot's radius is the base plus this for each point of difficulty
 local DOT_BASE_RADIUS = 5
@@ -26,28 +30,23 @@ local OUTLINE_OLD = 1
 local PICK_SLACK = 4
 
 ---@param area AreaMap
----@return number[][][]
-local function triangulate(area)
-	local shapes = {}
-	for _, polygon in ipairs(area.land) do
-		local flat = {}
-		for _, point in ipairs(polygon) do
-			table.insert(flat, point.x)
-			table.insert(flat, point.y)
-		end
-		table.insert(shapes, love.math.triangulate(flat))
-	end
-
-	return shapes
-end
-
----@param area AreaMap
 ---@param bounds Rect
 ---@return MapPanel
 function MapPanel.new(area, bounds)
-	local self = setmetatable({ _area = area, _shapes = triangulate(area) }, MapPanel) --[[@as MapPanel]]
+	local self = setmetatable({ _area = area }, MapPanel) --[[@as MapPanel]]
 	self:setBounds(bounds)
 	return self
+end
+
+--- Changes the map shown, which is nothing if it is shown already
+---@param self MapPanel
+---@param area AreaMap
+function MapPanel:setArea(area)
+	if area == self._area then
+		return
+	end
+	self._area = area
+	self:setBounds(self._bounds)
 end
 
 --- Fits the map into the panel, below its title and as big as it can be with its shape kept
@@ -55,12 +54,47 @@ end
 ---@param bounds Rect
 function MapPanel:setBounds(bounds)
 	self._bounds = bounds
+	self:_forgetPicture()
 	local x, y, width, height = bounds:getValues()
 	local availableWidth = width - MAP_MARGIN * 2
 	local availableHeight = height - PanelFrame.TITLE_HEIGHT - MAP_MARGIN
 	self._scale = math.min(availableWidth / self._area.width, availableHeight / self._area.height)
 	self._left = x + (width - self._area.width * self._scale) / 2
 	self._top = y + PanelFrame.TITLE_HEIGHT + (availableHeight - self._area.height * self._scale) / 2
+end
+
+---@param self MapPanel
+function MapPanel:_forgetPicture()
+	if self._picture then
+		self._picture:release()
+		self._picture = nil
+	end
+end
+
+--- The map as a picture, with as many pixels as it covers on screen. Drawing it shape by shape is
+--- too slow to do every frame, so it is kept until the map, its bounds or the UI's scale change.
+---@param self MapPanel
+---@param pixels number To a unit of the UI
+---@return love.Canvas
+function MapPanel:_getPicture(pixels)
+	if self._picture and self._picturePixels == pixels then
+		return self._picture
+	end
+
+	self:_forgetPicture()
+	local scale = self._scale * pixels
+	local width, height = math.ceil(self._area.width * scale), math.ceil(self._area.height * scale)
+	local picture = love.graphics.newCanvas(width, height, { msaa = PICTURE_SAMPLES })
+	love.graphics.push("all")
+	love.graphics.setCanvas(picture)
+	love.graphics.origin()
+	love.graphics.setScissor()
+	love.graphics.scale(scale)
+	MapArt.draw(self._area)
+	love.graphics.pop()
+
+	self._picture, self._picturePixels = picture, pixels
+	return picture
 end
 
 ---@param self MapPanel
@@ -110,18 +144,10 @@ end
 function MapPanel:draw(calls, now, selectedId, hoveredId)
 	PanelFrame.draw(self._bounds, self._area.name)
 
-	love.graphics.push()
-	love.graphics.translate(self._left, self._top)
-	love.graphics.scale(self._scale)
-	love.graphics.setColor(WATER)
-	love.graphics.rectangle("fill", 0, 0, self._area.width, self._area.height)
-	love.graphics.setColor(LAND)
-	for _, triangles in ipairs(self._shapes) do
-		for _, triangle in ipairs(triangles) do
-			love.graphics.polygon("fill", triangle)
-		end
-	end
-	love.graphics.pop()
+	-- How many pixels of the screen a unit of the UI covers
+	local pixels = love.graphics.transformPoint(1, 0) - love.graphics.transformPoint(0, 0)
+	love.graphics.setColor(1, 1, 1)
+	love.graphics.draw(self:_getPicture(pixels), self._left, self._top, 0, 1 / pixels)
 
 	for _, call in ipairs(calls) do
 		self:_drawCall(call, now, call.id == selectedId, call.id == hoveredId)
@@ -138,6 +164,9 @@ function MapPanel:_drawCall(call, now, selected, hovered)
 	local radius = radiusOf(call)
 	local left = CallColour.shareLeft(call, now)
 
+	-- A dark halo, to set the dot off from whatever is under it
+	love.graphics.setColor(HALO)
+	love.graphics.circle("fill", x, y, radius + HALO_WIDTH)
 	love.graphics.setColor(CallColour.forShare(left))
 	love.graphics.circle("fill", x, y, radius)
 
