@@ -1,3 +1,5 @@
+local config = require("game.config.incident")
+local ExploringParty = require("game.incident.exploring_party")
 local HeroStatus = require("game.incident.hero_status")
 local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
@@ -280,23 +282,35 @@ describe("Exploring together", function()
 		assert.are.equal("Exploring", HeroStatus.describeMode(healer))
 	end)
 
-	it("goes by the leader chosen while there is one group", function()
+	it("does not have the leader wait for one who is in reach, and so staying put", function()
+		for _, role in ipairs({ "scout", "tank", "dps", "healer" }) do
+			local first, second = testHeroes.profile(), testHeroes.profile()
+			first.role, second.role = role, role
+			local incident = Incident.new(Layout.new({ "@@.......v" }), Squad.new({ first, second }), "combat", nil, noLuck)
+			local heroes = incident:getHeroes()
+			local apart = config.exploreReach[role]
+			local navigator = {
+				walkingDistance = function(_, _, _, limit)
+					return apart <= limit and apart or nil
+				end,
+				routeTo = function()
+					return {}
+				end,
+			}
+			local party = ExploringParty.new(navigator --[[@as Navigator]], incident:getGroups())
+
+			assert.is_true(party:isInReach(heroes[2], heroes[1], false))
+			assert.is_false(party:isStrungOut(heroes[1], heroes))
+		end
+	end)
+
+	it("goes by the leader chosen for the group", function()
 		local incident, healer, fighter = pair({ "@@" .. CORRIDOR, ".." .. CORRIDOR })
 		incident:getGroups():toggleLeader(healer)
 
 		run(incident, 6)
 
 		assert.is_true(column(healer) > column(fighter))
-	end)
-
-	it("goes by role while the heroes are split, whoever is chosen", function()
-		local incident, healer, fighter = pair({ "@@" .. CORRIDOR, ".." .. CORRIDOR })
-		incident:getGroups():move(healer, 2)
-		incident:getGroups():toggleLeader(healer)
-
-		run(incident, 6)
-
-		assert.is_true(column(healer) < column(fighter))
 	end)
 
 	it("has the leader wait for one who has fallen behind", function()

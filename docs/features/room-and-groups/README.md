@@ -19,4 +19,4 @@ groups that act by themselves. The rules are in `DESIGN.md`, Incident and Groups
 | 23 | [Giving way](23-giving-way.md) | Done |
 | 24 | [Telling sides apart](24-telling-sides-apart.md) | Done |
 | 25 | [Groups](25-groups.md) | Done |
-| 26 | [Groups apart](26-groups-apart.md) | To do |
+| 26 | [Groups apart](26-groups-apart.md) | Done |

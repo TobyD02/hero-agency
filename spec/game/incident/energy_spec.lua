@@ -41,9 +41,10 @@ end
 local function healingAcrossAnyDistance()
 	local navigator = { walkingDistance = function() return 0 end, inReach = function() return true end, stepAside = function() end }
 	local safeSide = { approach = function() return true end }
+	local groups = { isOwnConcern = function() return true end }
 	local actions = {
-		Healing.new(navigator --[[@as Navigator]], safeSide --[[@as SafeSide]], true),
-		Healing.new(navigator --[[@as Navigator]], safeSide --[[@as SafeSide]], false),
+		Healing.new(navigator --[[@as Navigator]], safeSide --[[@as SafeSide]], true, groups --[[@as Groups]]),
+		Healing.new(navigator --[[@as Navigator]], safeSide --[[@as SafeSide]], false, groups --[[@as Groups]]),
 	}
 
 	--- One use, cooled down again by the next

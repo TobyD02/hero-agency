@@ -148,14 +148,23 @@ function Groups:getChosen(number)
 	return self._chosen[number]
 end
 
---- The chosen leader while the heroes are all in one group
+--- Whether a unit is one for another to put first: in their group, or in a group with nobody left up.
+--- Anyone but a hero is in no group, so villains are all one.
 ---@param self Groups
----@return Unit? chosen Nil if they are split, or none is chosen
-function Groups:getSoleChosen()
-	local groups = self:getAll()
-	if #groups == 1 then
-		return self._chosen[groups[1].number]
+---@param unit Unit
+---@param friend Unit
+---@return boolean
+function Groups:isOwnConcern(unit, friend)
+	if self._numbers[unit] == self._numbers[friend] then
+		return true
 	end
+	for _, other in ipairs(self:membersOf(friend)) do
+		if other:isAlive() then
+			return false
+		end
+	end
+
+	return true
 end
 
 --- Who leads a group now: the chosen one if they can, or else by role

@@ -28,3 +28,17 @@
 `Visibility` is worked out for the whole team, so who in a group sees an enemy needs `Vision` by member.
 
 **Decisions**
+
+- The enemies are narrowed for each hero in a new `group_sight.lua`, which `Turns` asks, so every
+  action goes by the same list. Fleeing and picking a side to heal from use it too.
+- A hero keeps to the enemy they are after however they were moved between groups since, while any
+  hero sees it.
+- One with attack off and nobody of their group to stay near stays near anyone, as before.
+- Leaders keep apart from other leaders only, not from the other groups' followers.
+- The downed of a group with nobody up are treated like the healer's own group: no 8 tile limit, and
+  no lower place in the order.
+- A group's other heroes still count when fleeing to a friend, giving way and saving civilians.
+- One who goes down mid-step now finishes it: left between tiles, friends beside them could not reach
+  them and stood there for good (this happened with one group too).
+- The leader never waits for one still within reach. With a group of two each could wait for the other
+  for good, which two-hero squads could already do before this feature.

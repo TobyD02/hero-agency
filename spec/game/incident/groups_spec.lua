@@ -98,15 +98,6 @@ describe("Groups", function()
 		assert.is_nil(groups:getChosen(1))
 	end)
 
-	it("counts a chosen leader only while there is one group", function()
-		local _, heroes, groups = newIncident()
-		groups:toggleLeader(heroes[1])
-		assert.are.equal(heroes[1], groups:getSoleChosen())
-
-		groups:move(heroes[2], 2)
-		assert.is_nil(groups:getSoleChosen())
-	end)
-
 	it("keeps groups and chosen leaders in each person's setup", function()
 		local squad = mixedSquad()
 		local incident, heroes, groups = newIncident(squad)

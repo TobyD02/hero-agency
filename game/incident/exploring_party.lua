@@ -1,7 +1,8 @@
 local class = require("core.class")
 local config = require("game.config.incident")
 
---- Keeps those who are exploring together: one leads, and the others stay within reach of them
+--- Keeps those of each group who are exploring together: one leads, and the others stay within reach
+--- of them
 ---@class ExploringParty
 ---@field _navigator Navigator
 ---@field _groups Groups
@@ -49,12 +50,27 @@ function ExploringParty.leaderAmong(friends, chosen)
 	return best
 end
 
---- Who leads the team. The player's choice counts only while the heroes are in one group.
+--- Who leads a hero's group
 ---@param self ExploringParty
----@param friends Unit[] The whole team
+---@param unit Unit
 ---@return Unit?
-function ExploringParty:getLeader(friends)
-	return ExploringParty.leaderAmong(friends, self._groups:getSoleChosen())
+function ExploringParty:getLeader(unit)
+	return self._groups:getLeader(self._groups:numberOf(unit) --[[@as integer]])
+end
+
+--- Who leads each of the other groups
+---@param self ExploringParty
+---@param unit Unit
+---@return Unit[]
+function ExploringParty:getOtherLeaders(unit)
+	local own, leaders = self._groups:numberOf(unit), {}
+	for _, group in ipairs(self._groups:getAll()) do
+		if group.number ~= own then
+			table.insert(leaders, self._groups:getLeader(group.number))
+		end
+	end
+
+	return leaders
 end
 
 --- How near to a leader someone keeps while they go their own way
@@ -103,6 +119,17 @@ local function crowding(x, y, taken)
 	return total
 end
 
+--- Makes places near where others are count as more walking
+---@param extraFor fun(x: number, y: number): number? As for Navigator:routeToNearest
+---@param taken Vec2[] Where the others are, or are going
+---@return fun(x: number, y: number): number?
+function ExploringParty.spread(extraFor, taken)
+	return function(x, y)
+		local extra = extraFor(x, y)
+		return extra and extra + crowding(x, y, taken)
+	end
+end
+
 --- The way to the best place in reach of the leader, never leaving it
 ---@param self ExploringParty
 ---@param unit Unit
@@ -112,10 +139,7 @@ end
 ---@return Vec2[]? route
 ---@return Vec2? goal
 function ExploringParty:routeWithin(unit, leader, taken, extraFor)
-	return self._navigator:routeToNearest(unit, function(x, y)
-		local extra = extraFor(x, y)
-		return extra and extra + crowding(x, y, taken)
-	end, function(x, y)
+	return self._navigator:routeToNearest(unit, ExploringParty.spread(extraFor, taken), function(x, y)
 		return self:isPlaceInReach(unit, leader, x, y)
 	end)
 end
@@ -137,8 +161,10 @@ end
 ---@param friends Unit[]
 ---@return boolean
 function ExploringParty:isStrungOut(leader, friends)
-	local furthest = config.exploreWaitBeyond + #friends * config.exploreQueueRoom
+	local room = config.exploreWaitBeyond + #friends * config.exploreQueueRoom
 	for _, friend in ipairs(friends) do
+		-- One in reach stays where they are, so a leader who waited for them would wait for good
+		local furthest = math.max(room, reachOf(friend) + 1)
 		if
 			friend ~= leader
 			and isMember(friend)

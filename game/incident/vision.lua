@@ -4,7 +4,9 @@ local LineOfSight = require("core.math.line_of_sight")
 --- What can be seen from a tile
 ---@class View
 ---@field seen integer[] The floor tiles in sight, each as its index
----@field passed integer[] The floor tiles that the lines of sight cross, which may take in more
+---@field shown integer[] Those seen and the walls around them
+---@field found integer[] All that looking from here discovers: those shown, and the floor the lines of
+--- sight cross, which may take in more, with the walls around that
 
 --- What can be seen from where in a layout: everything within range that no wall is in the way of.
 --- Walls never change, so each answer is worked out once.
@@ -79,6 +81,35 @@ function Vision:canSee(x, y, otherX, otherY)
 	return known
 end
 
+--- Floor tiles and the walls around them, each once
+---@param self Vision
+---@param floor integer[]
+---@return integer[]
+function Vision:_withWalls(floor)
+	local tiles, taken = {}, {}
+	---@param tile integer
+	local function take(tile)
+		if not taken[tile] then
+			taken[tile] = true
+			table.insert(tiles, tile)
+		end
+	end
+
+	for _, index in ipairs(floor) do
+		take(index)
+		local x, y = self:tileAt(index)
+		for otherY = y - 1, y + 1 do
+			for otherX = x - 1, x + 1 do
+				if not self._layout:isWalkable(otherX, otherY) and not self._layout:isOutside(otherX, otherY) then
+					take(self:indexOf(otherX, otherY))
+				end
+			end
+		end
+	end
+
+	return tiles
+end
+
 --- Everything in sight of a floor tile
 ---@param self Vision
 ---@param x integer
@@ -90,14 +121,15 @@ function Vision:from(x, y)
 		return self._views[index]
 	end
 
-	local view, crossed = { seen = {}, passed = {} }, {}
+	local passed, crossed = {}, {}
+	local seen = {}
 	---@param tileX integer
 	---@param tileY integer
 	local function cross(tileX, tileY)
 		local tile = self:indexOf(tileX, tileY)
 		if not crossed[tile] then
 			crossed[tile] = true
-			table.insert(view.passed, tile)
+			table.insert(passed, tile)
 		end
 	end
 
@@ -105,11 +137,17 @@ function Vision:from(x, y)
 	for otherY = y - reach, y + reach do
 		for otherX = x - reach, x + reach do
 			if self._layout:isWalkable(otherX, otherY) and self:_look(x, y, otherX, otherY, cross) then
-				table.insert(view.seen, self:indexOf(otherX, otherY))
+				table.insert(seen, self:indexOf(otherX, otherY))
 			end
 		end
 	end
 
+	-- So that there is always a way, over discovered floor, to any that has been seen
+	local all = { unpack(seen) }
+	for _, tile in ipairs(passed) do
+		table.insert(all, tile)
+	end
+	local view = { seen = seen, shown = self:_withWalls(seen), found = self:_withWalls(all) }
 	self._views[index] = view
 	return view
 end

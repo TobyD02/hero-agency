@@ -11,6 +11,7 @@ local class = require("core.class")
 ---@field _discovered table<integer, boolean> Those that have ever been
 ---@field _lastSeen table<integer, integer> The revision each floor tile was last in sight at
 ---@field _from integer[] The tiles it was last worked out from, by index
+---@field _lookedFrom table<integer, boolean> Those it ever has been
 ---@field _revision integer Goes up each time it is worked out again
 ---@field _hidden table<Unit, boolean> Enemies sneaking unnoticed, whom the team cannot make out
 local Visibility = class()
@@ -37,6 +38,7 @@ function Visibility.new(layout, vision, members)
 		_discovered = {},
 		_lastSeen = {},
 		_from = {},
+		_lookedFrom = {},
 		_revision = 0,
 		_hidden = {},
 	}, Visibility)
@@ -51,23 +53,6 @@ end
 local function tileOf(who)
 	local x, y = who:getPosition():xy()
 	return math.floor(x + 0.5), math.floor(y + 0.5)
-end
-
---- Marks a floor tile and the walls around it
----@param self Visibility
----@param marks table<integer, boolean>
----@param index integer
-function Visibility:_mark(marks, index)
-	local x, y = self._vision:tileAt(index)
-	marks[index] = true
-
-	for otherY = y - 1, y + 1 do
-		for otherX = x - 1, x + 1 do
-			if not self._layout:isWalkable(otherX, otherY) and not self._layout:isOutside(otherX, otherY) then
-				marks[self._vision:indexOf(otherX, otherY)] = true
-			end
-		end
-	end
 end
 
 --- Whether anyone is on another tile than last time, or is no longer up, noting where all now are
@@ -101,14 +86,18 @@ function Visibility:update()
 
 	for _, from in ipairs(self._from) do
 		local view = self._vision:from(self._vision:tileAt(from))
+		for _, index in ipairs(view.shown) do
+			self._inSight[index] = true
+		end
 		for _, index in ipairs(view.seen) do
-			self:_mark(self._inSight, index)
-			self:_mark(self._discovered, index)
 			self._lastSeen[index] = self._revision
 		end
-		-- So that there is always a way, over discovered floor, to any that has been seen
-		for _, index in ipairs(view.passed) do
-			self:_mark(self._discovered, index)
+		-- What has once been discovered stays so
+		if not self._lookedFrom[from] then
+			self._lookedFrom[from] = true
+			for _, index in ipairs(view.found) do
+				self._discovered[index] = true
+			end
 		end
 	end
 end
