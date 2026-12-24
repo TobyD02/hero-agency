@@ -218,6 +218,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   those done or impossible),
   `Turns` (gives each unit its moment with the enemies its team can see, moves them, has every team look again, and drops any event
   that would give away someone out of sight),
+  `Groups` (which group each hero is in, whom the player has chosen to lead it, and who leads now),
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
@@ -288,10 +289,17 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   sight each strolls a tile at a time towards its own floor tile near a random spot, and once all
   have arrived or been shut out they rest and pick another. `Incident.new` can be given the random
   function this uses, and the one the villains are generated with.
+  `Groups` reads each hero's group and whether they are its chosen leader from their setup as the
+  incident starts, and writes them back with it. While the heroes are all in one group,
+  `ExploringParty` takes the chosen leader where they can lead; split, they still make one party, led
+  by role. The number keys select a group.
   `Controls` holds `PriorityGrid`, a row for each hero, with their role, a column for each action and one for their reaction, opened by a
-  button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
-  select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing (worded by `HeroStatus`), a button for Auto, and their abilities, which a click
-  puts in use and `CooldownSweep` shades while they cool down. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
+  button along the bottom, and the hero panels down the right, which `HeroColumn` places by group
+  (tested) and `HeroPanel` draws, each with its portrait (click to select, drag to change group, hover
+  for their whole sheet, worded by `HeroSheet`), name and role, a mark for the group's leader, health, Stamina and Focus bars, what they are doing (worded by `HeroStatus`), a button for Auto, and their abilities, which a click
+  puts in use and `CooldownSweep` shades while they cool down. `PortraitDrag` says which group a
+  dragged portrait would move to when let go, `PortraitDragView` shows it, and `PanelTooltip` draws the
+  panels' tooltips. The scene's camera is moved by `IncidentCamera`, and its help is in `incident_help.lua`. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
   and knows which room each tile is in. `Generator` makes those rows at random for each incident: a
   start room, then more rooms from `room_set.lua` (written by hand in `rooms/`, in the format of
   `room.lua`), each added at a free doorway of one already placed, on a grid of cells. The number of
@@ -337,7 +345,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   click on the world orders. `Heading` draws the title, status and time left. `Minimap` fits what the heroes have discovered
   into a box in UI coordinates, turns points of it into tiles and back, and lists whom to mark; it is
   tested, and `MinimapView` draws it. It works the tiles out again only when
-  `Visibility:getRevision` changes. The scene moves the camera for a click or drag on it.
+  `Visibility:getRevision` changes. `IncidentCamera` moves the camera for a click or drag on it.
   `Incident:update` is the only place time is scaled, by `Clock`'s
   scale. A rescue's scene starts it paused. The scene shows Continue once the incident is won or
   lost, and stores the heroes' health in the squad on the way out. The arrow keys and dragging with

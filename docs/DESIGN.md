@@ -406,6 +406,9 @@ The player can split the squad into groups, each acting by itself around its own
   nobody left up are everyone's to help.
 - Villains have no groups besides their teams.
 
+Built: making groups, choosing leaders, selecting by number and remembering them. Several groups still
+explore as one party, by role, and fight together.
+
 ## Hero panel
 
 Each hero has a panel: a portrait, bars for health, Stamina and Focus, what they are doing now, a
@@ -422,7 +425,8 @@ button for Auto, and their abilities as icons.
   chance of avoiding a hit it is expected to give that hero.
 
 Built: every hero in the squad has a panel, in a column down the right, selected or not, and
-clicking a portrait selects them. The icons are the first word of the ability's name, ending "..." where cut, until there
+clicking a portrait selects them. They are listed by group, each under its number, and a mark beside
+the name is filled for a chosen leader, outlined for one leading by role, and a click chooses. The icons are the first word of the ability's name, ending "..." where cut, until there
 is art. The tooltip shows the name, power, cost and, for a guard, the chance of avoiding a hit; it
 does not yet show expected damage or healing.
 
