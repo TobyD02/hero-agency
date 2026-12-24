@@ -190,7 +190,8 @@ principles and psychopathy. Which values there are is not settled.
   - **Focus** is for healing and specialist abilities. None comes back during a mission. It grows
     with Intelligence, Wisdom and Charisma.
   - Out of Focus, a hero uses their strongest ability of the same kind that takes Stamina, so basic
-    first aid can always get someone up. Without enough Stamina, an attack, healing or support waits and a
+    first aid can always get someone up. The panel of one set to
+    heal then says "No Focus to heal", as first aid restores no health. Without enough Stamina, an attack, healing or support waits and a
     block does not happen.
 - Health stays as a mission leaves it, and comes back as time passes at the agency, so missions back
   to back have a cost. Focus is full again once a mission is over.
@@ -293,12 +294,13 @@ Each character has a reaction to being attacked: **fight back**, **ignore** or *
 - Fighting back, they go for whoever attacked them last, ahead of their list, even with attack off.
   One already attacking or blocking by their list keeps their target. A civilian they were saving by
   themselves is left.
-- Fleeing, they run to the nearest friend who is up and fighting, or with none to where they are
+- Fleeing, they run to the nearest friend who is up and fighting, to a place not next to an enemy, so
+  one hit while beside a friend moves off. With no such place they run to where they are
   furthest from the enemies they see (as far as sight reaches is far enough), by a way that does not
   pass next to an enemy if there is one. They do in passing what they can, but do not attack.
 - Fleeing ends with the attack, or at once if there is nowhere better to go, and they don't flee
   again until attacked again. They then follow their list, so a healer beside the tank goes back to
-  healing.
+  healing, but while still under attack they go after nobody, only hitting an enemy next to them.
 - Tanks and DPS start by fighting back, healers and scouts by fleeing. Villains fight back, but for
   their healers, who ignore it. No villain flees.
 

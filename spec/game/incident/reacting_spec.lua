@@ -220,6 +220,20 @@ describe("Fleeing", function()
 		assert.is_nil(incident:getResponse(hero))
 	end)
 
+	it("gets one out from next to an enemy, though a friend beside them is fighting", function()
+		-- Each has a villain on them, and there is room beside the friend away from both
+		local incident = newIncident({ "......", "......", "v@@...", "...v.." }, { "healer", "fighter" })
+		local healer, friend = incident:getHeroes()[1], incident:getHeroes()[2]
+		local villain = incident:getVillains()[1]
+		assert.are.equal(1, apart(healer, villain))
+		assert.are.equal(1, apart(healer, friend))
+
+		run(incident, 3)
+
+		assert.is_true(apart(healer, villain) > 1)
+		assert.are.equal(1, apart(healer, friend))
+	end)
+
 	it("goes round an enemy rather than next to them", function()
 		local rows = { "..........", "v@..v....@", "..........", ".........." }
 		local incident = newIncident(rows, { "healer", "fighter" })
@@ -283,5 +297,22 @@ describe("Fleeing", function()
 		assert.are.equal(1, started)
 		assert.are.equal("heal", healer:getDoing())
 		assert.is_nil(incident:getResponse(healer))
+	end)
+end)
+
+describe("The panel", function()
+	it("says when one set to heal has no Focus left to", function()
+		local incident = newIncident({ "@@.....v" }, { "healer", "fighter" })
+		local healer, fighter = incident:getHeroes()[1], incident:getHeroes()[2]
+		assert.is_nil(HeroStatus.describeLack(healer))
+
+		local focus = healer:getEnergy():getPool("focus")
+		focus:spend(focus:get())
+		assert.are.equal("No Focus to heal", HeroStatus.describeLack(healer))
+		-- One with only first aid never could
+		assert.is_nil(HeroStatus.describeLack(fighter))
+
+		healer:getTactics():set("heal", nil)
+		assert.is_nil(HeroStatus.describeLack(healer))
 	end)
 end)
