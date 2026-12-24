@@ -11,9 +11,11 @@ local MissionPlan = {}
 
 ---@param call Call
 ---@param random RandomInteger Seeded with the call's seed
+---@param agencySize integer The agency's, from 1
 ---@return MissionPlan
-function MissionPlan.new(call, random)
-	local size = config.difficulties[call.difficulty]
+function MissionPlan.new(call, random, agencySize)
+	local own = config.smallAgencies[agencySize]
+	local size = own and own[call.difficulty] or config.difficulties[call.difficulty]
 	local stops = random(size.minStops, size.maxStops)
 	local lastType = size.boss and "boss" or calls[call.kind].stopType
 

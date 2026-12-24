@@ -1,5 +1,6 @@
 local Campaign = require("game.campaign.campaign")
 local Save = require("core.save")
+local Roles = require("game.people.roles")
 local maps = require("game.content.maps")
 local config = require("game.config.campaign")
 local stakes = require("game.config.stakes")
@@ -24,6 +25,29 @@ describe("Campaign", function()
 			seen[person.id] = true
 			assert.are.equal(campaign:getPlayerOrganisation().id, person.organisationId)
 		end
+	end)
+
+	it("starts with heroes in a role that can manage alone", function()
+		for seed = 1, 200 do
+			for _, person in ipairs(Campaign.new(seed * 1000003):getPlayerPeople()) do
+				assert.is_true(config.startingRoles[Roles.suggest(person.stats, person.abilities).id])
+			end
+		end
+	end)
+
+	it("can make its first hire at once", function()
+		local campaign = Campaign.new(7)
+		local roster = campaign:getRoster()
+
+		assert.is_true(roster:hire(roster:getCandidates()[1].id))
+	end)
+
+	it("keeps the team an older save has", function()
+		local campaign = Campaign.new(7)
+		campaign:getRoster():addFreeHero()
+		campaign:getRoster():addFreeHero()
+
+		assert.are.equal(config.startingHeroes + 2, #throughFile(campaign):getPlayerPeople())
 	end)
 
 	it("starts the same from the same seed, and differently from another", function()
@@ -144,6 +168,7 @@ describe("Campaign", function()
 
 	it("keeps the downed at home after a mission, won or failed", function()
 		local campaign = Campaign.new(7)
+		campaign:getRoster():addFreeHero()
 		local people = campaign:getPlayerPeople()
 		---@type Call
 		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }
@@ -193,6 +218,7 @@ describe("Campaign", function()
 
 	it("shares a mission's experience among those who went as experience", function()
 		local campaign = Campaign.new(7)
+		campaign:getRoster():addFreeHero()
 		local people = campaign:getPlayerPeople()
 		---@type Call
 		local call = { id = 99, difficulty = 1, kind = "mugging", seed = 1, x = 1, y = 1, arrivedAt = 0, expiresAt = 60 }

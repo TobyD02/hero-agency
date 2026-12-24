@@ -26,3 +26,11 @@
 **Out of scope:** changing how strong heroes or villains are, a tutorial, difficulties 2 and up.
 
 **Decisions**
+
+- The first hero is the first of those generated whose role is DPS or tank. Healers and scouts run when
+  attacked and attack last, so alone they are close to hopeless; they can still be hired.
+- The smaller size is a table of its own (`smallAgencies`, `config/mission.lua`), so another size and
+  difficulty can be given one without code. How many villains, one or two, is picked evenly.
+- Teams are still formed as before, so two villains may stand together or in two rooms.
+- `scripts/simulate_incidents.lua` is kept for milestone 31. `game/incident/teams.lua` did not need
+  changing: `generator.lua` picks the most villains and passes it on.

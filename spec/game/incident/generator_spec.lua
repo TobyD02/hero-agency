@@ -129,6 +129,18 @@ describe("Generator", function()
 		assert.are.equal((SIZE.minRooms - 1) * room.time, generated.rescueTime)
 	end)
 
+	it("picks how many villains there are from the fewest to the most, with a fewest", function()
+		local size = { minStops = 1, maxStops = 1, boss = false, minRooms = 3, maxRooms = 3, minVillains = 1, maxVillains = 2 }
+		local found = {}
+		for seed = 1, 50 do
+			local generated = Generator.generate("combat", roomSet, size, Random.new(seed * 1000003):asFunction())
+			local layout = Layout.new(generated.rows, generated.cells)
+			found[#layout:getVillainStarts()] = true
+		end
+
+		assert.are.same({ true, true }, found)
+	end)
+
 	it("has no more villains than the size allows, besides the boss", function()
 		local size = { minStops = 1, maxStops = 1, boss = false, minRooms = 6, maxRooms = 6, maxVillains = 3 }
 

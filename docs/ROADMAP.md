@@ -136,7 +136,7 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 27 | **Upgrades** (done) | The agency has quarters, an infirmary, a training room and a dispatch radio, which take money and time to upgrade and do what they say. |
 | 28 | **Headquarters** (done) | With enough upgrades the agency can move to a bigger building, and its size decides how hard the calls are. |
 | 29 | **Area maps** (done) | Each size has its own map, which looks its scale, from a few streets to a country. |
-| 30 | **Starting small** | A campaign starts with one hero, and the first incidents are small enough for them. |
+| 30 | **Starting small** (done) | A campaign starts with one hero, and the first incidents are small enough for them. |
 | 31 | **Pace** | Costs, pay and calls at each size make a campaign that keeps growing, checked by simulating campaigns. |
 | 32 | **Tuning** | A campaign has been played through and the numbers adjusted. |
 

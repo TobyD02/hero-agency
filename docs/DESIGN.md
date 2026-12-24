@@ -575,7 +575,9 @@ area watched and how hard the calls are.
 - An upgrade or a move is a job. It is paid for at the start, takes in-game hours or days, and can't be
   called off. There is one at a time, and the clock pauses when it is done.
 - The player chooses when to move, and is told that harder calls come with it. The agency never shrinks.
-- A campaign starts in the bedroom with one hero and no upgrades.
+- A campaign starts in the bedroom with one hero and no upgrades. That hero is a DPS or a tank, as one
+  alone who runs when attacked would be hopeless.
+- In the bedroom, a difficulty 1 incident has only one or two villains, so one hero can manage it.
 
 
 ### Time and calls

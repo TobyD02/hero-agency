@@ -5,6 +5,7 @@
 ---@field minRooms integer The start room included
 ---@field maxRooms integer
 ---@field maxVillains integer In one incident
+---@field minVillains integer? With it, the most villains of each incident is picked from this to `maxVillains`
 
 --- The size of a mission and of the squad sent on it
 return {
@@ -23,6 +24,14 @@ return {
 		{ minStops = 3, maxStops = 5, boss = false, minRooms = 4, maxRooms = 5, maxVillains = 7 },
 		{ minStops = 5, maxStops = 7, boss = true, minRooms = 4, maxRooms = 6, maxVillains = 9 },
 		{ minStops = 7, maxStops = 9, boss = true, minRooms = 5, maxRooms = 6, maxVillains = 12 },
+	},
+	--- What a small agency makes of a difficulty in place of the above, by its size and then the
+	--- difficulty. Any other pairing is as above.
+	---@type table<integer, table<integer, MissionSize>>
+	smallAgencies = {
+		[1] = {
+			{ minStops = 1, maxStops = 1, boss = false, minRooms = 3, maxRooms = 3, minVillains = 1, maxVillains = 2 },
+		},
 	},
 	--- For every floor between the start and the last
 	minStopsPerFloor = 2,
