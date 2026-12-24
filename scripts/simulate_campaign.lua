@@ -44,6 +44,7 @@ local SIZES = 5
 ---@field days number
 ---@field missions integer
 ---@field won integer
+---@field arrived integer? Money on moving in
 ---@field missed integer Calls within its size that ran out
 ---@field open number Minutes there was a call on the map, had nobody answered any
 ---@field left { money: integer, team: integer, level: number, hope: integer, chaos: integer }? As
@@ -282,6 +283,7 @@ local function play(seed)
 			size = headquarters:getBuilding()
 			tally = newTally()
 			played.sizes[size], played.reached = tally, size
+			tally.arrived = campaign:getStandings():getMoney()
 			skyscraperAt = size == SIZES and now or nil
 		end
 
@@ -340,7 +342,7 @@ end
 
 ---@param results Played[]
 local function report(results)
-	print("size reached  days missions  won%  money team level hope chaos missed call%")
+	print("size reached  days missions  won% arrive  money team level hope chaos missed call%")
 	for size = 1, SIZES do
 		local tallies, moved = {}, {}
 		for _, played in ipairs(results) do
@@ -354,11 +356,12 @@ local function report(results)
 		end
 		-- The time and missions a building takes are of those who got out of it
 		local through = #moved > 0 and moved or tallies
-		print(string.format("%4d %6.0f%% %5.1f %8.1f %4.0f%% %6.0f %4.1f %5.1f %4.0f %5.0f %6.1f %4.0f%%", size,
+		print(string.format("%4d %6.0f%% %5.1f %8.1f %4.0f%% %6.0f %6.0f %4.1f %5.1f %4.0f %5.0f %6.1f %4.0f%%", size,
 			100 * #tallies / #results,
 			mean(through, function(tally) return tally.days end),
 			mean(through, function(tally) return tally.missions end),
 			100 * mean(tallies, function(tally) return tally.missions > 0 and tally.won / tally.missions or nil end),
+			mean(tallies, function(tally) return tally.arrived end),
 			mean(tallies, function(tally) return tally.left.money end),
 			mean(tallies, function(tally) return tally.left.team end),
 			mean(tallies, function(tally) return tally.left.level end),
