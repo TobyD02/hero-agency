@@ -11,7 +11,7 @@ local Condition = require("game.people.condition")
 local Growth = require("game.people.growth")
 local Agency = require("game.agency.agency")
 local agencyConfig = require("game.config.agency")
-local neighbourhood = require("game.content.maps.neighbourhood")
+local maps = require("game.content.maps")
 
 ---@class Organisation
 ---@field id integer
@@ -55,7 +55,7 @@ local function make(data, random)
 	end, function()
 		return self._headquarters:getEffects("quarters").heroes
 	end)
-	self._agency = Agency.new(data.agency, agencyConfig, neighbourhood, {
+	self._agency = Agency.new(data.agency, agencyConfig, {
 		takeId = function()
 			return self:takeId()
 		end,
@@ -84,6 +84,9 @@ local function make(data, random)
 		end,
 		size = function()
 			return self._headquarters:getBuilding()
+		end,
+		area = function()
+			return self:getArea()
 		end,
 	})
 	return self
@@ -117,7 +120,15 @@ function Campaign:_finishJob()
 		end
 	end
 
-	return self._headquarters:finishJob()
+	local job = self._headquarters:finishJob()
+	self:_fitCallsToMap()
+	return job
+end
+
+--- Has the calls on the map of the building there is now, after a move or from an older save
+---@param self Campaign
+function Campaign:_fitCallsToMap()
+	self._agency:fitToMap(maps, self._headquarters:getBuilding())
 end
 
 --- Finishes the headquarters' job without waiting for it, for testing
@@ -135,6 +146,7 @@ function Campaign:moveUpNow()
 		self:finishJobNow()
 	else
 		self._headquarters:moveUpNow()
+		self:_fitCallsToMap()
 	end
 end
 
@@ -209,6 +221,7 @@ function Campaign.restore(data)
 
 	local self = make(data --[[@as CampaignData]], Random.new(data.randomState))
 	self._headquarters = self:_makeHeadquarters()
+	self:_fitCallsToMap()
 	return self
 end
 
@@ -339,7 +352,7 @@ end
 ---@param self Campaign
 ---@return AreaMap
 function Campaign:getArea()
-	return neighbourhood
+	return maps[self._headquarters:getBuilding()]
 end
 
 --- The building, its upgrades and the job under way

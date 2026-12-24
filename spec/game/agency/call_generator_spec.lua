@@ -4,6 +4,7 @@ local Random = require("core.random")
 
 local area = {
 	name = "Test",
+	layers = {},
 	width = 100,
 	height = 100,
 	land = { { { x = 0, y = 0 }, { x = 100, y = 0 }, { x = 100, y = 100 }, { x = 0, y = 100 } } },
@@ -17,7 +18,10 @@ local SLACK = 1
 ---@param chaos number
 ---@return CallGenerator
 local function generator(size, chaos)
-	return CallGenerator.new(config, area, Random.new(11):asFunction(), {
+	return CallGenerator.new(config, Random.new(11):asFunction(), {
+		area = function()
+			return area
+		end,
 		chaos = function()
 			return chaos
 		end,

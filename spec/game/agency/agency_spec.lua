@@ -4,6 +4,7 @@ local Save = require("core.save")
 
 local area = {
 	name = "Test",
+	layers = {},
 	width = 100,
 	height = 100,
 	land = { { { x = 0, y = 0 }, { x = 100, y = 0 }, { x = 100, y = 100 }, { x = 0, y = 100 } } },
@@ -34,7 +35,7 @@ local config = {
 local function makeAgency(data, ignored, chaos)
 	data = data or Agency.newData(5)
 	local nextId = 0
-	local agency = Agency.new(data, config, area, {
+	local agency = Agency.new(data, config, {
 		takeId = function()
 			nextId = nextId + 1
 			return nextId
@@ -56,6 +57,9 @@ local function makeAgency(data, ignored, chaos)
 			return 100
 		end,
 		finishJob = function() end,
+		area = function()
+			return area
+		end,
 		size = function()
 			return 2
 		end,
