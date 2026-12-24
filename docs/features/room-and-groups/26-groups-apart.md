@@ -40,3 +40,5 @@
 - A group's other heroes still count when fleeing to a friend, giving way and saving civilians.
 - One who goes down mid-step now finishes it: left between tiles, friends beside them could not reach
   them and stood there for good (this happened with one group too).
+- The leader never waits for one still within reach. With a group of two each could wait for the other
+  for good, which two-hero squads could already do before this feature.

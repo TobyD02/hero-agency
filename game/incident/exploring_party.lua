@@ -161,8 +161,10 @@ end
 ---@param friends Unit[]
 ---@return boolean
 function ExploringParty:isStrungOut(leader, friends)
-	local furthest = config.exploreWaitBeyond + #friends * config.exploreQueueRoom
+	local room = config.exploreWaitBeyond + #friends * config.exploreQueueRoom
 	for _, friend in ipairs(friends) do
+		-- One in reach stays where they are, so a leader who waited for them would wait for good
+		local furthest = math.max(room, reachOf(friend) + 1)
 		if
 			friend ~= leader
 			and isMember(friend)
