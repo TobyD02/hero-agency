@@ -1,6 +1,6 @@
 local bindings = require("game.config.bindings")
 local Controls = require("game.incident.controls")
-local HeroPanel = require("game.incident.hero_panel")
+local HeroColumn = require("game.incident.hero_column")
 local HeroStatus = require("game.incident.hero_status")
 local Incident = require("game.incident.incident")
 local Input = require("core.input.input")
@@ -277,7 +277,8 @@ describe("Toggling Auto", function()
 		local incident = newIncident({ "@@.....v" })
 		local squad = testHeroes.squad(2)
 		local controls = Controls.new(incident, 1280, 720, {}, squad:getMembers())
-		local x, y = HeroPanel.new(1280, 720):arrange(2, {}).auto:getValues()
+		local column = HeroColumn.new(1280, incident:getGroups():getAll())
+		local x, y = assert(column:layoutOf(incident:getHeroes()[2])).auto:getValues()
 
 		assert.is_true(controls:click(x + 1, y + 1))
 

@@ -32,7 +32,8 @@ person = {
   stats = { strength = 8, dexterity = 12, constitution = 10,
             intelligence = 9, wisdom = 11, charisma = 10 },
   abilities = { "basic_strike", "haymaker" },
-  setup = { priorities = { attack = 3 }, attack = "haymaker" },  -- as last used
+  setup = { priorities = { attack = 3 }, attack = "haymaker", group = 2, leads = true },  -- as last used;
+                          -- `leads` is being their group's chosen leader, and no `group` means 1
   traits = { "refuses_to_kill" },
   condition = { health = 0.6, at = 2310 },  -- health left after the last mission, as a share
   injuredUntil = nil,     -- in-game minutes

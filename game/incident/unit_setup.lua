@@ -12,6 +12,8 @@ local Roles = require("game.people.roles")
 ---@field reaction Reaction? Not in an older save, which starts with the role's
 ---@field sneak AbilityId? Only with a sneak ability
 ---@field support AbilityId? Only with a support ability. In an older save, without `heal`, it is the healing one.
+---@field group integer? Which group they were last in, written by `Groups`. An older save lacks it, and means 1.
+---@field leads boolean? Whether they were its chosen leader, written by `Groups`
 local UnitSetup = {}
 
 --- The actions whose usual priorities have changed

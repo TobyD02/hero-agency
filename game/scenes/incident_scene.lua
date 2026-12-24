@@ -7,20 +7,19 @@ local GameLogPanel = require("game.incident.game_log_panel")
 local HitEffects = require("game.incident.hit_effects")
 local look = require("game.config.look")
 local Incident = require("game.incident.incident")
+local IncidentCamera = require("game.incident.incident_camera")
+local incidentHelp = require("game.incident.incident_help")
 local IncidentSounds = require("game.incident.incident_sounds")
 local IncidentView = require("game.incident.incident_view")
 local Layout = require("game.incident.layout")
 local Generator = require("game.incident.generator")
 local roomSet = require("game.incident.room_set")
-local Vec2 = require("core.math.vec2")
 local WorldClicks = require("game.incident.world_clicks")
 local WorldWords = require("game.incident.world_words")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 local Camera = require("core.nodes.camera")
 local Heading = require("game.incident.heading")
-local Minimap = require("game.incident.minimap")
-local MinimapView = require("game.incident.minimap_view")
 local UiLayer = require("core.ui.ui_layer")
 
 ---@class IncidentScene : Scene
@@ -39,7 +38,7 @@ local UiLayer = require("core.ui.ui_layer")
 ---@field _incident Incident
 ---@field _controls Controls Hidden once the incident is decided
 ---@field _view IncidentView
----@field _minimap Minimap Hidden once the incident is decided
+---@field _cameraControls IncidentCamera Its minimap is hidden once the incident is decided
 ---@field _gameLog GameLog
 ---@field _effects HitEffects
 ---@field _camera Camera
@@ -59,27 +58,6 @@ local LOG_GAP = 8
 --- The camera's scale is a multiple of this, so that a pixel of the sprites, drawn at twice their
 --- size, always covers a whole number of pixels
 local ZOOM_STEP = 0.5
---- How far the arrow keys pan each second, in the world
-local PAN_SPEED = 600
----@type HelpEntry[][]
-local HELP = {
-	{ { command = "select", text = "select, move, attack or save" }, { command = "treat", text = "treat" } },
-	{ { command = "drag_select", text = "select several" }, { command = "toggle_select", text = "add, remove or queue" } },
-	{
-		{ command = "pause", text = "pause" },
-		{ command = "slow", text = "slow" },
-		{ command = "grid", text = "priorities" },
-		{ command = "toggle_auto", text = "auto" },
-	},
-	{ { command = "pan", text = "pan" } },
-	{ { command = "zoom_in", text = "zoom in" }, { command = "zoom_out", text = "zoom out" } },
-	{
-		{ command = "select_all", text = "select all or none" },
-		{ command = "fullscreen", text = "fullscreen" },
-		{ command = "mute", text = "mute" },
-	},
-}
-
 ---@param stopType MissionStopType
 ---@param layoutRandom RandomInteger Seeded for this stop
 ---@param size MissionSize
@@ -112,7 +90,6 @@ function IncidentScene:onEnter(input)
 	self._view = IncidentView.new(self._incident, self._squad)
 	local uiWidth, uiHeight = self._ui:getSize()
 	self._controls = Controls.new(self._incident, uiWidth, uiHeight, self._view:getPortraits(), self._squad:getMembers())
-	self._minimap = Minimap.new(self._incident)
 	self._sounds = IncidentSounds.new(self._incident, self._audio)
 	self._gameLog = GameLog.new()
 	self._effects = HitEffects.new()
@@ -121,30 +98,7 @@ function IncidentScene:onEnter(input)
 		self._incident:getClock():togglePause()
 	end
 
-	local bounds = self._view:getBounds()
-	self._camera:setLimits(bounds)
-	local _, _, width, height = bounds:getValues()
-	if width > Constants.GAME_WIDTH or height > Constants.GAME_HEIGHT then
-		self:_centreOnSelected()
-	end
-end
-
----@param self IncidentScene
-function IncidentScene:_centreOnSelected()
-	local centre = self._incident:getSelectedCentre()
-	if centre then
-		self._camera:centreOn(self._view:toWorld(centre))
-	end
-end
-
---- Pans while the keys for it are held, paused or not
----@param self IncidentScene
----@param dt number
-function IncidentScene:_panByKeys(dt)
-	local input = self._input
-	local x = (input:isHeld("pan_right") and 1 or 0) - (input:isHeld("pan_left") and 1 or 0)
-	local y = (input:isHeld("pan_down") and 1 or 0) - (input:isHeld("pan_up") and 1 or 0)
-	self._camera:pan(x * PAN_SPEED * dt, y * PAN_SPEED * dt)
+	self._cameraControls = IncidentCamera.new(self._camera, self._incident, self._view, Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
 end
 
 ---@param self IncidentScene
@@ -166,16 +120,6 @@ function IncidentScene:resize(width, height)
 	self._centreButton = Button.new(centreBounds, "Centre", look.buttonColours)
 end
 
---- A window position in tiles
----@param self IncidentScene
----@param x number
----@param y number
----@return number
----@return number
-function IncidentScene:_toTiles(x, y)
-	return self._view:toTiles(self._camera:toWorld(x, y))
-end
-
 --- Whether a window position is on the minimap, while there is one
 ---@param self IncidentScene
 ---@param x number
@@ -183,24 +127,21 @@ end
 ---@return boolean
 function IncidentScene:_onMinimap(x, y)
 	local uiX, uiY = self._ui:fromScreen(x, y)
-	return not self._incident:getOutcome() and not self._controls:covers(uiX, uiY) and self._minimap:covers(uiX, uiY)
+	return not self._incident:getOutcome() and not self._controls:covers(uiX, uiY) and self._cameraControls:onMinimap(uiX, uiY)
 end
 
---- Moves the camera to the point the minimap has at a window position
+--- The drag under way that will select or move a portrait when let go, in UI coordinates
 ---@param self IncidentScene
----@param x number
----@param y number
-function IncidentScene:_lookAt(x, y)
-	local tileX, tileY = self._minimap:toTiles(self._ui:fromScreen(x, y))
-	self._camera:centreOn(self._view:toWorld(Vec2.new(tileX, tileY)))
-end
+---@return ControlsDrag? drag Nil if there is none, or it is moving the camera on the minimap
+function IncidentScene:_drag()
+	local fromX, fromY, toX, toY = self._input:getDrag("drag_select")
+	if not (fromX and fromY and toX and toY) or self:_onMinimap(fromX, fromY) then
+		return
+	end
 
----@param self IncidentScene
-function IncidentScene:_drawMinimap()
-	local left, top, width, height = self._camera:getView():getValues()
-	local fromX, fromY = self._view:toTiles(left, top)
-	local toX, toY = self._view:toTiles(left + width, top + height)
-	MinimapView.draw(self._minimap, fromX, fromY, toX, toY)
+	local uiFromX, uiFromY = self._ui:fromScreen(fromX, fromY)
+	local uiX, uiY = self._ui:fromScreen(toX, toY)
+	return { fromX = uiFromX, fromY = uiFromY, x = uiX, y = uiY }
 end
 
 ---@param self IncidentScene
@@ -222,16 +163,14 @@ function IncidentScene:_drawUi()
 
 	local outcome = self._incident:getOutcome()
 	if not outcome then
-		self:_drawMinimap()
+		self._cameraControls:drawMinimap()
 	end
 	love.graphics.setColor(look.highlightColour)
 
-	local fromX, fromY, toX, toY = self._input:getDrag("drag_select")
-	if fromX and fromY and toX and toY and not self:_onMinimap(fromX, fromY) then
-		fromX, fromY = self._ui:fromScreen(fromX, fromY)
-		toX, toY = self._ui:fromScreen(toX, toY)
-		local left, top = math.min(fromX, toX), math.min(fromY, toY)
-		love.graphics.rectangle("line", left, top, math.abs(toX - fromX), math.abs(toY - fromY))
+	local drag = self:_drag()
+	if drag and (outcome or not self._controls:portraitAt(drag.fromX, drag.fromY)) then
+		local left, top = math.min(drag.fromX, drag.x), math.min(drag.fromY, drag.y)
+		love.graphics.rectangle("line", left, top, math.abs(drag.x - drag.fromX), math.abs(drag.y - drag.fromY))
 	end
 
 	if outcome then
@@ -245,14 +184,14 @@ function IncidentScene:_drawUi()
 
 	Heading.draw(self._incident, self._stopType, width)
 
-	local helpHeight = #HELP * love.graphics.getFont():getHeight()
+	local helpHeight = #incidentHelp * love.graphics.getFont():getHeight()
 	local helpTop = height - helpHeight - HELP_MARGIN
-	love.graphics.print(self._input:describe(HELP), HELP_MARGIN, helpTop)
+	love.graphics.print(self._input:describe(incidentHelp), HELP_MARGIN, helpTop)
 	GameLogPanel.draw(self._gameLog:getLines(), HELP_MARGIN, helpTop - LOG_GAP)
 
 	-- Last, as the priority grid goes over the rest
 	if not outcome then
-		self._controls:draw(self._input:nameOf("grid"), mouseX, mouseY)
+		self._controls:draw(self._input:nameOf("grid"), mouseX, mouseY, drag)
 	end
 end
 
@@ -266,6 +205,25 @@ function IncidentScene:_onControls(x, y)
 	return self._controls:covers(uiX, uiY) or self._centreButton:contains(uiX, uiY) or self:_onMinimap(x, y)
 end
 
+--- A drag of a portrait moves its hero between groups, and any other selects those in its box
+---@param self IncidentScene
+---@param command Command
+function IncidentScene:_endDrag(command)
+	local fromX, fromY = self._ui:fromScreen(command.fromX, command.fromY)
+	if not self._incident:getOutcome() then
+		local dragged, moved = self._controls:drop(fromX, fromY, self._ui:fromScreen(command.x, command.y))
+		if moved then
+			self._audio:play("click")
+		end
+		if dragged then
+			return
+		end
+	end
+
+	local tileX, tileY = self._cameraControls:toTiles(command.fromX, command.fromY)
+	self._incident:selectWithin(tileX, tileY, self._cameraControls:toTiles(command.x, command.y))
+end
+
 --- A click uses a control, selects or gives an order
 ---@param self IncidentScene
 ---@param x number
@@ -277,7 +235,7 @@ function IncidentScene:_click(x, y, add)
 	end
 
 	if not self:_onControls(x, y) then
-		local tileX, tileY = self:_toTiles(x, y)
+		local tileX, tileY = self._cameraControls:toTiles(x, y)
 		WorldClicks.click(self._incident, tileX, tileY, add)
 		return
 	end
@@ -287,9 +245,9 @@ function IncidentScene:_click(x, y, add)
 		self._audio:play("click")
 	elseif self._centreButton:contains(uiX, uiY) then
 		self._audio:play("click")
-		self:_centreOnSelected()
+		self._cameraControls:centreOnSelected()
 	elseif self:_onMinimap(x, y) then
-		self:_lookAt(x, y)
+		self._cameraControls:lookAt(self._ui:fromScreen(x, y))
 	end
 end
 
@@ -300,7 +258,7 @@ end
 ---@param add boolean?
 function IncidentScene:_treat(x, y, add)
 	if not self._incident:getOutcome() and not self:_onControls(x, y) then
-		local tileX, tileY = self:_toTiles(x, y)
+		local tileX, tileY = self._cameraControls:toTiles(x, y)
 		WorldClicks.treat(self._incident, tileX, tileY, add)
 	end
 end
@@ -321,16 +279,17 @@ function IncidentScene:command(command)
 			self._incident:toggleAuto()
 		end
 	elseif name == "drag_select" and self:_onMinimap(command.fromX, command.fromY) then
-		self:_lookAt(command.x, command.y)
+		self._cameraControls:lookAt(self._ui:fromScreen(command.x, command.y))
 	elseif name == "drag_select" then
-		local fromX, fromY = self:_toTiles(command.fromX, command.fromY)
-		self._incident:selectWithin(fromX, fromY, self:_toTiles(command.x, command.y))
+		self:_endDrag(command)
+	elseif name:find("^group_") then
+		self._incident:selectGroup(tonumber(name:match("%d+")) --[[@as integer]])
 	elseif name == "pause" then
 		self._incident:getClock():togglePause()
 	elseif name == "slow" then
 		self._incident:getClock():toggleSlow()
 	elseif name == "centre" then
-		self:_centreOnSelected()
+		self._cameraControls:centreOnSelected()
 	elseif name == "zoom_in" then
 		self._camera:zoom(1)
 	elseif name == "zoom_out" then
@@ -359,23 +318,18 @@ end
 function IncidentScene:mousemoved(x, y, _dx, _dy)
 	self._mouseX, self._mouseY = x, y
 
-	-- The world follows the pointer
-	local dragX, dragY = self._input:takeDrag("pan")
-	if dragX and dragY then
-		local scale = self._camera:getScale()
-		self._camera:pan(-dragX / scale, -dragY / scale)
-	end
+	self._cameraControls:panByDrag(self._input)
 
 	-- A drag begun on the minimap moves the camera as it goes
 	local fromX, fromY = self._input:getDrag("drag_select")
 	if fromX and fromY and self:_onMinimap(fromX, fromY) then
-		self:_lookAt(x, y)
+		self._cameraControls:lookAt(self._ui:fromScreen(x, y))
 	end
 end
 
 ---@param dt number
 function IncidentScene:update(dt)
-	self:_panByKeys(dt)
+	self._cameraControls:panByKeys(self._input, dt)
 	self._incident:update(dt)
 
 	-- Goes by the incident's time, so that pausing holds what is on screen

@@ -1,3 +1,4 @@
+local HeroColumn = require("game.incident.hero_column")
 local HeroPanel = require("game.incident.hero_panel")
 local testHeroes = require("spec.heroes")
 local HeroStatus = require("game.incident.hero_status")
@@ -5,10 +6,24 @@ local Incident = require("game.incident.incident")
 local Layout = require("game.incident.layout")
 
 local WIDTH = 1280
-local HEIGHT = 720
+--- The smallest window, and where the Centre button starts in it
+local MIN_HEIGHT = 540
+local CENTRE_TOP = MIN_HEIGHT - 56
+
+---@return Incident
+local function fourHeroes()
+	return Incident.new(Layout.new({ "@@@@" }), testHeroes.squad(4), "combat")
+end
+
+---@param rect Rect
+---@return number x Just inside its top left
+---@return number y
+local function inside(rect)
+	local x, y = rect:getValues()
+	return x + 1, y + 1
+end
 
 describe("HeroPanel", function()
-	local panel = HeroPanel.new(WIDTH, HEIGHT)
 	local abilities = testHeroes.profile(nil, { "basic_strike", "guard", "first_aid" }).abilities
 
 	it("shows attacks, then guards, then healing", function()
@@ -21,37 +36,52 @@ describe("HeroPanel", function()
 		assert.are.same({ "basic_strike", "guard", "first_aid" }, found)
 	end)
 
-	it("stacks the panels down the window and lays the abilities out in a row", function()
-		local first, second = panel:arrange(1, abilities), panel:arrange(2, abilities)
-		local _, firstTop = first.bounds:getValues()
-		local _, secondTop = second.bounds:getValues()
-		assert.is_true(secondTop > firstTop)
-		assert.are.equal(3, #first.abilities)
-		assert.is_true(first.abilities[2].bounds:getValues() > first.abilities[1].bounds:getValues())
+	it("lays the abilities out in a row", function()
+		local layout = HeroPanel.arrange(0, 0, abilities)
+
+		assert.are.equal(3, #layout.abilities)
+		assert.is_true(layout.abilities[2].bounds:getValues() > layout.abilities[1].bounds:getValues())
 	end)
 
-	it("finds a hero by anywhere on their panel but the abilities, and an ability", function()
-		local incident = Incident.new(Layout.new({ "@@" }), testHeroes.squad(2), "combat")
-		local heroes = incident:getHeroes()
-		local layout = panel:arrange(2, HeroPanel.shown(heroes[2]:getLoadout():getAll()))
+	it("lists the panels by group, apart from each other, and finds what is on one", function()
+		local incident = fourHeroes()
+		local heroes, groups = incident:getHeroes(), incident:getGroups()
+		groups:move(heroes[1], 2)
+		local column = HeroColumn.new(WIDTH, groups:getAll())
+		local blocks = column:getBlocks()
 
-		local x, y = layout.portrait:getValues()
-		local hit = assert(panel:hitAt(heroes, x + 1, y + 1))
-		assert.are.equal(heroes[2], hit.hero)
+		assert.are.same({ 1, 2 }, { blocks[1].number, blocks[2].number })
+		assert.are.equal(heroes[2], blocks[1].panels[1].hero)
+		assert.are.equal(heroes[1], blocks[2].panels[1].hero)
+		local _, firstTop, _, firstHeight = blocks[1].bounds:getValues()
+		local _, secondTop = blocks[2].bounds:getValues()
+		assert.is_true(secondTop > firstTop + firstHeight)
+
+		local layout = assert(column:layoutOf(heroes[1]))
+		local hit = assert(column:hitAt(inside(layout.portrait)))
+		assert.are.equal(heroes[1], hit.hero)
 		assert.is_nil(hit.ability)
+		assert.are.equal(heroes[1], column:portraitAt(inside(layout.portrait)))
+		assert.is_nil(column:portraitAt(inside(layout.health)))
+		assert.is_true(assert(column:hitAt(inside(layout.leader))).leader)
+		assert.are.equal(layout.abilities[1].ability, assert(column:hitAt(inside(layout.abilities[1].bounds))).ability)
+		assert.is_true(column:covers(inside(blocks[2].heading)))
 
-		local ax, ay = layout.abilities[1].bounds:getValues()
-		hit = assert(panel:hitAt(heroes, ax + 1, ay + 1))
-		assert.are.equal(layout.abilities[1].ability, hit.ability)
+		assert.is_nil(column:hitAt(10, 10))
+		assert.is_false(column:covers(10, 10))
+	end)
 
-		local hx, hy = layout.health:getValues()
-		assert.are.equal(heroes[2], assert(panel:hitAt(heroes, hx + 1, hy + 1)).hero)
-		local bx, by = layout.bounds:getValues()
-		assert.are.equal(heroes[2], assert(panel:hitAt(heroes, bx + 1, by + 1)).hero)
+	it("fits four groups of one above the Centre button in the smallest window", function()
+		local incident = fourHeroes()
+		local heroes, groups = incident:getHeroes(), incident:getGroups()
+		for number, hero in ipairs(heroes) do
+			groups:move(hero, number)
+		end
 
-		assert.is_nil(panel:hitAt(heroes, 10, 10))
-		assert.is_true(panel:covers(2, x + 1, y + 1))
-		assert.is_false(panel:covers(1, x + 1, y + 1))
+		local blocks = HeroColumn.new(WIDTH, groups:getAll()):getBlocks()
+		local _, top, _, height = blocks[4].bounds:getValues()
+
+		assert.is_true(top + height <= CENTRE_TOP)
 	end)
 
 	it("cuts an ability's name to its first word, and adds dots where it is cut", function()

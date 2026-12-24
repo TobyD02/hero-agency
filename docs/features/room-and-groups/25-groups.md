@@ -28,3 +28,15 @@
 **Out of scope:** what groups do by themselves (26), making groups before a mission, naming them.
 
 **Decisions**
+
+- The leader mark is at the right of the name: filled "Leader" if chosen, outlined "Leader" if by role,
+  dim "Lead" otherwise. A chosen one who is not exploring stays filled, and the stand-in is outlined.
+- With several groups the marks show each group's own leader, though until 26 all explore as one party
+  by role, ignoring the choices.
+- A group's heading counts as that group when a portrait is dropped. The gap between two groups changes
+  nothing, and nor does dropping clear of the panels for one already alone.
+- A number key for a group with nobody up leaves the selection as it was.
+- Group numbers are kept as they are, so a squad picked from different missions may skip some. Of two
+  chosen leaders brought into one group, the first in the squad stays.
+- The scene's camera handling and help text moved to `incident_camera.lua` and `incident_help.lua`.
+  `exploring.lua` and `parts.lua` hand the groups to `ExploringParty`.
