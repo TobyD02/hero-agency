@@ -14,14 +14,12 @@ local eventKinds = require("game.agency.event_kinds")
 ---@field schedule ScheduleData
 
 --- What the agency needs of the world around it
----@class AgencyHooks
+---@class AgencyHooks : CallWorld
 ---@field takeId fun(): integer Gives the next ID, which the campaign shares among everything
 ---@field callIgnored fun(call: Call) A call ran out unanswered
----@field chaos fun(): number How much Chaos there is, from 0 to 1
 ---@field addNewcomer fun(): Person? Someone new is for hire, unless there are enough
 ---@field payWages fun(): integer Pays the team, and says how much it came to
 ---@field mostCalls fun(): integer How many calls can be open at once
----@field callLastsPercent fun(): integer How long a new call stays open, of the usual
 ---@field finishJob fun(): Job? Finishes the headquarters' job, if there is one
 
 --- The agency's time, and what happens in it: the clock, what is scheduled and the open calls.
@@ -79,7 +77,7 @@ function Agency.new(data, config, area, hooks)
 		_clock = SimClock.new(data.time, config.minutesPerSecond),
 		_schedule = Schedule.new(data.schedule),
 		_random = random,
-		_generator = CallGenerator.new(config, area, random:asFunction(), hooks.chaos, hooks.callLastsPercent),
+		_generator = CallGenerator.new(config, area, random:asFunction(), hooks),
 		_hooks = hooks,
 	}, Agency) --[[@as Agency]]
 
@@ -196,6 +194,14 @@ end
 ---@param at number Minutes
 function Agency:scheduleJobDone(at)
 	self._schedule:add(at, "job_done")
+end
+
+--- Finishes the headquarters' job without waiting for its time
+---@param self Agency
+---@return Job? finished
+function Agency:finishJobNow()
+	self._schedule:remove("job_done")
+	return self:finishJob()
 end
 
 ---@param self Agency

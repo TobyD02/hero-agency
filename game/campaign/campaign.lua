@@ -17,7 +17,7 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@field id integer
 ---@field name string
 ---@field money integer
----@field building integer? The player's: how big it is, which is the most level of an upgrade
+---@field building integer? The player's: its size, which is the most level of an upgrade
 ---@field upgrades table<UpgradeId, integer>? The player's: the level of each
 ---@field job Job? The player's: the work under way
 
@@ -60,7 +60,9 @@ local function make(data, random)
 			return self:takeId()
 		end,
 		callIgnored = function(call)
-			self._standings:callIgnored(call.difficulty)
+			if not call.beyond then
+				self._standings:callIgnored(call.difficulty)
+			end
 		end,
 		chaos = function()
 			return self._standings:getChaos() / stakes.mostChaos
@@ -80,6 +82,9 @@ local function make(data, random)
 		finishJob = function()
 			return self:_finishJob()
 		end,
+		size = function()
+			return self._headquarters:getBuilding()
+		end,
 	})
 	return self
 end
@@ -89,7 +94,7 @@ end
 ---@return Headquarters
 function Campaign:_makeHeadquarters()
 	local organisation = self:getPlayerOrganisation()
-	Headquarters.fillIn(organisation)
+	Headquarters.fillIn(organisation, #self:getPlayerPeople())
 	return Headquarters.new(organisation, {
 		now = function()
 			return self._agency:getTime()
@@ -113,6 +118,24 @@ function Campaign:_finishJob()
 	end
 
 	return self._headquarters:finishJob()
+end
+
+--- Finishes the headquarters' job without waiting for it, for testing
+---@param self Campaign
+function Campaign:finishJobNow()
+	self._agency:finishJobNow()
+end
+
+--- Moves up a building without waiting, for testing: a move under way is finished, and with none the
+--- next building is had at once
+---@param self Campaign
+function Campaign:moveUpNow()
+	local job = self._headquarters:getJob()
+	if job and job.kind == "move" then
+		self:finishJobNow()
+	else
+		self._headquarters:moveUpNow()
+	end
 end
 
 --- The next ID, for anything that is saved

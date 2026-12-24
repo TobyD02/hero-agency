@@ -60,6 +60,18 @@ function CampaignWindow:addHero()
 	self._onChange()
 end
 
+---@param self CampaignWindow
+function CampaignWindow:finishJob()
+	self._getCampaign():finishJobNow()
+	self._onChange()
+end
+
+---@param self CampaignWindow
+function CampaignWindow:moveUp()
+	self._getCampaign():moveUpNow()
+	self._onChange()
+end
+
 --- Adds the window's contents
 ---@param gui OverlayGui
 function CampaignWindow:draw(gui)
@@ -95,6 +107,14 @@ function CampaignWindow:draw(gui)
 	gui.SameLine()
 	if gui.Button("Add a free hero") then
 		self:addHero()
+	end
+
+	if gui.Button("Finish the job") then
+		self:finishJob()
+	end
+	gui.SameLine()
+	if gui.Button("Move up a building") then
+		self:moveUp()
 	end
 
 	gui.Text("During a mission these change the campaign, not the incident.")

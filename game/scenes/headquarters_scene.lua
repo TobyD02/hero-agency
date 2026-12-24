@@ -9,13 +9,15 @@ local UiLayer = require("core.ui.ui_layer")
 local GameTime = require("game.agency.game_time")
 local Headquarters = require("game.campaign.headquarters")
 
---- The agency's building: each upgrade, what it does now and next, and the button that starts it
+--- The agency's building and the move to the next, and each upgrade, what it does now and next, with
+--- the buttons that start them
 ---@class HeadquartersScene : Scene
 ---@field _headquarters Headquarters
 ---@field _standings Standings
 ---@field _audio Audio
 ---@field _onBack fun()
 ---@field _ui UiLayer The whole screen is UI
+---@field _moveButton Button
 ---@field _buttons Button[] One for each upgrade, in the order listed
 ---@field _backButton Button
 ---@field _mouseX number In the UI's coordinates
@@ -58,46 +60,94 @@ function HeadquartersScene:resize(width, height)
 	local right = uiWidth - BUTTON_WIDTH - MARGIN
 
 	self._backButton = Button.new(Rect.new(right, MARGIN, BUTTON_WIDTH, BUTTON_HEIGHT), "Back", look.buttonColours)
+	---@param row integer From 0, from the top
+	---@param label string
+	---@return Button
+	local function rowButton(row, label)
+		local top = ROWS_TOP + row * ROW_HEIGHT + LINE_HEIGHT
+		return Button.new(Rect.new(right, top, BUTTON_WIDTH, BUTTON_HEIGHT), label, look.buttonColours)
+	end
+	self._moveButton = rowButton(0, "Move")
 	self._buttons = {}
 	for index = 1, #upgrades do
-		local top = ROWS_TOP + (index - 1) * ROW_HEIGHT + LINE_HEIGHT
-		local bounds = Rect.new(right, top, BUTTON_WIDTH, BUTTON_HEIGHT)
-		self._buttons[index] = Button.new(bounds, "Upgrade", look.buttonColours)
+		self._buttons[index] = rowButton(index, "Upgrade")
 	end
 end
 
---- One upgrade: its name and level, what it does now and next, and what that takes
----@param self HeadquartersScene
----@param index integer Its place in the list
+--- A row's line across the top, its name and the lines under it
+---@param row integer From 0, from the top
 ---@param width number
-function HeadquartersScene:_drawRow(index, width)
-	local upgrade = upgrades[index]
-	local top = ROWS_TOP + (index - 1) * ROW_HEIGHT
+---@param name string
+---@param lines string[]
+local function drawText(row, width, name, lines)
+	local top = ROWS_TOP + row * ROW_HEIGHT
 	love.graphics.setColor(ROW_LINE_COLOUR)
 	love.graphics.line(MARGIN, top - MARGIN / 2, width - MARGIN, top - MARGIN / 2)
 
 	love.graphics.setColor(look.highlightColour)
-	love.graphics.print(upgrade.name .. ", level " .. self._headquarters:getLevel(upgrade.id), MARGIN, top)
+	love.graphics.print(name, MARGIN, top)
 	love.graphics.setColor(look.textColour)
-	local now = upgrade.describe(self._headquarters:getEffects(upgrade.id))
-	love.graphics.print("Now: " .. now, MARGIN, top + LINE_HEIGHT)
-
-	local next = self._headquarters:getNext(upgrade.id)
-	if next then
-		love.graphics.print("Next: " .. upgrade.describe(next), MARGIN, top + LINE_HEIGHT * 2)
-		local takes = string.format("Costs %d, takes %s", next.cost, GameTime.length(next.hours * MINUTES_PER_HOUR))
-		love.graphics.print(takes, MARGIN, top + LINE_HEIGHT * 3)
+	for index, line in ipairs(lines) do
+		love.graphics.print(line, MARGIN, top + index * LINE_HEIGHT)
 	end
+end
 
-	local button = self._buttons[index]
-	local problem = self._headquarters:problemWith(upgrade.id)
+--- A row's button, greyed with the reason under it when it can't be pressed
+---@param self HeadquartersScene
+---@param row integer
+---@param width number
+---@param button Button
+---@param problem string?
+function HeadquartersScene:_drawButton(row, width, button, problem)
 	button:draw(not problem and button:contains(self._mouseX, self._mouseY), problem ~= nil)
 	if problem then
 		love.graphics.setColor(look.dangerColour)
 		-- Under the button, against the same edge
-		local problemTop = top + LINE_HEIGHT + BUTTON_HEIGHT + MARGIN / 2
-		love.graphics.printf(problem, 0, problemTop, width - MARGIN, "right")
+		local top = ROWS_TOP + row * ROW_HEIGHT + LINE_HEIGHT + BUTTON_HEIGHT + MARGIN / 2
+		love.graphics.printf(problem, 0, top, width - MARGIN, "right")
 	end
+end
+
+--- What a job takes, in words
+---@param job { cost: integer?, hours: integer? }
+---@return string
+local function takes(job)
+	return string.format("Costs %d, takes %s", job.cost, GameTime.length(job.hours * MINUTES_PER_HOUR))
+end
+
+--- The building, and what the move to the next takes
+---@param self HeadquartersScene
+---@param width number
+function HeadquartersScene:_drawBuilding(width)
+	local headquarters = self._headquarters
+	local name = headquarters:getBuildingName() .. ", size " .. headquarters:getBuilding()
+	local move, nextName = headquarters:getNextMove()
+	local lines = { "The biggest building there is" }
+	if move then
+		lines = {
+			"Next: " .. nextName .. ". Harder calls come with it",
+			"Needs " .. move.levels .. " upgrade levels, you have " .. headquarters:getUpgradeLevels(),
+			takes(move),
+		}
+	end
+	drawText(0, width, name, lines)
+	self:_drawButton(0, width, self._moveButton, headquarters:problemWithMove())
+end
+
+--- One upgrade: its name and level, what it does now and next, and what that takes
+---@param self HeadquartersScene
+---@param index integer Its place in the list, under the building
+---@param width number
+function HeadquartersScene:_drawUpgrade(index, width)
+	local upgrade = upgrades[index]
+	local lines = { "Now: " .. upgrade.describe(self._headquarters:getEffects(upgrade.id)) }
+	local next = self._headquarters:getNext(upgrade.id)
+	if next then
+		table.insert(lines, "Next: " .. upgrade.describe(next))
+		table.insert(lines, takes(next))
+	end
+	drawText(index, width, upgrade.name .. ", level " .. self._headquarters:getLevel(upgrade.id), lines)
+	self:_drawButton(index, width, self._buttons[index], self._headquarters:problemWith(upgrade.id))
 end
 
 ---@param self HeadquartersScene
@@ -106,18 +156,19 @@ function HeadquartersScene:_drawUi()
 	self._backButton:draw(self._backButton:contains(self._mouseX, self._mouseY))
 
 	love.graphics.setColor(look.textColour)
-	love.graphics.print("Headquarters, size " .. self._headquarters:getBuilding(), MARGIN, MARGIN * 2)
+	love.graphics.print("Headquarters", MARGIN, MARGIN * 2)
 	love.graphics.print("Money " .. self._standings:getMoney(), MARGIN, MARGIN * 2 + BUTTON_HEIGHT)
 	local job = self._headquarters:getJob()
 	local words = "No job under way"
 	if job then
 		local left = GameTime.length(self._headquarters:getTimeLeft() --[[@as number]])
-		words = "Building: " .. Headquarters.jobName(job) .. ", " .. left .. " left"
+		words = "Under way: " .. Headquarters.jobName(job) .. ", " .. left .. " left"
 	end
 	love.graphics.print(words, MARGIN, MARGIN * 2 + BUTTON_HEIGHT + LINE_HEIGHT)
 
+	self:_drawBuilding(width)
 	for index = 1, #upgrades do
-		self:_drawRow(index, width)
+		self:_drawUpgrade(index, width)
 	end
 end
 
@@ -142,6 +193,9 @@ function HeadquartersScene:command(command)
 		return
 	end
 
+	if self._moveButton:contains(x, y) and self._headquarters:move() then
+		self._audio:play("click")
+	end
 	for index, button in ipairs(self._buttons) do
 		if button:contains(x, y) and self._headquarters:upgrade(upgrades[index].id) then
 			self._audio:play("click")

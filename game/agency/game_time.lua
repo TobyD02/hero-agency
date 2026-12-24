@@ -22,7 +22,7 @@ function GameTime.clock(minutes, startHour)
 	)
 end
 
---- A length of time, such as "5h 20m" or "40m"
+--- A length of time, such as "40m", "5h 20m" or, from two days, "3d 04h"
 ---@param minutes number
 ---@return string
 function GameTime.length(minutes)
@@ -30,6 +30,10 @@ function GameTime.length(minutes)
 	local hours = math.floor(whole / MINUTES_PER_HOUR)
 	if hours == 0 then
 		return string.format("%dm", whole)
+	end
+
+	if hours >= HOURS_PER_DAY * 2 then
+		return string.format("%dd %02dh", math.floor(hours / HOURS_PER_DAY), hours % HOURS_PER_DAY)
 	end
 
 	return string.format("%dh %02dm", hours, whole % MINUTES_PER_HOUR)

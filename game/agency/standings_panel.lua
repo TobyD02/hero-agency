@@ -36,6 +36,7 @@ function StandingsPanel:draw()
 		"Hope " .. standings:getHope() .. " of " .. stakes.mostHope,
 		"Chaos " .. standings:getChaos() .. " of " .. stakes.mostChaos,
 		"Money " .. standings:getMoney(),
+		"Building: " .. self._campaign:getHeadquarters():getBuildingName(),
 	}
 	love.graphics.setColor(look.textColour)
 	for index, line in ipairs(lines) do

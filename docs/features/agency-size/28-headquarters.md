@@ -32,3 +32,13 @@ needs 3, 6, 9 and 12 upgrade levels.
 agencies.
 
 **Decisions**
+
+- The shares are in 1000s. Beyond the size they run from 15 to 20 in 1000.
+- A comeback's limit is the size when the first call is dealt with, not when it returns.
+- A move needs its upgrade levels finished: one still being built does not count.
+- An older save's building is never below what its quarters need, so a team of 7 to 9 gets the station.
+- A team of more than 16 gets the skyscraper with full quarters, and keeps everyone.
+- A save opened since milestone 27 has a building already, so it keeps size 1.
+- The debug "Move up a building" costs nothing and needs no upgrades. It finishes a move under way instead of adding one.
+- The box of a call beyond the agency is two lines taller. The map shows no mark for it.
+- The job under way reads "Under way:", as "Building:" now names the headquarters.

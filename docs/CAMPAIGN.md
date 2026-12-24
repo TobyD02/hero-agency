@@ -257,8 +257,9 @@ attacks hits harder while it can be paid for, and the cheaper does more over a l
 | Chance (weight) | 8 | 5 | 3 | 2 | 1 |
 
 - No time passes during a mission, for now.
-- Any difficulty can arrive at any time, and higher Chaos makes the hard ones more likely
-  (`ARCHITECTURE.md`).
+- Calls go up to the agency's size, and higher Chaos makes the harder of those more likely. At most
+  2 in 100 are beyond it, mostly by one, whatever the Chaos (`game/config/agency.lua`). Such a call costs
+  nothing to ignore, and does not come back.
 - Difficulty sets the size of each incident too (`game/config/mission.lua`):
 
 | Difficulty | 1 | 2 | 3 | 4 | 5 |
@@ -276,6 +277,7 @@ attacks hits harder while it can be paid for, and the cheaper does more over a l
 | Money | 500 | A won mission pays 100 × difficulty². Hiring costs 300, and a wage is 50 a day. |
 | Heroes | 2 | The Quarters limit how many |
 | Upgrades | All at level 0 | Costs, times and effects in `game/config/headquarters.lua` |
+| Building | Size 1, the bedroom | Moving to sizes 2 to 5 costs 1000, 4000, 10000 and 25000, takes 1, 2, 3 and 5 days, and needs 3, 6, 9 and 12 upgrade levels |
 | People for hire | 20 | Someone new every 1 to 3 days, to a most of 40 |
 | Hope, 0 to 100 | 50 | Won +2 × difficulty, failed −4 × difficulty, ignored −2 × difficulty |
 | Chaos, 0 to 100 | 50 | Won −2 × difficulty, failed +4 × difficulty, ignored +2 × difficulty |
