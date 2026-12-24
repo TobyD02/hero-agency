@@ -28,16 +28,16 @@ return {
 	--- How far from the leader each role goes to uncover things for themselves, in tiles of walking.
 	--- Healers keep closer, so they are not the first to meet anyone.
 	---@type table<RoleId, number>
-	exploreReach = { scout = 8, tank = 8, dps = 8, healer = 5 },
+	exploreReach = { scout = 10, tank = 10, dps = 10, healer = 6 },
 	--- One who has been left out of reach comes back to within this many tiles
-	exploreCloseTo = 3,
+	exploreCloseTo = 4,
 	--- How close, in tiles, to where another is going makes a place less worth going to. Each tile
 	--- closer counts as one more to walk.
-	exploreSpacing = 4,
+	exploreSpacing = 5,
 	--- The leader waits while anyone with them is further behind than this, and the room below for each
 	--- of the team, who may be queueing in a passage and unable to come closer. It has to come to more
 	--- than anyone's reach.
-	exploreWaitBeyond = 4,
+	exploreWaitBeyond = 6,
 	exploreQueueRoom = 1.5,
 	--- Seconds after the last attack on someone for which they are still under attack
 	underAttackTime = 3,

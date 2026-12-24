@@ -287,7 +287,7 @@ describe("Exploring together", function()
 
 		run(incident, 10)
 		local waitedAt = column(fighter)
-		assert.is_true(waitedAt < 12)
+		assert.is_true(waitedAt < 14)
 
 		healer.update = update
 		run(incident, 4)

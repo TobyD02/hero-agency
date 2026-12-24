@@ -1043,11 +1043,11 @@ describe("Incident patrols", function()
 		local rows = {}
 		for y = 1, 10 do
 			local row = y == 1 and "@" .. ("."):rep(10) .. "v" or ("."):rep(12)
-			rows[y] = row .. ("."):rep(36)
+			rows[y] = row .. ("."):rep(60)
 		end
 		-- A second hero walled into the far corner, so that the incident is not lost with the first
-		rows[9] = rows[9]:sub(1, 46) .. "##"
-		rows[10] = rows[10]:sub(1, 46) .. "#@"
+		rows[9] = rows[9]:sub(1, 70) .. "##"
+		rows[10] = rows[10]:sub(1, 70) .. "#@"
 		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2, ["3,1"] = 3, ["4,1"] = 4 })
 		local incident = Incident.new(layout, testHeroes.squad(2), "combat", nil, last)
 		local villain, hero = incident:getVillains()[1], incident:getHeroes()[1]
@@ -1062,7 +1062,7 @@ describe("Incident patrols", function()
 		hero:getLoadout():choose("guard")
 		hero:getLoadout():choose("basic_strike") -- Too weak to defeat it on the way
 		-- Well below it, as it comes for the hero on sight and would be met head on
-		for _, tile in ipairs({ Vec2.new(7, 8), Vec2.new(14, 10), Vec2.new(20, 10) }) do
+		for _, tile in ipairs({ Vec2.new(7, 8), Vec2.new(14, 10), Vec2.new(20, 10), Vec2.new(26, 10) }) do
 			assert.is_true(incident:orderMove(tile))
 			run(incident, 2)
 		end
