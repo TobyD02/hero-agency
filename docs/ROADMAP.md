@@ -133,13 +133,18 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 24 | **Telling sides apart** (done) | Heroes, civilians and villains have outlines of their own colour. |
 | 25 | **Groups** (done) | The player splits the squad into groups by dragging portraits, chooses who leads each and selects one with a number key, and they are remembered. |
 | 26 | **Groups apart** (done) | Each group explores around its own leader and fights its own fights. |
-| 27 | **Tuning** | A campaign has been played through and the numbers adjusted. |
+| 27 | **Upgrades** | The agency has quarters, an infirmary, a training room and a dispatch radio, which take money and time to upgrade and do what they say. |
+| 28 | **Headquarters** | With enough upgrades the agency can move to a bigger building, and its size decides how hard the calls are. |
+| 29 | **Area maps** | Each size has its own map, which looks its scale, from a few streets to a country. |
+| 30 | **Starting small** | A campaign starts with one hero, and the first incidents are small enough for them. |
+| 31 | **Pace** | Costs, pay and calls at each size make a campaign that keeps growing, checked by simulating campaigns. |
+| 32 | **Tuning** | A campaign has been played through and the numbers adjusted. |
 
 **Mocked in milestone 6**, to fill in later:
 
 - The standings panel: it shows Hope, Chaos, money and injuries; other agencies come in Phase 5.
-- The management panel: hiring is built; training, facilities and scouting come in Phase 6.
-- The map is a placeholder neighbourhood, and a bigger area needs a new map and land outline.
+- The management panel: hiring is built; facilities come in milestones 27 and 28, and training and scouting in Phase 6.
+- The map is a placeholder neighbourhood, until milestone 29.
 
 **Later phases**, each broken into milestones like these when the one before it is done.
 
@@ -147,7 +152,7 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | --- | --- | --- |
 | 4. Depth | Traits, panic, more abilities (ranged among them), buffs more specific than a stat, more villain types, combat timer | Which traits and abilities, and whether ranged needs line of sight |
 | 5. Consequences | Other organisations acting for themselves, relationships, leaving the agency, death and capture, villains with histories, collateral damage, master plans | What moves a relationship, what organisations do, and how a master plan plays |
-| 6. Growing the agency | Neighbourhood to city to country, training, facilities, scouting, several teams | What each size of area adds |
+| 6. Growing the agency | Training between missions, more facilities, scouting, several teams | What more each size of area adds |
 | 7. Product, if wanted | Art, tutorial, packaging | Art style and asset packs |
 
 ## After the MVP
@@ -167,16 +172,14 @@ only between a mission's incidents (`DESIGN.md`, Abilities and priorities). Its 
 
 ### Missions sized to the agency
 
-The size and difficulty of missions grow with the agency. A lone hero starting out would see only
-difficulty 1 calls, and harder ones would come as the team and area grow. A campaign starts with two
-heroes until then, and any difficulty can arrive.
+Milestones 27 to 31 of the plan (`DESIGN.md`, Headquarters and size). The size and difficulty of
+missions grow with the agency, whose size is its building.
 
 - From the first playtest: hard calls come far too often for a new agency. A small one in a
   neighbourhood should see big missions very rarely, even with the most Chaos and little Hope.
 - Chaos and Hope alone can't unlock harder calls, as winning lowers Chaos: a player who keeps winning
   would never see any.
-
-- To decide: what counts as the agency's size.
+- Later: being paired with other agencies' heroes on calls beyond the agency's size (`DESIGN.md`, Agency).
 
 ### Room to move (done)
 

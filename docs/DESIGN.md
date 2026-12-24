@@ -552,6 +552,32 @@ success grows with the scout's level and falls with the mission's difficulty.
 
 The agency is about watching over an area, which grows from a neighbourhood to a city to a country.
 
+### Headquarters and size
+
+How big the agency is comes from its building, as a town hall does in Clash of Clans. It decides the
+area watched and how hard the calls are.
+
+| Size | Building | Area |
+| --- | --- | --- |
+| 1 | Bedroom | Neighbourhood |
+| 2 | Office | District |
+| 3 | Station | City |
+| 4 | Tower | Region |
+| 5 | Skyscraper | Country |
+
+- There are four **upgrades**, each with a level from 0 up to the building's size:
+  - **Quarters**: how many heroes the team can hold. A team over it loses nobody, but can't hire.
+  - **Infirmary**: the injured are back sooner, and health comes back faster between missions.
+  - **Training room**: missions give more experience.
+  - **Dispatch radio**: calls stay open longer, and more can be open at once.
+- **Moving** to the next building needs a minimum number of upgrade levels in all, three for each size
+  so far, so one of the four can be left behind. It costs much more than an upgrade.
+- An upgrade or a move is a job. It is paid for at the start, takes in-game hours or days, and can't be
+  called off. There is one at a time, and the clock pauses when it is done.
+- The player chooses when to move, and is told that harder calls come with it. The agency never shrinks.
+- A campaign starts in the bedroom with one hero and no upgrades.
+
+
 ### Time and calls
 
 - A real-time clock that can be paused and fast-forwarded, and pauses when something important
@@ -561,6 +587,9 @@ The agency is about watching over an area, which grows from a neighbourhood to a
 - Anything that happens at a future time is an event on one schedule: a call arriving or
   expiring now, and later training, research, scouting or automated missions finishing. Each kind
   of event says whether it pauses the clock.
+- Ordinary calls go up to a difficulty equal to the agency's size, and Chaos makes the harder of those
+  likelier. One **beyond** its size turns up very rarely, however much Chaos there is. It says so, pays in
+  full and costs nothing to ignore. Failing it costs as much as any other, and it does not come back.
 - Calls come in every so often, sometimes several at once, with a difficulty from 1 to 5. A harder one is a longer mission,
   from a single incident up to a master plan, and stays open longer: a mugging for hours, a bank
   heist for about a day.
@@ -570,19 +599,21 @@ The agency is about watching over an area, which grows from a neighbourhood to a
   or a rescue.
 - A call that is ignored lowers Hope, by less than a failed mission does.
 - An ignored call or failed mission can come back harder, half the time and only once. At first that
-  means a higher difficulty in the same place.
+  means a higher difficulty in the same place, though never beyond the agency's size.
 
 ### The agency screen
 
 A scene of its own, from which missions are started. It is in panels:
 
-- **Map** (top left, the largest): a static map of the area the agency watches, which grows from
-  a neighbourhood to a city to a country. A call is a dot at a random spot on the land. Its size
+- **Map** (top left, the largest): a static map of the area the agency watches, one for each size, drawn
+  to look its scale: a neighbourhood is a few streets and houses, a city is dense blocks and main roads,
+  and a country is coast, towns and the roads between them. Each area lies inside the next, so open calls
+  keep their place when the agency moves. A call is a dot at a random spot on the land. Its size
   shows its difficulty, and its colour shows how long it has left, from yellow when new through
   orange to red when about to expire. Selecting it shows its details.
 - **Standings** (bottom left): Hope, Chaos and money, and the other agencies in the area, good and
   bad, with their standing in the community.
-- **Management** (right): facilities, scouting, training and hiring.
+- **Management** (right): the headquarters and its upgrades, hiring, and later scouting and training.
 
 Standings and Management are mocked until the milestones that fill them in (`ROADMAP.md`, Phase 3).
 
@@ -634,6 +665,8 @@ and low enough they leave.
   have separate ratings for public relations and for field ability, and some are stealth or
   surveillance specialists.
 - Running several teams at once in the late game.
+- Other agencies are already at work in the world and take on the big missions. A small agency that
+  answers a call beyond its size is paired with their heroes.
 - Building relationships with police, governments and other agencies, whose help may matter in
   very hard missions.
 
