@@ -131,7 +131,7 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 22 | **Bigger rooms** (done) | Rooms are about 1.5 times the size, with doorways and passages 4 tiles wide, and rescue times to match. |
 | 23 | **Giving way** | Friends step aside and swap places so nobody is stuck behind one with nothing to do, and a crowded fight costs little to find paths in. |
 | 24 | **Telling sides apart** (done) | Heroes, civilians and villains have outlines of their own colour. |
-| 25 | **Groups** | The player splits the squad into groups by dragging portraits, chooses who leads each and selects one with a number key, and they are remembered. |
+| 25 | **Groups** (done) | The player splits the squad into groups by dragging portraits, chooses who leads each and selects one with a number key, and they are remembered. |
 | 26 | **Groups apart** | Each group explores around its own leader and fights its own fights. |
 | 27 | **Tuning** | A campaign has been played through and the numbers adjusted. |
 
