@@ -173,6 +173,37 @@ heroes until then, and any difficulty can arrive.
 
 - To decide: what counts as the agency's size.
 
+### Room to move
+
+Corridors get congested, with people queueing in doorways and unable to reach a fight. Wanted before
+teams grow, and before Tuning, as it changes how every incident plays.
+
+- Bigger maps: larger rooms, and wider doorways and passages between them.
+- Perhaps changes to movement, such as friends swapping places or giving way.
+- To decide: how much bigger, what it does to rescue time limits, and which changes to movement.
+
+### Groups
+
+The player splits the squad into groups, as in Baldur's Gate, and chooses who leads each. Now there is
+one group, its leader is chosen by role, and the rest explore within reach of them (`DESIGN.md`,
+Exploring), which the user likes: people act near their leader rather than following them.
+
+- Suggested: groups are made by dragging portraits together, a number key selects one, and they are
+  remembered between missions.
+- To decide: what a group does without orders. Suggested: each explores separately.
+
+### Bigger battles
+
+Larger teams of heroes and villains, more like a strategy game. They come with progression (Missions
+sized to the agency): the early game stays at one or two heroes in small encounters, and an agency
+working across a country takes a big team, or many troops sent to different rooms.
+
+- Needs Room to move and Groups first.
+- A squad is 4, a start room has 8 places, and the hero panels fit about six at 1280x720.
+- Eight heroes against nine villains run mostly smoothly. Finding paths in a fight is what costs most.
+- To decide: the largest teams, how a squad's size is unlocked, and whether troops are controlled one
+  by one or only as a group.
+
 ### Roles and tactics
 
 Characters act by a list of priorities that the player sets, with roles as default settings

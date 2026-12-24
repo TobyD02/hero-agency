@@ -2,8 +2,8 @@
 
 Where work stands, for the next session. Replaced rather than added to, and kept under 20 lines.
 
-**Feature:** none under way. Next is Tuning, milestone 22 of `ROADMAP.md`, which also tells the sides
-apart at a glance.
+**Feature:** none under way. Next is Room to move and Groups, planned as one (`ROADMAP.md`, After the
+MVP). Bigger battles wait for progression. Tuning, milestone 22, comes after, as bigger maps change it.
 
 **Handover**
 
