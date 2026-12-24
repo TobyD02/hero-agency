@@ -10,8 +10,6 @@ local FLOOR_COLOUR = { 0.42, 0.42, 0.47 }
 local WALL_COLOUR = { 0.72, 0.67, 0.62 }
 local DIM_FLOOR_COLOUR = { 0.22, 0.22, 0.25 }
 local DIM_WALL_COLOUR = { 0.4, 0.37, 0.35 }
----@type table<MinimapMarkKind, Colour>
-local MARK_COLOURS = { hero = look.highlightColour, villain = look.dangerColour, civilian = { 0.4, 0.85, 1 } }
 local DOWNED_SHADE = 0.45
 local OUTLINE_COLOUR = { 1, 1, 1, 0.7 }
 --- The smallest a mark is drawn, however small the tiles
@@ -37,7 +35,7 @@ local function drawMarks(minimap)
 	local radius = math.max(MARK_RADIUS, minimap:getScale() / 2)
 	for _, mark in ipairs(minimap:getMarks()) do
 		local x, y = minimap:toBox(mark.x, mark.y)
-		local red, green, blue = unpack(MARK_COLOURS[mark.kind])
+		local red, green, blue = unpack(look.sideColours[mark.kind])
 		local shade = mark.down and DOWNED_SHADE or 1
 		love.graphics.setColor(red * shade, green * shade, blue * shade)
 		love.graphics.circle("fill", x, y, radius)

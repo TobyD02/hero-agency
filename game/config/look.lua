@@ -10,6 +10,14 @@ return {
 	textColour = { 1, 1, 1 },
 	fontSize = 12,
 
+	--- Tells the sides apart, round the characters and on the minimap
+	---@type table<MinimapMarkKind, Colour>
+	sideColours = {
+		hero = { 0.3, 0.9, 0.35 },
+		civilian = { 1, 0.95, 0.2 },
+		villain = { 0.95, 0.2, 0.2 },
+	},
+
 	---@type ButtonColours
 	buttonColours = {
 		fill = { 0.12, 0.12, 0.12 },

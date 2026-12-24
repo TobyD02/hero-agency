@@ -24,3 +24,11 @@
 sprite, and it needs room outside the sprite's own quad.
 
 **Decisions**
+
+- The line follows edges up, down and across only, not corners, to keep it thin.
+- Side colours: green, a lemon yellow (apart from the selection's gold) and red, the same on the minimap.
+- A downed hero's outline is darkened to 0.6, less than the sprite; a hidden hero's fades with the sprite.
+- Hit and heal flashes tint the sprite only, so the outline keeps the side's colour.
+- The selected hero's ring and label stay gold, and the minimap's selection ring white.
+- There are no buff or taunt marks on characters, only floating words, so nothing to fit them with.
+- The sprites are made in a new `game/incident/character_sprites.lua`, to keep `IncidentView` short.

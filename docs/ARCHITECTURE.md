@@ -67,7 +67,11 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
 - `ui/`: `Button` is a labelled box, given its colours. `UiLayer` is what scenes draw
   text and controls in: placed by the window's edges, larger in a big window, never smaller than
   designed.
-- `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
+- `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s. `Outline` draws a line one texel
+  wide round the shape of a region in a given colour, with a shader that looks no further than the
+  region, so neighbouring ones are not picked up. A `Sprite` given one draws it with itself, fading
+  with the sprite's tint but keeping its own colour. If the shader does not compile, `compile` logs a
+  warning and gives nil, and nothing is outlined.
 - `save.lua`: `Save` writes a plain table (tables, strings, numbers and booleans) as a Lua file and
   reads it back, through file functions it is given (`main.lua` gives it `love.filesystem`'s). Keys
   are sorted so the same table gives the same text. Reading runs the text with no access to
@@ -327,7 +331,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   the ability. The scene gives them to `GameLog`, which words them as lines that `GameLogPanel`
   draws, and to `HitEffects`, which holds the flashes and floating words. Both go by the incident's
   time, so they hold while paused. Positions are in tiles. `IncidentView` draws it all in the world,
-  and `WorldWords` puts the names under heroes and villains, and the floating words, over it in the
+  with sprites from `CharacterSprites`, which outlines them in the side colours of
+  `game/config/look.lua` (the minimap's marks use the same), and `WorldWords` puts the names under heroes and villains, and the floating words, over it in the
   UI. `OrderMarks` draws each hero's path and the orders of the selected, and `WorldClicks` says what a
   click on the world orders. `Heading` draws the title, status and time left. `Minimap` fits what the heroes have discovered
   into a box in UI coordinates, turns points of it into tiles and back, and lists whom to mark; it is
