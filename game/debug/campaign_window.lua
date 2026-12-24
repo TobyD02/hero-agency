@@ -61,8 +61,8 @@ function CampaignWindow:addHero()
 end
 
 ---@param self CampaignWindow
-function CampaignWindow:finishJob()
-	self._getCampaign():finishJobNow()
+function CampaignWindow:finishJobs()
+	self._getCampaign():finishJobsNow()
 	self._onChange()
 end
 
@@ -109,8 +109,8 @@ function CampaignWindow:draw(gui)
 		self:addHero()
 	end
 
-	if gui.Button("Finish the job") then
-		self:finishJob()
+	if gui.Button("Finish all jobs") then
+		self:finishJobs()
 	end
 	gui.SameLine()
 	if gui.Button("Move up a building") then

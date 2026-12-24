@@ -7,10 +7,9 @@ local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 local UiLayer = require("core.ui.ui_layer")
 local GameTime = require("game.agency.game_time")
-local Headquarters = require("game.campaign.headquarters")
 
 --- The agency's building and the move to the next, and each upgrade, what it does now and next, with
---- the buttons that start them
+--- the buttons that start them and the time left on those under way
 ---@class HeadquartersScene : Scene
 ---@field _headquarters Headquarters
 ---@field _standings Standings
@@ -28,7 +27,7 @@ local MARGIN = 10
 local BUTTON_WIDTH = 120
 local BUTTON_HEIGHT = 32
 local LINE_HEIGHT = 20
---- The back button, then the lines about money and the job
+--- The back button, then the lines about money and the jobs
 local ROWS_TOP = MARGIN * 3 + BUTTON_HEIGHT + LINE_HEIGHT * 2
 --- A row holds its name and three lines
 local ROW_HEIGHT = LINE_HEIGHT * 4 + MARGIN
@@ -92,19 +91,26 @@ local function drawText(row, width, name, lines)
 	end
 end
 
---- A row's button, greyed with the reason under it when it can't be pressed
+--- A row's button, greyed when it can't be pressed. Under it is the time left on the row's job, or
+--- else why it can't be.
 ---@param self HeadquartersScene
 ---@param row integer
 ---@param width number
 ---@param button Button
 ---@param problem string?
-function HeadquartersScene:_drawButton(row, width, button, problem)
+---@param job Job? The row's, if under way
+function HeadquartersScene:_drawButton(row, width, button, problem, job)
 	button:draw(not problem and button:contains(self._mouseX, self._mouseY), problem ~= nil)
-	if problem then
-		love.graphics.setColor(look.dangerColour)
+	local words, colour = problem, look.dangerColour
+	if job then
+		local left = GameTime.length(self._headquarters:getTimeLeft(job))
+		words, colour = "Under way, " .. left .. " left", look.highlightColour
+	end
+	if words then
+		love.graphics.setColor(colour)
 		-- Under the button, against the same edge
 		local top = ROWS_TOP + row * ROW_HEIGHT + LINE_HEIGHT + BUTTON_HEIGHT + MARGIN / 2
-		love.graphics.printf(problem, 0, top, width - MARGIN, "right")
+		love.graphics.printf(words, 0, top, width - MARGIN, "right")
 	end
 end
 
@@ -131,7 +137,8 @@ function HeadquartersScene:_drawBuilding(width)
 		}
 	end
 	drawText(0, width, name, lines)
-	self:_drawButton(0, width, self._moveButton, headquarters:problemWithMove())
+	local problem = headquarters:problemWithMove()
+	self:_drawButton(0, width, self._moveButton, problem, headquarters:findJob("move"))
 end
 
 --- One upgrade: its name and level, what it does now and next, and what that takes
@@ -147,7 +154,9 @@ function HeadquartersScene:_drawUpgrade(index, width)
 		table.insert(lines, takes(next))
 	end
 	drawText(index, width, upgrade.name .. ", level " .. self._headquarters:getLevel(upgrade.id), lines)
-	self:_drawButton(index, width, self._buttons[index], self._headquarters:problemWith(upgrade.id))
+	local problem = self._headquarters:problemWith(upgrade.id)
+	local job = self._headquarters:findJob("upgrade", upgrade.id)
+	self:_drawButton(index, width, self._buttons[index], problem, job)
 end
 
 ---@param self HeadquartersScene
@@ -158,12 +167,8 @@ function HeadquartersScene:_drawUi()
 	love.graphics.setColor(look.textColour)
 	love.graphics.print("Headquarters", MARGIN, MARGIN * 2)
 	love.graphics.print("Money " .. self._standings:getMoney(), MARGIN, MARGIN * 2 + BUTTON_HEIGHT)
-	local job = self._headquarters:getJob()
-	local words = "No job under way"
-	if job then
-		local left = GameTime.length(self._headquarters:getTimeLeft() --[[@as number]])
-		words = "Under way: " .. Headquarters.jobName(job) .. ", " .. left .. " left"
-	end
+	local count = #self._headquarters:getJobs()
+	local words = count > 0 and "Jobs under way: " .. count or "No jobs under way"
 	love.graphics.print(words, MARGIN, MARGIN * 2 + BUTTON_HEIGHT + LINE_HEIGHT)
 
 	self:_drawBuilding(width)

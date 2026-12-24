@@ -276,9 +276,9 @@ describe("Campaign", function()
 	it("moves the calls when the job of a move is done", function()
 		local campaign, open = withCalls()
 		local organisation = campaign:getPlayerOrganisation()
-		organisation.job = { kind = "move", level = 2, doneAt = 100 }
+		organisation.jobs = { { kind = "move", level = 2, doneAt = 100 } }
 
-		campaign:finishJobNow()
+		campaign:finishJobsNow()
 
 		assert.are.equal(maps[2], campaign:getArea())
 		assert.is_near(assert(maps[2].previous).x + assert(maps[2].previous).width / 10, open.x, 0.001)
