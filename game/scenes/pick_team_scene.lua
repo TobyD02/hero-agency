@@ -10,6 +10,7 @@ local UiLayer = require("core.ui.ui_layer")
 local PersonTable = require("game.team.person_table")
 local PersonState = require("game.team.person_state")
 local SquadChoice = require("game.team.squad_choice")
+local SquadSuggestion = require("game.team.squad_suggestion")
 
 --- Choosing who goes on a call's mission
 ---@class PickTeamScene : Scene
@@ -46,7 +47,11 @@ function PickTeamScene.new(campaign, call, audio, onStart, onBack)
 	self._audio = audio
 	self._onStart = onStart
 	self._onBack = onBack
-	self._choice = SquadChoice.new(campaign:getFitPeople(), config.squadSize)
+	local fit = campaign:getFitPeople()
+	local suggested = SquadSuggestion.suggest(fit, config.squadSize, campaign:getLastSquad(), function(person)
+		return campaign:getHealthShare(person)
+	end)
+	self._choice = SquadChoice.new(fit, config.squadSize, suggested)
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
 	self._table = PersonTable.new(Rect.new(0, 0, 0, 0))
 	self._mouseX, self._mouseY = 0, 0

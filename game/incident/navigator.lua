@@ -6,6 +6,7 @@ local Vec2 = require("core.math.vec2")
 ---@class Navigator
 ---@field _layout Layout
 ---@field _occupancy Occupancy
+---@field _visibility Visibility Heroes plan only over what has been discovered
 local Navigator = class()
 
 --- Far enough to hit any of the eight neighbouring tiles
@@ -13,9 +14,21 @@ local REACH = 1.5
 
 ---@param layout Layout
 ---@param occupancy Occupancy
+---@param visibility Visibility
 ---@return Navigator
-function Navigator.new(layout, occupancy)
-	return setmetatable({ _layout = layout, _occupancy = occupancy }, Navigator) --[[@as Navigator]]
+function Navigator.new(layout, occupancy, visibility)
+	local self = { _layout = layout, _occupancy = occupancy, _visibility = visibility }
+	return setmetatable(self, Navigator) --[[@as Navigator]]
+end
+
+--- Whether a unit may plan to walk over a tile: floor it knows of
+---@param self Navigator
+---@param unit Unit
+---@param x number Whole
+---@param y number
+---@return boolean
+function Navigator:_isKnownFloor(unit, x, y)
+	return self._layout:isWalkable(x, y) and self._visibility:knows(unit, x, y)
 end
 
 --- Whether the two are close enough to hit each other, with no wall corner in the way
@@ -59,7 +72,7 @@ function Navigator:walkingDistance(unit, other, limit)
 	end
 
 	local path = Pathfinding.find(unit:getNextTile(), other:getNextTile(), function(tileX, tileY)
-		return self._layout:isWalkable(tileX, tileY)
+		return self:_isKnownFloor(unit, tileX, tileY)
 	end)
 	if not path then
 		return
@@ -77,6 +90,83 @@ function Navigator:walkingDistance(unit, other, limit)
 	end
 end
 
+--- The way to a tile over floor the unit knows, ignoring units
+---@param self Navigator
+---@param unit Unit
+---@param tile Vec2
+---@return Vec2[]? path
+function Navigator:routeTo(unit, tile)
+	return Pathfinding.find(unit:getNextTile(), tile, self:_routeFloor(unit))
+end
+
+--- The way, as routeTo gives, to whichever tile that will do is the least walk away
+---@param self Navigator
+---@param unit Unit
+---@param extraFor fun(x: number, y: number): number? Nil for a tile that will not do, or else what is added to the walk to it
+---@param crosses (fun(x: number, y: number): boolean)? Floor it says no to is gone round
+---@return Vec2[]? route
+---@return Vec2? goal
+function Navigator:routeToNearest(unit, extraFor, crosses)
+	local isFloor = self:_routeFloor(unit)
+	return Pathfinding.findNearest(unit:getNextTile(), function(x, y)
+		return isFloor(x, y) and (not crosses or crosses(x, y))
+	end, extraFor)
+end
+
+--- The floor a route may cross, units on it or not
+---@param self Navigator
+---@param unit Unit
+---@return fun(x: number, y: number): boolean
+function Navigator:_routeFloor(unit)
+	return function(x, y)
+		return self:_isKnownFloor(unit, x, y) and not self._occupancy:hasCivilianOn(Vec2.new(x, y))
+	end
+end
+
+--- Sets off along a route, past any on the unit's own side, to the first tile it can stop on
+---@param self Navigator
+---@param unit Unit With no step under way
+---@param route Vec2[]
+---@return Vec2? stop The tile it set off for, if it did
+---@return Vec2[]? rest The route on from there
+---@return Unit? blocker An enemy that is in the way
+function Navigator:followRoute(unit, route)
+	local passed = {}
+	for index, tile in ipairs(route) do
+		local enemy = self._occupancy:enemyOn(tile, unit)
+		if enemy then
+			return nil, nil, enemy
+		end
+
+		passed[index] = tile
+		if self._occupancy:isFree(tile, unit) then
+			unit:follow(passed)
+			return tile, { unpack(route, index + 1) }
+		end
+	end
+end
+
+--- Has a unit that has got up where someone else now is step aside to the nearest free tile
+---@param self Navigator
+---@param unit Unit
+function Navigator:stepAside(unit)
+	if self._occupancy:isFree(unit:getNextTile(), unit) then
+		return
+	end
+
+	---@param x number
+	---@param y number
+	---@return number?
+	local function extraFor(x, y)
+		return self._occupancy:isFree(Vec2.new(x, y), unit) and 0 or nil
+	end
+
+	local route = self:routeToNearest(unit, extraFor)
+	if route then
+		self:followRoute(unit, route)
+	end
+end
+
 --- The ways to each free tile a unit could stand on to get at the target, going round other units
 ---@param self Navigator
 ---@param unit Unit
@@ -89,7 +179,7 @@ function Navigator:waysBeside(unit, target)
 	---@param y number
 	---@return boolean
 	local function isOpen(x, y)
-		return self._layout:isWalkable(x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
+		return self:_isKnownFloor(unit, x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
 	end
 
 	local ways = {}
@@ -124,7 +214,7 @@ function Navigator:_pushThrough(unit, target)
 	---@return boolean
 	local function isPassable(x, y)
 		local tile = Vec2.new(x, y)
-		return self._layout:isWalkable(x, y) and (tile == goal or not self._occupancy:hasCivilianOn(tile))
+		return self:_isKnownFloor(unit, x, y) and (tile == goal or not self._occupancy:hasCivilianOn(tile))
 	end
 
 	local passed = {}
@@ -158,7 +248,7 @@ function Navigator:stepTowards(unit, target)
 	---@param y number
 	---@return boolean
 	local function isOpen(x, y)
-		return self._layout:isWalkable(x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
+		return self:_isKnownFloor(unit, x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
 	end
 
 	local path = Pathfinding.find(unit:getNextTile(), goal, isOpen)

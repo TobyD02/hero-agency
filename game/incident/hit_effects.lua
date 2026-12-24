@@ -52,6 +52,9 @@ local SHOW = {
 		effects:_float(event.target, tostring(math.max(1, math.floor(event.amount + 0.5))), DAMAGE_COLOUR)
 		effects._flashes[event.target] = { colour = HIT_TINT, left = FLASH_TIME }
 	end,
+	noticed = function(effects, event)
+		effects:_float(event.target, "noticed", TAUNT_COLOUR)
+	end,
 	miss = function(effects, event)
 		effects:_float(event.target, "miss", MISS_COLOUR)
 	end,

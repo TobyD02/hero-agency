@@ -13,11 +13,15 @@ local Layout = require("game.incident.layout")
 local Generator = require("game.incident.generator")
 local roomSet = require("game.incident.room_set")
 local Vec2 = require("core.math.vec2")
+local WorldClicks = require("game.incident.world_clicks")
+local WorldWords = require("game.incident.world_words")
 local Button = require("core.ui.button")
 local Rect = require("core.math.rect")
 local Camera = require("core.nodes.camera")
+local Heading = require("game.incident.heading")
+local Minimap = require("game.incident.minimap")
+local MinimapView = require("game.incident.minimap_view")
 local UiLayer = require("core.ui.ui_layer")
-local Scorer = require("game.scorer")
 
 ---@class IncidentScene : Scene
 ---@field _stopType MissionStopType
@@ -35,6 +39,7 @@ local Scorer = require("game.scorer")
 ---@field _incident Incident
 ---@field _controls Controls Hidden once the incident is decided
 ---@field _view IncidentView
+---@field _minimap Minimap Hidden once the incident is decided
 ---@field _gameLog GameLog
 ---@field _effects HitEffects
 ---@field _camera Camera
@@ -48,15 +53,7 @@ local CENTRE_WIDTH = 110
 local CENTRE_HEIGHT = 40
 --- From the window's right and bottom edges, in line with the priorities button
 local CENTRE_GAP = 16
-local TITLE_TOP = 20
-local STATUS_TOP = 34
-local TIME_LEFT_TOP = 48
 local HELP_MARGIN = 8
-local HERO_LABEL_WIDTH = 128
-local FLOATING_WIDTH = 80
---- How far above a character's middle words start, in the world, to clear their health bar
-local FLOATING_RAISE = 36
-local SHADOW_COLOUR = { 0, 0, 0 }
 --- Between the game log and the help under it
 local LOG_GAP = 8
 --- The camera's scale is a multiple of this, so that a pixel of the sprites, drawn at twice their
@@ -64,16 +61,15 @@ local LOG_GAP = 8
 local ZOOM_STEP = 0.5
 --- How far the arrow keys pan each second, in the world
 local PAN_SPEED = 600
----@type table<IncidentOutcome, string>
-local OUTCOME_TEXT = { won = "Victory", lost = "Defeat" }
 ---@type HelpEntry[][]
 local HELP = {
-	{ { command = "select", text = "select, move, attack or save" } },
-	{ { command = "drag_select", text = "select several" }, { command = "toggle_select", text = "add or remove" } },
+	{ { command = "select", text = "select, move, attack or save" }, { command = "treat", text = "treat" } },
+	{ { command = "drag_select", text = "select several" }, { command = "toggle_select", text = "add, remove or queue" } },
 	{
 		{ command = "pause", text = "pause" },
 		{ command = "slow", text = "slow" },
 		{ command = "grid", text = "priorities" },
+		{ command = "toggle_auto", text = "auto" },
 	},
 	{ { command = "pan", text = "pan" } },
 	{ { command = "zoom_in", text = "zoom in" }, { command = "zoom_out", text = "zoom out" } },
@@ -112,16 +108,17 @@ end
 function IncidentScene:onEnter(input)
 	self._input = input
 	local generated = Generator.generate(self._stopType, roomSet, self._size, self._layoutRandom)
-	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime)
+	self._incident = Incident.new(Layout.new(generated.rows, generated.cells), self._squad, self._stopType, generated.rescueTime, nil, self._layoutRandom)
 	self._view = IncidentView.new(self._incident, self._squad)
 	local uiWidth, uiHeight = self._ui:getSize()
 	self._controls = Controls.new(self._incident, uiWidth, uiHeight, self._view:getPortraits(), self._squad:getMembers())
+	self._minimap = Minimap.new(self._incident)
 	self._sounds = IncidentSounds.new(self._incident, self._audio)
 	self._gameLog = GameLog.new()
 	self._effects = HitEffects.new()
 	-- A rescue's time limit should not run while the player is still looking around
 	if self._stopType == "rescue" then
-		self._incident:togglePause()
+		self._incident:getClock():togglePause()
 	end
 
 	local bounds = self._view:getBounds()
@@ -179,6 +176,33 @@ function IncidentScene:_toTiles(x, y)
 	return self._view:toTiles(self._camera:toWorld(x, y))
 end
 
+--- Whether a window position is on the minimap, while there is one
+---@param self IncidentScene
+---@param x number
+---@param y number
+---@return boolean
+function IncidentScene:_onMinimap(x, y)
+	local uiX, uiY = self._ui:fromScreen(x, y)
+	return not self._incident:getOutcome() and not self._controls:covers(uiX, uiY) and self._minimap:covers(uiX, uiY)
+end
+
+--- Moves the camera to the point the minimap has at a window position
+---@param self IncidentScene
+---@param x number
+---@param y number
+function IncidentScene:_lookAt(x, y)
+	local tileX, tileY = self._minimap:toTiles(self._ui:fromScreen(x, y))
+	self._camera:centreOn(self._view:toWorld(Vec2.new(tileX, tileY)))
+end
+
+---@param self IncidentScene
+function IncidentScene:_drawMinimap()
+	local left, top, width, height = self._camera:getView():getValues()
+	local fromX, fromY = self._view:toTiles(left, top)
+	local toX, toY = self._view:toTiles(left + width, top + height)
+	MinimapView.draw(self._minimap, fromX, fromY, toX, toY)
+end
+
 ---@param self IncidentScene
 function IncidentScene:draw()
 	self._camera:draw(function()
@@ -194,35 +218,22 @@ function IncidentScene:_drawUi()
 	local width, height = self._ui:getSize()
 	local mouseX, mouseY = self._ui:fromScreen(self._mouseX, self._mouseY)
 
-	love.graphics.setColor(look.highlightColour)
-	-- Zoomed out, heroes on neighbouring tiles are too close for their names to be read
-	local labels = self._camera:getScale() >= 1 and self._view:getHeroLabels() or {}
-	for _, label in ipairs(labels) do
-		local x, y = self._ui:fromScreen(self._camera:toScreen(label.x, label.y))
-		love.graphics.printf(label.text, x - HERO_LABEL_WIDTH / 2, y, HERO_LABEL_WIDTH, "center")
-	end
+	WorldWords.draw(self._view, self._camera, self._ui, self._effects)
 
-	for _, floating in ipairs(self._effects:getFloating()) do
-		local worldX, worldY = self._view:toWorld(floating.position)
-		local x, y = self._ui:fromScreen(self._camera:toScreen(worldX, worldY - FLOATING_RAISE))
-		local left, top = x - FLOATING_WIDTH / 2, y - floating.rise
-		-- A shadow keeps it readable over the floor and sprites
-		love.graphics.setColor(SHADOW_COLOUR)
-		love.graphics.printf(floating.text, left + 1, top + 1, FLOATING_WIDTH, "center")
-		love.graphics.setColor(floating.colour)
-		love.graphics.printf(floating.text, left, top, FLOATING_WIDTH, "center")
+	local outcome = self._incident:getOutcome()
+	if not outcome then
+		self:_drawMinimap()
 	end
 	love.graphics.setColor(look.highlightColour)
 
 	local fromX, fromY, toX, toY = self._input:getDrag("drag_select")
-	if fromX and fromY and toX and toY then
+	if fromX and fromY and toX and toY and not self:_onMinimap(fromX, fromY) then
 		fromX, fromY = self._ui:fromScreen(fromX, fromY)
 		toX, toY = self._ui:fromScreen(toX, toY)
 		local left, top = math.min(fromX, toX), math.min(fromY, toY)
 		love.graphics.rectangle("line", left, top, math.abs(toX - fromX), math.abs(toY - fromY))
 	end
 
-	local outcome = self._incident:getOutcome()
 	if outcome then
 		self._continueButton:draw(self._continueButton:contains(mouseX, mouseY))
 	else
@@ -232,20 +243,7 @@ function IncidentScene:_drawUi()
 		self._centreButton:draw(not disabled and self._centreButton:contains(mouseX, mouseY), disabled)
 	end
 
-	love.graphics.setColor(look.textColour)
-	love.graphics.printf("Incident: " .. self._stopType, 0, TITLE_TOP, width, "center")
-
-	local time = self._incident:isPaused() and "Paused" or self._incident:isSlowed() and "Slow" or ""
-	local status = outcome and OUTCOME_TEXT[outcome] or time
-	local saved, total = self._incident:getRescueResult()
-	if saved and total then
-		status = status .. " - " .. Scorer.rate(saved, total).label .. " (" .. saved .. " of " .. total .. " saved)"
-	end
-	love.graphics.printf(status, 0, STATUS_TOP, width, "center")
-	local timeLeft = self._incident:getTimeLeft()
-	if timeLeft then
-		love.graphics.printf("Time left: " .. math.ceil(timeLeft), 0, TIME_LEFT_TOP, width, "center")
-	end
+	Heading.draw(self._incident, self._stopType, width)
 
 	local helpHeight = #HELP * love.graphics.getFont():getHeight()
 	local helpTop = height - helpHeight - HELP_MARGIN
@@ -265,58 +263,46 @@ end
 ---@return boolean
 function IncidentScene:_onControls(x, y)
 	local uiX, uiY = self._ui:fromScreen(x, y)
-	return self._controls:covers(uiX, uiY) or self._centreButton:contains(uiX, uiY)
+	return self._controls:covers(uiX, uiY) or self._centreButton:contains(uiX, uiY) or self:_onMinimap(x, y)
 end
 
 --- A click uses a control, selects or gives an order
 ---@param self IncidentScene
 ---@param x number
 ---@param y number
----@param add boolean? Whether a click on a hero's panel adds them to the selection
+---@param add boolean? Whether it was a shift click
 function IncidentScene:_click(x, y, add)
 	if self._incident:getOutcome() then
 		return
 	end
 
-	if self:_onControls(x, y) then
-		local uiX, uiY = self._ui:fromScreen(x, y)
-		if self._controls:click(uiX, uiY, add) then
-			self._audio:play("click")
-		elseif self._centreButton:contains(uiX, uiY) then
-			self._audio:play("click")
-			self:_centreOnSelected()
-		end
+	if not self:_onControls(x, y) then
+		local tileX, tileY = self:_toTiles(x, y)
+		WorldClicks.click(self._incident, tileX, tileY, add)
 		return
 	end
 
-	local tileX, tileY = self:_toTiles(x, y)
-	local hero = self._incident:heroAt(tileX, tileY)
-	local villain = self._incident:villainAt(tileX, tileY)
-	local civilian = self._incident:civilianAt(tileX, tileY)
-
-	if hero then
-		self._incident:select(hero)
-	elseif villain then
-		self._incident:orderAttack(villain)
-	elseif civilian then
-		self._incident:orderSave(civilian)
-	else
-		self._incident:orderMove(Vec2.new(math.floor(tileX + 0.5), math.floor(tileY + 0.5)))
+	local uiX, uiY = self._ui:fromScreen(x, y)
+	if self._controls:click(uiX, uiY, add) then
+		self._audio:play("click")
+	elseif self._centreButton:contains(uiX, uiY) then
+		self._audio:play("click")
+		self:_centreOnSelected()
+	elseif self:_onMinimap(x, y) then
+		self:_lookAt(x, y)
 	end
 end
 
---- Adds or removes the hero at the point. Anywhere else it is a click.
+--- A right click orders those selected to treat a friend
 ---@param self IncidentScene
 ---@param x number
 ---@param y number
-function IncidentScene:_toggleSelect(x, y)
-	local hero = self._incident:heroAt(self:_toTiles(x, y))
-	if not hero or self:_onControls(x, y) then
-		self:_click(x, y, true)
-		return
+---@param add boolean?
+function IncidentScene:_treat(x, y, add)
+	if not self._incident:getOutcome() and not self:_onControls(x, y) then
+		local tileX, tileY = self:_toTiles(x, y)
+		WorldClicks.treat(self._incident, tileX, tileY, add)
 	end
-
-	self._incident:toggleSelected(hero)
 end
 
 ---@param self IncidentScene
@@ -327,14 +313,22 @@ function IncidentScene:command(command)
 	if name == "select" then
 		self:_click(command.x, command.y)
 	elseif name == "toggle_select" then
-		self:_toggleSelect(command.x, command.y)
+		self:_click(command.x, command.y, true)
+	elseif name == "treat" or name == "queue_treat" then
+		self:_treat(command.x, command.y, name == "queue_treat")
+	elseif name == "toggle_auto" then
+		if not self._incident:getOutcome() then
+			self._incident:toggleAuto()
+		end
+	elseif name == "drag_select" and self:_onMinimap(command.fromX, command.fromY) then
+		self:_lookAt(command.x, command.y)
 	elseif name == "drag_select" then
 		local fromX, fromY = self:_toTiles(command.fromX, command.fromY)
 		self._incident:selectWithin(fromX, fromY, self:_toTiles(command.x, command.y))
 	elseif name == "pause" then
-		self._incident:togglePause()
+		self._incident:getClock():togglePause()
 	elseif name == "slow" then
-		self._incident:toggleSlow()
+		self._incident:getClock():toggleSlow()
 	elseif name == "centre" then
 		self:_centreOnSelected()
 	elseif name == "zoom_in" then
@@ -371,6 +365,12 @@ function IncidentScene:mousemoved(x, y, _dx, _dy)
 		local scale = self._camera:getScale()
 		self._camera:pan(-dragX / scale, -dragY / scale)
 	end
+
+	-- A drag begun on the minimap moves the camera as it goes
+	local fromX, fromY = self._input:getDrag("drag_select")
+	if fromX and fromY and self:_onMinimap(fromX, fromY) then
+		self:_lookAt(x, y)
+	end
 end
 
 ---@param dt number
@@ -379,7 +379,7 @@ function IncidentScene:update(dt)
 	self._incident:update(dt)
 
 	-- Goes by the incident's time, so that pausing holds what is on screen
-	local scaled = dt * self._incident:getTimeScale()
+	local scaled = dt * self._incident:getClock():getTimeScale()
 	local events = self._incident:takeCombatEvents()
 	self._gameLog:update(scaled, events)
 	self._effects:update(scaled, events)

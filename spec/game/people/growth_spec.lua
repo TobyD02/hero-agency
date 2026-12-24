@@ -1,5 +1,7 @@
+local Campaign = require("game.campaign.campaign")
 local Growth = require("game.people.growth")
 local Generator = require("game.people.generator")
+local Profile = require("game.people.profile")
 local Random = require("core.random")
 local config = require("game.config.growth")
 
@@ -135,5 +137,27 @@ describe("Growth.learnBasics", function()
 		Growth.learnBasics(person --[[@as Person]])
 
 		assert.are.same({ "basic_strike", "guard", "first_aid", "punch", "taunt" }, person.abilities)
+	end)
+end)
+
+describe("A campaign saved with the basic sneak", function()
+	it("loads without it", function()
+		local data = Campaign.new(7):toData()
+		---@type any
+		local retired = "basic_sneak"
+		for _, person in pairs(data.people) do
+			table.insert(person.abilities, retired)
+			person.setup = { priorities = { sneak = 1 }, sneak = retired }
+		end
+
+		local campaign = assert(Campaign.restore(data))
+
+		for _, person in ipairs(campaign:getPlayerPeople()) do
+			for _, id in ipairs(person.abilities) do
+				assert.are_not.equal(retired, id)
+			end
+			assert.is_nil(person.setup.sneak)
+			Profile.derive(person)
+		end
 	end)
 end)

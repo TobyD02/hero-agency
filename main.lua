@@ -96,6 +96,7 @@ end
 ---@param call Call
 ---@param heroes Person[] No more than a squad, and at least one
 local function startMission(call, heroes)
+	campaign:setLastSquad(heroes)
 	saveCampaign() -- The call stays until its mission ends, so quitting or a crash leaves it to be played again
 
 	local plan = MissionPlan.new(call, Random.new(call.seed):asFunction())
@@ -219,6 +220,13 @@ local function addDebugOverlay()
 	})
 	overlay:addWindow("Performance", function(gui)
 		performance:draw(gui)
+	end)
+
+	local campaignWindow = require("game.debug.campaign_window").new(function()
+		return campaign
+	end, saveCampaign)
+	overlay:addWindow("Campaign", function(gui)
+		campaignWindow:draw(gui)
 	end)
 
 	-- Events only the GUI uses

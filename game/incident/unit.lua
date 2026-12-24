@@ -1,12 +1,13 @@
 local Attributes = require("game.incident.attributes")
+local Chase = require("game.incident.chase")
 local class = require("core.class")
+local Cover = require("game.incident.cover")
 local Energy = require("game.incident.energy")
+local Instructions = require("game.incident.instructions")
 local Loadout = require("game.incident.loadout")
 local Log = require("core.log")
-local PatrolState = require("game.incident.patrol_state")
 local SaveTask = require("game.incident.save_task")
 local Tactics = require("game.incident.tactics")
-local config = require("game.config.incident")
 local Vec2 = require("core.math.vec2")
 local Vitals = require("game.incident.vitals")
 local Walk = require("game.incident.walk")
@@ -18,15 +19,16 @@ local Walk = require("game.incident.walk")
 ---@field _attributes Attributes What it is like, buffs counted
 ---@field _vitals Vitals Its health, and first aid once down
 ---@field _path Vec2[] Tiles still to step through, next one first
----@field _moveOrdered boolean Whether the path was ordered by the player
 ---@field _doing ActionId? The action it took last
----@field _target Unit? The enemy the player ordered this unit to attack
+---@field _instructions Instructions What the player has told it
 ---@field _tactics Tactics The priority of each of its actions
 ---@field _loadout Loadout
 ---@field _patient Unit? The friend this unit is supporting or on its way to
 ---@field _energy Energy Its Stamina, Focus and cooldowns
 ---@field _saveTask SaveTask The civilian this unit is saving or on its way to
----@field _patrol PatrolState? Without one it does not patrol
+---@field _chase Chase The enemy it is after, and what its team remembers
+---@field _cover Cover What enemy teams know of it
+---@field _patrol PatrolTeam? Those it patrols with. Without any it does not patrol.
 ---@field _strolling boolean Whether the path is a step of its patrol, taken at a slower pace
 local Unit = class()
 
@@ -41,14 +43,16 @@ function Unit.new(tile, character, health, name)
 		_name = name or "unit",
 		_position = Vec2.new(x, y),
 		_attributes = Attributes.new(character),
-		_vitals = Vitals.new(character.health, health or character.health),
+		_vitals = Vitals.new(character.health, health or character.health, name or "unit"),
 		_path = {},
-		_moveOrdered = false,
+		_instructions = Instructions.new(),
 		_loadout = Loadout.new(character.abilities, character.attack, character.support),
 		_strolling = false,
+		_chase = Chase.new(),
 	}, Unit)
+	self._cover = Cover.new(self._attributes)
 	self._energy = Energy.new(character, self._loadout, self._attributes)
-	self._tactics = Tactics.new(self._loadout, character.priorities)
+	self._tactics = Tactics.new(self._loadout, character.priorities, character.reaction)
 	self._saveTask = SaveTask.new(self --[[@as Unit]])
 	return self --[[@as Unit]]
 end
@@ -75,6 +79,18 @@ end
 ---@return Attributes
 function Unit:getAttributes()
 	return self._attributes
+end
+
+---@param self Unit
+---@return Chase
+function Unit:getChase()
+	return self._chase
+end
+
+---@param self Unit
+---@return Cover
+function Unit:getCover()
+	return self._cover
 end
 
 --- Its abilities and which are in use
@@ -135,16 +151,15 @@ function Unit:follow(path)
 	self._strolling = false
 end
 
---- Makes the unit patrol a room, setting off after a first rest
+--- Makes the unit one of a team that patrols a room
 ---@param self Unit
----@param room integer
----@param rest number Seconds
-function Unit:setHome(room, rest)
-	self._patrol = PatrolState.new(room, rest)
+---@param team PatrolTeam
+function Unit:setPatrol(team)
+	self._patrol = team
 end
 
 ---@param self Unit
----@return PatrolState? patrol Nil if it has no home
+---@return PatrolTeam?
 function Unit:getPatrol()
 	return self._patrol
 end
@@ -157,26 +172,47 @@ function Unit:stroll(tile)
 	self._strolling = true
 end
 
---- Follows the path without stopping to fight, dropping any attack order
+--- Forgets what it was doing and whom it was after, leaving its orders and its path
 ---@param self Unit
----@param path Vec2[]
-function Unit:orderMove(path)
-	self:follow(path)
-	self._moveOrdered = true
-	self._target = nil
+function Unit:abandon()
+	self._patient = nil
 	self._saveTask:drop()
+	self._chase:drop()
 end
 
---- Makes the unit attack and go after the target until it is down, finishing any step under way
---- first
 ---@param self Unit
----@param target Unit
-function Unit:orderAttack(target)
-	self:follow({})
-	self._moveOrdered = false
+---@return Instructions
+function Unit:getInstructions()
+	return self._instructions
+end
+
+--- Whether it acts by itself when it has no order
+---@param self Unit
+---@return boolean
+function Unit:isAuto()
+	return self._instructions:isAuto()
+end
+
+--- Turned off, it stops at once what it was doing by itself, finishing any step under way. Its
+--- orders are left as they are either way.
+---@param self Unit
+---@param auto boolean
+function Unit:setAuto(auto)
+	self._instructions:setAuto(auto)
+	if auto then
+		return
+	end
+
+	local order = self._instructions:getCurrent()
 	self._patient = nil
-	self._target = target
-	self._saveTask:drop()
+	self._chase:drop()
+	if not order or order.kind ~= "save" then
+		self._saveTask:drop()
+	end
+	if not order then
+		self:follow({})
+		self._doing = nil
+	end
 end
 
 --- Its priorities and list of actions
@@ -186,7 +222,7 @@ function Unit:getTactics()
 	return self._tactics
 end
 
---- Changes an action's priority, dropping any attack or save order. A move order carries on.
+--- Changes an action's priority, dropping every order but a move, which carries on
 ---@param self Unit
 ---@param action ActionId
 ---@param priority integer? Nil to turn it off
@@ -200,9 +236,8 @@ function Unit:setActionPriority(action, priority)
 	end
 	self._tactics:set(action, priority)
 	self._doing = nil
-	self._patient = nil
-	self._target = nil
-	self._saveTask:drop()
+	self._instructions:keepMoves()
+	self:abandon()
 end
 
 --- The action it took last, which is nil when it had nothing to do
@@ -218,24 +253,7 @@ function Unit:setDoing(action)
 	self._doing = action
 end
 
---- Sends the unit to save a civilian, finishing any step under way first
----@param self Unit
----@param civilian Civilian
-function Unit:orderSave(civilian)
-	-- Asking again must not stop it in its tracks
-	if civilian == self._saveTask:get() then
-		self._saveTask:take(civilian, true)
-		return
-	end
-
-	self:follow({})
-	self._moveOrdered = false
-	self._patient = nil
-	self._target = nil
-	self._saveTask:take(civilian, true)
-end
-
---- Takes on saving a civilian without being ordered to, keeping what else it was doing
+--- Takes on saving a civilian, or with nil leaves off, keeping what else it was doing
 ---@param self Unit
 ---@param civilian Civilian?
 function Unit:setRescue(civilian)
@@ -246,7 +264,8 @@ end
 ---@param self Unit
 ---@return boolean
 function Unit:hasSaveOrder()
-	return self._saveTask:isOrdered()
+	local order = self._instructions:getCurrent()
+	return order ~= nil and order.kind == "save" and not order.civilian:isSaved()
 end
 
 --- The civilian it is saving, until they are saved
@@ -274,18 +293,18 @@ end
 ---@param self Unit
 ---@return boolean
 function Unit:isUnderMoveOrder()
-	return self._moveOrdered and self._path[1] ~= nil
+	local order = self._instructions:getCurrent()
+	return order ~= nil and order.kind == "move" and self._path[1] ~= nil
 end
 
 --- The enemy under an attack order, until it is down
 ---@param self Unit
 ---@return Unit?
 function Unit:getOrderedTarget()
-	if self._target and not self._target:isAlive() then
-		self._target = nil
+	local order = self._instructions:getCurrent()
+	if order and order.kind == "attack" and order.target:isAlive() then
+		return order.target
 	end
-
-	return self._target
 end
 
 --- Whether it is blocking, and so deals no damage
@@ -316,18 +335,14 @@ end
 ---@param self Unit
 ---@param amount number
 function Unit:takeDamage(amount)
-	local wasAlive = self:isAlive()
 	self._vitals:damage(amount)
 	if not self:isAlive() then
 		self._saveTask:drop()
 		-- Only the step under way is left, to be finished if it gets up
 		self._path = { self._path[1] }
-		self._moveOrdered = false
-		self._target = nil
+		self._instructions:clear()
 		self._doing = nil
-		if wasAlive then
-			Log.info("Unit down", { unit = self._name })
-		end
+		self._chase:drop()
 	end
 end
 
@@ -343,11 +358,7 @@ end
 ---@param self Unit
 ---@return boolean revived
 function Unit:tendDowned()
-	local revived = self._vitals:tend()
-	if revived then
-		Log.info("Unit revived", { unit = self._name })
-	end
-	return revived
+	return self._vitals:tend()
 end
 
 --- How far first aid has got with a unit that is down, from 0 to 1
@@ -369,11 +380,7 @@ end
 function Unit:update(dt)
 	self._energy:recover(dt * self._attributes:getRecoveryScale())
 	self._energy:cool(dt)
-	local speed = self._attributes:getSpeed()
-	if self._strolling then
-		speed = speed * config.patrolSpeedShare
-	end
-	self._position = Walk.along(self._position, self._path, speed * dt)
+	self._position = Walk.along(self._position, self._path, self._attributes:getSpeed(self._strolling) * dt)
 end
 
 return Unit

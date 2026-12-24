@@ -56,8 +56,9 @@ local function cheapestAttack(known)
 end
 
 ---@param person Person
+---@param roleId RoleId? The role they are played in, if not the one their stats and abilities suggest
 ---@return Profile
-function Profile.derive(person)
+function Profile.derive(person, roleId)
 	local stats = person.stats
 	local stamina, staminaRecovery, focus = Resources.derive(stats)
 
@@ -66,7 +67,7 @@ function Profile.derive(person)
 		known[index] = workOut(id, stats)
 	end
 
-	local role = Roles.suggest(stats, person.abilities)
+	local role = roleId and Roles.get(roleId) or Roles.suggest(stats, person.abilities)
 	local priorities, buff = Roles.start(role, known)
 
 	---@type Profile
@@ -79,9 +80,10 @@ function Profile.derive(person)
 		focus = focus,
 		speed = config.baseSpeed + stats.dexterity * config.speedPerDexterity,
 		avoidChance = Defence.avoidChance(stats),
-		sight = characters.hero.sight,
+		treatWithin = characters.hero.treatWithin,
 		abilities = known,
 		priorities = priorities,
+		reaction = role.reaction,
 		support = buff,
 		role = role.id,
 		attack = role.cheapAttack and cheapestAttack(known) or nil,

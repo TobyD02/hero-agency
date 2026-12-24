@@ -1,12 +1,12 @@
 --- What people can do beyond walking and saving civilians. An ability is saved by its ID, so an ID
 --- is never reused or renamed.
 
----@alias AbilityId "basic_strike"|"jab"|"punch"|"shock_palm"|"haymaker"|"guard"|"parry"|"iron_guard"|"stone_skin"|"first_aid"|"bandage"|"field_medicine"|"mending_touch"|"taunt"|"goad"|"war_cry"|"embolden"|"quicken"|"fortify"|"clarity"|"insight"|"inspire"
+---@alias AbilityId "basic_strike"|"jab"|"punch"|"shock_palm"|"haymaker"|"guard"|"parry"|"iron_guard"|"stone_skin"|"first_aid"|"bandage"|"field_medicine"|"mending_touch"|"taunt"|"goad"|"war_cry"|"embolden"|"quicken"|"fortify"|"clarity"|"insight"|"inspire"|"shadow_walk"|"vanish"
 --- An offensive ability attacks, a defensive one guards and a healing one gets downed friends up and
 --- may restore health with each use. A support one is used on others for a time: so far a taunt, which makes
 --- enemies go for the user. A buff raises one of a friend's stats for a time, and is used by the
---- support action too.
----@alias AbilityKind "offensive"|"defensive"|"healing"|"support"|"buff"
+--- support action too. A sneak one is used on oneself, to go unnoticed for a time.
+---@alias AbilityKind "offensive"|"defensive"|"healing"|"support"|"buff"|"sneak"
 
 --- What using an ability takes: Stamina for the physical, which comes back during an incident, and
 --- Focus for the specialist, which does not
@@ -18,10 +18,10 @@
 ---@field stat StatName? What makes it stronger or weaker
 ---@field resource AbilityResource
 ---@field cost number How much of it is spent: by each attack, by each hit blocked, or by each use of healing or support
----@field power number Damage, or health restored a use, at an average stat. A defensive one multiplies the chance of avoiding a hit by this. A support one lasts this many seconds, and a buff raises its stat by this many points.
+---@field power number Damage, or health restored a use, at an average stat. A defensive one multiplies the chance of avoiding a hit by this. A support one lasts this many seconds, a buff raises its stat by this many points and a sneak one raises stealth by this many.
 ---@field range number? How many tiles of walking away a support one or a buff reaches
 ---@field boost StatName? The stat a buff raises
----@field duration number? Seconds a buff lasts
+---@field duration number? Seconds a buff or a sneak lasts
 ---@field cooldown number Seconds after a use before it can be used again. A block's starts when it stops a hit.
 
 ---@type table<AbilityId, Ability>
@@ -52,4 +52,7 @@ return {
 	clarity = { resource = "focus", name = "Clarity", kind = "buff", stat = "wisdom", boost = "intelligence", power = 4, duration = 15, range = 7, cost = 10, cooldown = 5 },
 	insight = { resource = "focus", name = "Insight", kind = "buff", stat = "charisma", boost = "wisdom", power = 4, duration = 15, range = 7, cost = 10, cooldown = 5 },
 	inspire = { resource = "focus", name = "Inspire", kind = "buff", stat = "wisdom", boost = "charisma", power = 4, duration = 15, range = 7, cost = 10, cooldown = 5 },
+
+	shadow_walk = { resource = "focus", name = "Shadow walk", kind = "sneak", power = 10, duration = 25, cost = 12, cooldown = 2 },
+	vanish = { resource = "focus", name = "Vanish", kind = "sneak", power = 14, duration = 30, cost = 18, cooldown = 2 },
 }

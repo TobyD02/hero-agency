@@ -39,6 +39,17 @@ describe("Campaign", function()
 		assert.are.same(campaign:getPlayerOrganisation(), loaded:getPlayerOrganisation())
 	end)
 
+	it("remembers who went last, and a save from before it did still loads", function()
+		local campaign = Campaign.new(7)
+		assert.are.same({}, throughFile(campaign):getLastSquad())
+
+		local people = campaign:getPlayerPeople()
+		campaign:setLastSquad(people)
+
+		assert.are.equal(#people, #throughFile(campaign):getLastSquad())
+		assert.are.equal(people[1].id, throughFile(campaign):getLastSquad()[1])
+	end)
+
 	it("lists only the player's people, in the order they joined", function()
 		local data = Campaign.new(7):toData()
 		local template = data.people[2]

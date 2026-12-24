@@ -34,6 +34,11 @@ describe("Roles", function()
 		assert.are.equal("dps", roleOf({ strength = 14, dexterity = 14 }, with("bandage")))
 	end)
 
+	it("suggests a scout only with a sneak ability", function()
+		assert.are.equal("dps", roleOf({ dexterity = 16 }, with()))
+		assert.are.equal("scout", roleOf({ dexterity = 16 }, with("shadow_walk")))
+	end)
+
 	it("never suggests a healer with only first aid", function()
 		assert.are.equal("dps", roleOf({ wisdom = 18, charisma = 18 }, with()))
 		assert.are.equal("dps", Roles.suggest(testHeroes.profile().person.stats, BASIC).id)
@@ -42,7 +47,7 @@ describe("Roles", function()
 	it("starts a tank taunting and guarding between attacks", function()
 		local tactics = Unit.new(Vec2.new(1, 1), testHeroes.profile(nil, with("iron_guard"))):getTactics()
 
-		assert.are.same({ "revive", "support", "heal", "save", "attack", "block" }, tactics:getActions(true))
+		assert.are.same({ "support", "save", "attack", "block", "revive", "heal", "explore" }, tactics:getActions(true))
 		assert.is_true(tactics:takesTurns())
 	end)
 

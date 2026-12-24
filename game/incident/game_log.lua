@@ -38,6 +38,10 @@ local function describe(line)
 		return capitalise(event.by:getName()) .. " used " .. event.ability .. " on " .. table.concat(names, ", ")
 	end
 
+	if event.kind == "noticed" then
+		return capitalise(event.target:getName()) .. " was noticed"
+	end
+
 	local by, target = capitalise(event.by:getName()), capitalise(event.target:getName())
 	if event.target == event.by then
 		target = "themselves"

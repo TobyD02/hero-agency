@@ -5,13 +5,15 @@ local content = require("game.content.tactics")
 ---@class Tactics
 ---@field _loadout Loadout Decides which actions are open
 ---@field _priorities ActionPriorities
+---@field _reaction Reaction What it does when attacked
 local Tactics = class()
 
 ---@param loadout Loadout
 ---@param priorities ActionPriorities What it starts with, which is copied
+---@param reaction Reaction? To ignore attacks if left out
 ---@return Tactics
-function Tactics.new(loadout, priorities)
-	local self = setmetatable({ _loadout = loadout, _priorities = {} }, Tactics) --[[@as Tactics]]
+function Tactics.new(loadout, priorities, reaction)
+	local self = setmetatable({ _loadout = loadout, _priorities = {}, _reaction = reaction or "ignore" }, Tactics) --[[@as Tactics]]
 	self:setAll(priorities)
 	return self
 end
@@ -41,22 +43,39 @@ function Tactics:set(action, priority)
 	self._priorities[action] = priority
 end
 
---- Replaces every priority. Actions left out are off.
+--- Replaces every priority. Actions left out are off, and any there is no such action for, as an old
+--- save may have, is ignored.
 ---@param self Tactics
 ---@param priorities ActionPriorities
 function Tactics:setAll(priorities)
 	self._priorities = {}
-	for action, priority in pairs(priorities) do
-		self._priorities[action] = priority
+	for _, action in ipairs(content.actions) do
+		self._priorities[action.id] = priorities[action.id]
 	end
 end
 
---- Whether it has the means. Anyone can save civilians.
+---@param self Tactics
+---@return Reaction
+function Tactics:getReaction()
+	return self._reaction
+end
+
+---@param self Tactics
+---@param reaction Reaction
+function Tactics:setReaction(reaction)
+	self._reaction = reaction
+end
+
+--- What takes no ability
+---@type table<ActionId, boolean>
+local UNAIDED = { save = true, explore = true }
+
+--- Whether it has the means. Anyone can save civilians and explore.
 ---@param self Tactics
 ---@param action ActionId
 ---@return boolean
 function Tactics:isOpen(action)
-	return action == "save" or self._loadout:getAbility(action) ~= nil
+	return UNAIDED[action] or self._loadout:getAbility(action) ~= nil
 end
 
 --- Whether an action is on and open to it

@@ -8,6 +8,11 @@ return {
 	--- How many points of a stat an ability beyond the basic ones counts for in suggesting a role
 	roleAbilityWorth = 3,
 	healthPerConstitution = 10,
+	--- What share of each stat makes up stealth and perception
+	---@type table<StatName, number>
+	stealthStats = { dexterity = 0.75, intelligence = 0.25 },
+	---@type table<StatName, number>
+	perceptionStats = { wisdom = 1 },
 	--- Stamina held, and coming back each second, for each point of the average of these stats
 	staminaStats = { "strength", "dexterity", "constitution" },
 	staminaPerAverageStat = 10,
@@ -23,12 +28,16 @@ return {
 	--- Every hero has the basic abilities, and some of the others at random: from the fewest to the
 	--- most, never the same one twice
 	basicAbilities = { "basic_strike", "guard", "first_aid", "taunt" },
+	--- Abilities there once were, which someone saved with one forgets
+	---@type table<string, boolean>
+	retiredAbilities = { basic_sneak = true },
 	abilityChoices = {
 		"jab", "punch", "shock_palm", "haymaker",
 		"parry", "iron_guard", "stone_skin",
 		"bandage", "field_medicine", "mending_touch",
 		"goad", "war_cry",
 		"embolden", "quicken", "fortify", "clarity", "insight", "inspire",
+		"shadow_walk", "vanish",
 	},
 	fewestExtraAbilities = 1,
 	mostExtraAbilities = 3,

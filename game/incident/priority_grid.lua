@@ -5,7 +5,7 @@ local Roles = require("game.people.roles")
 local Rect = require("core.math.rect")
 
 --- The grid of every hero's priorities, in the middle of the window, in UI coordinates: a row for
---- each hero, with their role, and a column for each action
+--- each hero, with their role, a column for each action and one for what they do when attacked
 ---@class PriorityGrid
 ---@field _left number
 ---@field _top number
@@ -14,17 +14,19 @@ local PriorityGrid = class()
 
 ---@class PriorityGridCell
 ---@field row integer
----@field action ActionId
+---@field action ActionId? Nil in the column for what they do when attacked
 
-local NAME_WIDTH = 110
+local NAME_WIDTH = 88
 local ROLE_WIDTH = 60
-local CELL_WIDTH = 56
+local CELL_WIDTH = 53
 local ROW_HEIGHT = 28
 local HEADER_HEIGHT = 24
 local HINT_HEIGHT = 22
 local PADDING = 10
 local CELL_INSET = 2
-local WIDTH = PADDING * 2 + NAME_WIDTH + ROLE_WIDTH + CELL_WIDTH * #content.actions
+local REACTION_COLUMN = #content.actions + 1
+local REACTION_HEADER = "If hit"
+local WIDTH = PADDING * 2 + NAME_WIDTH + ROLE_WIDTH + CELL_WIDTH * REACTION_COLUMN
 local PANEL_COLOUR = { 0.08, 0.08, 0.1 }
 local CELL_COLOUR = { 0.14, 0.14, 0.16 }
 local CELL_HOVER_COLOUR = { 0.3, 0.27, 0.16 }
@@ -64,9 +66,24 @@ function PriorityGrid.next(priority, back)
 	return priority < content.lowest and priority + 1 or nil
 end
 
+--- The reaction a click changes one to
+---@param reaction Reaction
+---@param back boolean? Whether to go the other way round
+---@return Reaction
+function PriorityGrid.nextReaction(reaction, back)
+	local count = #content.reactions
+	for index, entry in ipairs(content.reactions) do
+		if entry.id == reaction then
+			return content.reactions[(index - 1 + (back and -1 or 1)) % count + 1].id
+		end
+	end
+
+	error("unknown reaction " .. tostring(reaction))
+end
+
 ---@param self PriorityGrid
 ---@param row integer
----@param column integer
+---@param column integer That of an action, or one past the last for the reaction
 ---@return Rect
 function PriorityGrid:cellBounds(row, column)
 	local x = self._left + PADDING + NAME_WIDTH + ROLE_WIDTH + (column - 1) * CELL_WIDTH
@@ -89,9 +106,10 @@ end
 ---@return PriorityGridCell?
 function PriorityGrid:cellAt(x, y)
 	for row = 1, self._rows do
-		for column, action in ipairs(content.actions) do
+		for column = 1, REACTION_COLUMN do
 			if self:cellBounds(row, column):contains(x, y) then
-				return { row = row, action = action.id }
+				local action = content.actions[column]
+				return { row = row, action = action and action.id }
 			end
 		end
 	end
@@ -104,6 +122,32 @@ local function write(bounds, text, colour)
 	local x, y, width, height = bounds:getValues()
 	love.graphics.setColor(colour)
 	love.graphics.printf(text, x, y + (height - love.graphics.getFont():getHeight()) / 2, width, "center")
+end
+
+--- What is written for a reaction
+---@param reaction Reaction
+---@return string
+local function labelOf(reaction)
+	for _, entry in ipairs(content.reactions) do
+		if entry.id == reaction then
+			return entry.label
+		end
+	end
+
+	error("unknown reaction " .. tostring(reaction))
+end
+
+---@param bounds Rect
+---@param text string
+---@param colour Colour
+---@param hovered boolean
+local function drawCell(bounds, text, colour, hovered)
+	local x, y, width, height = bounds:getValues()
+	love.graphics.setColor(hovered and CELL_HOVER_COLOUR or CELL_COLOUR)
+	love.graphics.rectangle("fill", x, y, width, height)
+	love.graphics.setColor(CLOSED_COLOUR)
+	love.graphics.rectangle("line", x, y, width, height)
+	write(bounds, text, colour)
 end
 
 --- A cell whose action its hero has no means for is greyed
@@ -121,9 +165,11 @@ function PriorityGrid:draw(heroes, mouseX, mouseY)
 	local nameLeft = self._left + PADDING
 	local roleLeft = nameLeft + NAME_WIDTH
 	write(Rect.new(roleLeft, self._top + PADDING, ROLE_WIDTH, HEADER_HEIGHT), "Role", look.highlightColour)
-	for column, action in ipairs(content.actions) do
+	for column = 1, REACTION_COLUMN do
 		local x = roleLeft + ROLE_WIDTH + (column - 1) * CELL_WIDTH
-		write(Rect.new(x, self._top + PADDING, CELL_WIDTH, HEADER_HEIGHT), action.label, look.highlightColour)
+		local action = content.actions[column]
+		local label = action and action.label or REACTION_HEADER
+		write(Rect.new(x, self._top + PADDING, CELL_WIDTH, HEADER_HEIGHT), label, look.highlightColour)
 	end
 
 	for row, hero in ipairs(heroes) do
@@ -135,15 +181,15 @@ function PriorityGrid:draw(heroes, mouseX, mouseY)
 
 		for column, action in ipairs(content.actions) do
 			local bounds = self:cellBounds(row, column)
-			local cx, cy, cw, ch = bounds:getValues()
 			local open = hero:getTactics():isOpen(action.id)
-			love.graphics.setColor(bounds:contains(mouseX, mouseY) and CELL_HOVER_COLOUR or CELL_COLOUR)
-			love.graphics.rectangle("fill", cx, cy, cw, ch)
-			love.graphics.setColor(CLOSED_COLOUR)
-			love.graphics.rectangle("line", cx, cy, cw, ch)
 			local priority = hero:getTactics():get(action.id)
-			write(bounds, priority and tostring(priority) or "-", open and priority and look.textColour or CLOSED_COLOUR)
+			local colour = open and priority and look.textColour or CLOSED_COLOUR
+			drawCell(bounds, priority and tostring(priority) or "-", colour, bounds:contains(mouseX, mouseY))
 		end
+
+		local bounds = self:cellBounds(row, REACTION_COLUMN)
+		local label = labelOf(hero:getTactics():getReaction())
+		drawCell(bounds, label, look.textColour, bounds:contains(mouseX, mouseY))
 	end
 
 	love.graphics.setColor(look.textColour)

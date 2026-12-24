@@ -3,7 +3,8 @@ local Navigator = require("game.incident.navigator")
 local Occupancy = require("game.incident.occupancy")
 local Layout = require("game.incident.layout")
 local Unit = require("game.incident.unit")
-local characters = require("game.config.characters")
+local Visibility = require("game.incident.visibility")
+local Vision = require("game.incident.vision")
 local testHeroes = require("spec.heroes")
 local Vec2 = require("core.math.vec2")
 
@@ -23,8 +24,9 @@ describe("SafeSide", function()
 	local function scene(healer)
 		local layout = Layout.new({ "@......", ".......", ".......", ".......", "......." })
 		local friend = hero(4, 3)
-		local enemies = { Unit.new(Vec2.new(5, 3), characters.villains.dps) }
-		local navigator = Navigator.new(layout, Occupancy.new({ healer, friend }, enemies, {}))
+		local enemies = { Unit.new(Vec2.new(5, 3), testHeroes.villain("dps")) }
+		local visibility = Visibility.new(layout, Vision.new(layout, 10), { healer, friend })
+		local navigator = Navigator.new(layout, Occupancy.new({ healer, friend }, enemies, {}), visibility)
 		return SafeSide.new(navigator), friend, enemies
 	end
 

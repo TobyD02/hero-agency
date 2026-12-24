@@ -2,6 +2,7 @@ local class = require("core.class")
 local Log = require("core.log")
 local config = require("game.config.team")
 local PeopleGenerator = require("game.people.generator")
+local Condition = require("game.people.condition")
 
 --- The people the agency knows of: who is on the player's team and who is for hire, which is anyone
 --- in no organisation. It works on the campaign's data, which is what is saved.
@@ -129,6 +130,25 @@ function Roster:hire(id)
 	person.organisationId = organisation.id
 	Log.info("Hired", { id = id, money = organisation.money })
 	return true
+end
+
+--- Someone new joins the team at no cost
+---@param self Roster
+---@return Person
+function Roster:addFreeHero()
+	local person = self:addPeople(1)[1]
+	person.organisationId = self._data.playerId
+	Log.info("Joined for free", { id = person.id })
+	return person
+end
+
+--- Makes everyone known fit and at full health, those for hire included
+---@param self Roster
+function Roster:recoverEveryone()
+	for _, person in pairs(self._data.people) do
+		Condition.recover(person)
+	end
+	Log.info("Everyone recovered")
 end
 
 --- Whether someone can be let go: they are on the team, and not the last of it

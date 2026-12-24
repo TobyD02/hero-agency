@@ -36,6 +36,18 @@ function Squad:getMembers()
 	return self._members
 end
 
+--- The average of the members' levels, rounded, those that are down included
+---@param self Squad
+---@return integer
+function Squad:getLevel()
+	local total = 0
+	for _, member in ipairs(self._members) do
+		total = total + member.profile.person.level
+	end
+
+	return math.floor(total / #self._members + 0.5)
+end
+
 --- Refills every member's Focus and gives back part of their health, reviving those that are down
 ---@param self Squad
 function Squad:resupply()

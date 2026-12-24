@@ -3,19 +3,31 @@ local Buffing = require("game.incident.buffing")
 local Clock = require("game.incident.clock")
 local Effects = require("game.incident.effects")
 local Engaging = require("game.incident.engaging")
+local Exploring = require("game.incident.exploring")
+local FreeTiles = require("game.incident.free_tiles")
 local Healing = require("game.incident.healing")
 local Navigator = require("game.incident.navigator")
+local Noticing = require("game.incident.noticing")
+local Obeying = require("game.incident.obeying")
 local Objective = require("game.incident.objective")
 local Occupancy = require("game.incident.occupancy")
 local Orders = require("game.incident.orders")
 local Patrol = require("game.incident.patrol")
 local Picker = require("game.incident.picker")
+local Pursuit = require("game.incident.pursuit")
+local Reacting = require("game.incident.reacting")
 local Rescuing = require("game.incident.rescuing")
 local SafeSide = require("game.incident.safe_side")
 local Selection = require("game.incident.selection")
+local Sightings = require("game.incident.sightings")
+local Sneaking = require("game.incident.sneaking")
 local Supporting = require("game.incident.supporting")
 local Targeting = require("game.incident.targeting")
 local Taunting = require("game.incident.taunting")
+local Treating = require("game.incident.treating")
+local Turns = require("game.incident.turns")
+local Vision = require("game.incident.vision")
+local config = require("game.config.incident")
 local Visibility = require("game.incident.visibility")
 
 --- The parts an incident runs, wired to each other
@@ -24,13 +36,45 @@ local Visibility = require("game.incident.visibility")
 ---@field visibility Visibility
 ---@field selection Selection
 ---@field orders Orders
----@field behaviour Behaviour
+---@field turns Turns
 ---@field patrol Patrol
 ---@field objective Objective
 ---@field clock Clock
 ---@field effects Effects
 
 local Parts = {}
+
+--- What each team sees and remembers: the heroes first, then each villain team and the boss on its own
+---@param layout Layout
+---@param vision Vision Shared by all of them
+---@param cast Cast
+---@param visibility Visibility The heroes'
+---@param random fun(): number Decides who is noticed
+---@return Sightings[]
+local function teamsOf(layout, vision, cast, visibility, random)
+	---@param own Visibility
+	---@param members Unit[]
+	---@param enemies Unit[]
+	---@return Sightings
+	local function sightingsOf(own, members, enemies)
+		return Sightings.new(own, members, enemies, Noticing.new(vision, own, members, random))
+	end
+
+	local teams = { sightingsOf(visibility, cast.heroes, cast.villains) }
+	local others = { unpack(cast.teams) }
+	table.insert(others, cast.boss and { cast.boss } or nil)
+	for _, members in ipairs(others) do
+		table.insert(teams, sightingsOf(Visibility.new(layout, vision, members), members, cast.heroes))
+	end
+
+	for _, team in ipairs(teams) do
+		for _, unit in ipairs(team:getMembers()) do
+			unit:getChase():join(team)
+		end
+	end
+
+	return teams
+end
 
 ---@param layout Layout
 ---@param cast Cast
@@ -41,34 +85,46 @@ function Parts.new(layout, cast, timeLimit, random)
 	local heroes, villains, civilians = cast.heroes, cast.villains, cast.civilians
 	local randomly = random or math.random
 
-	local visibility = Visibility.new(layout)
+	local vision = Vision.new(layout, config.sightRange)
+	local visibility = Visibility.new(layout, vision, heroes)
 	local selection = Selection.new(heroes)
 	local occupancy = Occupancy.new(heroes, villains, civilians)
-	local navigator = Navigator.new(layout, occupancy)
+	local navigator = Navigator.new(layout, occupancy, visibility)
 	local patrol = Patrol.new(layout, occupancy, randomly)
 	local safeSide = SafeSide.new(navigator)
 	local heal = Healing.new(navigator, safeSide, false)
 	local effects = Effects.new()
 	local taunts, boosts = effects.taunts, effects.boosts
-	local targeting = Targeting.new(navigator, visibility)
+	local targeting = Targeting.new(navigator)
+	local pursuit = Pursuit.new(navigator, occupancy)
 	local actions = {
 		revive = Healing.new(navigator, safeSide, true),
 		heal = heal,
 		support = Supporting.new({
-			support = Taunting.new(navigator, visibility, taunts),
-			buff = Buffing.new(navigator, visibility, boosts),
+			support = Taunting.new(navigator, taunts),
+			buff = Buffing.new(navigator, boosts),
 		}),
-		block = Engaging.new(navigator, visibility, randomly, taunts, targeting, false),
-		attack = Engaging.new(navigator, visibility, randomly, taunts, targeting, true),
+		block = Engaging.new(navigator, randomly, taunts, targeting, pursuit, false),
+		attack = Engaging.new(navigator, randomly, taunts, targeting, pursuit, true),
 		save = Rescuing.new(civilians, navigator, visibility),
+		explore = Exploring.new(navigator, visibility, villains),
+		treat = Treating.new(heal),
 	}
+
+	local sneaking = Sneaking.new(effects.sneaks)
+	local reacting = Reacting.new(effects.threats, navigator, occupancy, taunts)
+	local freeTiles = FreeTiles.new(layout, occupancy, visibility)
+	local obeying = Obeying.new(freeTiles, navigator, pursuit)
+	local behaviour =
+		Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, sneaking, reacting, obeying, randomly)
+	local teams = teamsOf(layout, vision, cast, visibility, randomly)
 
 	return {
 		picker = Picker.new(heroes, villains, civilians, visibility),
 		visibility = visibility,
 		selection = selection,
-		orders = Orders.new(layout, occupancy, selection),
-		behaviour = Behaviour.new(actions, navigator, heal, patrol, taunts, randomly),
+		orders = Orders.new(freeTiles, obeying, selection, visibility),
+		turns = Turns.new(behaviour, visibility, teams, effects.threats),
 		patrol = patrol,
 		objective = Objective.new(heroes, villains, civilians, timeLimit),
 		clock = Clock.new(),

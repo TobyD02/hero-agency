@@ -28,6 +28,7 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@field organisations table<integer, Organisation>
 ---@field people table<integer, Person>
 ---@field agency AgencyData The clock, the schedule and the open calls
+---@field lastSquad integer[]? The IDs of those who went on the last mission, once there has been one
 
 --- The agency's world, which outlasts any one mission and is what is saved
 ---@class Campaign
@@ -166,6 +167,24 @@ function Campaign:getFitPeople()
 	end
 
 	return fit
+end
+
+--- Notes who is going on a mission, to suggest them for the next
+---@param self Campaign
+---@param people Person[]
+function Campaign:setLastSquad(people)
+	local ids = {}
+	for index, person in ipairs(people) do
+		ids[index] = person.id
+	end
+	self._data.lastSquad = ids
+end
+
+--- The IDs of those who went on the last mission, some of whom may have left the team since
+---@param self Campaign
+---@return integer[]
+function Campaign:getLastSquad()
+	return self._data.lastSquad or {}
 end
 
 --- What a hero who went on a mission got from it

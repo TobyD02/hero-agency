@@ -1,5 +1,46 @@
 --- How incidents play, apart from the characters in them
 return {
+	--- How far anyone sees, in tiles in a straight line. Walls block it.
+	sightRange = 10,
+	--- How someone sneaking is noticed. The chance of a roll next to them is nearChance, with
+	--- chancePerPoint for each point perception is above their stealth, kept within leastChance and
+	--- mostChance. Further off it falls away to nothing at the edge of sight, by the power falloff.
+	notice = {
+		nearChance = 1.15,
+		chancePerPoint = 0.04,
+		leastChance = 0.05,
+		mostChance = 0.95,
+		falloff = 3,
+		--- Tiles within which it is as likely as next to them
+		nearDistance = 1.5,
+		--- Seconds before the same one rolls again
+		interval = 2,
+		--- Coming this many tiles closer than at the last roll brings another at once
+		closer = 2,
+		--- Seconds out of a team's sight after which someone it noticed can hide from it again
+		forgetAfter = 3,
+	},
+	--- How fast someone sneaking walks, compared with their speed
+	sneakSpeedShare = 0.7,
+	--- Who leads the others exploring, lowest first
+	---@type table<RoleId, integer>
+	exploreOrder = { scout = 1, tank = 2, dps = 3, healer = 4 },
+	--- How far from the leader each role goes to uncover things for themselves, in tiles of walking.
+	--- Healers keep closer, so they are not the first to meet anyone.
+	---@type table<RoleId, number>
+	exploreReach = { scout = 8, tank = 8, dps = 8, healer = 5 },
+	--- One who has been left out of reach comes back to within this many tiles
+	exploreCloseTo = 3,
+	--- How close, in tiles, to where another is going makes a place less worth going to. Each tile
+	--- closer counts as one more to walk.
+	exploreSpacing = 4,
+	--- The leader waits while anyone with them is further behind than this, and the room below for each
+	--- of the team, who may be queueing in a passage and unable to come closer. It has to come to more
+	--- than anyone's reach.
+	exploreWaitBeyond = 4,
+	exploreQueueRoom = 1.5,
+	--- Seconds after the last attack on someone for which they are still under attack
+	underAttackTime = 3,
 	--- Uses of first aid it takes to get a downed hero up
 	reviveUses = 3,
 	--- A friend with less than this share of their health is healed

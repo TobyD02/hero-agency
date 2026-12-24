@@ -1,9 +1,10 @@
 local class = require("core.class")
 local config = require("game.config.incident")
 local Pathfinding = require("core.math.pathfinding")
+local PatrolTeam = require("game.incident.patrol_team")
 local Vec2 = require("core.math.vec2")
 
---- How a unit with a home room moves about it
+--- How units with a home room move about it in teams
 ---@class Patrol
 ---@field _layout Layout
 ---@field _occupancy Occupancy
@@ -19,12 +20,17 @@ function Patrol.new(layout, occupancy, random)
 	return setmetatable(self, Patrol) --[[@as Patrol]]
 end
 
---- Gives a unit the room it is in as home, where it rests before first setting off
+--- Makes units who are in one room a team that patrols it
 ---@param self Patrol
----@param unit Unit
-function Patrol:settle(unit)
-	local x, y = unit:getPosition():xy()
-	unit:setHome(assert(self._layout:getRoom(x, y)), self:_restTime())
+---@param units Unit[]
+---@param stays boolean? Whether they stay where the first of them is, only going back to it
+function Patrol:settle(units, stays)
+	local x, y = units[1]:getPosition():xy()
+	local post = stays and Vec2.new(x, y) or nil
+	local team = PatrolTeam.new(assert(self._layout:getRoom(x, y)), units, post)
+	for _, unit in ipairs(units) do
+		unit:setPatrol(team)
+	end
 end
 
 ---@param self Patrol
@@ -34,22 +40,37 @@ function Patrol:_restTime()
 	return config.patrolShortestRest + self._random() * spread
 end
 
---- Walks a unit with a home a step towards a random tile of it, resting on arrival. A unit that is
---- elsewhere heads back. One that is shut out rests and then picks another tile.
+--- Picks a floor tile of the team's room for its next leg, with a tile near it for each member, to
+--- set off to after a rest
+---@param self Patrol
+---@param team PatrolTeam
+function Patrol:_setOff(team)
+	local spot = team:getPost()
+	if not spot then
+		local floor = self._layout:getFloor(team:getHome())
+		spot = floor[self._random(#floor)] --[[@as Vec2]]
+	end
+	local tiles = self._layout:getNearest(spot, #team:getStanding())
+	team:setLeg(spot, tiles, self:_restTime())
+end
+
+--- Walks a unit in a team a step towards its tile of the leg. Once every member has arrived or been
+--- shut out, the team rests and goes somewhere else. One that is elsewhere heads back.
 ---@param self Patrol
 ---@param unit Unit
 ---@param dt number
 function Patrol:walk(unit, dt)
-	local patrol = unit:getPatrol()
-	if not patrol or patrol:waitOut(dt) then
+	local team = unit:getPatrol()
+	if not team or team:waitOut(unit, dt) then
 		return
 	end
 
-	local goal = patrol:getTile()
+	local goal = team:getTile(unit)
 	if not goal then
-		local floor = self._layout:getFloor(patrol:getHome())
-		goal = floor[self._random(#floor)] --[[@as Vec2]]
-		patrol:setTile(goal)
+		if team:isLegOver() then
+			self:_setOff(team)
+		end
+		return
 	end
 
 	---@param x number
@@ -66,7 +87,7 @@ function Patrol:walk(unit, dt)
 	if step and self._occupancy:isFree(step, unit) then
 		unit:stroll(step)
 	else
-		patrol:rest(self:_restTime())
+		team:finish(unit)
 	end
 end
 

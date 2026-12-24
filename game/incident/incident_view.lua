@@ -1,6 +1,7 @@
 local class = require("core.class")
 local Constants = require("constants")
 local look = require("game.config.look")
+local OrderMarks = require("game.incident.order_marks")
 local Sprite = require("core.nodes.sprite")
 local SpriteSheet = require("core.graphics.sprite_sheet")
 local Vec2 = require("core.math.vec2")
@@ -10,10 +11,8 @@ local Rect = require("core.math.rect")
 ---@class IncidentView
 ---@field _incident Incident
 ---@field _heroSprites table<Unit, Sprite> Moved before each draw
----@field _heroNames table<Unit, string>
 ---@field _portraits table<Unit, Sprite> Bigger copies for the hero panels
----@field _villainSprites table<RoleId, Sprite> Each shared by all of its role, moved before each draw
----@field _bossSprite Sprite
+---@field _villainSprites table<Unit, Sprite> Shared by all with the same look, moved before each draw
 ---@field _civilianSprite Sprite Shared by all civilians, moved before each draw
 ---@field _left number World position of the layout's top left corner
 ---@field _top number
@@ -29,9 +28,6 @@ local FOCUS_SPENT_COLOUR = { 0.12, 0.18, 0.32 }
 local FOCUS_COLOUR = { 0.3, 0.6, 0.95 }
 local UNIT_SCALE = 2
 local PORTRAIT_SCALE = 3
----@type table<RoleId, integer>
-local VILLAIN_SPRITES = { dps = 11, tank = 12, healer = 10 }
-local BOSS_SPRITE = 14
 local BOSS_SCALE = 3
 local CIVILIAN_SPRITE = 2
 local SAVE_RING_RADIUS = TILE * 0.7
@@ -41,26 +37,25 @@ local SAVE_RING_START = -math.pi / 2
 local SAVE_COLOUR = { 0.3, 0.9, 0.3 }
 local GRID_WIDTH = 1
 local GRID_COLOUR = { 0, 0, 0 }
-local PATH_END_RADIUS = 4
---- A line needs two points, each an x and a y
-local MIN_LINE_COORDINATES = 4
-local PATH_ALPHA = 0.5
+local VILLAIN_NAME_COLOUR = { 1, 0.55, 0.5 }
 --- How far a hero's label reaches up into their tile
 local LABEL_RAISE = 2
 
 local FLOOR_COLOUR = { 0.16, 0.16, 0.18 }
 local WALL_COLOUR = { 0.45, 0.42, 0.4 }
---- For rooms seen from next door but not entered
+--- For tiles discovered but out of sight now
 local DIM_FLOOR_COLOUR = { 0.09, 0.09, 0.1 }
 local DIM_WALL_COLOUR = { 0.22, 0.2, 0.2 }
 local TARGET_COLOUR = { 0.9, 0.25, 0.2 }
 local HEALTH_LOST_COLOUR = { 0.6, 0.15, 0.15 }
 local HEALTH_COLOUR = { 0.3, 0.75, 0.3 }
 local DOWNED_TINT = { 0.35, 0.35, 0.35 }
+--- A hero nobody has noticed is faded
+local HIDDEN_TINT = { 0.6, 0.7, 1, 0.55 }
 --- Added to the name of a hero doing something other than attacking. Kept short, as neighbours are
 --- only a tile apart.
 ---@type table<ActionId, string>
-local ACTION_MARKS = { revive = "Aid", heal = "Aid", block = "Guard", save = "Save" }
+local ACTION_MARKS = { revive = "Aid", heal = "Aid", treat = "Aid", block = "Guard", save = "Save" }
 
 ---@param incident Incident
 ---@param squad Squad The one the incident was made with
@@ -68,23 +63,23 @@ local ACTION_MARKS = { revive = "Aid", heal = "Aid", block = "Guard", save = "Sa
 function IncidentView.new(incident, squad)
 	local sheet = look.characterSheet
 	local spriteSheet = SpriteSheet.new(Constants.ASSETS_PATH .. sheet.file, sheet.tileWidth, sheet.tileHeight, sheet.margin, sheet.spacing)
-	local heroSprites, heroNames, portraits = {}, {}, {}
+	local heroSprites, portraits = {}, {}
 	for index, member in ipairs(squad:getMembers()) do
 		local hero = incident:getHeroes()[index]
 		heroSprites[hero] = Sprite.new(spriteSheet:getRegion(member.profile.person.look))
 		heroSprites[hero]:setScale(Vec2.ONE * UNIT_SCALE)
-		heroNames[hero] = member.profile.person.firstName
 		portraits[hero] = Sprite.new(spriteSheet:getRegion(member.profile.person.look))
 		portraits[hero]:setScale(Vec2.ONE * PORTRAIT_SCALE)
 	end
-	local villainSprites = {}
-	for kind, number in pairs(VILLAIN_SPRITES) do
-		villainSprites[kind] = Sprite.new(spriteSheet:getRegion(number))
-		villainSprites[kind]:setScale(Vec2.ONE * UNIT_SCALE)
+	local villainSprites, byLook = {}, {}
+	for _, villain in ipairs(incident:getVillains()) do
+		local number = (villain:getAttributes():getCharacter() --[[@as Profile]]).person.look
+		if not byLook[number] then
+			byLook[number] = Sprite.new(spriteSheet:getRegion(number))
+			byLook[number]:setScale(Vec2.ONE * (villain == incident:getBoss() and BOSS_SCALE or UNIT_SCALE))
+		end
+		villainSprites[villain] = byLook[number]
 	end
-
-	local bossSprite = Sprite.new(spriteSheet:getRegion(BOSS_SPRITE))
-	bossSprite:setScale(Vec2.ONE * BOSS_SCALE)
 
 	local civilianSprite = Sprite.new(spriteSheet:getRegion(CIVILIAN_SPRITE))
 	civilianSprite:setScale(Vec2.ONE * UNIT_SCALE)
@@ -93,10 +88,8 @@ function IncidentView.new(incident, squad)
 	local self = setmetatable({
 		_incident = incident,
 		_heroSprites = heroSprites,
-		_heroNames = heroNames,
 		_portraits = portraits,
 		_villainSprites = villainSprites,
-		_bossSprite = bossSprite,
 		_civilianSprite = civilianSprite,
 		_left = math.floor((Constants.GAME_WIDTH - width * TILE) / 2),
 		_top = math.floor((Constants.GAME_HEIGHT - height * TILE) / 2),
@@ -149,11 +142,10 @@ function IncidentView:_drawLayout()
 		for x = 1, width do
 			local left, top = self._left + (x - 1) * TILE, self._top + (y - 1) * TILE
 
-			local revealed = self._incident:isRevealed(x, y)
-
-			if revealed or self._incident:isGlimpsed(x, y) then
-				local floor = revealed and FLOOR_COLOUR or DIM_FLOOR_COLOUR
-				local wall = revealed and WALL_COLOUR or DIM_WALL_COLOUR
+			if self._incident:getVisibility():isDiscovered(x, y) then
+				local lit = self._incident:getVisibility():isInSight(x, y)
+				local floor = lit and FLOOR_COLOUR or DIM_FLOOR_COLOUR
+				local wall = lit and WALL_COLOUR or DIM_WALL_COLOUR
 				love.graphics.setColor(layout:isWalkable(x, y) and floor or wall)
 				love.graphics.rectangle("fill", left, top, TILE, TILE)
 			end
@@ -185,24 +177,6 @@ function IncidentView:_drawGrid(width, height)
 	end
 
 	love.graphics.setLineWidth(lineWidth)
-end
-
----@param self IncidentView
----@param hero Unit
-function IncidentView:_drawPath(hero)
-	local points = { self:toWorld(hero:getPosition()) }
-	for _, tile in ipairs(hero:getPath()) do
-		local x, y = self:toWorld(tile)
-		table.insert(points, x)
-		table.insert(points, y)
-	end
-
-	if #points >= MIN_LINE_COORDINATES then
-		local red, green, blue = unpack(look.highlightColour)
-		love.graphics.setColor(red, green, blue, PATH_ALPHA)
-		love.graphics.line(points)
-		love.graphics.circle("fill", points[#points - 1], points[#points], PATH_END_RADIUS)
-	end
 end
 
 ---@param self IncidentView
@@ -279,8 +253,7 @@ function IncidentView:_drawDowned(hero)
 	drawProgress(x, y, hero:getReviveProgress())
 end
 
---- Villains that are down, civilians who are saved and anything in a room not yet revealed are not
---- drawn
+--- Villains who are down or out of sight and civilians who are saved or not yet found are not drawn
 ---@param self IncidentView
 ---@param effects HitEffects
 ---@param scale number Window pixels to a unit of the world
@@ -291,16 +264,12 @@ function IncidentView:draw(effects, scale)
 	self:_drawLayout()
 
 	for _, civilian in ipairs(self._incident:getCivilians()) do
-		if not civilian:isSaved() and self._incident:isRevealed(civilian:getPosition():xy()) then
+		if not civilian:isSaved() and self._incident:hasFound(civilian) then
 			self:_drawCivilian(civilian)
 		end
 	end
 
-	for _, hero in ipairs(self._incident:getHeroes()) do
-		if hero:isAlive() then
-			self:_drawPath(hero)
-		end
-	end
+	OrderMarks.drawPaths(self, self._incident)
 
 	for _, hero in ipairs(self._incident:getSelected()) do
 		if hero:isAlive() then
@@ -309,7 +278,7 @@ function IncidentView:draw(effects, scale)
 			love.graphics.circle("line", x, y, TILE / 2)
 
 			local target = hero:getOrderedTarget()
-			if target then
+			if target and self._incident:isShown(target) then
 				love.graphics.setColor(TARGET_COLOUR)
 				x, y = self:toWorld(target:getPosition())
 				love.graphics.circle("line", x, y, TILE / 2)
@@ -324,41 +293,73 @@ function IncidentView:draw(effects, scale)
 	end
 
 	for _, villain in ipairs(self._incident:getVillains()) do
-		if villain:isAlive() and self._incident:isRevealed(villain:getPosition():xy()) then
-			local sprite = villain == self._incident:getBoss() and self._bossSprite or self._villainSprites[villain:getAttributes():getCharacter().role]
-			self:_drawUnit(villain, sprite, effects:getTint(villain))
+		if villain:isAlive() and self._incident:isShown(villain) then
+			self:_drawUnit(villain, self._villainSprites[villain], effects:getTint(villain))
 		end
 	end
 
 	for _, hero in ipairs(self._incident:getHeroes()) do
 		if hero:isAlive() then
-			self:_drawUnit(hero, self._heroSprites[hero], effects:getTint(hero))
+			local faded = hero:getCover():isHidden() and HIDDEN_TINT or nil
+			self:_drawUnit(hero, self._heroSprites[hero], effects:getTint(hero) or faded)
 			self:_drawResources(hero)
 		end
 	end
+
+	OrderMarks.drawOrders(self, self._incident)
 end
 
---- The word under a hero's name, if any
----@param hero Unit
+--- The word under a unit's name, if any
+---@param unit Unit
 ---@return string?
-local function markFor(hero)
-	if not hero:isAlive() then
+local function markFor(unit)
+	if not unit:isAlive() then
 		return "Down"
 	end
 
-	return ACTION_MARKS[hero:getDoing()]
+	return ACTION_MARKS[unit:getDoing()]
 end
 
---- What to write under each hero, centred on the world position
+--- The word under a hero's name: that they are waiting to be told what to do comes first, and then
+--- whether they are sneaking, before what they are doing
+---@param hero Unit
+---@return string?
+local function heroMarkFor(hero)
+	if hero:isAlive() and not hero:isAuto() and not hero:getInstructions():getCurrent() then
+		return "Waiting"
+	end
+	if hero:isAlive() and hero:getAttributes():isSneaking() then
+		return hero:getCover():isNoticed() and "Noticed" or "Hidden"
+	end
+
+	return markFor(hero)
+end
+
+--- What to write under each hero and each villain to be seen, centred on the world position
 ---@param self IncidentView
----@return { text: string, x: number, y: number }[]
-function IncidentView:getHeroLabels()
+---@return { text: string, x: number, y: number, colour: Colour }[]
+function IncidentView:getLabels()
 	local labels = {}
+
+	---@param unit Unit
+	---@param colour Colour
+	---@param mark string?
+	local function add(unit, colour, mark)
+		local name = unit:getName()
+		local x, y = self:toWorld(unit:getPosition())
+		local text = mark and name .. "\n" .. mark or name
+		-- A bigger sprite reaches further down
+		local reach = unit == self._incident:getBoss() and TILE / 2 * BOSS_SCALE / UNIT_SCALE or TILE / 2
+		table.insert(labels, { text = text, x = x, y = y + reach - LABEL_RAISE, colour = colour })
+	end
+
+	for _, villain in ipairs(self._incident:getVillains()) do
+		if villain:isAlive() and self._incident:isShown(villain) then
+			add(villain, VILLAIN_NAME_COLOUR, markFor(villain))
+		end
+	end
 	for _, hero in ipairs(self._incident:getHeroes()) do
-		local mark = markFor(hero)
-		local name = self._heroNames[hero]
-		local x, y = self:toWorld(hero:getPosition())
-		table.insert(labels, { text = mark and name .. "\n" .. mark or name, x = x, y = y + TILE / 2 - LABEL_RAISE })
+		add(hero, look.highlightColour, heroMarkFor(hero))
 	end
 
 	return labels

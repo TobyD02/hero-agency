@@ -17,7 +17,7 @@ local UnitSetup = require("game.incident.unit_setup")
 ---@field _visibility Visibility
 ---@field _selection Selection
 ---@field _orders Orders
----@field _behaviour Behaviour
+---@field _turns Turns
 ---@field _objective Objective
 ---@field _clock Clock
 ---@field _effects Effects
@@ -26,15 +26,16 @@ local Incident = class()
 
 --- The squad's members take the starting tiles in order. Those that are down stay down.
 --- A rescue has the layout's civilians and a time limit. The boss incident has the boss as well as
---- the layout's villains, and it is the only villain that does not patrol its room.
+--- the layout's villains, and it is the only villain that stays at its post.
 ---@param layout Layout Must have a hero starting tile for each member of the squad
 ---@param squad Squad Must have a member who is still up
 ---@param stopType MissionStopType
 ---@param rescueTime number? Seconds a rescue lasts. A rescue must have it.
 ---@param random (fun(m: integer?): number)? Used in place of math.random
+---@param villainRandom RandomInteger? What the villains are generated with, in place of math.random
 ---@return Incident
-function Incident.new(layout, squad, stopType, rescueTime, random)
-	local cast = Cast.new(layout, squad, stopType)
+function Incident.new(layout, squad, stopType, rescueTime, random, villainRandom)
+	local cast = Cast.new(layout, squad, stopType, villainRandom or math.random)
 	local heroes, villains, boss, civilians = cast.heroes, cast.villains, cast.boss, cast.civilians
 	local timeLimit = stopType == "rescue" and assert(rescueTime, "rescue has no time limit") or nil
 
@@ -51,19 +52,19 @@ function Incident.new(layout, squad, stopType, rescueTime, random)
 		_visibility = parts.visibility,
 		_selection = parts.selection,
 		_orders = parts.orders,
-		_behaviour = parts.behaviour,
+		_turns = parts.turns,
 		_objective = parts.objective,
 		_clock = parts.clock,
 		_effects = parts.effects,
 		_combatEvents = {},
 	}, Incident)
-	for _, villain in ipairs(villains) do
-		if villain ~= boss then
-			parts.patrol:settle(villain)
-		end
+	for _, team in ipairs(cast.teams) do
+		parts.patrol:settle(team)
+	end
+	if boss then
+		parts.patrol:settle({ boss }, true)
 	end
 	Log.info("Incident started", { type = stopType, villains = #villains, civilians = #civilians })
-	parts.visibility:reveal(heroes)
 	parts.selection:selectFirstStanding()
 
 	return self --[[@as Incident]]
@@ -141,24 +142,27 @@ function Incident:getSelectedCentre()
 	return self._selection:getCentre()
 end
 
---- Whether a hero has entered the room that a point given in tiles is in. Whoever is in any other
---- room is not shown, does nothing and cannot be picked out.
+--- What the heroes see and have discovered
 ---@param self Incident
----@param x number
----@param y number
----@return boolean
-function Incident:isRevealed(x, y)
-	return self._visibility:isRevealed(x, y)
+---@return Visibility
+function Incident:getVisibility()
+	return self._visibility
 end
 
---- Whether the room at a point given in tiles can be walked into from a revealed one but has not
---- been entered, so only its walls and floor are shown
+--- Whether the player is shown a unit: a hero, or one a hero sees
 ---@param self Incident
----@param x number
----@param y number
+---@param unit Unit
 ---@return boolean
-function Incident:isGlimpsed(x, y)
-	return self._visibility:isGlimpsed(x, y)
+function Incident:isShown(unit)
+	return self._visibility:isShown(unit)
+end
+
+--- Whether a civilian has been seen, and so stays shown
+---@param self Incident
+---@param civilian Civilian
+---@return boolean
+function Incident:hasFound(civilian)
+	return self._visibility:hasFound(civilian)
 end
 
 --- The hero still up covering a point given in tiles
@@ -170,7 +174,16 @@ function Incident:heroAt(x, y)
 	return self._picker:heroAt(x, y)
 end
 
---- The villain still up and in a revealed room covering a point given in tiles
+--- The hero covering a point given in tiles, up or down, preferring one who is up
+---@param self Incident
+---@param x number
+---@param y number
+---@return Unit?
+function Incident:friendAt(x, y)
+	return self._picker:friendAt(x, y)
+end
+
+--- The villain still up and in sight covering a point given in tiles
 ---@param self Incident
 ---@param x number
 ---@param y number
@@ -179,7 +192,7 @@ function Incident:villainAt(x, y)
 	return self._picker:villainAt(x, y)
 end
 
---- The civilian still waiting, in a revealed room, who covers a point given in tiles
+--- The civilian still waiting, once seen, who covers a point given in tiles
 ---@param self Incident
 ---@param x number
 ---@param y number
@@ -224,12 +237,14 @@ function Incident:selectWithin(x, y, otherX, otherY)
 end
 
 --- Orders the selected heroes to a tile and, when there are several, the free tiles around it.
---- Refused if the tile is a wall or another unit is bound for it.
+--- Refused if the tile is undiscovered or a wall, or, unless queued, one another unit in sight is
+--- bound for.
 ---@param self Incident
 ---@param tile Vec2
+---@param add boolean? Whether to queue it rather than replace what they have, as for any order
 ---@return boolean ordered Whether any hero was sent
-function Incident:orderMove(tile)
-	return self._orders:move(tile)
+function Incident:orderMove(tile, add)
+	return self._orders:move(tile, add)
 end
 
 ---@param self Incident
@@ -248,6 +263,21 @@ function Incident:setActionPriority(hero, action, priority)
 	self._orders:setActionPriority(hero, action, priority)
 end
 
+---@param self Incident
+---@param hero Unit
+---@param reaction Reaction What they are to do when attacked
+function Incident:setReaction(hero, reaction)
+	self._orders:setReaction(hero, reaction)
+end
+
+--- What a unit under attack is doing about it, if anything
+---@param self Incident
+---@param unit Unit
+---@return "flee"|"fight"?
+function Incident:getResponse(unit)
+	return self._effects.threats:getResponse(unit)
+end
+
 --- Changes which ability a hero uses for its job
 ---@param self Incident
 ---@param hero Unit
@@ -259,15 +289,33 @@ end
 --- Orders the selected heroes to attack a villain
 ---@param self Incident
 ---@param villain Unit
-function Incident:orderAttack(villain)
-	self._orders:attack(villain)
+---@param add boolean?
+function Incident:orderAttack(villain, add)
+	self._orders:attack(villain, add)
 end
 
 --- Orders the selected heroes to save a civilian
 ---@param self Incident
 ---@param civilian Civilian
-function Incident:orderSave(civilian)
-	self._orders:save(civilian)
+---@param add boolean?
+function Incident:orderSave(civilian, add)
+	self._orders:save(civilian, add)
+end
+
+--- Orders the selected heroes to treat a friend, who may be down, or themselves
+---@param self Incident
+---@param friend Unit
+---@param add boolean?
+function Incident:orderTreat(friend, add)
+	self._orders:treat(friend, add)
+end
+
+--- Turns Auto for a hero, or for the selected ones: off if any of them has it on, or else on. With
+--- it off a hero does only what they are told.
+---@param self Incident
+---@param hero Unit?
+function Incident:toggleAuto(hero)
+	self._orders:toggleAuto(hero)
 end
 
 --- How many were saved in a decided rescue. There is nothing for other incidents, or once the
@@ -295,6 +343,13 @@ function Incident:getOutcome()
 	return self._objective:getOutcome()
 end
 
+--- Pausing, slowing and holding time. Everything in an incident goes by it.
+---@param self Incident
+---@return Clock
+function Incident:getClock()
+	return self._clock
+end
+
 --- What units have done to each other since this was last asked, oldest first
 ---@param self Incident
 ---@return CombatEvent[]
@@ -305,93 +360,24 @@ function Incident:takeCombatEvents()
 end
 
 ---@param self Incident
-function Incident:togglePause()
-	self._clock:togglePause()
-end
-
---- Stops time while the player looks something over, until releaseTime
----@param self Incident
-function Incident:holdTime()
-	self._clock:hold()
-end
-
---- Lets time go on again, if holdTime was what stopped it
----@param self Incident
-function Incident:releaseTime()
-	self._clock:release()
-end
-
----@param self Incident
-function Incident:toggleSlow()
-	self._clock:toggleSlow()
-end
-
----@param self Incident
----@return boolean
-function Incident:isPaused()
-	return self._clock:isPaused()
-end
-
----@param self Incident
----@return boolean
-function Incident:isSlowed()
-	return self._clock:isSlowed()
-end
-
---- How fast time passes compared with real time. Everything in an incident goes by this.
----@param self Incident
----@return number
-function Incident:getTimeScale()
-	return self._clock:getTimeScale()
-end
-
----@param self Incident
 ---@param dt number Real seconds
 function Incident:update(dt)
 	self:_advance(dt)
 	self._objective:logOutcome()
 end
 
---- Lets a unit act, keeping what it did to report
----@param self Incident
----@param unit Unit
----@param friends Unit[]
----@param enemies Unit[]
----@param dt number
-function Incident:_act(unit, friends, enemies, dt)
-	local event = self._behaviour:act(unit, friends, enemies, dt)
-	if event then
-		table.insert(self._combatEvents, event)
-	end
-end
-
 ---@param self Incident
 ---@param dt number Real seconds
 function Incident:_advance(dt)
-	local scaled = dt * self:getTimeScale()
+	local scaled = dt * self._clock:getTimeScale()
 	if scaled == 0 or self:getOutcome() or not self._objective:passTime(scaled) then
 		return
 	end
 
-	for _, hero in ipairs(self._heroes) do
-		self:_act(hero, self._heroes, self._villains, scaled)
-	end
-	for _, villain in ipairs(self._villains) do
-		if self:isRevealed(villain:getPosition():xy()) then
-			self:_act(villain, self._villains, self._heroes, scaled)
-		end
-	end
-
-	for _, units in ipairs({ self._heroes, self._villains }) do
-		for _, unit in ipairs(units) do
-			if unit:isAlive() then
-				unit:update(scaled)
-			end
-		end
-	end
-
+	self._turns:take(scaled, self._combatEvents)
 	self._effects:update(scaled)
-	self._visibility:reveal(self._heroes)
+	self._turns:look(scaled, self._combatEvents)
+	self._orders:giveWay(self._heroes, self._villains)
 	self._selection:dropDowned()
 end
 

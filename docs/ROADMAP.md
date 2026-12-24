@@ -123,11 +123,12 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 14 | **Roles** (done) | Tank, DPS and healer set a character's default list from their stats and abilities. Villain types use them. |
 | 15 | **Buffs** (done) | Abilities that raise a friend's stat for a time, used by the support action, and healers buff those without one. |
 | 16 | **Cooldowns** (done) | Every ability has a cooldown, in place of the time between attacks, and its icon on the hero panel greys out and is uncovered in a circular sweep. |
-| 17 | **Villain teams** | Villains are generated with names, stats and abilities much as heroes are, and arrive in teams of 1 to 5. |
-| 18 | **Sight** | Each team sees by shared line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |
-| 19 | **Explore** | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
-| 20 | **Stealth** | Stealth and perception are derived from stats for everyone, a character can explore without being seen, and there is a scout role. |
-| 21 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
+| 17 | **Villain teams** (done) | Villains are generated with names, stats and abilities much as heroes are, and arrive in teams of 1 to 5, at about the squad's level. |
+| 18 | **Sight** (done) | Everyone sees by line of sight. Tiles are discovered rather than rooms entered, and people out of sight are not shown or targeted. |
+| 19 | **Pursuit** (done) | A villain team shares what it sees, and a character goes to where an enemy was last seen before giving up. |
+| 20 | **Explore** (done) | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
+| 21 | **Stealth** (done) | Stealth and perception are derived from stats for everyone, sneaking is an ability, and there is a scout role. |
+| 22 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
 
 **Mocked in milestone 6**, to fill in later:
 
@@ -165,7 +166,43 @@ The size and difficulty of missions grow with the agency. A lone hero starting o
 difficulty 1 calls, and harder ones would come as the team and area grow. A campaign starts with two
 heroes until then, and any difficulty can arrive.
 
+- From the first playtest: hard calls come far too often for a new agency. A small one in a
+  neighbourhood should see big missions very rarely, even with the most Chaos and little Hope.
+- Chaos and Hope alone can't unlock harder calls, as winning lowers Chaos: a player who keeps winning
+  would never see any.
+
 - To decide: what counts as the agency's size.
+
+### Room to move
+
+Corridors get congested, with people queueing in doorways and unable to reach a fight. Wanted before
+teams grow, and before Tuning, as it changes how every incident plays.
+
+- Bigger maps: larger rooms, and wider doorways and passages between them.
+- Perhaps changes to movement, such as friends swapping places or giving way.
+- To decide: how much bigger, what it does to rescue time limits, and which changes to movement.
+
+### Groups
+
+The player splits the squad into groups, as in Baldur's Gate, and chooses who leads each. Now there is
+one group, its leader is chosen by role, and the rest explore within reach of them (`DESIGN.md`,
+Exploring), which the user likes: people act near their leader rather than following them.
+
+- Suggested: groups are made by dragging portraits together, a number key selects one, and they are
+  remembered between missions.
+- To decide: what a group does without orders. Suggested: each explores separately.
+
+### Bigger battles
+
+Larger teams of heroes and villains, more like a strategy game. They come with progression (Missions
+sized to the agency): the early game stays at one or two heroes in small encounters, and an agency
+working across a country takes a big team, or many troops sent to different rooms.
+
+- Needs Room to move and Groups first.
+- A squad is 4, a start room has 8 places, and the hero panels fit about six at 1280x720.
+- Eight heroes against nine villains run mostly smoothly. Finding paths in a fight is what costs most.
+- To decide: the largest teams, how a squad's size is unlocked, and whether troops are controlled one
+  by one or only as a group.
 
 ### Roles and tactics
 
@@ -184,15 +221,18 @@ specific names of their own in place of those three, the same for heroes and vil
 
 - To decide: the names, and what stats, abilities and priorities set each apart.
 
-### Exploration and stealth
+### Exploration and stealth (done)
 
-Scouting ahead becomes part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 17 to 20 of
-the plan, before Tuning, as sight changes how every incident plays.
-
-- Villain teams come first: villains have fixed numbers now, and need stats and abilities for the
-  same rules to apply to both sides (`TECHNICAL_DEBT.md`).
+Scouting ahead is part of tactics (`DESIGN.md`, Exploration and stealth). Milestones 17 to 21 of
+the plan.
 
 - Scouting a mission before it starts comes with the agency's scouting, in Phase 6.
+- Changes from the first playtest (done): sneaking is done by those who can, without a priority, and
+  DPS and tanks keep fighting when a friend goes down. Each character has a reaction to being
+  attacked. Incidents have a minimap, and heroes search for villains left once there is nothing to
+  uncover.
+- Changes from the second playtest (done): each hero has an Auto toggle, to take them over, and the
+  player can queue orders and order a friend treated.
 
 ### Hero panel details (done)
 
@@ -234,6 +274,7 @@ Each checkpoint is one PR.
 | 3 | **Console window** (done) | Logs show with time, coloured level (grey, light blue, orange, red), message and data, with a level dropdown, auto-scroll and clear. |
 | 4 | **Game logging** (done) | The codebase logs what it does, and `.claude/rules/lua.md` says which level to use. |
 | 5 | **Performance window** (done) | Shows FPS and memory. |
+| - | **Campaign window** (done) | The game's own window: adds money and heroes, recovers the injured, and moves Hope and Chaos. |
 | - | **Live tweaking** (maybe) | Values in `game/config/` can be changed while the game runs. |
 | - | **Chosen seed** (maybe) | The game can be started with a given seed, to replay the map and layouts of a logged mission. |
 
@@ -326,6 +367,15 @@ up rather than down. A rescue keeps its time limit. To look into once generation
 ### Incident difficulty
 
 Replaced by call difficulty (`CAMPAIGN.md`), in milestone 7.
+
+### A director for incidents
+
+Something that keeps the player involved now that heroes explore and fight by themselves, much of it
+off screen. The camera stays where the player leaves it until this is worked out.
+
+- Ideas: time freezes or slows at critical moments, and the camera zooms in on points of tension.
+- To decide: what counts as a critical moment, how often it may interrupt, and how much of it the
+  player can turn off.
 
 ### Telling sides apart
 

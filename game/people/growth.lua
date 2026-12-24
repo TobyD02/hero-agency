@@ -64,6 +64,27 @@ local function makeOffer(person, random)
 	return offer
 end
 
+--- Takes a person up one level, with its stat points and any offer of abilities
+---@param person Person
+---@param random RandomInteger What is offered at a level that offers abilities
+local function levelUp(person, random)
+	person.level = person.level + 1
+	person.unspentPoints = person.unspentPoints + config.pointsPerLevel
+	if config.offerLevels[person.level] then
+		table.insert(person.offers, makeOffer(person, random))
+	end
+end
+
+--- Takes a person up to a level with no experience to earn, as a villain is made at one
+---@param person Person
+---@param level integer
+---@param random RandomInteger
+function Growth.raise(person, level, random)
+	while person.level < math.min(level, config.mostLevel) do
+		levelUp(person, random)
+	end
+end
+
 --- Gives a person experience, taking them up as many levels as it covers. At the last level there is
 --- nothing more to gain.
 ---@param person Person
@@ -75,11 +96,7 @@ function Growth.gain(person, experience, random)
 	person.experience = person.experience + experience
 	while person.level < config.mostLevel and person.experience >= Growth.needed(person.level) do
 		person.experience = person.experience - Growth.needed(person.level)
-		person.level = person.level + 1
-		person.unspentPoints = person.unspentPoints + config.pointsPerLevel
-		if config.offerLevels[person.level] then
-			table.insert(person.offers, makeOffer(person, random))
-		end
+		levelUp(person, random)
 		levels = levels + 1
 	end
 	if person.level >= config.mostLevel then
@@ -139,9 +156,24 @@ function Growth.take(person, id, replaced)
 	return true
 end
 
---- Gives a person any basic ability they lack, as one saved before there was one does
+--- Has a saved person forget any ability there no longer is
+---@param person Person
+local function forgetRetired(person)
+	for index = #person.abilities, 1, -1 do
+		if peopleConfig.retiredAbilities[person.abilities[index]] then
+			table.remove(person.abilities, index)
+		end
+	end
+	if person.setup and peopleConfig.retiredAbilities[person.setup.sneak] then
+		person.setup.sneak = nil
+	end
+end
+
+--- Brings a saved person's abilities up to date: they lose any there no longer is and gain any basic
+--- one they lack, as one saved before there was one does
 ---@param person Person
 function Growth.learnBasics(person)
+	forgetRetired(person)
 	for _, id in ipairs(peopleConfig.basicAbilities) do
 		if not indexOf(person.abilities, id) then
 			table.insert(person.abilities, id)

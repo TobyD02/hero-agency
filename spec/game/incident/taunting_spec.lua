@@ -6,6 +6,8 @@ local UnitSetup = require("game.incident.unit_setup")
 local testHeroes = require("spec.heroes")
 local Squad = require("game.squad")
 
+testHeroes.plainVillains()
+
 local ABILITIES = { "basic_strike", "guard", "first_aid", "taunt" }
 
 ---@param rows string[]
@@ -68,6 +70,7 @@ describe("Taunting", function()
 		incident = newIncident({ "@..v" })
 		hero, villain = incident:getHeroes()[1], incident:getVillains()[1]
 		hero:getTactics():setAll({ support = 1 })
+		hero:getTactics():setReaction("ignore")
 
 		incident:update(0.05)
 		local events = taunts(incident)
@@ -96,7 +99,7 @@ describe("Taunting", function()
 
 		UnitSetup.apply(hero, { priorities = { attack = 1 }, attack = "basic_strike", support = "first_aid" })
 
-		assert.are.same({ attack = 1, support = 1 }, hero:getTactics():getAll())
+		assert.are.same({ attack = 1, support = 1, explore = 4 }, hero:getTactics():getAll())
 	end)
 
 	it("stays off for a hero who turned it off", function()

@@ -1,5 +1,6 @@
-local characters = require("game.config.characters")
 local Generator = require("game.incident.generator")
+local Vision = require("game.incident.vision")
+local incident = require("game.config.incident")
 local grid = require("game.incident.room")
 local Layout = require("game.incident.layout")
 local Pathfinding = require("core.math.pathfinding")
@@ -79,14 +80,20 @@ describe("Generator", function()
 		end
 	end)
 
-	it("has no villain within sight of the heroes at the start", function()
+	it("has no villain in sight of a hero's starting tile", function()
 		for seed = 1, SEEDS do
-			local layout = generate("combat", seed)
+			for _, stopType in ipairs({ "combat", "boss" }) do
+				local layout = generate(stopType, seed)
+				local vision = Vision.new(layout, incident.sightRange)
+				local villains = { layout:getBossStart(), unpack(layout:getVillainStarts()) }
 
-			for _, villain in ipairs(layout:getVillainStarts()) do
 				for _, hero in ipairs(layout:getStarts()) do
-					local steps = assert(stepsBetween(layout, hero, villain))
-					assert.are.equal(true, steps > characters.villains.dps.sight, "seed " .. seed)
+					local x, y = hero:xy()
+					---@cast x integer
+					---@cast y integer
+					for _, villain in ipairs(villains) do
+						assert.are.equal(false, vision:canSee(x, y, villain:xy() --[[@as integer]]), stopType .. " seed " .. seed)
+					end
 				end
 			end
 		end
@@ -148,5 +155,41 @@ describe("Generator", function()
 		local _, second = generate("combat", 2)
 
 		assert.are_not.same(first.rows, second.rows)
+	end)
+end)
+
+describe("Generator's teams", function()
+
+	--- The villain places of each cell's room, on layouts of the biggest size
+	---@param seed integer
+	---@return table<integer, Vec2[]> teams By room
+	---@return Layout
+	local function teamsOf(seed)
+		local generated = Generator.generate("boss", roomSet, { minStops = 1, maxStops = 1, boss = true, minRooms = 5, maxRooms = 6, maxVillains = 12 }, Random.new(seed):asFunction())
+		local layout = Layout.new(generated.rows, generated.cells)
+		local teams = {}
+		for _, tile in ipairs(layout:getVillainStarts()) do
+			local room = assert(layout:getRoom(tile:xy()))
+			teams[room] = teams[room] or {}
+			table.insert(teams[room], tile)
+		end
+
+		return teams, layout
+	end
+
+	it("are of 1 to 5, standing near each other, away from the start and the boss", function()
+		for seed = 1, SEEDS do
+			local teams, layout = teamsOf(seed)
+			local bossRoom = layout:getRoom(assert(layout:getBossStart()):xy())
+
+			assert.is_nil(teams[1])
+			assert.is_nil(teams[bossRoom])
+			for _, team in pairs(teams) do
+				assert.is_true(#team <= 5)
+				for _, tile in ipairs(team) do
+					assert.is_true(stepsBetween(layout, team[1], tile) <= grid.cellWidth)
+				end
+			end
+		end
 	end)
 end)

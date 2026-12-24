@@ -4,7 +4,7 @@ local AbilityText = {}
 ---@type table<AbilityResource, string>
 AbilityText.resources = { stamina = "Stamina", focus = "Focus" }
 
----@type table<string, string> By AbilityKind, but for support and buffs, which are worded apart
+---@type table<string, string> By AbilityKind, but for support, buffs and sneaking, which are worded apart
 local EFFECTS = { offensive = "Damage", defensive = "Avoid chance x", healing = "Health restored" }
 
 ---@param ability CharacterAbility
@@ -16,6 +16,9 @@ function AbilityText.effect(ability)
 	if ability.kind == "buff" then
 		local stat = ability.boost:gsub("^%l", string.upper)
 		return string.format("+%d %s for %ds, within %d tiles", ability.strength, stat, ability.duration, ability.range)
+	end
+	if ability.kind == "sneak" then
+		return string.format("+%d stealth for %ds, walking slower", ability.strength, ability.duration)
 	end
 	return string.format("%s: %.1f", EFFECTS[ability.kind], ability.strength)
 end

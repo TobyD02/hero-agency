@@ -4,12 +4,13 @@ local look = require("game.config.look")
 local Loadout = require("game.incident.loadout")
 local AbilityText = require("game.people.ability_text")
 local HeroSheet = require("game.incident.hero_sheet")
+local HeroStatus = require("game.incident.hero_status")
 local Rect = require("core.math.rect")
 local Vec2 = require("core.math.vec2")
 
 --- A panel for each hero down the right of the window, in UI coordinates: a portrait with their name
 --- and role below, bars for
---- health, Stamina and Focus, and the hero's abilities, those in use lit. Clicking the portrait
+--- health, Stamina and Focus, a button for Auto, and the hero's abilities, those in use lit. Clicking the portrait
 --- selects the hero, hovering it or the name shows their whole sheet, and clicking an ability puts it in use.
 ---@class HeroPanel
 ---@field _left number
@@ -24,13 +25,16 @@ local HeroPanel = class()
 ---@field stamina Rect
 ---@field focus Rect
 ---@field mode Rect
+---@field cover Rect
+---@field auto Rect
 ---@field abilities { ability: CharacterAbility, bounds: Rect }[]
 
 ---@class HeroPanelHit
 ---@field hero Unit
 ---@field ability CharacterAbility? Set if the point is on an ability, and not elsewhere on the panel
+---@field auto boolean? Set if it is on the Auto button
 
-local WIDTH = 292
+local WIDTH = 330
 local HEIGHT = 102
 local GAP = 6
 local MARGIN = 8
@@ -52,12 +56,17 @@ local ELLIPSIS = "..."
 local LABEL_MARGIN = 3
 local MODE_TOP = 29
 local MODE_HEIGHT = 14
---- What an action is called in a hero's panel. One with an ability is followed by its name.
----@type table<ActionId, string>
-local DOING = { revive = "Reviving", heal = "Healing", support = "Taunting", block = "Blocking", attack = "Attacking", save = "Saving" }
+--- Under what they are doing: that they have no Focus to heal, or else whether they are sneaking, and
+--- have been noticed
+local COVER_TOP = MODE_TOP + MODE_HEIGHT
+--- The Auto button, to the right of those words
+local AUTO_WIDTH = 58
+local AUTO_HEIGHT = 20
+local AUTO_TOP = MODE_TOP + 3
+local HIDDEN_COLOUR = { 0.55, 0.75, 1 }
 --- The order of the icons, so that those of a kind are together
 ---@type table<AbilityKind, integer>
-local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3, support = 4, buff = 5 }
+local KIND_ORDER = { offensive = 1, defensive = 2, healing = 3, support = 4, buff = 5, sneak = 6 }
 local ICON_FILL = { 0.14, 0.14, 0.16 }
 local ICON_HOVER_FILL = { 0.22, 0.22, 0.25 }
 local PORTRAIT_COLOUR = { 0.08, 0.08, 0.1 }
@@ -83,12 +92,12 @@ function HeroPanel.new(windowWidth, windowHeight)
 	return setmetatable({ _windowHeight = windowHeight, _left = windowWidth - WIDTH - MARGIN }, HeroPanel) --[[@as HeroPanel]]
 end
 
---- A hero's abilities in the order of their icons: attacks, then guards, healing and support
+--- A hero's abilities in the order of their icons: attacks, then guards, healing, support and sneaking
 ---@param abilities CharacterAbility[]
 ---@return CharacterAbility[]
 function HeroPanel.shown(abilities)
 	local shown = {}
-	for kind = 1, 5 do
+	for kind = 1, 6 do
 		for _, ability in ipairs(abilities) do
 			if KIND_ORDER[ability.kind] == kind then
 				table.insert(shown, ability)
@@ -116,34 +125,6 @@ function HeroPanel.iconLabel(name, fits)
 	return word .. ELLIPSIS
 end
 
---- What a hero is doing, written in their panel
----@param hero Unit
----@return string
-function HeroPanel.describeMode(hero)
-	if not hero:isAlive() then
-		return "Down"
-	end
-
-	local doing = hero:getDoing()
-	if not doing then
-		return "Waiting"
-	end
-
-	local active = hero:getLoadout():getAbility(doing)
-	if not active then
-		return DOING[doing]
-	end
-
-	local verb = active.kind == "buff" and "Buffing" or DOING[doing]
-	local slot = (doing == "revive" or doing == "heal") and "heal" or doing --[[@as AbilitySlot]]
-	local usable = hero:getEnergy():getUsable(slot)
-	-- Out of Focus, another ability is doing the job
-	if usable and usable ~= active then
-		return verb .. ": " .. usable.name .. " (no Focus)"
-	end
-	return verb .. ": " .. active.name
-end
-
 --- Where everything in the panel goes
 ---@param self HeroPanel
 ---@param index integer Which panel, from the top
@@ -168,7 +149,9 @@ function HeroPanel:arrange(index, abilities)
 		health = Rect.new(barLeft, top + PADDING, barWidth, HEALTH_HEIGHT),
 		stamina = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + BAR_GAP, barWidth, RESOURCE_HEIGHT),
 		focus = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + RESOURCE_HEIGHT + BAR_GAP * 2, barWidth, RESOURCE_HEIGHT),
-		mode = Rect.new(barLeft, top + MODE_TOP, barWidth, MODE_HEIGHT),
+		mode = Rect.new(barLeft, top + MODE_TOP, barWidth - AUTO_WIDTH - PADDING, MODE_HEIGHT),
+		cover = Rect.new(barLeft, top + COVER_TOP, barWidth - AUTO_WIDTH - PADDING, MODE_HEIGHT),
+		auto = Rect.new(left + WIDTH - PADDING - AUTO_WIDTH, top + AUTO_TOP, AUTO_WIDTH, AUTO_HEIGHT),
 		abilities = entries,
 	}
 end
@@ -207,6 +190,9 @@ function HeroPanel:hitAt(heroes, x, y)
 	for index, hero in ipairs(heroes) do
 		local layout = self:_layoutOf(hero, index)
 		if layout.bounds:contains(x, y) then
+			if layout.auto:contains(x, y) then
+				return { hero = hero, auto = true }
+			end
 			for _, entry in ipairs(layout.abilities) do
 				if entry.bounds:contains(x, y) then
 					return { hero = hero, ability = entry.ability }
@@ -282,6 +268,20 @@ function HeroPanel:_drawTooltip(text, width, panel)
 	love.graphics.printf(text, left + TOOLTIP_PADDING, top + TOOLTIP_PADDING, width, "left")
 end
 
+--- Lit while on, and in the colour of a warning while off, as the hero then waits to be told
+---@param bounds Rect
+---@param auto boolean
+---@param hovered boolean
+local function drawAuto(bounds, auto, hovered)
+	local x, y, width, height = bounds:getValues()
+	love.graphics.setColor(hovered and ICON_HOVER_FILL or ICON_FILL)
+	love.graphics.rectangle("fill", x, y, width, height)
+	love.graphics.setColor(auto and look.buttonColours.line or look.dangerColour)
+	love.graphics.rectangle("line", x, y, width, height)
+	local textTop = y + (height - love.graphics.getFont():getHeight()) / 2
+	love.graphics.printf(auto and "Auto on" or "Auto off", x, textTop, width, "center")
+end
+
 ---@param self HeroPanel
 ---@param heroes Unit[]
 ---@param members SquadMember[] The one each hero is playing, in the same order
@@ -289,7 +289,8 @@ end
 ---@param portraits table<Unit, Sprite> Drawn centred on the portrait
 ---@param mouseX number
 ---@param mouseY number
-function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY)
+---@param responses table<Unit, "flee"|"fight">
+function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY, responses)
 	local tooltip, tooltipPanel, tooltipWidth
 	for index, hero in ipairs(heroes) do
 		local layout = self:_layoutOf(hero, index)
@@ -310,9 +311,21 @@ function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY)
 		drawBar(layout.stamina, STAMINA_COLOUR, stamina:get() / stamina:getMost(), STAMINA_SPENT_COLOUR)
 		drawBar(layout.focus, FOCUS_COLOUR, focus:get() / focus:getMost(), FOCUS_SPENT_COLOUR)
 
+		drawAuto(layout.auto, hero:isAuto(), layout.auto:contains(mouseX, mouseY))
+
 		love.graphics.setColor(look.textColour)
 		local modeX, modeY, modeWidth = layout.mode:getValues()
-		love.graphics.printf(HeroPanel.describeMode(hero), modeX, modeY, modeWidth, "left")
+		love.graphics.printf(HeroStatus.describeMode(hero, responses[hero]), modeX, modeY, modeWidth, "left")
+		local cover, noticed = HeroStatus.describeCover(hero)
+		local lack = HeroStatus.describeLack(hero)
+		if lack then
+			cover, noticed = lack, true
+		end
+		if cover then
+			local coverX, coverY, coverWidth = layout.cover:getValues()
+			love.graphics.setColor(noticed and look.dangerColour or HIDDEN_COLOUR)
+			love.graphics.printf(cover, coverX, coverY, coverWidth, "left")
+		end
 
 		for _, entry in ipairs(layout.abilities) do
 			local hovered = entry.bounds:contains(mouseX, mouseY)
@@ -322,6 +335,7 @@ function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY)
 				or entry.ability == loadout:getActive("block")
 				or entry.ability == loadout:getActive("heal")
 				or entry.ability == loadout:getActive("support")
+				or entry.ability == loadout:getActive("sneak")
 			love.graphics.setColor(hovered and ICON_HOVER_FILL or ICON_FILL)
 			love.graphics.rectangle("fill", bx, by, bw, bh)
 			local tint = lit and 1 or INACTIVE_TINT
