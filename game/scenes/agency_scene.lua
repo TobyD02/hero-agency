@@ -148,6 +148,16 @@ function AgencyScene:_togglePause()
 	end
 end
 
+--- Whether a point is in the selected call's details
+---@param self AgencyScene
+---@param x number
+---@param y number
+---@return boolean
+function AgencyScene:_isInDetails(x, y)
+	local call = self._selectedId and self._agency:getCall(self._selectedId)
+	return call ~= nil and CallDetails.bounds(self._map:getBounds(), call):contains(x, y)
+end
+
 ---@param self AgencyScene
 ---@param command Command
 function AgencyScene:command(command)
@@ -171,7 +181,7 @@ function AgencyScene:command(command)
 			self._lastSpeed = speed
 		end
 		self._agency:setSpeed(speed)
-	elseif self._selectedId and CallDetails.bounds(self._map:getBounds()):contains(x, y) then
+	elseif self:_isInDetails(x, y) then
 		if self._answerButton:contains(x, y) and #self._campaign:getFitPeople() > 0 then
 			self._audio:play("click")
 			self._onAnswer(self._selectedId)

@@ -23,7 +23,8 @@ local config = {
 	comebackPercent = 0,
 	comebackDelayMin = 10,
 	comebackDelayMax = 10,
-	difficulties = { { hours = 1, calm = 1, chaotic = 0 }, { hours = 2, calm = 0, chaotic = 1 } },
+	difficulties = { { hours = 1 }, { hours = 2 } },
+	sizes = { { calm = { 1, 0 }, chaotic = { 0, 1 } }, { calm = { 1, 0 }, chaotic = { 0, 1 } } },
 }
 
 ---@param data AgencyData?
@@ -55,6 +56,9 @@ local function makeAgency(data, ignored, chaos)
 			return 100
 		end,
 		finishJob = function() end,
+		size = function()
+			return 2
+		end,
 	})
 	return agency, data
 end
