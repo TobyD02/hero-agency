@@ -178,7 +178,7 @@ heroes until then, and any difficulty can arrive.
 
 - To decide: what counts as the agency's size.
 
-### Room to move
+### Room to move (done)
 
 Corridors get congested, with people queueing in doorways and unable to reach a fight. Wanted before
 teams grow, and before Tuning, as it changes how every incident plays.
@@ -186,7 +186,7 @@ teams grow, and before Tuning, as it changes how every incident plays.
 Milestones 22 to 24 of the plan (`DESIGN.md`, Incident), with Telling sides apart (below) and the cost
 of finding paths in a crowd.
 
-### Groups
+### Groups (done)
 
 The player splits the squad into groups, as in Baldur's Gate, and chooses who leads each. Milestones 25
 and 26 of the plan (`DESIGN.md`, Groups). People act near their leader rather than following them,
@@ -198,7 +198,6 @@ Larger teams of heroes and villains, more like a strategy game. They come with p
 sized to the agency): the early game stays at one or two heroes in small encounters, and an agency
 working across a country takes a big team, or many troops sent to different rooms.
 
-- Needs Room to move and Groups first.
 - A squad is 4, a start room has 8 places, and the hero panels fit about six at 1280x720.
 - Eight heroes against nine villains run mostly smoothly. Finding paths in a fight is what costs most.
 - To decide: the largest teams, how a squad's size is unlocked, and whether troops are controlled one
@@ -377,7 +376,7 @@ off screen. The camera stays where the player leaves it until this is worked out
 - To decide: what counts as a critical moment, how often it may interrupt, and how much of it the
   player can turn off.
 
-### Telling sides apart
+### Telling sides apart (done)
 
 Heroes, villains and civilians can be told apart at a glance in an incident, by a coloured outline.
 Milestone 24 of the plan.
