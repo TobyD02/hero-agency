@@ -169,6 +169,24 @@ It is now two, Stamina and Focus (below).
 Physical abilities take Stamina and specialist ones Focus. Health carries between missions, and Focus
 only between a mission's incidents (`DESIGN.md`, Abilities and priorities). Its numbers are in `CAMPAIGN.md`, to be tuned.
 
+### Tuning
+
+Milestone 32, a feature of its own. Difficulty 3 and up can hardly be won on Auto, and less so as heroes level up,
+though villains match their level.
+
+- Whole missions won by four heroes on Auto, from 13 to 50 of each, with points spent as advised:
+
+| Difficulty | Level 1 | 4 or 5 | 8 | 12 | 16 | 20 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 95% | 86% | 55% | 57% | | |
+| 3 | 38% | 47% | 22% | 14% | 12% | |
+| 4 | | 25% | 9% | 8% | 7% | 0% |
+| 5 | | 11% | 0% | 3% | 0% | 0% |
+
+- Proposed, not decided: villains gain less from a level, and difficulties 3 to 5 have fewer villains or
+  stops, for about 70%, 55% and 40% with four well-levelled heroes on Auto.
+- A lone first hero with Haymaker wins only about two in three of the first calls.
+
 ### Missions sized to the agency
 
 Milestones 27 to 31 of the plan (`DESIGN.md`, Headquarters and size). The size and difficulty of

@@ -2,14 +2,18 @@
 
 Where work stands, for the next session. Replaced rather than added to, and kept under 20 lines.
 
-**Feature:** Missions sized to the agency, milestones 27 to 31, on `feat/agency-size`. The plan and what the
-user decided are in `docs/features/agency-size/`. Tuning is now 32, after it.
+**Feature:** Missions sized to the agency, on `feat/agency-size` (`docs/features/agency-size/`). Paused on
+2026-12-24 for the user's time. Milestones 27 to 30 and several jobs at once (#105) are merged into it.
+
+**To finish it**
+
+1. Milestone 31, Pace, is half done on `feat/agency-size-pace`, pushed with no PR. What is done and left is in
+   its file. Its worker was stopped, so start a new one on that branch.
+2. Then Finish in `.claude/commands/feature.md`: play the whole game, and the PR into `main`. Nobody has yet
+   played it through or clicked the Headquarters buttons by hand.
 
 **Handover**
 
-- Milestones 1 to 26 are built and accepted. Groups are of little use until squads and maps are bigger, and
-  rooms a little empty (`ROADMAP.md`, Bigger battles and Things to find).
-- Its numbers are first guesses: `config/incident.lua` (reach, giving way, healing other groups), rescue
-  times in `incident/rooms/`. In simulation, four new heroes nearly always win up to difficulty 3 as one
-  group and a little less often as two. Two heroes win about two in five difficulty 2 fights.
+- The user decided that hard missions are for Tuning (32), a feature of its own: `ROADMAP.md`, Tuning.
+- `assets/audio/ExplorationLoop.wav` is the user's, and not in git though `config/sounds.lua` plays it.
 - Offered, unanswered: a taunted villain stops hitting heroes it passes (`game/incident/engaging.lua`).

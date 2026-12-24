@@ -22,4 +22,4 @@ coming too early. The rules are in `DESIGN.md`, Headquarters and size.
 | 28 | [Headquarters](28-headquarters.md) | Done |
 | 29 | [Area maps](29-area-maps.md) | Done |
 | 30 | [Starting small](30-starting-small.md) | Done |
-| 31 | [Pace](31-pace.md) | |
+| 31 | [Pace](31-pace.md) | Half done, on `feat/agency-size-pace` |
