@@ -21,6 +21,7 @@ local Log = require("core.log")
 ---@field _reacting Reacting
 ---@field _obeying Obeying
 ---@field _random fun(): number Decides whether attacks are avoided
+---@field _makingRoom MakingRoom
 local Behaviour = class()
 
 --- Those that take a moment, and so interrupt nothing
@@ -41,8 +42,21 @@ local GOING = { explore = true, save = true }
 ---@param reacting Reacting
 ---@param obeying Obeying
 ---@param random fun(): number From 0 up to 1, as math.random gives
+---@param makingRoom MakingRoom
 ---@return Behaviour
-function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, sneaking, reacting, obeying, random)
+function Behaviour.new(
+	actions,
+	navigator,
+	follow,
+	patrol,
+	taunts,
+	pursuit,
+	sneaking,
+	reacting,
+	obeying,
+	random,
+	makingRoom
+)
 	local self = {
 		_actions = actions,
 		_navigator = navigator,
@@ -54,6 +68,7 @@ function Behaviour.new(actions, navigator, follow, patrol, taunts, pursuit, snea
 		_reacting = reacting,
 		_obeying = obeying,
 		_random = random,
+		_makingRoom = makingRoom,
 	}
 	return setmetatable(self, Behaviour) --[[@as Behaviour]]
 end
@@ -115,14 +130,17 @@ function Behaviour:_wait(unit, friends, enemies, dt)
 		return
 	end
 
+	-- One who has just made room does not go straight back
+	local settled = self._makingRoom:isHeld(unit)
 	if unit:getTactics():isHoldingBack() then
 		local friend = self._follow:nearestToFollow(unit, friends)
-		if friend and not unit:getPath()[1] and not self._navigator:inReach(unit, friend) then
-			return self:_breakThrough(unit, self._navigator:stepTowards(unit, friend))
+		local follows = friend and not settled and not unit:getPath()[1]
+		if follows and not self._navigator:inReach(unit, friend --[[@as Unit]]) then
+			return self:_breakThrough(unit, self._navigator:stepTowards(unit, friend --[[@as Unit]]))
 		end
 	elseif unit:getPath()[1] then
 		return self:_actInPassing(unit, friends, enemies, dt)
-	else
+	elseif not settled then
 		self._patrol:walk(unit, dt)
 		self._sneaking:start(unit)
 	end

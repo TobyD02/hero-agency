@@ -1,4 +1,5 @@
 local class = require("core.class")
+local Occupancy = require("game.incident.occupancy")
 local Pathfinding = require("core.math.pathfinding")
 local Vec2 = require("core.math.vec2")
 
@@ -7,7 +8,23 @@ local Vec2 = require("core.math.vec2")
 ---@field _layout Layout
 ---@field _occupancy Occupancy
 ---@field _visibility Visibility Heroes plan only over what has been discovered
+---@field _stuck StuckUnit[] Those who have found nowhere to stop on their way, since last asked
+---@field _noWay table<Unit, NoWay> The last search of each that found no way round the others
 local Navigator = class()
+
+--- A unit that could not set off, with only its own side or civilians in the way
+---@class StuckUnit
+---@field unit Unit
+---@field goal Vec2
+---@field route Vec2[] The tiles it could not stop on
+---@field target (Unit|Civilian)? Whom it was going to
+
+--- A search for a way that found none, which holds for as long as every floor tile it was turned
+--- away from still turns it away: others moving onto more tiles cannot open a way
+---@class NoWay
+---@field from Vec2
+---@field goal Vec2
+---@field refused number[] x and y of each in turn
 
 --- Far enough to hit any of the eight neighbouring tiles
 local REACH = 1.5
@@ -17,7 +34,13 @@ local REACH = 1.5
 ---@param visibility Visibility
 ---@return Navigator
 function Navigator.new(layout, occupancy, visibility)
-	local self = { _layout = layout, _occupancy = occupancy, _visibility = visibility }
+	local self = {
+		_layout = layout,
+		_occupancy = occupancy,
+		_visibility = visibility,
+		_stuck = {},
+		_noWay = {},
+	}
 	return setmetatable(self, Navigator) --[[@as Navigator]]
 end
 
@@ -54,6 +77,26 @@ end
 function Navigator:_isUncut(x, y, otherX, otherY)
 	return self._layout:isWalkable(math.floor(x + 0.5), math.floor(otherY + 0.5))
 		and self._layout:isWalkable(math.floor(otherX + 0.5), math.floor(y + 0.5))
+end
+
+--- Whether a unit could stop on a tile: floor it knows of that nobody else has, and with a target,
+--- one it can reach them from
+---@param self Navigator
+---@param unit Unit
+---@param x number Whole
+---@param y number
+---@param target (Unit|Civilian)?
+---@return boolean
+function Navigator:isPlace(unit, x, y, target)
+	if not self:_isKnownFloor(unit, x, y) or not self._occupancy:isFree(Vec2.new(x, y), unit) then
+		return false
+	end
+	if not target then
+		return true
+	end
+
+	local targetX, targetY = target:getNextTile():xy()
+	return self:_isUncut(x, y, targetX, targetY)
 end
 
 --- How far it is to walk from a unit to another or to a civilian, ignoring units in the way
@@ -144,6 +187,19 @@ function Navigator:followRoute(unit, route)
 			return tile, { unpack(route, index + 1) }
 		end
 	end
+
+	if route[1] then
+		table.insert(self._stuck, { unit = unit, goal = route[#route], route = route })
+	end
+end
+
+--- Those who have found nowhere to stop on their way since this was last asked
+---@param self Navigator
+---@return StuckUnit[]
+function Navigator:takeStuck()
+	local stuck = self._stuck
+	self._stuck = {}
+	return stuck
 end
 
 --- Has a unit that has got up where someone else now is step aside to the nearest free tile
@@ -175,11 +231,13 @@ end
 function Navigator:waysBeside(unit, target)
 	local goalX, goalY = target:getNextTile():xy()
 
+	local taken = self._occupancy:takenKeys(unit, target)
+
 	---@param x number
 	---@param y number
 	---@return boolean
 	local function isOpen(x, y)
-		return self:_isKnownFloor(unit, x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
+		return self:_isKnownFloor(unit, x, y) and not taken[Occupancy.key(x, y)]
 	end
 
 	local ways = {}
@@ -220,7 +278,7 @@ function Navigator:_pushThrough(unit, target)
 	local passed = {}
 	for _, tile in ipairs(Pathfinding.find(unit:getNextTile(), goal, isPassable) or {}) do
 		if tile == goal then
-			return
+			break
 		end
 		local enemy = self._occupancy:enemyOn(tile, unit)
 		if enemy then
@@ -233,6 +291,60 @@ function Navigator:_pushThrough(unit, target)
 			return
 		end
 	end
+
+	table.insert(self._stuck, { unit = unit, goal = goal, route = passed, target = target })
+end
+
+--- Whether an earlier search that found no way there would still find none
+---@param self Navigator
+---@param unit Unit
+---@param goal Vec2
+---@param taken table<number, boolean>
+---@return boolean
+function Navigator:_hasNoWay(unit, goal, taken)
+	local last = self._noWay[unit]
+	if not last or last.from ~= unit:getNextTile() or last.goal ~= goal then
+		return false
+	end
+
+	local refused = last.refused
+	for index = 1, #refused, 2 do
+		local x, y = refused[index] --[[@as number]], refused[index + 1] --[[@as number]]
+		if not taken[Occupancy.key(x, y)] and self._visibility:knows(unit, x, y) then
+			return false
+		end
+	end
+
+	return true
+end
+
+--- The way to a tile round other units, remembering when there is none
+---@param self Navigator
+---@param unit Unit
+---@param target Unit|Civilian
+---@return Vec2[]? path
+function Navigator:_wayRound(unit, target)
+	local goal = target:getNextTile()
+	local taken = self._occupancy:takenKeys(unit, target)
+	if self:_hasNoWay(unit, goal, taken) then
+		return
+	end
+
+	local refused = {}
+	local path = Pathfinding.find(unit:getNextTile(), goal, function(x, y)
+		if not self._layout:isWalkable(x, y) then
+			return false
+		end
+		local open = not taken[Occupancy.key(x, y)] and self._visibility:knows(unit, x, y)
+		if not open then
+			table.insert(refused, x)
+			table.insert(refused, y)
+		end
+		return open
+	end)
+	self._noWay[unit] = not path and { from = unit:getNextTile(), goal = goal, refused = refused } or nil
+
+	return path
 end
 
 --- Starts one step towards the target, going round other units. With no way round them, it walks
@@ -243,15 +355,7 @@ end
 ---@return Unit? blocker An enemy that is in the only way there
 function Navigator:stepTowards(unit, target)
 	local goal = target:getNextTile()
-
-	---@param x number
-	---@param y number
-	---@return boolean
-	local function isOpen(x, y)
-		return self:_isKnownFloor(unit, x, y) and self._occupancy:isFree(Vec2.new(x, y), unit, target)
-	end
-
-	local path = Pathfinding.find(unit:getNextTile(), goal, isOpen)
+	local path = self:_wayRound(unit, target)
 	if not path then
 		return self:_pushThrough(unit, target)
 	end

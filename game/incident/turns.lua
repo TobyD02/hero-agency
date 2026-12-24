@@ -6,6 +6,7 @@ local class = require("core.class")
 ---@field _visibility Visibility What the heroes see
 ---@field _teams Sightings[] The heroes' first
 ---@field _threats Threats
+---@field _makingRoom MakingRoom
 local Turns = class()
 
 --- What it is to attack, which gives a sneaking unit away
@@ -16,9 +17,16 @@ local ATTACKS = { hit = true, miss = true, blocked = true }
 ---@param visibility Visibility
 ---@param teams Sightings[]
 ---@param threats Threats
+---@param makingRoom MakingRoom
 ---@return Turns
-function Turns.new(behaviour, visibility, teams, threats)
-	local self = { _behaviour = behaviour, _visibility = visibility, _teams = teams, _threats = threats }
+function Turns.new(behaviour, visibility, teams, threats, makingRoom)
+	local self = {
+		_behaviour = behaviour,
+		_visibility = visibility,
+		_teams = teams,
+		_threats = threats,
+		_makingRoom = makingRoom,
+	}
 	return setmetatable(self, Turns) --[[@as Turns]]
 end
 
@@ -105,6 +113,8 @@ function Turns:take(dt, events)
 	for _, team in ipairs(self._teams) do
 		self:_act(team, dt, events)
 	end
+	-- Once everyone has decided, so that it is known who is busy and who could not get by
+	self._makingRoom:make(dt)
 
 	for _, team in ipairs(self._teams) do
 		for _, unit in ipairs(team:getMembers()) do

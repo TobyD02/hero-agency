@@ -6,6 +6,7 @@ local Engaging = require("game.incident.engaging")
 local Exploring = require("game.incident.exploring")
 local FreeTiles = require("game.incident.free_tiles")
 local Healing = require("game.incident.healing")
+local MakingRoom = require("game.incident.making_room")
 local Navigator = require("game.incident.navigator")
 local Noticing = require("game.incident.noticing")
 local Obeying = require("game.incident.obeying")
@@ -115,8 +116,20 @@ function Parts.new(layout, cast, timeLimit, random)
 	local reacting = Reacting.new(effects.threats, navigator, occupancy, taunts)
 	local freeTiles = FreeTiles.new(layout, occupancy, visibility)
 	local obeying = Obeying.new(freeTiles, navigator, pursuit)
-	local behaviour =
-		Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, sneaking, reacting, obeying, randomly)
+	local makingRoom = MakingRoom.new(navigator, occupancy, effects.threats)
+	local behaviour = Behaviour.new(
+		actions,
+		navigator,
+		heal,
+		patrol,
+		taunts,
+		pursuit,
+		sneaking,
+		reacting,
+		obeying,
+		randomly,
+		makingRoom
+	)
 	local teams = teamsOf(layout, vision, cast, visibility, randomly)
 
 	return {
@@ -124,7 +137,7 @@ function Parts.new(layout, cast, timeLimit, random)
 		visibility = visibility,
 		selection = selection,
 		orders = Orders.new(freeTiles, obeying, selection, visibility),
-		turns = Turns.new(behaviour, visibility, teams, effects.threats),
+		turns = Turns.new(behaviour, visibility, teams, effects.threats, makingRoom),
 		patrol = patrol,
 		objective = Objective.new(heroes, villains, civilians, timeLimit),
 		clock = Clock.new(),

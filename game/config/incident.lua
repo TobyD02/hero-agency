@@ -67,4 +67,11 @@ return {
 	patrolLongestRest = 3,
 	--- How fast a villain walks on patrol, compared with its speed
 	patrolSpeedShare = 0.4,
+	--- How many tiles each way one with nothing to do may step to make room for a friend
+	giveWayRadius = 4,
+	--- The longest walk, in tiles, that two swap places over
+	giveWaySwapSteps = 8,
+	--- Seconds for which one that has made room, or swapped, is not moved again and does not patrol or
+	--- follow
+	giveWayHold = 2,
 }
