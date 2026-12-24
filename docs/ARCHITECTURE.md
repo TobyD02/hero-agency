@@ -96,7 +96,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   teams and the boss), `growth.lua` (levels, stat points and ability
   offers), `incident.lua`
   (healing, slow motion, rescue, rooms in a layout, patrols), `mission.lua` (squad and map size),
-  `score.lua` (points and rescue ratings), `sounds.lua` (sound and music files and volumes) `team.lua` (people for hire, hiring cost and wages), `headquarters.lua` (what each upgrade costs, takes and gives by level) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
+  `score.lua` (points and rescue ratings), `sounds.lua` (sound and music files and volumes) `team.lua` (people for hire, hiring cost and wages), `headquarters.lua` (what each upgrade costs, takes and gives by level, and what each move takes) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
@@ -142,10 +142,11 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   (`config/team.lua`), and hires no more than the Quarters hold, though the debug window's free hero
   joins anyway. `Headquarters` holds the rules of the building, its upgrades and the one job under way,
   all on the player's organisation: it takes the money as a job starts, has the agency schedule its
-  end, and finishes it by the job's kind (only `upgrade` so far). The campaign reads the upgrades' effects
+  end, and finishes it by the job's kind (`upgrade` or `move`). The campaign reads the upgrades' effects
   where they apply, and notes everyone's health before finishing a job, so a faster infirmary makes
-  nobody's jump. A save from before there was a headquarters is filled in as it loads. What each
-  upgrade is called and does in words is in `content/upgrades.lua`. A new campaign has its team and a database of people for hire. The team is
+  nobody's jump. A save from before there was a building is filled in as it loads, with the smallest
+  one whose quarters can hold its team. What each upgrade is called and does in words is in
+  `content/upgrades.lua`, and the buildings' names by size in `content/buildings.lua`. A new campaign has its team and a database of people for hire. The team is
   listed in the order its people were first known, not the order they were hired. `main.lua` loads it at the start, or makes a new one, and writes it as each mission
   starts, as it ends and on quitting.
   During a mission only the heroes' `setup` changes, as each incident ends.
@@ -154,8 +155,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   older save version is not played: a new campaign starts. With no Hope left the campaign is over,
   and `GameOverScene` offers a new one.
 - `debug/`: `CampaignWindow` is the game's own debug window, Campaign: it shows money, Hope, Chaos and
-  the injured, and has buttons that add money, recover everyone, move Hope and Chaos and add a free
-  hero, each saved at once. It changes the campaign only, so a mission in play is left as it is, and
+  the injured, and has buttons that add money, recover everyone, move Hope and Chaos, add a free
+  hero, finish the headquarters' job and move up a building, each saved at once. It changes the campaign only, so a mission in play is left as it is, and
   the team screens show the change when next opened. `main.lua` loads it with the overlay, in debug mode only.
 - `agency/`: the agency's time and calls (`DESIGN.md`, Agency). `Agency` holds a `SimClock`, a
   `Schedule` and the open calls, all in a data table that is part of the campaign's save. `update`
@@ -163,15 +164,17 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `event_kinds.lua` (`call_arrives`, which pauses the clock, and `call_expires`; another kind is
   another entry; `newcomer_arrives` and `wages_due` ask the campaign to add someone for hire and to
   pay the team; `job_done` pauses and finishes the headquarters' job), and a notice from a kind that pauses stops the clock there. `CallGenerator`
-  makes a call (difficulty by weight, a kind of that difficulty from `content/calls.lua`, a seed for
+  makes a call (difficulty by the weights for the agency's size, a kind of that difficulty from `content/calls.lua`, a seed for
   its mission, a random spot inside the land polygons, a lifetime from its difficulty) and the wait to the next. The agency keeps its own random stream, saved with it, so a
   reload carries on with the same calls. A game loaded mid-clock starts paused. A call stays open
   until its mission ends, so one quit part way is played again from the start, with the same seed.
   No time passes during a mission. A call that expires is ignored, which
   costs Hope and raises Chaos. An ignored call or failed mission comes back half the time
-  (`call_returns`): later, at the same spot, one difficulty harder, and only once. Calls arrive one to three at a time. The more Chaos,
+  (`call_returns`): later, at the same spot, one difficulty harder but no harder than the size, and only
+  once. A call harder than the size when it arrives is marked `beyond`: ignoring it moves no standings,
+  and it never comes back. Calls arrive one to three at a time. The more Chaos,
   the likelier a hard call and the shorter the wait for the next. The agency is given the next ID,
-  the Chaos and what to do about an ignored call by the campaign.
+  the Chaos, the size and what to do about an ignored call by the campaign.
   Calls in an older save that have no kind or seed are dropped. `GameTime` words
   times, and `CallColour` gives a call's colour from the share of its time left. The rest draw:
   `MapPanel` (the map and its dots, and which dot is under a point), `ClockBar` (time, speed
@@ -196,7 +199,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `scenes/`: one file per scene. `AgencyScene` is where the game starts, with the map, standings
   and management panels, and the mission scenes return to it. Answering the selected call starts its
   mission, unless every hero is injured: `PickTeamScene` chooses who goes, and backing out leaves
-  the call open. `HeadquartersScene` lists the upgrades, to start one from. `TeamScene` lists the team,
+  the call open. `HeadquartersScene` shows the building and the upgrades, to start a move or an upgrade from. `TeamScene` lists the team,
   to dismiss from (two presses), and who is for hire, with the places taken and why hiring is off. From
   it, `HeroScene` shows one hero's level, stats and abilities, and is where points are spent and offers
   answered. A mission
