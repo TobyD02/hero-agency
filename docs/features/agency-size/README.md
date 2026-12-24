@@ -18,7 +18,7 @@ coming too early. The rules are in `DESIGN.md`, Headquarters and size.
 
 | # | Milestone | State |
 | --- | --- | --- |
-| 27 | [Upgrades](27-upgrades.md) | |
+| 27 | [Upgrades](27-upgrades.md) | Done |
 | 28 | [Headquarters](28-headquarters.md) | |
 | 29 | [Area maps](29-area-maps.md) | |
 | 30 | [Starting small](30-starting-small.md) | |

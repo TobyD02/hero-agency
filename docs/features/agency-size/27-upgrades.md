@@ -35,3 +35,12 @@ values; `ARCHITECTURE.md` Game, on `campaign/` and `agency/`.
 **Out of scope:** moving building (28), tuning the numbers (31), cancelling a job, training between missions.
 
 **Decisions**
+
+- A new campaign still has two heroes, which fills level 0 Quarters, so nothing can be hired until they are upgraded.
+- The building's limit is shown apart from the last level: "At the most for this building".
+- Each upgrade has its own costs and hours in the config, though they are the same for now.
+- The effects are whole percentages, and the screen words them as such ("Missions give 110% experience").
+- The infirmary shortens only injuries got after it is finished, and leaves those under way.
+- Calls already open above the radio's limit stay; no more come in until there is room.
+- Upgrading takes one press, with no "Sure?", though it can't be called off.
+- Upgrade names and wording are in `game/content/upgrades.lua`, beside the numbers in the config.
