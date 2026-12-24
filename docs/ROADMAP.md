@@ -192,6 +192,16 @@ The player splits the squad into groups, as in Baldur's Gate, and chooses who le
 and 26 of the plan (`DESIGN.md`, Groups). People act near their leader rather than following them,
 which the user likes.
 
+### Things to find
+
+Rooms hold more than people, such as loot, so that the bigger ones feel less empty.
+
+- Some of it takes a roll to spot, such as perception or investigation, which gives utility characters
+  more to do. Some rooms may be built around that.
+- To decide: what loot is and what it is for (money, gear, supplies), whether investigation is a new
+  skill derived from the stats as perception is, who rolls and when, and whether looking costs time in a
+  rescue.
+
 ### Bigger battles
 
 Larger teams of heroes and villains, more like a strategy game. They come with progression (Missions
@@ -200,6 +210,8 @@ working across a country takes a big team, or many troops sent to different room
 
 - A squad is 4, a start room has 8 places, and the hero panels fit about six at 1280x720.
 - Eight heroes against nine villains run mostly smoothly. Finding paths in a fight is what costs most.
+- From playtesting: groups are of little use yet with a squad of 4. The hope is that bigger squads and
+  maps give them a point. An idea: choosing a team from the squad to take to a particular incident.
 - To decide: the largest teams, how a squad's size is unlocked, and whether troops are controlled one
   by one or only as a group.
 
