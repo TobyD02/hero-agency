@@ -469,8 +469,9 @@ stats and abilities, never their alignment.
   floor out of sight that was seen longest ago, one place after another. They know that someone is
   left, not where. With no villain left they have nothing to do.
 - Those exploring stay together. One leads: a scout if there is one, or else a tank, then DPS, then a
-  healer. The others keep within a few tiles of them, healers furthest back, and the leader waits for
-  any who fall behind. One with Auto off, under an order or with explore off is not part of this, and
+  healer. The others go their own way within about 8 tiles' walk of them, or 5 for healers: they
+  uncover what they can there, apart from each other, and otherwise stay put until the leader has gone
+  out of reach. The leader waits for any left far behind. One with Auto off, under an order or with explore off is not part of this, and
   one with no way to the leader explores by themselves.
 - A place chosen is kept to for as long as there is something to uncover there.
 - One with attack off does not explore while an enemy is in sight.
