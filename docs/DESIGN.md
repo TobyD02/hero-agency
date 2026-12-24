@@ -86,6 +86,14 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - People can walk past their own side but not stop on the same tile. An enemy in the only way through
   has to be attacked to get by, whatever the priority. The downed are in nobody's way, and step aside
   if they get up where someone is standing.
+- Friends make room for each other, on either side. One with nothing to do steps aside for a friend who
+  needs their tile or the way past. One waiting to fight, with no free place beside the enemy, swaps
+  with a friend who has one and is not fighting. Nobody attacking, blocking, treating or saving is
+  moved, nor anyone with Auto off or under an order.
+- Rooms have space for a fight and for people to get round each other, with doorways and passages 4
+  tiles wide.
+- A thin outline round each character tells the sides apart: green for heroes, yellow for civilians
+  and red for villains.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
   "guard this civilian" or "attack this villain", and never has to. Several heroes can be ordered at
   once (Orders and Auto, below).
@@ -377,6 +385,26 @@ and so is the boss.
 There is no setting for holding back: the player moves a character who should. A tank keeps enemies
 off the others by drawing them, and a character going to treat a friend picks the side of them away
 from the attackers.
+
+## Groups
+
+The player can split the squad into groups, each acting by itself around its own leader.
+
+- Everyone starts in one group. Dragging a portrait onto another puts that hero in the other's group,
+  and dragging it clear of the panels gives them a group of their own. The panels are listed by group,
+  with its number.
+- A number key selects everyone in that group who is up. Orders go to the selection, as ever.
+- The player can choose who leads a group, with a mark on the hero's panel, and can take the choice
+  back. With none chosen, or while the chosen one is not exploring by themselves, it goes by role
+  (Exploring, below).
+- Groups and their chosen leaders are remembered between incidents and missions.
+- Each group explores separately, within reach of its own leader, and they spread out from each other.
+- By themselves, heroes go only after enemies that someone in their group sees, or who are attacking
+  someone in it. Once after one, they keep to it for as long as any hero sees it. The player still
+  sees what every hero sees, and can order anyone to attack any of it.
+- Healers treat their own group first, and others only when close by. The downed of a group with
+  nobody left up are everyone's to help.
+- Villains have no groups besides their teams.
 
 ## Hero panel
 

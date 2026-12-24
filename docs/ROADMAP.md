@@ -128,7 +128,12 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 19 | **Pursuit** (done) | A villain team shares what it sees, and a character goes to where an enemy was last seen before giving up. |
 | 20 | **Explore** (done) | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
 | 21 | **Stealth** (done) | Stealth and perception are derived from stats for everyone, sneaking is an ability, and there is a scout role. |
-| 22 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
+| 22 | **Bigger rooms** | Rooms are about 1.5 times the size, with doorways and passages 4 tiles wide, and rescue times to match. |
+| 23 | **Giving way** | Friends step aside and swap places so nobody is stuck behind one with nothing to do, and a crowded fight costs little to find paths in. |
+| 24 | **Telling sides apart** | Heroes, civilians and villains have outlines of their own colour. |
+| 25 | **Groups** | The player splits the squad into groups by dragging portraits, chooses who leads each and selects one with a number key, and they are remembered. |
+| 26 | **Groups apart** | Each group explores around its own leader and fights its own fights. |
+| 27 | **Tuning** | A campaign has been played through and the numbers adjusted. |
 
 **Mocked in milestone 6**, to fill in later:
 
@@ -178,21 +183,14 @@ heroes until then, and any difficulty can arrive.
 Corridors get congested, with people queueing in doorways and unable to reach a fight. Wanted before
 teams grow, and before Tuning, as it changes how every incident plays.
 
-- Bigger maps: larger rooms, and wider doorways and passages between them.
-- Perhaps changes to movement, such as friends swapping places or giving way.
-- Suggested to go with it, not yet agreed: Telling sides apart (below), and the cost of finding paths
-  in a crowd (`TECHNICAL_DEBT.md`, `navigator.lua`).
-- To decide: how much bigger, what it does to rescue time limits, and which changes to movement.
+Milestones 22 to 24 of the plan (`DESIGN.md`, Incident), with Telling sides apart (below) and the cost
+of finding paths in a crowd.
 
 ### Groups
 
-The player splits the squad into groups, as in Baldur's Gate, and chooses who leads each. Now there is
-one group, its leader is chosen by role, and the rest explore within reach of them (`DESIGN.md`,
-Exploring), which the user likes: people act near their leader rather than following them.
-
-- Suggested: groups are made by dragging portraits together, a number key selects one, and they are
-  remembered between missions.
-- To decide: what a group does without orders. Suggested: each explores separately.
+The player splits the squad into groups, as in Baldur's Gate, and chooses who leads each. Milestones 25
+and 26 of the plan (`DESIGN.md`, Groups). People act near their leader rather than following them,
+which the user likes.
 
 ### Bigger battles
 
@@ -381,10 +379,8 @@ off screen. The camera stays where the player leaves it until this is worked out
 
 ### Telling sides apart
 
-Heroes, villains and civilians can be told apart at a glance in an incident: green for heroes,
-yellow for civilians and red for villains.
-
-- To decide: how it is shown, such as an outline or tint by a shader.
+Heroes, villains and civilians can be told apart at a glance in an incident, by a coloured outline.
+Milestone 24 of the plan.
 
 ### UI and approachability
 

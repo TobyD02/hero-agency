@@ -2,8 +2,8 @@
 
 Where work stands, for the next session. Replaced rather than added to, and kept under 20 lines.
 
-**Feature:** none under way. Next is Room to move and Groups, planned as one (`ROADMAP.md`, After the
-MVP). Bigger battles wait for progression. Tuning, milestone 22, comes after, as bigger maps change it.
+**Feature:** Room to move and Groups, milestones 22 to 26, on `feat/room-and-groups`
+(`docs/features/room-and-groups/`). Bigger battles wait for progression. Tuning, milestone 27, comes after.
 
 **Handover**
 
