@@ -5,7 +5,10 @@ local Effects = require("game.incident.effects")
 local Engaging = require("game.incident.engaging")
 local Exploring = require("game.incident.exploring")
 local FreeTiles = require("game.incident.free_tiles")
+local GroupSight = require("game.incident.group_sight")
+local Groups = require("game.incident.groups")
 local Healing = require("game.incident.healing")
+local MakingRoom = require("game.incident.making_room")
 local Navigator = require("game.incident.navigator")
 local Noticing = require("game.incident.noticing")
 local Obeying = require("game.incident.obeying")
@@ -35,6 +38,7 @@ local Visibility = require("game.incident.visibility")
 ---@field picker Picker
 ---@field visibility Visibility
 ---@field selection Selection
+---@field groups Groups
 ---@field orders Orders
 ---@field turns Turns
 ---@field patrol Patrol
@@ -88,17 +92,18 @@ function Parts.new(layout, cast, timeLimit, random)
 	local vision = Vision.new(layout, config.sightRange)
 	local visibility = Visibility.new(layout, vision, heroes)
 	local selection = Selection.new(heroes)
+	local groups = Groups.new(heroes)
 	local occupancy = Occupancy.new(heroes, villains, civilians)
 	local navigator = Navigator.new(layout, occupancy, visibility)
 	local patrol = Patrol.new(layout, occupancy, randomly)
 	local safeSide = SafeSide.new(navigator)
-	local heal = Healing.new(navigator, safeSide, false)
+	local heal = Healing.new(navigator, safeSide, false, groups)
 	local effects = Effects.new()
 	local taunts, boosts = effects.taunts, effects.boosts
 	local targeting = Targeting.new(navigator)
 	local pursuit = Pursuit.new(navigator, occupancy)
 	local actions = {
-		revive = Healing.new(navigator, safeSide, true),
+		revive = Healing.new(navigator, safeSide, true, groups),
 		heal = heal,
 		support = Supporting.new({
 			support = Taunting.new(navigator, taunts),
@@ -107,7 +112,7 @@ function Parts.new(layout, cast, timeLimit, random)
 		block = Engaging.new(navigator, randomly, taunts, targeting, pursuit, false),
 		attack = Engaging.new(navigator, randomly, taunts, targeting, pursuit, true),
 		save = Rescuing.new(civilians, navigator, visibility),
-		explore = Exploring.new(navigator, visibility, villains),
+		explore = Exploring.new(navigator, visibility, villains, groups),
 		treat = Treating.new(heal),
 	}
 
@@ -115,16 +120,36 @@ function Parts.new(layout, cast, timeLimit, random)
 	local reacting = Reacting.new(effects.threats, navigator, occupancy, taunts)
 	local freeTiles = FreeTiles.new(layout, occupancy, visibility)
 	local obeying = Obeying.new(freeTiles, navigator, pursuit)
-	local behaviour =
-		Behaviour.new(actions, navigator, heal, patrol, taunts, pursuit, sneaking, reacting, obeying, randomly)
+	local makingRoom = MakingRoom.new(navigator, occupancy, effects.threats)
+	local behaviour = Behaviour.new(
+		actions,
+		navigator,
+		heal,
+		patrol,
+		taunts,
+		pursuit,
+		sneaking,
+		reacting,
+		obeying,
+		randomly,
+		makingRoom
+	)
 	local teams = teamsOf(layout, vision, cast, visibility, randomly)
 
 	return {
 		picker = Picker.new(heroes, villains, civilians, visibility),
 		visibility = visibility,
 		selection = selection,
+		groups = groups,
 		orders = Orders.new(freeTiles, obeying, selection, visibility),
-		turns = Turns.new(behaviour, visibility, teams, effects.threats),
+		turns = Turns.new(
+			behaviour,
+			visibility,
+			teams,
+			effects.threats,
+			makingRoom,
+			GroupSight.new(groups, vision, effects.threats, taunts)
+		),
 		patrol = patrol,
 		objective = Objective.new(heroes, villains, civilians, timeLimit),
 		clock = Clock.new(),

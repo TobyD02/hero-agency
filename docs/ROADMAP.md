@@ -128,7 +128,12 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 19 | **Pursuit** (done) | A villain team shares what it sees, and a character goes to where an enemy was last seen before giving up. |
 | 20 | **Explore** (done) | Explore is an action in the priority grid, and a character taking it goes to uncover more of the layout. |
 | 21 | **Stealth** (done) | Stealth and perception are derived from stats for everyone, sneaking is an ability, and there is a scout role. |
-| 22 | **Tuning** | A campaign has been played through and the numbers adjusted. Telling sides apart is done here. |
+| 22 | **Bigger rooms** (done) | Rooms are about 1.5 times the size, with doorways and passages 4 tiles wide, and rescue times to match. |
+| 23 | **Giving way** (done) | Friends step aside and swap places so nobody is stuck behind one with nothing to do, and a crowded fight costs little to find paths in. |
+| 24 | **Telling sides apart** (done) | Heroes, civilians and villains have outlines of their own colour. |
+| 25 | **Groups** (done) | The player splits the squad into groups by dragging portraits, chooses who leads each and selects one with a number key, and they are remembered. |
+| 26 | **Groups apart** (done) | Each group explores around its own leader and fights its own fights. |
+| 27 | **Tuning** | A campaign has been played through and the numbers adjusted. |
 
 **Mocked in milestone 6**, to fill in later:
 
@@ -173,26 +178,29 @@ heroes until then, and any difficulty can arrive.
 
 - To decide: what counts as the agency's size.
 
-### Room to move
+### Room to move (done)
 
 Corridors get congested, with people queueing in doorways and unable to reach a fight. Wanted before
 teams grow, and before Tuning, as it changes how every incident plays.
 
-- Bigger maps: larger rooms, and wider doorways and passages between them.
-- Perhaps changes to movement, such as friends swapping places or giving way.
-- Suggested to go with it, not yet agreed: Telling sides apart (below), and the cost of finding paths
-  in a crowd (`TECHNICAL_DEBT.md`, `navigator.lua`).
-- To decide: how much bigger, what it does to rescue time limits, and which changes to movement.
+Milestones 22 to 24 of the plan (`DESIGN.md`, Incident), with Telling sides apart (below) and the cost
+of finding paths in a crowd.
 
-### Groups
+### Groups (done)
 
-The player splits the squad into groups, as in Baldur's Gate, and chooses who leads each. Now there is
-one group, its leader is chosen by role, and the rest explore within reach of them (`DESIGN.md`,
-Exploring), which the user likes: people act near their leader rather than following them.
+The player splits the squad into groups, as in Baldur's Gate, and chooses who leads each. Milestones 25
+and 26 of the plan (`DESIGN.md`, Groups). People act near their leader rather than following them,
+which the user likes.
 
-- Suggested: groups are made by dragging portraits together, a number key selects one, and they are
-  remembered between missions.
-- To decide: what a group does without orders. Suggested: each explores separately.
+### Things to find
+
+Rooms hold more than people, such as loot, so that the bigger ones feel less empty.
+
+- Some of it takes a roll to spot, such as perception or investigation, which gives utility characters
+  more to do. Some rooms may be built around that.
+- To decide: what loot is and what it is for (money, gear, supplies), whether investigation is a new
+  skill derived from the stats as perception is, who rolls and when, and whether looking costs time in a
+  rescue.
 
 ### Bigger battles
 
@@ -200,9 +208,10 @@ Larger teams of heroes and villains, more like a strategy game. They come with p
 sized to the agency): the early game stays at one or two heroes in small encounters, and an agency
 working across a country takes a big team, or many troops sent to different rooms.
 
-- Needs Room to move and Groups first.
 - A squad is 4, a start room has 8 places, and the hero panels fit about six at 1280x720.
 - Eight heroes against nine villains run mostly smoothly. Finding paths in a fight is what costs most.
+- From playtesting: groups are of little use yet with a squad of 4. The hope is that bigger squads and
+  maps give them a point. An idea: choosing a team from the squad to take to a particular incident.
 - To decide: the largest teams, how a squad's size is unlocked, and whether troops are controlled one
   by one or only as a group.
 
@@ -324,7 +333,7 @@ Each milestone is one PR, with a commit for each step in it.
 
 **Rooms**
 
-- A room covers one or more cells of a grid, all the same size (about 12 by 10 tiles), and can be
+- A room covers one or more cells of a grid, all the same size (18 by 14 tiles), and can be
   any shape inside them: small, square, long or L-shaped.
 - A doorway can only be in the middle of a cell's outer edge, so any two rooms line up. A small room
   has a passage out to the edge of its cell.
@@ -379,12 +388,10 @@ off screen. The camera stays where the player leaves it until this is worked out
 - To decide: what counts as a critical moment, how often it may interrupt, and how much of it the
   player can turn off.
 
-### Telling sides apart
+### Telling sides apart (done)
 
-Heroes, villains and civilians can be told apart at a glance in an incident: green for heroes,
-yellow for civilians and red for villains.
-
-- To decide: how it is shown, such as an outline or tint by a shader.
+Heroes, villains and civilians can be told apart at a glance in an incident, by a coloured outline.
+Milestone 24 of the plan.
 
 ### UI and approachability
 

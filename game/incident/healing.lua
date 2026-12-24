@@ -1,19 +1,22 @@
 local class = require("core.class")
 local config = require("game.config.incident")
 
---- The revive and heal actions: seeing to a friend who is down, or to one who is damaged
+--- The revive and heal actions: seeing to a friend who is down, or to one who is damaged. A hero's
+--- own group comes first, and another's only if close by.
 ---@class Healing : Action
 ---@field _navigator Navigator
 ---@field _safeSide SafeSide
 ---@field _downed boolean Whether it is those who are down that it sees to
+---@field _groups Groups The heroes'
 local Healing = class()
 
 ---@param navigator Navigator
 ---@param safeSide SafeSide
 ---@param downed boolean
+---@param groups Groups
 ---@return Healing
-function Healing.new(navigator, safeSide, downed)
-	local self = { _navigator = navigator, _safeSide = safeSide, _downed = downed }
+function Healing.new(navigator, safeSide, downed, groups)
+	local self = { _navigator = navigator, _safeSide = safeSide, _downed = downed, _groups = groups }
 	return setmetatable(self, Healing) --[[@as Healing]]
 end
 
@@ -50,8 +53,9 @@ function Healing:_canTreat(healer, friend)
 	return friend == healer or self._navigator:inReach(healer, friend)
 end
 
---- The friend near enough, seen or not, who needs this most, itself included, or the nearest of those equally
---- in need. The one already being seen to is kept unless another is much worse off.
+--- The friend near enough, seen or not, who needs this most, itself included, or the nearest of those
+--- equally in need, taking one of another group only with none of its own. The one already being seen
+--- to is kept unless another is much worse off.
 ---@param self Healing
 ---@param healer Unit
 ---@param friends Unit[]
@@ -60,21 +64,25 @@ end
 ---@return Unit?
 function Healing:choose(healer, friends, _enemies, inPassing)
 	local current = healer:getPatient()
-	local best, bestNeed, bestLength = nil, 0, math.huge
-	local currentNeed
+	local best, bestNeed, bestLength, bestOwn = nil, 0, math.huge, false
+	local currentNeed, currentOwn
+	local within = healer:getAttributes():getCharacter().treatWithin
 
 	for _, friend in ipairs(friends) do
 		local need = self:_needOf(healer, friend)
 
 		if need > 0 and (not inPassing or self:_canTreat(healer, friend)) then
-			local length = self._navigator:walkingDistance(healer, friend, healer:getAttributes():getCharacter().treatWithin)
+			local own = self._groups:isOwnConcern(healer, friend)
+			local limit = own and within or math.min(within, config.healOtherGroupWithin)
+			local length = self._navigator:walkingDistance(healer, friend, limit)
 
 			if length then
 				if friend == current then
-					currentNeed = need
+					currentNeed, currentOwn = need, own
 				end
-				if need > bestNeed or (need == bestNeed and length < bestLength) then
-					best, bestNeed, bestLength = friend, need, length
+				local needier = need > bestNeed or (need == bestNeed and length < bestLength)
+				if (own and not bestOwn) or (own == bestOwn and needier) then
+					best, bestNeed, bestLength, bestOwn = friend, need, length, own
 				end
 			end
 		end
@@ -83,26 +91,30 @@ function Healing:choose(healer, friends, _enemies, inPassing)
 	-- One use lowers a need by as much as it restores, which is no reason to leave
 	local ability = healer:getEnergy():getUsable("heal")
 	local margin = config.healerSwitchMargin + (ability and ability.strength or 0)
-	if currentNeed and bestNeed - currentNeed < margin then
+	if currentNeed and currentOwn == bestOwn and bestNeed - currentNeed < margin then
 		return current
 	end
 
 	return best
 end
 
---- The nearest friend who is not supporting, however far, for a healer with nobody to see to
+--- The nearest friend who is not supporting, however far, for a healer with nobody to see to: one of
+--- its own group if there is one
 ---@param self Healing
 ---@param healer Unit
 ---@param friends Unit[]
 ---@return Unit?
 function Healing:nearestToFollow(healer, friends)
-	local best, bestLength = nil, math.huge
+	local best, bestLength, bestOwn = nil, math.huge, false
+	local group = self._groups:numberOf(healer)
 
 	for _, friend in ipairs(friends) do
 		if friend ~= healer and friend:isAlive() and not friend:getTactics():isHoldingBack() then
-			local length = self._navigator:walkingDistance(healer, friend, bestLength)
-			if length and length < bestLength then
-				best, bestLength = friend, length
+			local own = self._groups:numberOf(friend) == group
+			local limit = own and not bestOwn and math.huge or bestLength
+			local length = (own or not bestOwn) and self._navigator:walkingDistance(healer, friend, limit)
+			if length and (length < bestLength or (own and not bestOwn)) then
+				best, bestLength, bestOwn = friend, length, own
 			end
 		end
 	end

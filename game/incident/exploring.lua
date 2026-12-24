@@ -12,6 +12,7 @@ local ExploringParty = require("game.incident.exploring_party")
 ---@field leader Unit? Whom it stays in reach of, if it does not lead
 ---@field leaderAt Vec2? Where the leader was when it was worked out
 ---@field closing boolean? Whether it had gone out of reach and is on its way back
+---@field group integer? The group it was in, for a plan of its own
 
 --- The explore action: walking to where something undiscovered is beside the floor. It goes only by
 --- what has been discovered, so that no choice gives away what has not. Only the side whose
@@ -20,8 +21,8 @@ local ExploringParty = require("game.incident.exploring_party")
 --- With nothing left to uncover and a villain still up, it searches: it walks to the floor out of
 --- sight that was seen longest ago. It goes by that there is a villain left, never by where.
 ---
---- Those exploring stay together: whoever leads goes anywhere, and the others uncover what they can
---- within reach of them.
+--- Those of a group who are exploring stay together: whoever leads goes anywhere, and the others
+--- uncover what they can within reach of them. Leaders keep apart from one another.
 ---@class Exploring : Action
 ---@field actsOnTheWay boolean
 ---@field _navigator Navigator
@@ -29,6 +30,7 @@ local ExploringParty = require("game.incident.exploring_party")
 ---@field _villains Unit[] All of them, asked only whether any is still up
 ---@field _plans table<Unit, Exploration>
 ---@field _party ExploringParty
+---@field _groups Groups
 local Exploring = class()
 
 --- Makes a tile seen longer ago better than any nearer one. More than a walk across any layout.
@@ -40,14 +42,16 @@ Exploring.actsOnTheWay = true
 ---@param navigator Navigator
 ---@param visibility Visibility
 ---@param villains Unit[]
+---@param groups Groups The heroes'
 ---@return Exploring
-function Exploring.new(navigator, visibility, villains)
+function Exploring.new(navigator, visibility, villains, groups)
 	local self = {
 		_navigator = navigator,
 		_visibility = visibility,
 		_villains = villains,
 		_plans = {},
-		_party = ExploringParty.new(navigator),
+		_party = ExploringParty.new(navigator, groups),
+		_groups = groups,
 	}
 	return setmetatable(self, Exploring) --[[@as Exploring]]
 end
@@ -99,17 +103,19 @@ end
 ---@return Exploration
 function Exploring:_plan(unit, canSearch, last)
 	local search, route, goal = false, nil, nil
+	local group = self._groups:numberOf(unit)
+	local taken = self:_takenBy(unit, self._party:getOtherLeaders(unit))
 	-- A place being searched is kept to until it is seen, whatever took the unit off the way there
-	if canSearch and last and last.search and last.goal and not self._visibility:isInSight(last.goal:xy()) then
+	if canSearch and last and last.group == group and last.search and last.goal and not self._visibility:isInSight(last.goal:xy()) then
 		search, goal = true, last.goal
 		route = self._navigator:routeTo(unit, goal --[[@as Vec2]])
 	end
 	if not route then
 		search = false
-		route, goal = self._navigator:routeToNearest(unit, self:_worth())
+		route, goal = self._navigator:routeToNearest(unit, ExploringParty.spread(self:_worth(), taken))
 		if not goal and canSearch then
 			search = true
-			route, goal = self._navigator:routeToNearest(unit, self:_staleness())
+			route, goal = self._navigator:routeToNearest(unit, ExploringParty.spread(self:_staleness(), taken))
 		end
 	end
 
@@ -120,6 +126,7 @@ function Exploring:_plan(unit, canSearch, last)
 		route = route or {},
 		from = unit:getNextTile(),
 		revision = self._visibility:getRevision(),
+		group = group,
 	}
 end
 
@@ -131,7 +138,8 @@ end
 ---@param canSearch boolean
 ---@return boolean
 function Exploring:_holds(unit, plan, canSearch)
-	if plan.leader or plan.from ~= unit:getNextTile() then
+	local moved = plan.group ~= self._groups:numberOf(unit)
+	if plan.leader or moved or plan.from ~= unit:getNextTile() then
 		return false
 	end
 	if not plan.goal then
@@ -238,7 +246,7 @@ function Exploring:choose(unit, friends, enemies, inPassing)
 		return
 	end
 
-	local leader = self._party:getLeader(friends)
+	local leader = self._party:getLeader(unit)
 	if leader and leader ~= unit then
 		local following = self:_accompany(unit, leader, friends)
 		if following then
@@ -246,7 +254,7 @@ function Exploring:choose(unit, friends, enemies, inPassing)
 			local waits = leader:getDoing() == "explore" and not hasStanding(enemies)
 			return (following.goal or waits) and following or nil
 		end
-	elseif leader and not unit:getPath()[1] and self._party:isStrungOut(unit, friends) then
+	elseif leader and not unit:getPath()[1] and self._party:isStrungOut(unit, self._groups:membersOf(unit)) then
 		return
 	end
 

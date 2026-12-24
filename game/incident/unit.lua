@@ -338,7 +338,7 @@ function Unit:takeDamage(amount)
 	self._vitals:damage(amount)
 	if not self:isAlive() then
 		self._saveTask:drop()
-		-- Only the step under way is left, to be finished if it gets up
+		-- Only the step under way is left, which it finishes falling
 		self._path = { self._path[1] }
 		self._instructions:clear()
 		self._doing = nil
@@ -375,11 +375,15 @@ function Unit:isReady()
 	return self._energy:isCooled("attack")
 end
 
+--- Gets Stamina back and walks on. One that is down only finishes the step it was on, so that it lies
+--- on a tile and can be got to.
 ---@param self Unit
 ---@param dt number
 function Unit:update(dt)
-	self._energy:recover(dt * self._attributes:getRecoveryScale())
-	self._energy:cool(dt)
+	if self:isAlive() then
+		self._energy:recover(dt * self._attributes:getRecoveryScale())
+		self._energy:cool(dt)
+	end
 	self._position = Walk.along(self._position, self._path, self._attributes:getSpeed(self._strolling) * dt)
 end
 

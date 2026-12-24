@@ -127,4 +127,10 @@ describe("Input", function()
 
 		assert.are.equal("Click a hero: actions\nDrag: box   Shift click: add\nSpace: pause   Esc: stop", help)
 	end)
+
+	it("names a run of commands by its first and last inputs", function()
+		local help = input:describe({ { { command = "pause", last = "cancel", text = "pick" } } })
+
+		assert.are.equal("Space to Esc: pick", help)
+	end)
 end)

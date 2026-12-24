@@ -1,4 +1,3 @@
-local class = require("core.class")
 local CooldownSweep = require("game.incident.cooldown_sweep")
 local look = require("game.config.look")
 local Loadout = require("game.incident.loadout")
@@ -8,19 +7,19 @@ local HeroStatus = require("game.incident.hero_status")
 local Rect = require("core.math.rect")
 local Vec2 = require("core.math.vec2")
 
---- A panel for each hero down the right of the window, in UI coordinates: a portrait with their name
---- and role below, bars for
---- health, Stamina and Focus, a button for Auto, and the hero's abilities, those in use lit. Clicking the portrait
---- selects the hero, hovering it or the name shows their whole sheet, and clicking an ability puts it in use.
----@class HeroPanel
----@field _left number
----@field _windowHeight number
-local HeroPanel = class()
+--- One hero's panel, in UI coordinates: a portrait with their name and role below, bars for health,
+--- Stamina and Focus, a button for Auto, a mark for the leader of their group, and their abilities,
+--- those in use lit. Where the panels go is `HeroColumn`'s.
+local HeroPanel = {
+	WIDTH = 330,
+	HEIGHT = 102,
+}
 
 ---@class HeroPanelLayout
 ---@field bounds Rect
 ---@field portrait Rect
 ---@field name Rect
+---@field leader Rect
 ---@field health Rect
 ---@field stamina Rect
 ---@field focus Rect
@@ -33,12 +32,22 @@ local HeroPanel = class()
 ---@field hero Unit
 ---@field ability CharacterAbility? Set if the point is on an ability, and not elsewhere on the panel
 ---@field auto boolean? Set if it is on the Auto button
+---@field leader boolean? Set if it is on the leader mark
 
-local WIDTH = 330
-local HEIGHT = 102
-local GAP = 6
-local MARGIN = 8
-local TOP = 8
+--- "chosen" by the player, leading by "role", or neither
+---@alias LeaderMark "chosen"|"role"|"none"
+
+--- What a panel shows
+---@class HeroPanelState
+---@field hero Unit
+---@field member SquadMember The one the hero is playing
+---@field portrait Sprite Drawn centred on the portrait
+---@field selected boolean
+---@field response ("flee"|"fight")?
+---@field mark LeaderMark
+---@field leading boolean Whether they lead their group now
+
+local WIDTH, HEIGHT = HeroPanel.WIDTH, HeroPanel.HEIGHT
 local PADDING = 6
 local PORTRAIT_SIZE = 48
 local NAME_HEIGHT = 14
@@ -63,6 +72,12 @@ local COVER_TOP = MODE_TOP + MODE_HEIGHT
 local AUTO_WIDTH = 58
 local AUTO_HEIGHT = 20
 local AUTO_TOP = MODE_TOP + 3
+--- At the right of the name
+local LEADER_WIDTH = 58
+local LEADER_HEIGHT = 16
+local LEADER_TOP = PADDING + PORTRAIT_SIZE + 1
+local LEADER_IDLE_COLOUR = { 0.45, 0.45, 0.45 }
+local LEADER_CHOSEN_TEXT = { 0.1, 0.1, 0.12 }
 local HIDDEN_COLOUR = { 0.55, 0.75, 1 }
 --- The order of the icons, so that those of a kind are together
 ---@type table<AbilityKind, integer>
@@ -79,18 +94,6 @@ local FOCUS_SPENT_COLOUR = { 0.12, 0.18, 0.32 }
 local FOCUS_COLOUR = { 0.3, 0.6, 0.95 }
 local DOWNED_TINT = { 0.35, 0.35, 0.35 }
 local INACTIVE_TINT = 0.45
-local TOOLTIP_PADDING = 6
-local TOOLTIP_WIDTH = 190
-local SHEET_WIDTH = 300
-local TOOLTIP_COLOUR = { 0.05, 0.05, 0.07 }
-local TOOLTIP_GAP = 8
-
----@param windowWidth number
----@param windowHeight number
----@return HeroPanel
-function HeroPanel.new(windowWidth, windowHeight)
-	return setmetatable({ _windowHeight = windowHeight, _left = windowWidth - WIDTH - MARGIN }, HeroPanel) --[[@as HeroPanel]]
-end
 
 --- A hero's abilities in the order of their icons: attacks, then guards, healing, support and sneaking
 ---@param abilities CharacterAbility[]
@@ -125,13 +128,12 @@ function HeroPanel.iconLabel(name, fits)
 	return word .. ELLIPSIS
 end
 
---- Where everything in the panel goes
----@param self HeroPanel
----@param index integer Which panel, from the top
+--- Where everything in a panel goes
+---@param left number
+---@param top number
 ---@param abilities CharacterAbility[] The ones to show
 ---@return HeroPanelLayout
-function HeroPanel:arrange(index, abilities)
-	local left, top = self._left, TOP + (index - 1) * (HEIGHT + GAP)
+function HeroPanel.arrange(left, top, abilities)
 	local barLeft, barWidth = left + BAR_LEFT, WIDTH - BAR_LEFT - PADDING
 	local entries = {}
 	local rowWidth = WIDTH - PADDING * 2
@@ -145,7 +147,8 @@ function HeroPanel:arrange(index, abilities)
 	return {
 		bounds = Rect.new(left, top, WIDTH, HEIGHT),
 		portrait = Rect.new(left + PADDING, top + PADDING, PORTRAIT_SIZE, PORTRAIT_SIZE),
-		name = Rect.new(left + PADDING, top + PADDING + PORTRAIT_SIZE + BAR_GAP, rowWidth, NAME_HEIGHT),
+		name = Rect.new(left + PADDING, top + PADDING + PORTRAIT_SIZE + BAR_GAP, rowWidth - LEADER_WIDTH - PADDING, NAME_HEIGHT),
+		leader = Rect.new(left + WIDTH - PADDING - LEADER_WIDTH, top + LEADER_TOP, LEADER_WIDTH, LEADER_HEIGHT),
 		health = Rect.new(barLeft, top + PADDING, barWidth, HEALTH_HEIGHT),
 		stamina = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + BAR_GAP, barWidth, RESOURCE_HEIGHT),
 		focus = Rect.new(barLeft, top + PADDING + HEALTH_HEIGHT + RESOURCE_HEIGHT + BAR_GAP * 2, barWidth, RESOURCE_HEIGHT),
@@ -156,51 +159,26 @@ function HeroPanel:arrange(index, abilities)
 	}
 end
 
----@param self HeroPanel
----@param hero Unit
----@param index integer
----@return HeroPanelLayout
-function HeroPanel:_layoutOf(hero, index)
-	return self:arrange(index, HeroPanel.shown(hero:getLoadout():getAll()))
-end
-
---- Whether the point is on any panel
----@param self HeroPanel
----@param count integer
+--- What on a panel a point on it is over
+---@param layout HeroPanelLayout
+---@param hero Unit Whose panel it is
 ---@param x number
 ---@param y number
----@return boolean
-function HeroPanel:covers(count, x, y)
-	for index = 1, count do
-		if Rect.new(self._left, TOP + (index - 1) * (HEIGHT + GAP), WIDTH, HEIGHT):contains(x, y) then
-			return true
+---@return HeroPanelHit
+function HeroPanel.hit(layout, hero, x, y)
+	if layout.auto:contains(x, y) then
+		return { hero = hero, auto = true }
+	end
+	if layout.leader:contains(x, y) then
+		return { hero = hero, leader = true }
+	end
+	for _, entry in ipairs(layout.abilities) do
+		if entry.bounds:contains(x, y) then
+			return { hero = hero, ability = entry.ability }
 		end
 	end
 
-	return false
-end
-
---- What on a panel the point is over, if anything
----@param self HeroPanel
----@param heroes Unit[]
----@param x number
----@param y number
----@return HeroPanelHit?
-function HeroPanel:hitAt(heroes, x, y)
-	for index, hero in ipairs(heroes) do
-		local layout = self:_layoutOf(hero, index)
-		if layout.bounds:contains(x, y) then
-			if layout.auto:contains(x, y) then
-				return { hero = hero, auto = true }
-			end
-			for _, entry in ipairs(layout.abilities) do
-				if entry.bounds:contains(x, y) then
-					return { hero = hero, ability = entry.ability }
-				end
-			end
-			return { hero = hero }
-		end
-	end
+	return { hero = hero }
 end
 
 --- What a tooltip says about an ability, for the hero who has it
@@ -246,28 +224,6 @@ local function fitsWithin(font, width)
 	end
 end
 
---- A box of text beside the panel, so it does not hide the one hovered, moved up if it would run off
---- the bottom of the window
----@param self HeroPanel
----@param text string
----@param width number Of the text
----@param panel Rect
-function HeroPanel:_drawTooltip(text, width, panel)
-	local font = love.graphics.getFont()
-	local _, lines = font:getWrap(text, width)
-	local height = #lines * font:getHeight() + TOOLTIP_PADDING * 2
-	local boxWidth = width + TOOLTIP_PADDING * 2
-	local left = self._left - boxWidth - TOOLTIP_GAP
-	local _, panelTop = panel:getValues()
-	local top = math.max(0, math.min(panelTop, self._windowHeight - height))
-	love.graphics.setColor(TOOLTIP_COLOUR)
-	love.graphics.rectangle("fill", left, top, boxWidth, height)
-	love.graphics.setColor(look.buttonColours.line)
-	love.graphics.rectangle("line", left, top, boxWidth, height)
-	love.graphics.setColor(look.textColour)
-	love.graphics.printf(text, left + TOOLTIP_PADDING, top + TOOLTIP_PADDING, width, "left")
-end
-
 --- Lit while on, and in the colour of a warning while off, as the hero then waits to be told
 ---@param bounds Rect
 ---@param auto boolean
@@ -282,91 +238,127 @@ local function drawAuto(bounds, auto, hovered)
 	love.graphics.printf(auto and "Auto on" or "Auto off", x, textTop, width, "center")
 end
 
----@param self HeroPanel
----@param heroes Unit[]
----@param members SquadMember[] The one each hero is playing, in the same order
----@param selected table<Unit, boolean>
----@param portraits table<Unit, Sprite> Drawn centred on the portrait
+--- Filled where the player chose them, outlined where they lead by role, and dim otherwise
+---@param bounds Rect
+---@param mark LeaderMark
+---@param hovered boolean
+local function drawLeader(bounds, mark, hovered)
+	local x, y, width, height = bounds:getValues()
+	local fill = hovered and ICON_HOVER_FILL or ICON_FILL
+	love.graphics.setColor(mark == "chosen" and look.highlightColour or fill)
+	love.graphics.rectangle("fill", x, y, width, height)
+	local line = mark == "none" and LEADER_IDLE_COLOUR or look.highlightColour
+	love.graphics.setColor(line)
+	love.graphics.rectangle("line", x, y, width, height)
+	love.graphics.setColor(mark == "chosen" and LEADER_CHOSEN_TEXT or line)
+	local textTop = y + (height - love.graphics.getFont():getHeight()) / 2
+	love.graphics.printf(mark == "none" and "Lead" or "Leader", x, textTop, width, "center")
+end
+
+--- What a tooltip says about the leader mark
+---@param mark LeaderMark
+---@param leading boolean Whether they lead their group now
+---@return string
+function HeroPanel.describeLeader(mark, leading)
+	if mark == "role" then
+		return "Leads the group by role. Click to choose them."
+	end
+	if mark == "none" then
+		return "Click to choose them to lead the group."
+	end
+
+	local chosen = "Chosen to lead the group. Click to go back to choosing by role."
+	if leading then
+		return chosen
+	end
+	return chosen .. "\nIt goes by role while they are not exploring by themselves."
+end
+
+---@param layout HeroPanelLayout
+---@param state HeroPanelState
 ---@param mouseX number
 ---@param mouseY number
----@param responses table<Unit, "flee"|"fight">
-function HeroPanel:draw(heroes, members, selected, portraits, mouseX, mouseY, responses)
-	local tooltip, tooltipPanel, tooltipWidth
-	for index, hero in ipairs(heroes) do
-		local layout = self:_layoutOf(hero, index)
-		local x, y, width, height = layout.bounds:getValues()
-		love.graphics.setColor(PANEL_COLOUR)
-		love.graphics.rectangle("fill", x, y, width, height)
-		love.graphics.setColor(selected[hero] and look.highlightColour or look.buttonColours.line)
-		love.graphics.rectangle("line", x, y, width, height)
+---@return string? tooltip What to say about what the pointer is over
+---@return boolean? sheet Whether that is the hero's whole sheet, which is wider
+function HeroPanel.draw(layout, state, mouseX, mouseY)
+	local hero = state.hero
+	local tooltip, sheet
+	local x, y, width, height = layout.bounds:getValues()
+	love.graphics.setColor(PANEL_COLOUR)
+	love.graphics.rectangle("fill", x, y, width, height)
+	love.graphics.setColor(state.selected and look.highlightColour or look.buttonColours.line)
+	love.graphics.rectangle("line", x, y, width, height)
 
-		local px, py, pw, ph = layout.portrait:getValues()
-		love.graphics.setColor(PORTRAIT_COLOUR)
-		love.graphics.rectangle("fill", px, py, pw, ph)
-		portraits[hero]:setPosition(Vec2.new(px + pw / 2, py + ph / 2))
-		portraits[hero]:draw(not hero:isAlive() and DOWNED_TINT or nil)
+	local px, py, pw, ph = layout.portrait:getValues()
+	love.graphics.setColor(PORTRAIT_COLOUR)
+	love.graphics.rectangle("fill", px, py, pw, ph)
+	state.portrait:setPosition(Vec2.new(px + pw / 2, py + ph / 2))
+	state.portrait:draw(not hero:isAlive() and DOWNED_TINT or nil)
 
-		drawBar(layout.health, HEALTH_COLOUR, hero:getHealth() / hero:getMaxHealth(), HEALTH_LOST_COLOUR)
-		local stamina, focus = hero:getEnergy():getPool("stamina"), hero:getEnergy():getPool("focus")
-		drawBar(layout.stamina, STAMINA_COLOUR, stamina:get() / stamina:getMost(), STAMINA_SPENT_COLOUR)
-		drawBar(layout.focus, FOCUS_COLOUR, focus:get() / focus:getMost(), FOCUS_SPENT_COLOUR)
+	drawBar(layout.health, HEALTH_COLOUR, hero:getHealth() / hero:getMaxHealth(), HEALTH_LOST_COLOUR)
+	local stamina, focus = hero:getEnergy():getPool("stamina"), hero:getEnergy():getPool("focus")
+	drawBar(layout.stamina, STAMINA_COLOUR, stamina:get() / stamina:getMost(), STAMINA_SPENT_COLOUR)
+	drawBar(layout.focus, FOCUS_COLOUR, focus:get() / focus:getMost(), FOCUS_SPENT_COLOUR)
 
-		drawAuto(layout.auto, hero:isAuto(), layout.auto:contains(mouseX, mouseY))
+	drawAuto(layout.auto, hero:isAuto(), layout.auto:contains(mouseX, mouseY))
 
-		love.graphics.setColor(look.textColour)
-		local modeX, modeY, modeWidth = layout.mode:getValues()
-		love.graphics.printf(HeroStatus.describeMode(hero, responses[hero]), modeX, modeY, modeWidth, "left")
-		local cover, noticed = HeroStatus.describeCover(hero)
-		local lack = HeroStatus.describeLack(hero)
-		if lack then
-			cover, noticed = lack, true
+	love.graphics.setColor(look.textColour)
+	local modeX, modeY, modeWidth = layout.mode:getValues()
+	love.graphics.printf(HeroStatus.describeMode(hero, state.response), modeX, modeY, modeWidth, "left")
+	local cover, noticed = HeroStatus.describeCover(hero)
+	local lack = HeroStatus.describeLack(hero)
+	if lack then
+		cover, noticed = lack, true
+	end
+	if cover then
+		local coverX, coverY, coverWidth = layout.cover:getValues()
+		love.graphics.setColor(noticed and look.dangerColour or HIDDEN_COLOUR)
+		love.graphics.printf(cover, coverX, coverY, coverWidth, "left")
+	end
+
+	for _, entry in ipairs(layout.abilities) do
+		local hovered = entry.bounds:contains(mouseX, mouseY)
+		local bx, by, bw, bh = entry.bounds:getValues()
+		local loadout = hero:getLoadout()
+		local lit = entry.ability == loadout:getActive("attack")
+			or entry.ability == loadout:getActive("block")
+			or entry.ability == loadout:getActive("heal")
+			or entry.ability == loadout:getActive("support")
+			or entry.ability == loadout:getActive("sneak")
+		love.graphics.setColor(hovered and ICON_HOVER_FILL or ICON_FILL)
+		love.graphics.rectangle("fill", bx, by, bw, bh)
+		local tint = lit and 1 or INACTIVE_TINT
+		love.graphics.setColor(tint, tint, tint)
+		love.graphics.rectangle("line", bx, by, bw, bh)
+		local textHeight = love.graphics.getFont():getHeight()
+		local font = love.graphics.getFont()
+		local label = HeroPanel.iconLabel(entry.ability.name, fitsWithin(font, bw - LABEL_MARGIN * 2))
+		love.graphics.printf(label, bx, by + (bh - textHeight) / 2, bw, "center")
+		local cooling = hero:getEnergy():getCooldowns():getShare(entry.ability.id)
+		if cooling > 0 then
+			CooldownSweep.draw(entry.bounds, cooling)
 		end
-		if cover then
-			local coverX, coverY, coverWidth = layout.cover:getValues()
-			love.graphics.setColor(noticed and look.dangerColour or HIDDEN_COLOUR)
-			love.graphics.printf(cover, coverX, coverY, coverWidth, "left")
-		end
-
-		for _, entry in ipairs(layout.abilities) do
-			local hovered = entry.bounds:contains(mouseX, mouseY)
-			local bx, by, bw, bh = entry.bounds:getValues()
-			local loadout = hero:getLoadout()
-			local lit = entry.ability == loadout:getActive("attack")
-				or entry.ability == loadout:getActive("block")
-				or entry.ability == loadout:getActive("heal")
-				or entry.ability == loadout:getActive("support")
-				or entry.ability == loadout:getActive("sneak")
-			love.graphics.setColor(hovered and ICON_HOVER_FILL or ICON_FILL)
-			love.graphics.rectangle("fill", bx, by, bw, bh)
-			local tint = lit and 1 or INACTIVE_TINT
-			love.graphics.setColor(tint, tint, tint)
-			love.graphics.rectangle("line", bx, by, bw, bh)
-			local textHeight = love.graphics.getFont():getHeight()
-			local font = love.graphics.getFont()
-			local label = HeroPanel.iconLabel(entry.ability.name, fitsWithin(font, bw - LABEL_MARGIN * 2))
-			love.graphics.printf(label, bx, by + (bh - textHeight) / 2, bw, "center")
-			local cooling = hero:getEnergy():getCooldowns():getShare(entry.ability.id)
-			if cooling > 0 then
-				CooldownSweep.draw(entry.bounds, cooling)
-			end
-			if hovered then
-				tooltip, tooltipPanel, tooltipWidth = HeroPanel.describeAbility(hero, entry.ability), layout.bounds, TOOLTIP_WIDTH
-			end
-		end
-
-		local member = members[index] --[[@as SquadMember]]
-		local nameX, nameY, nameWidth = layout.name:getValues()
-		love.graphics.setColor(look.textColour)
-		love.graphics.printf(HeroSheet.title(member), nameX, nameY, nameWidth, "left")
-
-		if layout.portrait:contains(mouseX, mouseY) or layout.name:contains(mouseX, mouseY) then
-			tooltip, tooltipPanel, tooltipWidth = HeroSheet.describe(hero, member), layout.bounds, SHEET_WIDTH
+		if hovered then
+			tooltip = HeroPanel.describeAbility(hero, entry.ability)
 		end
 	end
 
-	if tooltip then
-		self:_drawTooltip(tooltip, tooltipWidth, tooltipPanel)
+	local member = state.member
+	local nameX, nameY, nameWidth = layout.name:getValues()
+	love.graphics.setColor(look.textColour)
+	love.graphics.printf(HeroSheet.title(member), nameX, nameY, nameWidth, "left")
+
+	if layout.portrait:contains(mouseX, mouseY) or layout.name:contains(mouseX, mouseY) then
+		tooltip, sheet = HeroSheet.describe(hero, member), true
 	end
+
+	local overLeader = layout.leader:contains(mouseX, mouseY)
+	drawLeader(layout.leader, state.mark, overLeader)
+	if overLeader then
+		tooltip = HeroPanel.describeLeader(state.mark, state.leading)
+	end
+
+	return tooltip, sheet
 end
 
 return HeroPanel

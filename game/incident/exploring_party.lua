@@ -1,15 +1,18 @@
 local class = require("core.class")
 local config = require("game.config.incident")
 
---- Keeps those who are exploring together: one leads, and the others stay within reach of them
+--- Keeps those of each group who are exploring together: one leads, and the others stay within reach
+--- of them
 ---@class ExploringParty
 ---@field _navigator Navigator
+---@field _groups Groups
 local ExploringParty = class()
 
 ---@param navigator Navigator
+---@param groups Groups
 ---@return ExploringParty
-function ExploringParty.new(navigator)
-	return setmetatable({ _navigator = navigator }, ExploringParty) --[[@as ExploringParty]]
+function ExploringParty.new(navigator, groups)
+	return setmetatable({ _navigator = navigator, _groups = groups }, ExploringParty) --[[@as ExploringParty]]
 end
 
 ---@param unit Unit
@@ -28,20 +31,46 @@ local function isMember(unit)
 		and unit:getTactics():lists("explore")
 end
 
---- Who leads: the first by role, and of those the first in the team, whatever they are doing now
----@param self ExploringParty
----@param friends Unit[] The whole team
+--- Who of some leads: the chosen one, or else the first by role, and of those the first in the team,
+--- whatever they are doing now. Only one who goes about with the party can.
+---@param friends Unit[]
+---@param chosen Unit? Whom the player has chosen, if anyone
 ---@return Unit?
-function ExploringParty:getLeader(friends)
+function ExploringParty.leaderAmong(friends, chosen)
 	local best, bestPlace = nil, math.huge
 	for _, friend in ipairs(friends) do
-		local place = config.exploreOrder[roleOf(friend)]
-		if isMember(friend) and place < bestPlace then
-			best, bestPlace = friend, place
+		if isMember(friend) then
+			local place = friend == chosen and 0 or config.exploreOrder[roleOf(friend)]
+			if place < bestPlace then
+				best, bestPlace = friend, place
+			end
 		end
 	end
 
 	return best
+end
+
+--- Who leads a hero's group
+---@param self ExploringParty
+---@param unit Unit
+---@return Unit?
+function ExploringParty:getLeader(unit)
+	return self._groups:getLeader(self._groups:numberOf(unit) --[[@as integer]])
+end
+
+--- Who leads each of the other groups
+---@param self ExploringParty
+---@param unit Unit
+---@return Unit[]
+function ExploringParty:getOtherLeaders(unit)
+	local own, leaders = self._groups:numberOf(unit), {}
+	for _, group in ipairs(self._groups:getAll()) do
+		if group.number ~= own then
+			table.insert(leaders, self._groups:getLeader(group.number))
+		end
+	end
+
+	return leaders
 end
 
 --- How near to a leader someone keeps while they go their own way
@@ -90,6 +119,17 @@ local function crowding(x, y, taken)
 	return total
 end
 
+--- Makes places near where others are count as more walking
+---@param extraFor fun(x: number, y: number): number? As for Navigator:routeToNearest
+---@param taken Vec2[] Where the others are, or are going
+---@return fun(x: number, y: number): number?
+function ExploringParty.spread(extraFor, taken)
+	return function(x, y)
+		local extra = extraFor(x, y)
+		return extra and extra + crowding(x, y, taken)
+	end
+end
+
 --- The way to the best place in reach of the leader, never leaving it
 ---@param self ExploringParty
 ---@param unit Unit
@@ -99,10 +139,7 @@ end
 ---@return Vec2[]? route
 ---@return Vec2? goal
 function ExploringParty:routeWithin(unit, leader, taken, extraFor)
-	return self._navigator:routeToNearest(unit, function(x, y)
-		local extra = extraFor(x, y)
-		return extra and extra + crowding(x, y, taken)
-	end, function(x, y)
+	return self._navigator:routeToNearest(unit, ExploringParty.spread(extraFor, taken), function(x, y)
 		return self:isPlaceInReach(unit, leader, x, y)
 	end)
 end
@@ -124,8 +161,10 @@ end
 ---@param friends Unit[]
 ---@return boolean
 function ExploringParty:isStrungOut(leader, friends)
-	local furthest = config.exploreWaitBeyond + #friends * config.exploreQueueRoom
+	local room = config.exploreWaitBeyond + #friends * config.exploreQueueRoom
 	for _, friend in ipairs(friends) do
+		-- One in reach stays where they are, so a leader who waited for them would wait for good
+		local furthest = math.max(room, reachOf(friend) + 1)
 		if
 			friend ~= leader
 			and isMember(friend)

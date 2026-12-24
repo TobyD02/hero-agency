@@ -124,8 +124,8 @@ end)
 
 describe("Team sight", function()
 	it("is shared within a villain team and not with another", function()
-		-- Rooms are 12 tiles wide. The villain at 12 is out of range, but has a team mate who is not.
-		local rows = { "@..v.......v............", "..............v........." }
+		-- Rooms are 18 tiles wide. The villain at 12 is out of range, but has a team mate who is not.
+		local rows = { "@..v.......v........................", "...................v................" }
 		local layout = Layout.new(rows, { ["1,1"] = 1, ["2,1"] = 2 })
 		local incident = Incident.new(layout, testHeroes.squad(1), "combat", nil, noLuck)
 		local hero = incident:getHeroes()[1]
@@ -137,7 +137,7 @@ describe("Team sight", function()
 
 		assert.is_true(byPlace[4]:getChase():sees(hero))
 		assert.is_true(byPlace[12]:getChase():sees(hero))
-		assert.is_false(byPlace[15]:getChase():sees(hero))
+		assert.is_false(byPlace[20]:getChase():sees(hero))
 	end)
 end)
 

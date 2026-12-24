@@ -86,6 +86,16 @@ A **mission** is a map of **incidents**. An incident is played on a layout made 
 - People can walk past their own side but not stop on the same tile. An enemy in the only way through
   has to be attacked to get by, whatever the priority. The downed are in nobody's way, and step aside
   if they get up where someone is standing.
+- Friends make room for each other, on either side. One with nothing to do steps aside for a friend who
+  needs their tile or the way past. One waiting to fight, with no free place beside the enemy, swaps
+  with a friend who has one and is not fighting. Nobody attacking, blocking, treating or saving is
+  moved, nor anyone with Auto off or under an order.
+- One with nothing to do moves nobody. Whoever makes room, or swaps, stays put for a couple of seconds
+  before patrolling or following again, and is not moved again in that time.
+- Rooms have space for a fight and for people to get round each other, with doorways and passages 4
+  tiles wide.
+- A thin outline round each character tells the sides apart: green for heroes, yellow for civilians
+  and red for villains.
 - Characters act on their own from priorities and skills. The player steps in with orders such as
   "guard this civilian" or "attack this villain", and never has to. Several heroes can be ordered at
   once (Orders and Auto, below).
@@ -323,7 +333,8 @@ selects every hero, or none if all are already selected. Selection is for orders
   them from the side away from enemies.
 - First aid takes 3 uses to get someone up, which is 3 seconds, and then heals them if the ability
   does.
-- With nothing to do, a hero with attack off stays near the closest one who has it on. Exploring is
+- With nothing to do, a hero with attack off stays near the closest one who has it on, of their own
+  group if there is one. Exploring is
   something to do, but they don't while an enemy is in sight.
 - A hero saving civilians by themselves takes the nearest already seen that nobody
   else is saving. Leaving off to do something else loses the save, unless they were ordered to it.
@@ -378,6 +389,29 @@ There is no setting for holding back: the player moves a character who should. A
 off the others by drawing them, and a character going to treat a friend picks the side of them away
 from the attackers.
 
+## Groups
+
+The player can split the squad into groups, each acting by itself around its own leader.
+
+- Everyone starts in one group. Dragging a portrait onto another puts that hero in the other's group,
+  and dragging it clear of the panels gives them a group of their own. The panels are listed by group,
+  with its number.
+- A number key selects everyone in that group who is up. Orders go to the selection, as ever.
+- The player can choose who leads a group, with a mark on the hero's panel, and can take the choice
+  back. With none chosen, or while the chosen one is not exploring by themselves, it goes by role
+  (Exploring, below).
+- Groups and their chosen leaders are remembered between incidents and missions.
+- Each group explores separately, within reach of its own leader, and leaders spread out from each
+  other. One group's fight leaves another exploring.
+- By themselves, heroes go only after enemies that someone in their group sees, or who are attacking
+  someone in it. Once after one, they keep to it for as long as any hero sees it. The player still
+  sees what every hero sees, and can order anyone to attack any of it.
+- Noticing someone sneaking, and where an enemy was last seen, are shared by all the heroes.
+- Healers treat their own group first, and others only within 8 tiles of walking (`config/incident.lua`).
+  A treat order has no limit. The downed of a group with
+  nobody left up are everyone's to help.
+- Villains have no groups besides their teams.
+
 ## Hero panel
 
 Each hero has a panel: a portrait, bars for health, Stamina and Focus, what they are doing now, a
@@ -394,7 +428,8 @@ button for Auto, and their abilities as icons.
   chance of avoiding a hit it is expected to give that hero.
 
 Built: every hero in the squad has a panel, in a column down the right, selected or not, and
-clicking a portrait selects them. The icons are the first word of the ability's name, ending "..." where cut, until there
+clicking a portrait selects them. They are listed by group, each under its number, and a mark beside
+the name is filled for a chosen leader, outlined for one leading by role, and a click chooses. The icons are the first word of the ability's name, ending "..." where cut, until there
 is art. The tooltip shows the name, power, cost and, for a guard, the chance of avoiding a hit; it
 does not yet show expected damage or healing.
 
@@ -469,7 +504,7 @@ stats and abilities, never their alignment.
   floor out of sight that was seen longest ago, one place after another. They know that someone is
   left, not where. With no villain left they have nothing to do.
 - Those exploring stay together. One leads: a scout if there is one, or else a tank, then DPS, then a
-  healer. The others go their own way within about 8 tiles' walk of them, or 5 for healers: they
+  healer. The others go their own way within about 10 tiles' walk of them, or 6 for healers: they
   uncover what they can there, apart from each other, and otherwise stay put until the leader has gone
   out of reach. The leader waits for any left far behind. One with Auto off, under an order or with explore off is not part of this, and
   one with no way to the leader explores by themselves.

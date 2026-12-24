@@ -28,16 +28,16 @@ return {
 	--- How far from the leader each role goes to uncover things for themselves, in tiles of walking.
 	--- Healers keep closer, so they are not the first to meet anyone.
 	---@type table<RoleId, number>
-	exploreReach = { scout = 8, tank = 8, dps = 8, healer = 5 },
+	exploreReach = { scout = 10, tank = 10, dps = 10, healer = 6 },
 	--- One who has been left out of reach comes back to within this many tiles
-	exploreCloseTo = 3,
+	exploreCloseTo = 4,
 	--- How close, in tiles, to where another is going makes a place less worth going to. Each tile
 	--- closer counts as one more to walk.
-	exploreSpacing = 4,
+	exploreSpacing = 5,
 	--- The leader waits while anyone with them is further behind than this, and the room below for each
-	--- of the team, who may be queueing in a passage and unable to come closer. It has to come to more
-	--- than anyone's reach.
-	exploreWaitBeyond = 4,
+	--- of the group, who may be queueing in a passage and unable to come closer. Nobody still in reach
+	--- is waited for, however few they are.
+	exploreWaitBeyond = 6,
 	exploreQueueRoom = 1.5,
 	--- Seconds after the last attack on someone for which they are still under attack
 	underAttackTime = 3,
@@ -48,6 +48,9 @@ return {
 	--- How much more damaged a friend must be, beyond what one use restores, for a healer to leave the
 	--- one it is seeing to
 	healerSwitchMargin = 10,
+	--- How far, in tiles of walking, a hero goes to revive or heal one of another group, while that group
+	--- has anyone up
+	healOtherGroupWithin = 8,
 	--- How close, in tiles, an enemy makes a side of a friend one to avoid treating them from
 	treatClearance = 3,
 	--- How much clearer of enemies another side must be for a healer in reach to move round to it
@@ -67,4 +70,11 @@ return {
 	patrolLongestRest = 3,
 	--- How fast a villain walks on patrol, compared with its speed
 	patrolSpeedShare = 0.4,
+	--- How many tiles each way one with nothing to do may step to make room for a friend
+	giveWayRadius = 4,
+	--- The longest walk, in tiles, that two swap places over
+	giveWaySwapSteps = 8,
+	--- Seconds for which one that has made room, or swapped, is not moved again and does not patrol or
+	--- follow
+	giveWayHold = 2,
 }

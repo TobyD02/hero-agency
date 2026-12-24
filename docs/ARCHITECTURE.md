@@ -67,7 +67,11 @@ seed. Starting the game with it is not possible yet (`ROADMAP.md`, Debug tools).
 - `ui/`: `Button` is a labelled box, given its colours. `UiLayer` is what scenes draw
   text and controls in: placed by the window's edges, larger in a big window, never smaller than
   designed.
-- `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s.
+- `graphics/`: `SpriteSheet` cuts an image into `TextureRegion`s. `Outline` draws a line one texel
+  wide round the shape of a region in a given colour, with a shader that looks no further than the
+  region, so neighbouring ones are not picked up. A `Sprite` given one draws it with itself, fading
+  with the sprite's tint but keeping its own colour. If the shader does not compile, `compile` logs a
+  warning and gives nil, and nothing is outlined.
 - `save.lua`: `Save` writes a plain table (tables, strings, numbers and booleans) as a Lua file and
   reads it back, through file functions it is given (`main.lua` gives it `love.filesystem`'s). Keys
   are sorted so the same table gives the same text. Reading runs the text with no access to
@@ -213,7 +217,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `FreeTiles` (where a hero can be sent), `Obeying` (sets about each unit's orders in turn and drops
   those done or impossible),
   `Turns` (gives each unit its moment with the enemies its team can see, moves them, has every team look again, and drops any event
-  that would give away someone out of sight),
+  that would give away someone out of sight), `GroupSight` (narrows those enemies, for a hero, to the
+  ones their group goes by),
+  `Groups` (which group each hero is in, whom the player has chosen to lead it, and who leads now),
   `Behaviour` (what a unit does each moment), the actions it chooses between: `Engaging` (attack and
   block), `Healing` (revive and heal, moving round with `SafeSide` to the side of a friend away from
   enemies), `Supporting` (support, which hands on to `Taunting` or `Buffing` by the kind of ability in
@@ -231,8 +237,9 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Sightings`: which enemies in line of sight the team has made out, rolling against those
   sneaking), `Patrol` (with each team's `PatrolTeam`), `Navigator` (walking distance,
   steps and reach, past friends where there is no way round, naming the enemy in the way), `Walk`
-  (moving along a path), `Occupancy` (who is on or bound for a tile), `Vision` (what can be seen
-  from a tile, worked out once for each), `Visibility` (what a team sees between them and has
+  (moving along a path), `MakingRoom` (once all have acted, has a friend step aside or swap for one that
+  `Navigator` found nowhere to stop on the way), `Occupancy` (who is on or bound for a tile), `Vision` (what can be seen
+  from a tile, and the walls that shows, worked out once for each), `Visibility` (what a team sees between them and has
   discovered), `Picker` (what is under a point), `Objective` (time limit, outcome and events) and `Clock`
   (pause and slow, and a hold that stops time while the grid is open). Each unit has a `Loadout`:
   its abilities, and the one in use for attacking, blocking, healing, support and sneaking. Its `Tactics`
@@ -268,7 +275,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   whoever has taunted the unit, or else its own pick of the enemies within sight (the nearest, or
   with `prey` in `config/villains.lua` the one most worth the walk, measured as walking distance;
   a hero's has no limit, so it is any enemy in sight). The enemies a unit is given are only those it
-  can see, and an attack order or taunt is given up once its object is not among them. Block is only for an enemy next to
+  can see (a hero's narrowed by group, as above), and an attack order or taunt is given up once its object is not among them. Block is only for an enemy next to
   the unit, and while it can pay. Revive and heal go to a friend who is down, or one hurt enough
   (`config/incident.lua`), and then heal them to full. Support taunts every enemy within the
   ability's reach that is not taunted already, or, with a buff in use, buffs the nearest friend in
@@ -279,15 +286,28 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   ability's cooldown, a block's when it stops a hit. With too little
   Focus, the strongest ability of its kind that takes Stamina is used instead. With too little of
   that, an attack, healing or support waits, and a defensive ability gives no bonus. A downed hero
-  takes no part until given first aid for long enough. Villains in one room
+  takes no part until given first aid for long enough, though one that goes down mid-step finishes the
+  step, so as to lie on a tile. Villains in one room
   are a team, and the boss, on its own, only goes back to its post. A team patrols its room a leg at a time: with no enemy in
   sight each strolls a tile at a time towards its own floor tile near a random spot, and once all
   have arrived or been shut out they rest and pick another. `Incident.new` can be given the random
   function this uses, and the one the villains are generated with.
+  `Groups` reads each hero's group and whether they are its chosen leader from their setup as the
+  incident starts, and writes them back with it. Each group is a party of its own in `ExploringParty`,
+  with the chosen leader where they can lead, and places near another group's leader count as more
+  walking to a leader, as places near a friend's do to the rest. `GroupSight` gives a hero the enemies the squad sees that someone up in
+  their group has a line of sight to (`Vision:canSee`), that are attacking one of them, or that the
+  hero is after, ordered to or taunted by; orders, chases, taunts and actions all go by that. `Healing`
+  puts first those `Groups:isOwnConcern` (their group, or a group with nobody up), and goes to others
+  only within `healOtherGroupWithin`. Noticing and last seen places stay the squad's. The number keys
+  select a group.
   `Controls` holds `PriorityGrid`, a row for each hero, with their role, a column for each action and one for their reaction, opened by a
-  button along the bottom, and `HeroPanel`, a panel for each hero down the right: portrait (click to
-  select, hover for their whole sheet, worded by `HeroSheet`), name and role, health, Stamina and Focus bars, what they are doing (worded by `HeroStatus`), a button for Auto, and their abilities, which a click
-  puts in use and `CooldownSweep` shades while they cool down. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
+  button along the bottom, and the hero panels down the right, which `HeroColumn` places by group
+  (tested) and `HeroPanel` draws, each with its portrait (click to select, drag to change group, hover
+  for their whole sheet, worded by `HeroSheet`), name and role, a mark for the group's leader, health, Stamina and Focus bars, what they are doing (worded by `HeroStatus`), a button for Auto, and their abilities, which a click
+  puts in use and `CooldownSweep` shades while they cool down. `PortraitDrag` says which group a
+  dragged portrait would move to when let go, `PortraitDragView` shows it, and `PanelTooltip` draws the
+  panels' tooltips. The scene's camera is moved by `IncidentCamera`, and its help is in `incident_help.lua`. `Layout` reads a grid of walls, starting tiles and the space outside from text rows,
   and knows which room each tile is in. `Generator` makes those rows at random for each incident: a
   start room, then more rooms from `room_set.lua` (written by hand in `rooms/`, in the format of
   `room.lua`), each added at a free doorway of one already placed, on a grid of cells. The number of
@@ -327,12 +347,13 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   the ability. The scene gives them to `GameLog`, which words them as lines that `GameLogPanel`
   draws, and to `HitEffects`, which holds the flashes and floating words. Both go by the incident's
   time, so they hold while paused. Positions are in tiles. `IncidentView` draws it all in the world,
-  and `WorldWords` puts the names under heroes and villains, and the floating words, over it in the
+  with sprites from `CharacterSprites`, which outlines them in the side colours of
+  `game/config/look.lua` (the minimap's marks use the same), and `WorldWords` puts the names under heroes and villains, and the floating words, over it in the
   UI. `OrderMarks` draws each hero's path and the orders of the selected, and `WorldClicks` says what a
   click on the world orders. `Heading` draws the title, status and time left. `Minimap` fits what the heroes have discovered
   into a box in UI coordinates, turns points of it into tiles and back, and lists whom to mark; it is
   tested, and `MinimapView` draws it. It works the tiles out again only when
-  `Visibility:getRevision` changes. The scene moves the camera for a click or drag on it.
+  `Visibility:getRevision` changes. `IncidentCamera` moves the camera for a click or drag on it.
   `Incident:update` is the only place time is scaled, by `Clock`'s
   scale. A rescue's scene starts it paused. The scene shows Continue once the incident is won or
   lost, and stores the heroes' health in the squad on the way out. The arrow keys and dragging with
