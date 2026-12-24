@@ -5,10 +5,11 @@ local Random = require("core.random")
 
 ---@param kind string
 ---@param seed integer
+---@param agencySize integer?
 ---@return MissionPlan
-local function planFor(kind, seed)
+local function planFor(kind, seed, agencySize)
 	local call = { id = 1, kind = kind, difficulty = calls[kind].difficulty, seed = seed }
-	return MissionPlan.new(call --[[@as Call]], Random.new(seed):asFunction())
+	return MissionPlan.new(call --[[@as Call]], Random.new(seed):asFunction(), agencySize or #config.difficulties)
 end
 
 describe("MissionPlan", function()
@@ -21,6 +22,19 @@ describe("MissionPlan", function()
 		for difficulty = 1, #config.difficulties do
 			assert.is_true(found[difficulty])
 		end
+	end)
+
+	it("sizes a mission by the agency's size as well as the difficulty", function()
+		for agencySize = 1, #config.difficulties do
+			for kind, definition in pairs(calls) do
+				local own = config.smallAgencies[agencySize]
+				local expected = own and own[definition.difficulty] or config.difficulties[definition.difficulty]
+
+				assert.are.equal(expected, planFor(kind, 1, agencySize).size)
+			end
+		end
+		assert.are.equal(2, planFor("mugging", 1, 1).size.maxVillains)
+		assert.are.equal(config.difficulties[1], planFor("mugging", 1, 2).size)
 	end)
 
 	it("makes a route as long as the difficulty allows, ending as it should", function()

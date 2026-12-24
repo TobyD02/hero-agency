@@ -252,7 +252,9 @@ function Generator.generate(stopType, rooms, size, random)
 	Log.debug("Layout generated", { rooms = #placed, rescueTime = rescueTime })
 
 	local rows, cells = Arrangement.join(placed, doors)
-	Teams.place(rows, cells, size.maxVillains, random)
+	-- Drawn only for a size with a fewest, so that the others' layouts keep their seeds
+	local most = size.minVillains and random(size.minVillains, size.maxVillains) or size.maxVillains
+	Teams.place(rows, cells, most, random)
 	return { rows = rows, cells = cells, rescueTime = rescueTime }
 end
 

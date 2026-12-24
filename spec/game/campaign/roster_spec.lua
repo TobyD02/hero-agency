@@ -52,6 +52,7 @@ describe("Roster", function()
 	it("hires no more than the quarters hold, though a free hero joins anyway", function()
 		local campaign = Campaign.new(7)
 		local roster = campaign:getRoster()
+		roster:addFreeHero()
 		assert.is_false(roster:hasRoom())
 		assert.is_false(roster:hire(roster:getCandidates()[1].id))
 		assert.are.equal(#roster:getTeam(), roster:getMostHeroes())
@@ -67,6 +68,7 @@ describe("Roster", function()
 
 	it("puts someone dismissed back up for hire, but never the last of the team", function()
 		local roster = Campaign.new(7):getRoster()
+		roster:addFreeHero()
 
 		for _, person in ipairs(roster:getTeam()) do
 			roster:dismiss(person.id)

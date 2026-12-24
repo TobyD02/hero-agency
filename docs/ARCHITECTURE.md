@@ -200,6 +200,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `scorer.lua`: `Scorer` turns the events an incident reports into the mission's points and counts,
   and rates rescues. It also counts experience, which leaves out the rating and is cut for a failed
   mission. It is tested.
+- `scripts/simulate_incidents.lua` (outside the game) plays many incidents with everyone on Auto and
+  prints the share won, to set sizes and pace by.
 - `squad.lua`: `Squad` is each hero's profile and their health and Focus between incidents, starting with the health
   they have left from before and full Focus. Once every hero is down the mission
   has failed.
@@ -220,8 +222,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   start with, from who went last (`Campaign:getLastSquad`). `SquadChoice` is who is being sent, from
   those fit to go and up to the squad size, and is tested. `AbilityOffer` is the hero screen's choice
   of a new ability.
-- `mission_map/`: `MissionPlan` turns a call into its map and incident size, by its difficulty
-  (`config/mission.lua`). `MissionMap` generates the stops, arranged in floors from a start to one
+- `mission_map/`: `MissionPlan` turns a call into its map and incident size, by its difficulty and
+  the agency's size (`config/mission.lua`). `MissionMap` generates the stops, arranged in floors from a start to one
   last stop (a boss at difficulty 4 and 5), and holds the current one, the route taken and each stop's
   incident outcome. It says whether a stop or link was taken, is next, is further ahead or can no
   longer be reached, which the view colours. One floor is all rescues. Maps long enough have supply stops, on floors that aren't next to each other, and the rest are combat or rescue by
@@ -329,7 +331,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   start room, then more rooms from `room_set.lua` (written by hand in `rooms/`, in the format of
   `room.lua`), each added at a free doorway of one already placed, on a grid of cells. The number of
   rooms and the most villains come from the call's difficulty. A layout has as many villains as its
-  rooms have places, up to that most, which `Teams` gathers into teams of 1 to 5, each standing
+  rooms have places, up to that most (itself picked from a range where the size gives a fewest), which `Teams` gathers into teams of 1 to 5, each standing
   together in one room, where none can be seen from a hero's starting tile, and never in the start or boss room. Only one room is added to the start room. It keeps the boss place in one of the rooms
   furthest from the start, only in the boss incident, and that room has no villains. `Arrangement`
   joins the placed rooms, opening the doorways that make up the tree and walling up the rest.

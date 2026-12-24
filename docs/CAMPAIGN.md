@@ -268,6 +268,8 @@ attacks hits harder while it can be paid for, and the cheaper does more over a l
 | Rooms | 3 | 3 to 4 | 4 to 5 | 4 to 6 | 5 to 6 |
 | Villains, at most, besides a boss | 3 | 5 | 7 | 9 | 12 |
 
+  In the bedroom, a difficulty 1 incident has one or two villains instead (`smallAgencies`).
+
 - A mission is failed if the squad goes down, or if its single incident is lost.
 - A squad is at most 4.
 
@@ -276,7 +278,7 @@ attacks hits harder while it can be paid for, and the cheaper does more over a l
 | | Starts | Changes |
 | --- | --- | --- |
 | Money | 500 | A won mission pays 100 × difficulty². Hiring costs 300, and a wage is 50 a day. |
-| Heroes | 2 | The Quarters limit how many |
+| Heroes | 1, a DPS or a tank | The Quarters limit how many |
 | Upgrades | All at level 0 | Costs, times and effects in `game/config/headquarters.lua` |
 | Building | Size 1, the bedroom | Moving to sizes 2 to 5 costs 1000, 4000, 10000 and 25000, takes 1, 2, 3 and 5 days, and needs 3, 6, 9 and 12 upgrade levels |
 | People for hire | 20 | Someone new every 1 to 3 days, to a most of 40 |

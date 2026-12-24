@@ -9,6 +9,7 @@ local Headquarters = require("game.campaign.headquarters")
 local Standings = require("game.campaign.standings")
 local Condition = require("game.people.condition")
 local Growth = require("game.people.growth")
+local Roles = require("game.people.roles")
 local Agency = require("game.agency.agency")
 local agencyConfig = require("game.config.agency")
 local maps = require("game.content.maps")
@@ -159,6 +160,24 @@ function Campaign:takeId()
 	return id
 end
 
+--- Those a new campaign starts with: the first of those generated who are in a role it can start
+--- with, or failing that the first of any
+---@param people Person[] At least as many as are picked
+---@return Person[]
+local function firstHeroes(people)
+	local picked = {}
+	for _, person in ipairs(people) do
+		if #picked < config.startingHeroes and config.startingRoles[Roles.suggest(person.stats, person.abilities).id] then
+			table.insert(picked, person)
+		end
+	end
+	for index = 1, config.startingHeroes do
+		picked[index] = picked[index] or people[index]
+	end
+
+	return picked
+end
+
 --- A new campaign: the player's organisation, its first heroes and the people for hire
 ---@param seed integer
 ---@return Campaign
@@ -182,8 +201,8 @@ function Campaign.new(seed)
 	self._headquarters = self:_makeHeadquarters()
 
 	local people = self._roster:addPeople(config.startingHeroes + teamConfig.startingCandidates)
-	for index = 1, config.startingHeroes do
-		people[index].organisationId = organisation.id
+	for _, person in ipairs(firstHeroes(people)) do
+		person.organisationId = organisation.id
 	end
 
 	return self
