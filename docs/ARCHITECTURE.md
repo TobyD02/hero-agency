@@ -195,7 +195,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   happened through a callback given to `new` and does not load other scenes itself.
 - `team/`: parts of the team screens. `PersonTable` lists people with their level, stats,
   abilities and one or two buttons each, a page at a time, turned by the wheel or its buttons. `PersonState`
-  words whether someone is injured, or what they have left. `SquadChoice` is who is being sent, from
+  words whether someone is injured, or what they have left. `SquadSuggestion` picks who is chosen to
+  start with, from who went last (`Campaign:getLastSquad`). `SquadChoice` is who is being sent, from
   those fit to go and up to the squad size, and is tested. `AbilityOffer` is the hero screen's choice
   of a new ability.
 - `mission_map/`: `MissionPlan` turns a call into its map and incident size, by its difficulty
@@ -221,7 +222,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `Reacting` (what is done about being attacked: which reaction applies, and where one fleeing runs),
   `Sneaking` (not an action: `Behaviour` has it start a unit going about sneaking), `Rescuing` (saving
   civilians) and `Exploring` (walking to where something is left to discover, or failing that
-  searching for the villains left, apart from where friends are going), `Treating` (the treat order,
+  searching for the villains left, with `ExploringParty` choosing who leads and keeping the others near them), `Treating` (the treat order,
   done by `Healing`), `Targeting` (whom to go after:
   the nearest, or for a villain the easiest prey),
   `Attack` (one hit), `Pursuit` (walking to where an
@@ -310,12 +311,12 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   only while seen. Heroes plan paths over discovered tiles alone, and a move order elsewhere is
   refused. An order to where an unseen villain stands is taken, and stops short once they are seen.
   Explore goes to the nearest discovered floor with an undiscovered tile on one of its four sides
-  (`Visibility:bordersUnknown`), found by one search outwards (`Pathfinding.findNearest`), with each
-  tile closer than `exploreSpacing` to where a friend is exploring counted as more walking. The place
+  (`Visibility:bordersUnknown`), found by one search outwards (`Pathfinding.findNearest`). Only the
+  leader does this, and the others walk after them (`exploreOrder`, `exploreBehind`). The place
   and route are kept while it still borders something unknown and the unit is where the route left it;
   finding nothing is kept until something new is seen. With nothing found, a villain up and no enemy in
   sight, the same search goes to floor out of sight with the lowest `Visibility:getLastSeen`, the
-  nearest of those, and away from friends' places first. That place is kept until it is in sight.
+  nearest of those. That place is kept until it is in sight.
   A rescue also has `Civilian`s and a time
   limit, the rooms' times added together: a save order sends a hero to stand next to one until the
   save is done, and it ends when everyone is saved or time runs out, won if enough were. The boss

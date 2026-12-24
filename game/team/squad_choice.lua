@@ -7,18 +7,16 @@ local class = require("core.class")
 ---@field _chosen table<integer, boolean> By ID
 local SquadChoice = class()
 
---- Starts with as many of the fit chosen as there is room for
 ---@param fit Person[]
 ---@param most integer
+---@param suggested integer[] The IDs of those to start with
 ---@return SquadChoice
-function SquadChoice.new(fit, most)
-	local chosen = {}
-	for index = 1, math.min(#fit, most) do
-		chosen[fit[index].id] = true
+function SquadChoice.new(fit, most, suggested)
+	local self = setmetatable({ _fit = fit, _most = most, _chosen = {} }, SquadChoice) --[[@as SquadChoice]]
+	for _, id in ipairs(suggested) do
+		self:toggle(id)
 	end
-
-	local self = setmetatable({ _fit = fit, _most = most, _chosen = chosen }, SquadChoice)
-	return self --[[@as SquadChoice]]
+	return self
 end
 
 ---@param self SquadChoice

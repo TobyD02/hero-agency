@@ -96,6 +96,7 @@ end
 ---@param call Call
 ---@param heroes Person[] No more than a squad, and at least one
 local function startMission(call, heroes)
+	campaign:setLastSquad(heroes)
 	saveCampaign() -- The call stays until its mission ends, so quitting or a crash leaves it to be played again
 
 	local plan = MissionPlan.new(call, Random.new(call.seed):asFunction())

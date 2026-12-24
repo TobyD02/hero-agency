@@ -22,13 +22,12 @@ local function ids(choice)
 end
 
 describe("SquadChoice", function()
-	it("starts with as many as there is room for", function()
-		assert.are.same({ 1, 2 }, ids(SquadChoice.new(people(3), 2)))
-		assert.are.same({ 1 }, ids(SquadChoice.new(people(1), 2)))
+	it("starts with those suggested who are fit, up to a squad", function()
+		assert.are.same({ 1, 3 }, ids(SquadChoice.new(people(3), 2, { 3, 9, 1, 2 })))
 	end)
 
 	it("swaps one for another, and adds none while full", function()
-		local choice = SquadChoice.new(people(3), 2)
+		local choice = SquadChoice.new(people(3), 2, { 1, 2 })
 
 		choice:toggle(3)
 		assert.are.same({ 1, 2 }, ids(choice))
@@ -39,7 +38,7 @@ describe("SquadChoice", function()
 	end)
 
 	it("takes nobody who is not fit to go", function()
-		local choice = SquadChoice.new(people(1), 2)
+		local choice = SquadChoice.new(people(1), 2, { 1 })
 
 		choice:toggle(9)
 
