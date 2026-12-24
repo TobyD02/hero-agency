@@ -129,7 +129,7 @@ local STYLES = {
 	hillCrest = { fill = { 0.37, 0.41, 0.31 }, outline = { 0.53, 0.57, 0.45 } },
 	wood = { fill = { 0.11, 0.3, 0.2 }, mark = tree },
 	stream = { line = { 0.22, 0.42, 0.62 }, width = 5 },
-	["country road"] = { line = { 0.53, 0.55, 0.53 }, width = 2 },
+	countryRoad = { line = { 0.53, 0.55, 0.53 }, width = 2 },
 	highway = { line = { 0.72, 0.73, 0.73 }, width = 3, edge = ROAD_EDGE, edgeWidth = 6 },
 	cityRing = { line = { 0.75, 0.77, 0.78 }, width = 2.5, edge = ROAD_EDGE, edgeWidth = 5 },
 

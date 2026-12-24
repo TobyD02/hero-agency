@@ -182,7 +182,7 @@ return {
 		{ kind = "hillCrest", areas = hillCrests },
 		{ kind = "wood", spots = trees },
 		{ kind = "stream", paths = { river } },
-		{ kind = "country road", paths = lanes },
+		{ kind = "countryRoad", paths = lanes },
 		{ kind = "urban", areas = grounds },
 		{ kind = "building", areas = buildings },
 		{ kind = "tower", areas = core },
