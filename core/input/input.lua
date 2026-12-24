@@ -24,6 +24,7 @@ local class = require("core.class")
 --- A part of the help line for a command
 ---@class HelpEntry
 ---@field command string
+---@field last string? Ends a run of commands from `command`, written as the first input to the last
 ---@field text string What the command does
 ---@field suffix string? Follows the input's name, to say what it is used on
 
@@ -292,6 +293,9 @@ function Input:describe(rows)
 		for _, entry in ipairs(row) do
 			local names = self:nameOf(entry.command)
 			if names then
+				if entry.last then
+					names = names .. " to " .. self:nameOf(entry.last)
+				end
 				local input = names .. (entry.suffix and " " .. entry.suffix or "")
 				table.insert(parts, input .. ": " .. entry.text)
 			end
