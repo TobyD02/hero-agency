@@ -236,7 +236,7 @@ function Controls:_drawDrag(drag)
 	local column, groups = self:_column(), self._incident:getGroups()
 	local into = PortraitDrag.into(column, groups, hero, drag.x, drag.y)
 	local from = groups:numberOf(hero) --[[@as integer]]
-	PortraitDragView.draw(column, from, into, self._portraits[hero], drag.x, drag.y)
+	PortraitDragView.draw(column, from, into, self._portraits[hero], drag.x, drag.y, self._windowWidth)
 end
 
 ---@param self Controls

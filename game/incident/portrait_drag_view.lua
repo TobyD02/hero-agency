@@ -34,7 +34,8 @@ end
 ---@param portrait Sprite
 ---@param x number The pointer
 ---@param y number
-function PortraitDragView.draw(column, from, into, portrait, x, y)
+---@param windowWidth number
+function PortraitDragView.draw(column, from, into, portrait, x, y, windowWidth)
 	for _, block in ipairs(column:getBlocks()) do
 		if block.number == into then
 			local left, top, width, height = block.bounds:getValues()
@@ -53,7 +54,7 @@ function PortraitDragView.draw(column, from, into, portrait, x, y)
 	local font = love.graphics.getFont()
 	local width = font:getWidth(text) + TEXT_PADDING * 2
 	-- Centred under the portrait, but inside the window at its right edge, where the panels are
-	local left = math.min(x - width / 2, love.graphics.getWidth() - width)
+	local left = math.min(x - width / 2, windowWidth - width)
 	love.graphics.setColor(TEXT_BACKGROUND)
 	love.graphics.rectangle("fill", left, y + TEXT_GAP, width, font:getHeight() + TEXT_PADDING * 2)
 	love.graphics.setColor(into and look.highlightColour or look.textColour)
