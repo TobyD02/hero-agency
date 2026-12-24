@@ -38,3 +38,5 @@
 - The downed of a group with nobody up are treated like the healer's own group: no 8 tile limit, and
   no lower place in the order.
 - A group's other heroes still count when fleeing to a friend, giving way and saving civilians.
+- One who goes down mid-step now finishes it: left between tiles, friends beside them could not reach
+  them and stood there for good (this happened with one group too).
