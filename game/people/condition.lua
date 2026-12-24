@@ -11,14 +11,16 @@ local Condition = {}
 --- The share of a person's health they have now
 ---@param person Person
 ---@param now number Minutes
+---@param timePercent integer? How long health takes to come back, of the usual
 ---@return number health From 0 to 1
-function Condition.healthOf(person, now)
+function Condition.healthOf(person, now, timePercent)
 	local condition = person.condition
 	if not condition then
 		return 1
 	end
 
-	return math.min(1, condition.health + (now - condition.at) / config.healthRecoveryMinutes)
+	local recovery = config.healthRecoveryMinutes * (timePercent or 100) / 100
+	return math.min(1, condition.health + (now - condition.at) / recovery)
 end
 
 ---@param person Person

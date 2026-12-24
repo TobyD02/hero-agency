@@ -27,6 +27,7 @@ local definitions = require("game.content.calls")
 ---@field _area AreaMap
 ---@field _random fun(min: integer, max: integer): integer
 ---@field _chaos fun(): number How much Chaos there is, from 0 to 1
+---@field _lastsPercent fun(): integer How long a new call stays open, of the usual
 local CallGenerator = class()
 
 local MINUTES_PER_HOUR = 60
@@ -41,13 +42,15 @@ local SPOT_STEPS = 10000
 ---@param area AreaMap
 ---@param random fun(min: integer, max: integer): integer
 ---@param chaos fun(): number How much Chaos there is, from 0 to 1
+---@param lastsPercent fun(): integer How long a new call stays open, of the usual
 ---@return CallGenerator
-function CallGenerator.new(config, area, random, chaos)
+function CallGenerator.new(config, area, random, chaos, lastsPercent)
 	local self = setmetatable({
 		_config = config,
 		_area = area,
 		_random = random,
 		_chaos = chaos,
+		_lastsPercent = lastsPercent,
 	}, CallGenerator)
 	return self --[[@as CallGenerator]]
 end
@@ -170,7 +173,8 @@ function CallGenerator:make(now, comeback)
 		difficulty = self:_pickDifficulty()
 	end
 
-	local lasts = self._config.difficulties[difficulty].hours * MINUTES_PER_HOUR
+	local usual = self._config.difficulties[difficulty].hours * MINUTES_PER_HOUR
+	local lasts = math.floor(usual * self._lastsPercent() / 100)
 	return {
 		id = 0,
 		returned = comeback and true,

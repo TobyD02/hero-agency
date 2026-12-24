@@ -25,7 +25,7 @@ local CallDetails = require("game.agency.call_details")
 ---@field _map MapPanel
 ---@field _standings StandingsPanel
 ---@field _management ManagementPanel
----@field _onManageTeam fun()
+---@field _onManage fun(screen: ManagementScreen)
 ---@field _answerButton Button Shown in the selected call's details
 ---@field _selectedId integer?
 ---@field _hoveredId integer?
@@ -44,15 +44,15 @@ local MAP_SHARE = 0.66
 ---@param audio Audio
 ---@param onAnswer fun(callId: integer) Called to answer a call
 ---@param onHopeLost fun() Called once ignored calls have left no Hope
----@param onManageTeam fun() Called to see the team and who is for hire
+---@param onManage fun(screen: ManagementScreen) Called to see the team or the headquarters
 ---@return AgencyScene
-function AgencyScene.new(campaign, audio, onAnswer, onHopeLost, onManageTeam)
+function AgencyScene.new(campaign, audio, onAnswer, onHopeLost, onManage)
 	local self = setmetatable(Scene.new(), AgencyScene) --[[@as AgencyScene]]
 	self._campaign = campaign
 	self._agency = campaign:getAgency()
 	self._world = campaign:getStandings()
 	self._onHopeLost = onHopeLost
-	self._onManageTeam = onManageTeam
+	self._onManage = onManage
 	self._audio = audio
 	self._onAnswer = onAnswer
 	self._ui = UiLayer.new(Constants.GAME_WIDTH, Constants.GAME_HEIGHT, look.fontSize)
@@ -63,7 +63,7 @@ function AgencyScene.new(campaign, audio, onAnswer, onHopeLost, onManageTeam)
 	self._clockBar = ClockBar.new(nowhere, config.speeds, config.startHour)
 	self._map = MapPanel.new(campaign:getArea(), nowhere)
 	self._standings = StandingsPanel.new(nowhere, campaign)
-	self._management = ManagementPanel.new(nowhere, campaign:getRoster())
+	self._management = ManagementPanel.new(nowhere, campaign:getRoster(), campaign:getHeadquarters())
 	self._answerButton = Button.new(nowhere, "Answer", look.buttonColours)
 	self:resize(Constants.GAME_WIDTH, Constants.GAME_HEIGHT)
 	return self
@@ -161,9 +161,10 @@ function AgencyScene:command(command)
 
 	local x, y = self._ui:fromScreen(command.x, command.y)
 	local speed = self._clockBar:speedAt(x, y)
-	if self._management:buttonAt(x, y) then
+	local screen = self._management:screenAt(x, y)
+	if screen then
 		self._audio:play("click")
-		self._onManageTeam()
+		self._onManage(screen)
 	elseif speed then
 		self._audio:play("click")
 		if speed ~= 0 then

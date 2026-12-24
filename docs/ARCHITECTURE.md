@@ -96,7 +96,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   teams and the boss), `growth.lua` (levels, stat points and ability
   offers), `incident.lua`
   (healing, slow motion, rescue, rooms in a layout, patrols), `mission.lua` (squad and map size),
-  `score.lua` (points and rescue ratings), `sounds.lua` (sound and music files and volumes) `team.lua` (people for hire, hiring cost and wages) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
+  `score.lua` (points and rescue ratings), `sounds.lua` (sound and music files and volumes) `team.lua` (people for hire, hiring cost and wages), `headquarters.lua` (what each upgrade costs, takes and gives by level) and `debug.lua` (log level, debug mode and the overlay's key). `bindings.lua` says which
   keys and mouse buttons give which commands. `look.lua` holds the looks that more than one file
   shares. Other looks and layout are constants at the top of their file.
 - `content/`: definitions and word lists. `names.lua` holds the names people are given, and
@@ -139,7 +139,13 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   `toData` gives what to write. `Roster` says who is on the team and who is for hire, which is
   anyone in no organisation: it hires, dismisses (never the last of the team, and they are then for
   hire again), adds newcomers up to a limit and pays wages, taking no more money than there is
-  (`config/team.lua`). A new campaign has its team and a database of people for hire. The team is
+  (`config/team.lua`), and hires no more than the Quarters hold, though the debug window's free hero
+  joins anyway. `Headquarters` holds the rules of the building, its upgrades and the one job under way,
+  all on the player's organisation: it takes the money as a job starts, has the agency schedule its
+  end, and finishes it by the job's kind (only `upgrade` so far). The campaign reads the upgrades' effects
+  where they apply, and notes everyone's health before finishing a job, so a faster infirmary makes
+  nobody's jump. A save from before there was a headquarters is filled in as it loads. What each
+  upgrade is called and does in words is in `content/upgrades.lua`. A new campaign has its team and a database of people for hire. The team is
   listed in the order its people were first known, not the order they were hired. `main.lua` loads it at the start, or makes a new one, and writes it as each mission
   starts, as it ends and on quitting.
   During a mission only the heroes' `setup` changes, as each incident ends.
@@ -156,7 +162,7 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   lets time pass: an event falls due at its own moment, is handled by its kind in
   `event_kinds.lua` (`call_arrives`, which pauses the clock, and `call_expires`; another kind is
   another entry; `newcomer_arrives` and `wages_due` ask the campaign to add someone for hire and to
-  pay the team), and a notice from a kind that pauses stops the clock there. `CallGenerator`
+  pay the team; `job_done` pauses and finishes the headquarters' job), and a notice from a kind that pauses stops the clock there. `CallGenerator`
   makes a call (difficulty by weight, a kind of that difficulty from `content/calls.lua`, a seed for
   its mission, a random spot inside the land polygons, a lifetime from its difficulty) and the wait to the next. The agency keeps its own random stream, saved with it, so a
   reload carries on with the same calls. A game loaded mid-clock starts paused. A call stays open
@@ -169,8 +175,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
   Calls in an older save that have no kind or seed are dropped. `GameTime` words
   times, and `CallColour` gives a call's colour from the share of its time left. The rest draw:
   `MapPanel` (the map and its dots, and which dot is under a point), `ClockBar` (time, speed
-  buttons, the last notice), `CallDetails` (with the Answer button's place), `StandingsPanel` (Hope, Chaos, money, and what each hero has left or how long they are injured), `ManagementPanel` (the team's size and wages, the button to its screen, and what is not built
-  yet), and `PanelFrame`. The map is data in `content/maps/`, and the numbers are in `config/agency.lua`.
+  buttons, the last notice), `CallDetails` (with the Answer button's place), `StandingsPanel` (Hope, Chaos, money, and what each hero has left or how long they are injured), `ManagementPanel` (the team's size and wages, the buttons to the team and headquarters screens, the
+  job under way and what is not built yet), and `PanelFrame`. The map is data in `content/maps/`, and the numbers are in `config/agency.lua`.
 - `mission_flow.lua`: `MissionFlow` switches between the map, incident and summary scenes. It holds
   the map, squad and scorer, so progress, health and score survive the switch. A mission of a single
   incident goes straight to it, with no map. A supply stop gives the squad back part of its health and all of its Focus, and has no incident.
@@ -190,7 +196,8 @@ in place of `Scene` if it gives commands. `Overlay` needs it too.
 - `scenes/`: one file per scene. `AgencyScene` is where the game starts, with the map, standings
   and management panels, and the mission scenes return to it. Answering the selected call starts its
   mission, unless every hero is injured: `PickTeamScene` chooses who goes, and backing out leaves
-  the call open. `TeamScene` lists the team, to dismiss from (two presses), and who is for hire. From
+  the call open. `HeadquartersScene` lists the upgrades, to start one from. `TeamScene` lists the team,
+  to dismiss from (two presses), and who is for hire, with the places taken and why hiring is off. From
   it, `HeroScene` shows one hero's level, stats and abilities, and is where points are spent and offers
   answered. A mission
   scene owns its camera and world objects. It draws the world

@@ -133,7 +133,7 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 24 | **Telling sides apart** (done) | Heroes, civilians and villains have outlines of their own colour. |
 | 25 | **Groups** (done) | The player splits the squad into groups by dragging portraits, chooses who leads each and selects one with a number key, and they are remembered. |
 | 26 | **Groups apart** (done) | Each group explores around its own leader and fights its own fights. |
-| 27 | **Upgrades** | The agency has quarters, an infirmary, a training room and a dispatch radio, which take money and time to upgrade and do what they say. |
+| 27 | **Upgrades** (done) | The agency has quarters, an infirmary, a training room and a dispatch radio, which take money and time to upgrade and do what they say. |
 | 28 | **Headquarters** | With enough upgrades the agency can move to a bigger building, and its size decides how hard the calls are. |
 | 29 | **Area maps** | Each size has its own map, which looks its scale, from a few streets to a country. |
 | 30 | **Starting small** | A campaign starts with one hero, and the first incidents are small enough for them. |
@@ -143,7 +143,7 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 **Mocked in milestone 6**, to fill in later:
 
 - The standings panel: it shows Hope, Chaos, money and injuries; other agencies come in Phase 5.
-- The management panel: hiring is built; facilities come in milestones 27 and 28, and training and scouting in Phase 6.
+- The management panel: hiring and upgrades are built; moving comes in milestone 28, and training and scouting in Phase 6.
 - The map is a placeholder neighbourhood, until milestone 29.
 
 **Later phases**, each broken into milestones like these when the one before it is done.

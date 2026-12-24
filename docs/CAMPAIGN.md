@@ -44,6 +44,9 @@ organisation = {
   id = 1, name = "...",
   alignment = 0.6,
   money = 500,
+  building = 1,           -- the player's only, as are the two below
+  upgrades = { quarters = 1, infirmary = 0, training = 0, radio = 0 },  -- levels, by ID
+  job = { kind = "upgrade", upgrade = "radio", level = 1, doneAt = 2790 },  -- or nil
   priorities = { money = 0.3, hope = 0.6, chaos = 0.1 },  -- how much it cares about each
   statWeights = { strength = 1, charisma = 2 },           -- what it looks for in people
 }
@@ -271,7 +274,8 @@ attacks hits harder while it can be paid for, and the cheaper does more over a l
 | | Starts | Changes |
 | --- | --- | --- |
 | Money | 500 | A won mission pays 100 × difficulty². Hiring costs 300, and a wage is 50 a day. |
-| Heroes | 2 | |
+| Heroes | 2 | The Quarters limit how many |
+| Upgrades | All at level 0 | Costs, times and effects in `game/config/headquarters.lua` |
 | People for hire | 20 | Someone new every 1 to 3 days, to a most of 40 |
 | Hope, 0 to 100 | 50 | Won +2 × difficulty, failed −4 × difficulty, ignored −2 × difficulty |
 | Chaos, 0 to 100 | 50 | Won −2 × difficulty, failed +4 × difficulty, ignored +2 × difficulty |

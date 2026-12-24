@@ -5,6 +5,7 @@ local config = require("game.config.campaign")
 local stakes = require("game.config.stakes")
 local teamConfig = require("game.config.team")
 local Roster = require("game.campaign.roster")
+local Headquarters = require("game.campaign.headquarters")
 local Standings = require("game.campaign.standings")
 local Condition = require("game.people.condition")
 local Growth = require("game.people.growth")
@@ -16,6 +17,9 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@field id integer
 ---@field name string
 ---@field money integer
+---@field building integer? The player's: how big it is, which is the most level of an upgrade
+---@field upgrades table<UpgradeId, integer>? The player's: the level of each
+---@field job Job? The player's: the work under way
 
 --- What is saved: plain data with no functions or object references, which refer to each other by ID
 ---@class CampaignData
@@ -37,6 +41,7 @@ local neighbourhood = require("game.content.maps.neighbourhood")
 ---@field _agency Agency
 ---@field _standings Standings
 ---@field _roster Roster
+---@field _headquarters Headquarters
 local Campaign = class()
 
 ---@param data CampaignData
@@ -47,6 +52,8 @@ local function make(data, random)
 	self._standings = Standings.new(data)
 	self._roster = Roster.new(data, random, function()
 		return self:takeId()
+	end, function()
+		return self._headquarters:getEffects("quarters").heroes
 	end)
 	self._agency = Agency.new(data.agency, agencyConfig, neighbourhood, {
 		takeId = function()
@@ -64,8 +71,48 @@ local function make(data, random)
 		addNewcomer = function()
 			return self._roster:addNewcomer()
 		end,
+		mostCalls = function()
+			return self._headquarters:getEffects("radio").calls
+		end,
+		callLastsPercent = function()
+			return self._headquarters:getEffects("radio").lastsPercent
+		end,
+		finishJob = function()
+			return self:_finishJob()
+		end,
 	})
 	return self
+end
+
+--- The campaign's headquarters, which can be made once the player's organisation is in its data
+---@param self Campaign
+---@return Headquarters
+function Campaign:_makeHeadquarters()
+	local organisation = self:getPlayerOrganisation()
+	Headquarters.fillIn(organisation)
+	return Headquarters.new(organisation, {
+		now = function()
+			return self._agency:getTime()
+		end,
+		finishAt = function(at)
+			self._agency:scheduleJobDone(at)
+		end,
+	})
+end
+
+--- Finishes the headquarters' job. Health is noted first, so that what has come back so far came
+--- back at the rate there was, and a faster one makes nobody's jump.
+---@param self Campaign
+---@return Job?
+function Campaign:_finishJob()
+	local now = self._agency:getTime()
+	for _, person in pairs(self._data.people) do
+		if person.condition then
+			Condition.record(person, self:getHealthShare(person), now)
+		end
+	end
+
+	return self._headquarters:finishJob()
 end
 
 --- The next ID, for anything that is saved
@@ -97,6 +144,7 @@ function Campaign.new(seed)
 	local organisation = { id = self:takeId(), name = config.organisationName, money = stakes.startMoney }
 	self._data.organisations[organisation.id] = organisation
 	self._data.playerId = organisation.id
+	self._headquarters = self:_makeHeadquarters()
 
 	local people = self._roster:addPeople(config.startingHeroes + teamConfig.startingCandidates)
 	for index = 1, config.startingHeroes do
@@ -136,7 +184,9 @@ function Campaign.restore(data)
 		Growth.learnBasics(person)
 	end
 
-	return make(data --[[@as CampaignData]], Random.new(data.randomState))
+	local self = make(data --[[@as CampaignData]], Random.new(data.randomState))
+	self._headquarters = self:_makeHeadquarters()
+	return self
 end
 
 --- Minutes until a person is fit again, which is 0 if they are
@@ -152,7 +202,8 @@ end
 ---@param person Person
 ---@return number health From 0 to 1
 function Campaign:getHealthShare(person)
-	return Condition.healthOf(person, self._agency:getTime())
+	local percent = self._headquarters:getEffects("infirmary").timePercent
+	return Condition.healthOf(person, self._agency:getTime(), percent)
 end
 
 --- The player's people who can go on a mission, in the order they were first known
@@ -211,11 +262,13 @@ function Campaign:finishMission(call, completed, heroes, shared)
 	end
 
 	local lasts = completed and stakes.injuryMinutes or stakes.failedInjuryMinutes
+	lasts = math.floor(lasts * self._headquarters:getEffects("infirmary").timePercent / 100)
+	local trained = math.floor(shared * self._headquarters:getEffects("training").experiencePercent / 100)
 	local now = self._agency:getTime()
 	local gains = {}
 	for _, hero in ipairs(heroes) do
 		local person = self._data.people[hero.id]
-		local experience = math.floor(shared / #heroes)
+		local experience = math.floor(trained / #heroes)
 		local levels = Growth.gain(person, experience, self._random:asFunction())
 		table.insert(gains, { person = person, experience = experience, levels = levels })
 		if levels > 0 then
@@ -264,6 +317,13 @@ end
 ---@return AreaMap
 function Campaign:getArea()
 	return neighbourhood
+end
+
+--- The building, its upgrades and the job under way
+---@param self Campaign
+---@return Headquarters
+function Campaign:getHeadquarters()
+	return self._headquarters
 end
 
 --- The player's people, in the order they were first known
