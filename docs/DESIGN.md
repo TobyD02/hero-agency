@@ -333,7 +333,8 @@ selects every hero, or none if all are already selected. Selection is for orders
   them from the side away from enemies.
 - First aid takes 3 uses to get someone up, which is 3 seconds, and then heals them if the ability
   does.
-- With nothing to do, a hero with attack off stays near the closest one who has it on. Exploring is
+- With nothing to do, a hero with attack off stays near the closest one who has it on, of their own
+  group if there is one. Exploring is
   something to do, but they don't while an enemy is in sight.
 - A hero saving civilians by themselves takes the nearest already seen that nobody
   else is saving. Leaving off to do something else loses the save, unless they were ordered to it.
@@ -400,16 +401,16 @@ The player can split the squad into groups, each acting by itself around its own
   back. With none chosen, or while the chosen one is not exploring by themselves, it goes by role
   (Exploring, below).
 - Groups and their chosen leaders are remembered between incidents and missions.
-- Each group explores separately, within reach of its own leader, and they spread out from each other.
+- Each group explores separately, within reach of its own leader, and leaders spread out from each
+  other. One group's fight leaves another exploring.
 - By themselves, heroes go only after enemies that someone in their group sees, or who are attacking
   someone in it. Once after one, they keep to it for as long as any hero sees it. The player still
   sees what every hero sees, and can order anyone to attack any of it.
-- Healers treat their own group first, and others only when close by. The downed of a group with
+- Noticing someone sneaking, and where an enemy was last seen, are shared by all the heroes.
+- Healers treat their own group first, and others only within 8 tiles of walking (`config/incident.lua`).
+  A treat order has no limit. The downed of a group with
   nobody left up are everyone's to help.
 - Villains have no groups besides their teams.
-
-Built: making groups, choosing leaders, selecting by number and remembering them. Several groups still
-explore as one party, by role, and fight together.
 
 ## Hero panel
 

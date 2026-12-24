@@ -280,23 +280,13 @@ describe("Exploring together", function()
 		assert.are.equal("Exploring", HeroStatus.describeMode(healer))
 	end)
 
-	it("goes by the leader chosen while there is one group", function()
+	it("goes by the leader chosen for the group", function()
 		local incident, healer, fighter = pair({ "@@" .. CORRIDOR, ".." .. CORRIDOR })
 		incident:getGroups():toggleLeader(healer)
 
 		run(incident, 6)
 
 		assert.is_true(column(healer) > column(fighter))
-	end)
-
-	it("goes by role while the heroes are split, whoever is chosen", function()
-		local incident, healer, fighter = pair({ "@@" .. CORRIDOR, ".." .. CORRIDOR })
-		incident:getGroups():move(healer, 2)
-		incident:getGroups():toggleLeader(healer)
-
-		run(incident, 6)
-
-		assert.is_true(column(healer) < column(fighter))
 	end)
 
 	it("has the leader wait for one who has fallen behind", function()

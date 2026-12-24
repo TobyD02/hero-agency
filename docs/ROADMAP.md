@@ -132,7 +132,7 @@ and `CAMPAIGN.md` how it is built and what numbers it starts with.
 | 23 | **Giving way** (done) | Friends step aside and swap places so nobody is stuck behind one with nothing to do, and a crowded fight costs little to find paths in. |
 | 24 | **Telling sides apart** (done) | Heroes, civilians and villains have outlines of their own colour. |
 | 25 | **Groups** (done) | The player splits the squad into groups by dragging portraits, chooses who leads each and selects one with a number key, and they are remembered. |
-| 26 | **Groups apart** | Each group explores around its own leader and fights its own fights. |
+| 26 | **Groups apart** (done) | Each group explores around its own leader and fights its own fights. |
 | 27 | **Tuning** | A campaign has been played through and the numbers adjusted. |
 
 **Mocked in milestone 6**, to fill in later:

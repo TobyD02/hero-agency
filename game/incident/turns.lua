@@ -1,12 +1,13 @@
 local class = require("core.class")
 
---- Gives every unit its moment: acting on the enemies its team can see, then moving
+--- Gives every unit its moment: acting on the enemies its team, or a hero's group, can see, then moving
 ---@class Turns
 ---@field _behaviour Behaviour
 ---@field _visibility Visibility What the heroes see
 ---@field _teams Sightings[] The heroes' first
 ---@field _threats Threats
 ---@field _makingRoom MakingRoom
+---@field _groupSight GroupSight
 local Turns = class()
 
 --- What it is to attack, which gives a sneaking unit away
@@ -18,14 +19,16 @@ local ATTACKS = { hit = true, miss = true, blocked = true }
 ---@param teams Sightings[]
 ---@param threats Threats
 ---@param makingRoom MakingRoom
+---@param groupSight GroupSight
 ---@return Turns
-function Turns.new(behaviour, visibility, teams, threats, makingRoom)
+function Turns.new(behaviour, visibility, teams, threats, makingRoom, groupSight)
 	local self = {
 		_behaviour = behaviour,
 		_visibility = visibility,
 		_teams = teams,
 		_threats = threats,
 		_makingRoom = makingRoom,
+		_groupSight = groupSight,
 	}
 	return setmetatable(self, Turns) --[[@as Turns]]
 end
@@ -88,7 +91,8 @@ end
 function Turns:_act(team, dt, events)
 	local units = team:getMembers()
 	for _, unit in ipairs(units) do
-		local event = self._behaviour:act(unit, units, team:getSeen(), dt)
+		local enemies = self._groupSight:narrow(unit, team:getSeen())
+		local event = self._behaviour:act(unit, units, enemies, dt)
 		if event then
 			-- First, so that the attack is told of even when it is what shows who made it
 			local given = {}
@@ -118,9 +122,7 @@ function Turns:take(dt, events)
 
 	for _, team in ipairs(self._teams) do
 		for _, unit in ipairs(team:getMembers()) do
-			if unit:isAlive() then
-				unit:update(dt)
-			end
+			unit:update(dt)
 		end
 	end
 end

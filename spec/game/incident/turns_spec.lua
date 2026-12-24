@@ -49,10 +49,16 @@ describe("Turns", function()
 		}
 		---@type any
 		local makingRoom = { make = function() end }
+		---@type any
+		local groupSight = {
+			narrow = function(_, _, enemies)
+				return enemies
+			end,
+		}
 		local turns = Turns.new(behaviour --[[@as Behaviour]], visibility --[[@as Visibility]], {
 			team({ hero }, { seen }) --[[@as Sightings]],
 			team({ seen, hidden }, { hero }) --[[@as Sightings]],
-		}, Threats.new(), makingRoom)
+		}, Threats.new(), makingRoom, groupSight)
 
 		turns:take(0.1, events)
 	end)

@@ -48,6 +48,9 @@ return {
 	--- How much more damaged a friend must be, beyond what one use restores, for a healer to leave the
 	--- one it is seeing to
 	healerSwitchMargin = 10,
+	--- How far, in tiles of walking, a hero goes to revive or heal one of another group, while that group
+	--- has anyone up
+	healOtherGroupWithin = 8,
 	--- How close, in tiles, an enemy makes a side of a friend one to avoid treating them from
 	treatClearance = 3,
 	--- How much clearer of enemies another side must be for a healer in reach to move round to it
