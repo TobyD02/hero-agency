@@ -6,9 +6,10 @@ local PanelFrame = require("game.agency.panel_frame")
 local GameTime = require("game.agency.game_time")
 local Headquarters = require("game.campaign.headquarters")
 
+---@alias ManagementScreen "team"|"headquarters"
+
 --- Running the agency: the team in short and the job under way, with the buttons that open the team
 --- and headquarters screens, and what is to come
----@alias ManagementScreen "team"|"headquarters"
 ---@class ManagementPanel
 ---@field _bounds Rect
 ---@field _roster Roster
