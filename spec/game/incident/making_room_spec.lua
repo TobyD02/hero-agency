@@ -182,8 +182,11 @@ describe("MakingRoom", function()
 			local villain = incident:getVillains()[1]
 			local health = villain:getHealth()
 
-			for _ = 1, 200 do
+			-- The villain patrols at random, so it may be a while before it is seen
+			local ticks = 0
+			while villain:getHealth() == health and ticks < 1200 do
 				incident:update(TICK)
+				ticks = ticks + 1
 			end
 
 			assert.is_true(villain:getHealth() < health)
