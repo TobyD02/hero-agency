@@ -4,6 +4,7 @@ local Random = require("core.random")
 local SimClock = require("core.time.sim_clock")
 local Schedule = require("core.time.schedule")
 local CallGenerator = require("game.agency.call_generator")
+local AreaMove = require("game.agency.area_move")
 local eventKinds = require("game.agency.event_kinds")
 
 --- What is saved of the agency: plain data
@@ -12,6 +13,7 @@ local eventKinds = require("game.agency.event_kinds")
 ---@field randomState integer
 ---@field calls table<integer, Call> The open ones
 ---@field schedule ScheduleData
+---@field mapSize integer? The size of the map the calls are on. Older saves have none.
 
 --- What the agency needs of the world around it
 ---@class AgencyHooks : CallWorld
@@ -43,6 +45,7 @@ function Agency.newData(seed)
 		randomState = Random.new(seed):getState(),
 		calls = {},
 		schedule = Schedule.emptyData(),
+		mapSize = 1,
 	}
 end
 
@@ -66,10 +69,9 @@ end
 
 ---@param data AgencyData
 ---@param config table `game/config/agency.lua`
----@param area AreaMap
 ---@param hooks AgencyHooks
 ---@return Agency
-function Agency.new(data, config, area, hooks)
+function Agency.new(data, config, hooks)
 	local random = Random.new(data.randomState)
 	local self = setmetatable({
 		_data = data,
@@ -77,7 +79,7 @@ function Agency.new(data, config, area, hooks)
 		_clock = SimClock.new(data.time, config.minutesPerSecond),
 		_schedule = Schedule.new(data.schedule),
 		_random = random,
-		_generator = CallGenerator.new(config, area, random:asFunction(), hooks),
+		_generator = CallGenerator.new(config, random:asFunction(), hooks),
 		_hooks = hooks,
 	}, Agency) --[[@as Agency]]
 
@@ -289,6 +291,32 @@ function Agency:expireCall(id)
 	self._hooks.callIgnored(call)
 	self:followUp(call)
 	return true
+end
+
+--- Moves the open calls, and those due to come back, onto the map of a size, unless they are on it
+---@param self Agency
+---@param areas AreaMap[] By size
+---@param size integer
+function Agency:fitToMap(areas, size)
+	local from = self._data.mapSize
+	if from == size then
+		return
+	end
+
+	local spots = {}
+	for _, call in pairs(self._data.calls) do
+		table.insert(spots, call)
+	end
+	for _, event in ipairs(self._data.schedule.entries) do
+		if event.kind == "call_returns" then
+			table.insert(spots, event.data)
+		end
+	end
+	for _, spot in ipairs(spots) do
+		spot.x, spot.y = AreaMove.move(areas, spot.x, spot.y, from, size)
+	end
+	self._data.mapSize = size
+	Log.info("Calls moved to a new map", { from = from, to = size, count = #spots })
 end
 
 ---@param self Agency

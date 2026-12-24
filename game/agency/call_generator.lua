@@ -27,11 +27,11 @@ local definitions = require("game.content.calls")
 ---@field chaos fun(): number How much Chaos there is, from 0 to 1
 ---@field callLastsPercent fun(): integer How long a new call stays open, of the usual
 ---@field size fun(): integer The agency's size
+---@field area fun(): AreaMap The map of what the agency watches
 
 --- Makes the calls that come in, and says how long to wait for each
 ---@class CallGenerator
 ---@field _config table The agency's config
----@field _area AreaMap
 ---@field _random fun(min: integer, max: integer): integer
 ---@field _world CallWorld
 local CallGenerator = class()
@@ -43,16 +43,16 @@ local WEIGHT_STEPS = 100
 local MAX_SPOT_TRIES = 200
 --- The finest the random numbers are cut when turned into a position
 local SPOT_STEPS = 10000
+--- How far in from the map's edges a call is put, so that its dot stays on the map
+local EDGE_MARGIN = 20
 
 ---@param config table `game/config/agency.lua`
----@param area AreaMap
 ---@param random fun(min: integer, max: integer): integer
 ---@param world CallWorld
 ---@return CallGenerator
-function CallGenerator.new(config, area, random, world)
+function CallGenerator.new(config, random, world)
 	local self = setmetatable({
 		_config = config,
-		_area = area,
 		_random = random,
 		_world = world,
 	}, CallGenerator)
@@ -111,19 +111,20 @@ function CallGenerator:callsAtOnce()
 	return #self._config.callsAtOnceWeights
 end
 
---- A spot on the land, found by trying points in the box round one of its shapes
+--- A spot on the land, found by trying points of the map, so that each part of the land gets its
+--- share
 ---@param self CallGenerator
 ---@return number? x
 ---@return number? y
 function CallGenerator:_pickSpot()
-	local land = self._area.land
+	local area = self._world.area()
 	for _ = 1, MAX_SPOT_TRIES do
-		local shape = land[self._random(1, #land)]
-		local left, top, right, bottom = Polygon.bounds(shape)
-		local x = left + (right - left) * self._random(0, SPOT_STEPS) / SPOT_STEPS
-		local y = top + (bottom - top) * self._random(0, SPOT_STEPS) / SPOT_STEPS
-		if Polygon.contains(shape, x, y) then
-			return x, y
+		local x = EDGE_MARGIN + (area.width - EDGE_MARGIN * 2) * self._random(0, SPOT_STEPS) / SPOT_STEPS
+		local y = EDGE_MARGIN + (area.height - EDGE_MARGIN * 2) * self._random(0, SPOT_STEPS) / SPOT_STEPS
+		for _, shape in ipairs(area.land) do
+			if Polygon.contains(shape, x, y) then
+				return x, y
+			end
 		end
 	end
 

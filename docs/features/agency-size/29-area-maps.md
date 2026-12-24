@@ -29,3 +29,11 @@
 **Out of scope:** zooming or panning the map, sprites, calls placed by their kind, buildings of other agencies.
 
 **Decisions**
+
+- Maps are 800 by 400, the panel's shape, rather than the old 800 by 600, which left wide margins. Calls in older saves are squeezed to fit.
+- Each map shows the one before at its place (the neighbourhood's main street is part of the district's main road, the city's river crosses the region), but not redrawn in detail.
+- No labels or scale bar on the maps.
+- Calls are picked evenly over the land's area, at least 20 units in from the map's edges.
+- The city's river is real water, which calls avoid. The region's and country's rivers are too thin for that and are only drawn.
+- Country towns are square marks, so that they don't look like calls, and the country's small islands have no calls.
+- Dots have a dark halo to stand out; their size is unchanged.

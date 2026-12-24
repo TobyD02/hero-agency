@@ -121,6 +121,7 @@ end
 ---@param self AgencyScene
 function AgencyScene:_drawUi()
 	local now = self._agency:getTime()
+	self._map:setArea(self._campaign:getArea()) -- A move can finish while this is open
 	self._map:draw(self._agency:getCalls(), now, self._selectedId, self._hoveredId)
 	if self._selectedId then
 		local call = self._agency:getCall(self._selectedId)

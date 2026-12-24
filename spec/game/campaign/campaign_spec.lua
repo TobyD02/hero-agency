@@ -1,5 +1,6 @@
 local Campaign = require("game.campaign.campaign")
 local Save = require("core.save")
+local maps = require("game.content.maps")
 local config = require("game.config.campaign")
 local stakes = require("game.config.stakes")
 
@@ -215,5 +216,62 @@ describe("Campaign", function()
 		local campaign = assert(Campaign.restore(data))
 
 		assert.are.equal(#campaign:getPlayerPeople(), #campaign:getFitPeople())
+	end)
+
+	--- A campaign with a call open and another due to come back
+	---@return Campaign campaign
+	---@return Call open
+	---@return table returning Its data in the schedule
+	local function withCalls()
+		local campaign = Campaign.new(7)
+		local agency = campaign:getAgency()
+		local open = assert(agency:openCall())
+		local returning = { difficulty = 1, x = 400, y = 200 }
+		local schedule = campaign:toData().agency.schedule
+		table.insert(schedule.entries, { at = 100000, kind = "call_returns", data = returning, seq = schedule.nextSeq })
+		schedule.nextSeq = schedule.nextSeq + 1
+		open.x, open.y = 80, 40
+		return campaign, open, returning
+	end
+
+	it("watches a bigger map after a move, with its calls in the same place in the world", function()
+		local campaign, open, returning = withCalls()
+
+		campaign:moveUpNow()
+
+		local within = assert(maps[2].previous)
+		assert.are.equal(maps[2], campaign:getArea())
+		assert.is_near(within.x + within.width / 10, open.x, 0.001)
+		assert.is_near(within.y + within.height / 10, open.y, 0.001)
+		assert.is_near(within.x + within.width / 2, returning.x, 0.001)
+		assert.is_near(within.y + within.height / 2, returning.y, 0.001)
+	end)
+
+	it("moves the calls when the job of a move is done", function()
+		local campaign, open = withCalls()
+		local organisation = campaign:getPlayerOrganisation()
+		organisation.job = { kind = "move", level = 2, doneAt = 100 }
+
+		campaign:finishJobNow()
+
+		assert.are.equal(maps[2], campaign:getArea())
+		assert.is_near(assert(maps[2].previous).x + assert(maps[2].previous).width / 10, open.x, 0.001)
+	end)
+
+	it("moves the calls of an older save onto its building's map, and only once", function()
+		local campaign, open = withCalls()
+		campaign:getPlayerOrganisation().building = 2
+		campaign:toData().agency.mapSize = nil
+		-- On the old map, which was 600 tall
+		open.x, open.y = 400, 300
+
+		local loaded = throughFile(campaign)
+		local moved = assert(loaded:getAgency():getCall(open.id))
+		local again = assert(throughFile(loaded):getAgency():getCall(open.id))
+
+		local within = assert(maps[2].previous)
+		assert.is_near(within.x + within.width / 2, moved.x, 0.001)
+		assert.is_near(within.y + within.height / 2, moved.y, 0.001)
+		assert.are.same(moved, again)
 	end)
 end)
